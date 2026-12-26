@@ -7,12 +7,10 @@ import { useUserList } from "@/api/users";
 import { normalizeString } from "@/helpers/normalizeString";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
-import { Link, router, Screen, useLocalSearchParams } from "../../../router";
+import { Link, router, useLocalSearchParams } from "../../../router";
 import { SearchInput, Segmented } from "../../../ui/Field";
 import { DrinkRow, LocationRow, UserRow } from "../../../ui/rows";
 import { Empty, ErrorNotice, Section, SkeletonList } from "../../../ui/State";
-import { IconButton } from "../../../ui/Button";
-import { FEATURES } from "../../../ui/features";
 import Avatar from "../../../ui/Avatar";
 import { useFriendsOut } from "@/api/visits";
 import { nearMiss } from "@/api/searches/drinkSearch";
@@ -75,13 +73,6 @@ export default function Explore() {
 
   return (
     <>
-      <Screen options={{
-        headerShown: true,
-        title: t("Explore"),
-        headerTitleAlign: "center",
-        // Crawls has no tab on phones; it lives here, a tap from search.
-        headerRight: FEATURES.crawls ? () => <IconButton href="/crawls" label={t("Crawls")} icon={<Icon name="person-walking" />} className="phone-only" /> : undefined,
-      }} />
       <div className="page page--wide explore">
         <div className="explore-bar">
           <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
