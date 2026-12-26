@@ -114,11 +114,14 @@ export default defineSchema({
     favouriteCount: v.number(),
     /** "home" (Home / Shop) and "away" are the two special places. */
     special: v.optional(v.union(v.literal("home"), v.literal("away"))),
+    /** "node/123" for places imported from OpenStreetMap (seed:marseille), so a rerun updates them. */
+    osmId: v.optional(v.string()),
   })
     .index("by_special", ["special"])
+    .index("by_osm", ["osmId"])
     .searchIndex("search_name", { searchField: "name" }).index("by_num", ["num"]),
 
-  /** opening_hours and happy_hours share a shape. days: 0 = Monday … 6 = Sunday. */
+  /** opening_hours and happy_hours share a shape. days: 1 = Monday … 7 = Sunday (the form and the open-now check use this). */
   openingHours: defineTable({
     num: v.number(), // the app's numeric id
     locationId: v.id("locations"),

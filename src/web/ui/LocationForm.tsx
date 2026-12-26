@@ -6,6 +6,7 @@ import { useInsertLocation, useLocation, useUpdateLocation } from "@/api/locatio
 import { useLocationHappyHours, useLocationOpeningHours, useUpdateLocationHappyHours, useUpdateLocationOpeningHours } from "@/api/locations/location_hours";
 import { useSelectedHappyHoursQuery, useSelectedLocationTypeQuery, useSelectedOpeningHoursQuery } from "@/api/selected";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
+import useStrings from "@/constants/strings";
 import { isValidInstagram, isValidPostcode, isValidWebsite } from "@/helpers/formValidations";
 import { router } from "../router";
 import Button from "./Button";
@@ -24,6 +25,7 @@ const hhmm = (s: string) => format(new Date(`1991-06-09T${s}`), "HH:mm");
 export default function LocationForm({ locationId = null }: { locationId?: number | null }) {
   const isNew = locationId === null;
   const queryClient = useQueryClient();
+  const { getString } = useStrings();
   const key = `location-${locationId ?? "new"}`;
   const [d, set, clear] = useDraft<Info>(key, () => EMPTY);
   const { data: loc, isPending } = useLocation(locationId as any);
@@ -114,8 +116,8 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
           <ul className="list list--card">
             {rows.map((h, i) => (
               <li key={i} className="item">
-                <span className="item-body"><span className="item-title">{formatOpeningDays(h.days)}</span><span className="item-sub">{hhmm(h.open_time)} – {hhmm(h.close_time)}</span></span>
-                <button type="button" className="icon-btn" aria-label={`Remove ${formatOpeningDays(h.days)}`} onClick={() => removeHour(kind, h)}><Icon name="trash" size={14} /></button>
+                <span className="item-body"><span className="item-title">{formatOpeningDays(h.days, getString)}</span><span className="item-sub">{hhmm(h.open_time)} – {hhmm(h.close_time)}</span></span>
+                <button type="button" className="icon-btn" aria-label={`Remove ${formatOpeningDays(h.days, getString)}`} onClick={() => removeHour(kind, h)}><Icon name="trash" size={14} /></button>
               </li>
             ))}
           </ul>

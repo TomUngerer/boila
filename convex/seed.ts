@@ -9,6 +9,7 @@ import { internalMutation } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { COUNTRIES } from "./lib/countries";
 import { nextNum } from "./lib/ids";
+import marseilleData from "./data/marseille-bars.json";
 
 const FR: Record<string, string> = {
   Beer: "Bière", Wine: "Vin", Cider: "Cidre", Spirits: "Spiritueux", Cocktail: "Cocktail", Soft: "Sans alcool",
@@ -125,5 +126,57 @@ export const all = internalMutation({
       });
     }
     return "Seeded.";
+  },
+});
+
+/**
+ * Real bars and pubs in Marseille (© OpenStreetMap contributors, ODbL), from
+ * convex/data/marseille-bars.json (refresh it with `node scripts/osm-marseille.mjs`).
+ * Adds new places and updates the ones it added before (matched on osmId); opening
+ * hours are replaced. Run after seed:all, which creates the place types and amenities.
+ *
+ *   npx convex run seed:marseille
+ */
+export const marseille = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const types = new Map((await ctx.db.query("locationTypes").take(100)).map((t) => [t.name, t._id]));
+    const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
+    if (!types.size) throw new Error("No place types yet: run seed:all first.");
+    let added = 0, updated = 0, hours = 0;
+    for (const b of marseilleData.bars) {
+      const fields = {
+        name: b.name,
+        address: b.address,
+        city: "Marseille",
+        postcode: b.postcode,
+        latitude: b.lat,
+        longitude: b.lng,
+        typeId: types.get(b.type) ?? types.get("Bar"),
+        website: b.website,
+        phone: b.phone,
+        instagram: b.instagram,
+        attributeIds: b.attrs.map((a) => amenities.get(a)).filter((id): id is Id<"attributes"> => id !== undefined),
+        osmId: b.osmId,
+      };
+      const existing = await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", b.osmId)).unique();
+      let locationId: Id<"locations">;
+      if (existing) {
+        await ctx.db.patch("locations", existing._id, fields);
+        locationId = existing._id;
+        updated++;
+        for (const h of await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", locationId)).take(50)) {
+          await ctx.db.delete("openingHours", h._id);
+        }
+      } else {
+        locationId = await ctx.db.insert("locations", { num: await nextNum(ctx, "locations"), favouriteCount: 0, ...fields });
+        added++;
+      }
+      for (const h of b.hours) {
+        await ctx.db.insert("openingHours", { num: await nextNum(ctx, "openingHours"), locationId, days: h.days, openTime: h.open, closeTime: h.close });
+        hours++;
+      }
+    }
+    return `Marseille: ${added} added, ${updated} updated, ${hours} opening-hour rows.`;
   },
 });

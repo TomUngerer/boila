@@ -1,12 +1,15 @@
-import useStrings from "@/constants/strings"
 
 interface DayLabel {
 	id: number
 	label: string
 }
 
-const formatOpeningDays = (days: number[]) => {
-	const { getString } = useStrings()
+/**
+ * [1, 2, 3, 4, 5] → "Weekdays"; days are 1 = Monday … 7 = Sunday. Pass the caller's
+ * getString (from useStrings): this runs once per hours row, so it must not call a hook.
+ */
+const formatOpeningDays = (input: number[], getString: (key: string) => string) => {
+	const days = [...input]
 	const labels: DayLabel[] = [
 		{ id: 1, label: getString("days.mon") },
 		{ id: 2, label: getString("days.tue") },

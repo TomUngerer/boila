@@ -14,7 +14,7 @@ export default function PlaceMap({ lat, lng, label }: { lat: number; lng: number
       attributionControl: true,
     });
     map.attributionControl.setPrefix(false);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(map);
     L.marker([lat, lng], { icon: marker, keyboard: false, interactive: false }).addTo(map);
     // The pin sits in the visible part of the hero (the page sheet covers its bottom edge).
     map.panBy([0, -24], { animate: false });
