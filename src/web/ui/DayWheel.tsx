@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { addDays, differenceInCalendarDays, format, isToday, startOfDay, type Locale } from "date-fns";
 import { haptic } from "./haptics";
-import { reducedMotion } from "./motion";
+import { reducedMotion } from "./motionPrefs";
 import { t } from "./i18n";
 
 const SPAN = 9; // days drawn on each side of the selected one (7 visible on phones, up to 15 on wide screens)

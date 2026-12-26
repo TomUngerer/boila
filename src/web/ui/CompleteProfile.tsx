@@ -4,7 +4,8 @@ import { useMutation } from "convex/react";
 import { api, q } from "@/lib/convex";
 import { authFns } from "@/lib/supabase";
 import Button from "./Button";
-import ProfileFields, { checkProfile, EMPTY_PROFILE, type ProfileInput } from "./ProfileFields";
+import ProfileFields from "./ProfileFields";
+import { checkProfile, EMPTY_PROFILE, type ProfileInput } from "./profileInput";
 import { AuthCard } from "./auth";
 import { t } from "./i18n";
 

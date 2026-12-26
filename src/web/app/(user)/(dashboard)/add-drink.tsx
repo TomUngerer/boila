@@ -12,7 +12,7 @@ import { PickerField } from "../../../ui/Field";
 import { BeerGlass } from "../../../ui/drink/BeerAmount";
 import { haptic } from "../../../ui/haptics";
 import { t, nf } from "../../../ui/i18n";
-import { drinkIcon } from "../../../ui/rows";
+import { drinkIcon } from "../../../ui/drinkIcon";
 
 /** "25 cl" for glasses and up, "2 cl" for spirits: how French bars say it. */
 const fmtSize = (ml: number) => `${nf(ml / 10)} cl`;

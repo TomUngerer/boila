@@ -1,31 +1,15 @@
 /** Plan or change a crawl: name, photo, words, then 3 to 6 stops in order. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIsAdmin } from "@/api/me";
-import { useLocationListByIds } from "@/api/locations";
 import { useSelectedLocationQuery } from "@/api/selected";
 import { router } from "../router";
 import Button from "./Button";
 import { Checkbox, TextArea, TextField } from "./Field";
 import Icon from "./Icon";
-import { useDraft } from "./draft";
 import { MAX_IMAGE_BYTES, uploadSquareImage } from "./upload";
 import { t } from "./i18n";
-
-export type CrawlDraft = { title: string; excerpt: string; description: string; image: string | null; preview: string | null; is_featured: boolean; stops: { id: number; name: string }[] };
-
-export function useCrawlDraft(key: string, crawl?: any) {
-  const [draft, set, clear] = useDraft<CrawlDraft>(key, () => ({ title: "", excerpt: "", description: "", image: null, preview: null, is_featured: false, stops: [] }));
-  const { data: initialStops } = useLocationListByIds(crawl?.location_ids ?? []);
-  const loaded = useRef(false);
-  useEffect(() => {
-    if (!crawl || loaded.current || draft.title) return;
-    if (crawl.location_ids?.length && !initialStops) return;
-    loaded.current = true;
-    set({ title: crawl.title ?? "", excerpt: crawl.excerpt ?? "", description: crawl.description ?? "", image: crawl.image ?? null, preview: crawl.image ?? null, is_featured: !!crawl.is_featured, stops: ((initialStops as any[]) ?? []).map((l) => ({ id: l.id, name: l.name })) });
-  }, [crawl, initialStops]);
-  return [draft, set, clear] as const;
-}
+import type { CrawlDraft } from "./crawlDraft";
 
 export default function CrawlForm({ draft, set, submitLabel, busy, onSubmit, onCancel }: {
   draft: CrawlDraft;

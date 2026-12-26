@@ -4,6 +4,9 @@
  *
  * The auth hooks also register their functions in lib/supabase.ts, so the
  * original sign-in screens keep calling `supabase.auth.*`.
+ *
+ * Only the component lives here (so Fast Refresh can hot-swap it); the hooks
+ * are in authContext.ts. Import both from "@/providers/AuthProvider".
  */
 import { useAuthActions } from "@convex-dev/auth/react"
 import {
@@ -15,7 +18,7 @@ import { useSendEmailMagicLink } from "@convex-dev/auth/methods/email-magic-link
 import { useQueryClient } from "@tanstack/react-query"
 import { useConvexAuth, useMutation, useQuery } from "convex/react"
 import { router } from "../../web/router"
-import { type PropsWithChildren, useContext, useEffect, useRef } from "react"
+import { type PropsWithChildren, useEffect, useRef } from "react"
 import { api } from "@/lib/convex"
 import Splash from "../../web/ui/Splash"
 import CompleteProfile from "../../web/ui/CompleteProfile"
@@ -89,19 +92,4 @@ export default function AuthProvider({ children }: PropsWithChildren) {
 			)}
 		</AuthContext.Provider>
 	)
-}
-
-export const useAuth = () => {
-	const context = useContext(AuthContext)
-	if (context === undefined) {
-		throw new Error("useAuth must be used within an AuthProvider")
-	}
-	return context
-}
-
-/** Signed in but the sign-up profile (username...) isn't saved yet. */
-export function useNeedsProfile() {
-	const { isAuthenticated } = useConvexAuth()
-	const me = useQuery(api.people.me, isAuthenticated ? {} : "skip")
-	return !!me && me.needsProfile
 }

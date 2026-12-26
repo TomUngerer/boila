@@ -41,10 +41,6 @@ export function LanguageSwitch() {
   );
 }
 
-export function useCode() {
-  return new URLSearchParams(window.location.search).get("code");
-}
-
 export function Message({ title, children, action = "Go to sign in", href = "/sign-in" }: { title: string; children?: ReactNode; action?: string | null; href?: string }) {
   return (
     <AuthCard title={title} sub={children}>

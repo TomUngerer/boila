@@ -1,6 +1,7 @@
 import { useInsertCrawl } from "@/api/crawls";
 import { router } from "../../../router";
-import CrawlForm, { useCrawlDraft } from "../../../ui/CrawlForm";
+import CrawlForm from "../../../ui/CrawlForm";
+import { useCrawlDraft } from "../../../ui/crawlDraft";
 import { toast } from "../../../ui/toast";
 import { t } from "../../../ui/i18n";
 

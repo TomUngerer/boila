@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import useStrings from "@/constants/strings";
-import { CountUp, useMounted } from "../motion";
+import { CountUp } from "../motion";
+import { useMounted } from "../motionPrefs";
 
 const KEG = 30000;
 const PINT = 500;

@@ -3,7 +3,8 @@ import { useCompleteSignUpWithEmailPassword } from "@convex-dev/auth/methods/ema
 import { api } from "@/lib/convex";
 import { useAuth } from "@/providers/AuthProvider";
 import { Redirect, router } from "../../router";
-import { Message, useCode } from "../../ui/auth";
+import { Message } from "../../ui/auth";
+import { useCode } from "../../ui/useCode";
 import { t } from "../../ui/i18n";
 
 export default function VerifyEmail() {

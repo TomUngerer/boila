@@ -11,6 +11,7 @@ import { Link } from "../router";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
 import Button from "./Button";
+import { drinkIcon } from "./drinkIcon";
 
 type Act = { href?: string; onClick?: () => void; end?: ReactNode; selected?: boolean };
 
@@ -108,14 +109,4 @@ export function FollowButton({ userId: friendId, size = "large" }: { userId: str
       ) : null}
     </span>
   );
-}
-
-/** One glyph per kind of drink: beer glass, wine glass, cider bottle, spirits tumbler. */
-export function drinkIcon(drink: any) {
-  const type = String(drink?.type?.name ?? "").toLowerCase();
-  const sub = String(drink?.subtype?.name ?? "").toLowerCase();
-  if (/wine|vin|rosé|rose|champagne/.test(type + " " + sub)) return "wine-glass-full";
-  if (/cider|cidre/.test(type)) return "bottle-full";
-  if (/spirit|spiritueux|pastis|whisk|rhum|rum|gin|vodka/.test(type + " " + sub)) return "glass-full";
-  return "beer-glass-full";
 }

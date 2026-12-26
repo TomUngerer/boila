@@ -1,8 +1,7 @@
 import { currentLang } from "./i18n";
 /** Small motion helpers. All of them stand still when the visitor asks for reduced motion. */
 import { useEffect, useRef, useState } from "react";
-
-export const reducedMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+import { reducedMotion } from "./motionPrefs";
 
 /** A number that counts from its last value to `value` (ease-out, 700ms). Keeps the target's decimals. */
 /**
@@ -37,11 +36,4 @@ export function CountUp({ value, ms = 700, pop, fromZero }: { value: number; ms?
     return () => cancelAnimationFrame(frame);
   }, [value]);
   return <span className="tabular count" key={bump} data-pop={bump ? "" : undefined}>{fmtNum(shown, decimals)}</span>;
-}
-
-/** False on the first paint, true right after: lets a CSS transition run from the empty state. */
-export function useMounted() {
-  const [on, setOn] = useState(false);
-  useEffect(() => { const f = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true))); return () => cancelAnimationFrame(f); }, []);
-  return on;
 }

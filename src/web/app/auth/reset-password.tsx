@@ -5,7 +5,8 @@ import { passwordMessage } from "@/lib/supabase";
 import { useAuth } from "@/providers/AuthProvider";
 import { Redirect, router } from "../../router";
 import Button from "../../ui/Button";
-import { AuthCard, Message, PasswordField, useCode } from "../../ui/auth";
+import { AuthCard, Message, PasswordField } from "../../ui/auth";
+import { useCode } from "../../ui/useCode";
 import { t } from "../../ui/i18n";
 
 export default function ResetPassword() {

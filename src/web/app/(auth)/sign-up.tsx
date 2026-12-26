@@ -8,7 +8,8 @@ import useStrings from "@/constants/strings";
 import { Link } from "../../router";
 import Button from "../../ui/Button";
 import { SelectField, TextField } from "../../ui/Field";
-import ProfileFields, { checkProfile, EMPTY_PROFILE, type ProfileInput } from "../../ui/ProfileFields";
+import ProfileFields from "../../ui/ProfileFields";
+import { checkProfile, EMPTY_PROFILE, type ProfileInput } from "../../ui/profileInput";
 import { AuthCard, PasswordField } from "../../ui/auth";
 import { t } from "../../ui/i18n";
 

@@ -5,8 +5,9 @@ The Pints of Nice Android app (v1.1.4) rebuilt on Astro + Convex, as Boilà in M
 Plain React and CSS in one client-only Astro page; no React Native.
 
 - `src/web/app/`: the screens, as file routes (`(group)` folders, `[param]` files, `_layout`
-  files), read by `src/web/router.tsx`. The router keeps expo-router's names (`router.push`,
-  `<Link>`, `<Stack>`, `useLocalSearchParams`).
+  files), read by the router. The router keeps expo-router's names (`router.push`,
+  `<Link>`, `<Stack>`, `useLocalSearchParams`): import them from `src/web/router.ts`, which
+  re-exports `routing.ts` (route tree, address store, hooks) and `RouterViews.tsx` (components).
 - `src/web/ui/`: shared components (buttons, fields, rows, sheets, forms, the beer glass...).
 - `src/web/styles/app.css`: the whole look: tokens, the shell (bottom bar on phones, a rail
   from 700px, a labelled sidebar from 1100px), lists, forms, pages.
@@ -37,6 +38,12 @@ newest with `npx convex run devEmail:latest`. Never set it on a real deployment.
 - No push notifications, Google sign-in or venue maps (the app had none on the venue page).
 
 ## Writing conventions
+
+- **Live reload:** a `.tsx` file exports only React components (capitalised functions,
+  class components). Hooks, constants and helpers go in a sibling `.ts` file
+  (`visitDraft.ts` next to `VisitForm.tsx`); otherwise Fast Refresh can't hot-swap the file and
+  re-runs everything that imports it. Module state that must survive a hot update (the
+  router's address store, the router and auth contexts) lives on `globalThis`.
 
 - **Capitals:** the thing a page is about is set in capitals (a place, drink or person on its own page, the Calendar month and its totals), as in the Android app. The same names inside lists, rows and sentences stay in normal case.
 - **Amounts:** `500 ml` (lowercase, with a space), `2,5 unités` / `2.5 units` in the reader's locale. Use `ml()` and `units()` from `src/web/ui/i18n.ts`.

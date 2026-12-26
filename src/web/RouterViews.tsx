@@ -1,0 +1,232 @@
+/**
+ * The router's components: <Stack>/<Tabs> layouts with their header, <Slot>,
+ * <Link>, <Redirect>, the error boundary and the app root. Only components
+ * are exported, so Fast Refresh can hot-swap this file. Import everything
+ * from "./router".
+ */
+import {
+  Children,
+  Component,
+  isValidElement,
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { t } from "./ui/i18n";
+import {
+  ChildContext,
+  OptionsContext,
+  ParamsContext,
+  matchPath,
+  resolveHref,
+  router,
+  useLocationState,
+  type ChildRoute,
+  type Href,
+  type Loader,
+  type ScreenOptions,
+} from "./routing";
+
+export function Redirect({ href }: { href: Href }) {
+  useLayoutEffect(() => router.replace(href), [typeof href === "string" ? href : JSON.stringify(href)]);
+  return null;
+}
+
+export function Link({ href, asChild, children, replace, style, className, onPress: _p, ...rest }: { href: Href; asChild?: boolean; children: ReactNode; replace?: boolean; style?: any; className?: string; [k: string]: any }) {
+  const onClick = (e?: { preventDefault?: () => void; metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean }) => {
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; // let the browser open a new tab
+    e?.preventDefault?.();
+    replace ? router.replace(href) : router.push(href);
+  };
+  if (asChild && isValidElement(children)) {
+    const child = children as ReactElement<any>;
+    return { ...child, props: { ...child.props, onPress: onClick, onClick } } as ReactElement;
+  }
+  return (
+    <a href={resolveHref(href)} onClick={onClick} className={className} style={Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : style} {...rest}>
+      {children}
+    </a>
+  );
+}
+
+export class ErrorBoundary extends Component<{ children?: ReactNode; error?: Error }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="page page--center" role="alert">
+          <h1 className="section-title">{t("Something went wrong")}</h1>
+          <p className="muted">{this.state.error.message}</p>
+          <div className="btn-row">
+            <button className="btn" onClick={() => this.setState({ error: null })}>{t("Try again")}</button>
+            <button className="btn btn--light" onClick={() => router.replace("/")}>{t("Go to Today")}</button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+// --------------------------------------------------------- the navigators
+
+function screensOf(children: ReactNode) {
+  const map = new Map<string, ScreenOptions | ((p: any) => ScreenOptions)>();
+  const order: string[] = [];
+  Children.forEach(children, (c) => {
+    if (isValidElement(c) && (c.props as { name?: string }).name) {
+      const p = c.props as { name: string; options?: ScreenOptions };
+      map.set(p.name, p.options ?? {});
+      order.push(p.name);
+    }
+  });
+  return { map, order };
+}
+
+function optionsFor(map: Map<string, any>, name: string) {
+  // A folder with its own layout is named by its first segment ("settings" for settings/profile).
+  const o = map.get(name) ?? map.get(name.replace(/\/index$/, "")) ?? map.get(name.split("/")[0]) ?? {};
+  return typeof o === "function" ? o({ route: { name } }) : o;
+}
+
+function useScreenOptions(resetKey: string) {
+  const [own, setOwn] = useState<ScreenOptions>({});
+  const last = useRef(resetKey);
+  if (last.current !== resetKey) {
+    last.current = resetKey;
+    if (Object.keys(own).length) setOwn({});
+  }
+  const sink = useCallback((o: ScreenOptions) => setOwn((prev) => ({ ...prev, ...o })), []);
+  return [own, sink] as const;
+}
+
+function ScreenSlot({ child }: { child: ChildRoute }) {
+  return <Suspense fallback={<Loading />}>{child.render()}</Suspense>;
+}
+
+export function Loading({ label = "Loading" }: { label?: string }) {
+  return <div className="spinner" role="status" aria-label={label} />;
+}
+
+/** A Stack layout: the header for the current screen, then the screen. */
+function StackNav({ children, screenOptions, noBack }: { children?: ReactNode; screenOptions?: ScreenOptions; initialRouteName?: string; noBack?: boolean }) {
+  const child = useContext(ChildContext);
+  const loc = useLocationState();
+  const [own, sink] = useScreenOptions(loc.pathname);
+  if (!child) return null;
+  const { map } = screensOf(children);
+  const opts: ScreenOptions = { ...(screenOptions ?? {}), ...optionsFor(map, child.name), ...own };
+  return (
+    <OptionsContext.Provider value={sink}>
+      <div className="screen" data-route={child.name}>
+        {opts.headerShown !== false ? <Header options={opts} noBack={noBack} /> : null}
+        <div className="screen-body">
+          <ScreenSlot child={child} />
+        </div>
+      </div>
+    </OptionsContext.Provider>
+  );
+}
+
+function StackScreen({ options }: { name?: string; options?: ScreenOptions | ((p: any) => ScreenOptions) }) {
+  const sink = useContext(OptionsContext);
+  const resolved = typeof options === "function" ? options({}) : options;
+  const key = JSON.stringify(resolved ?? {}, (_k, val) => (typeof val === "function" ? "ƒ" : val));
+  useLayoutEffect(() => {
+    if (resolved) sink?.(resolved);
+  }, [key]);
+  return null;
+}
+
+export const Stack = Object.assign(StackNav, { Screen: StackScreen });
+/** For web screens: set the header from inside the screen. */
+export const Screen = StackScreen;
+export function Slot() {
+  const child = useContext(ChildContext);
+  return child ? <ScreenSlot child={child} /> : null;
+}
+
+/** Tabs: like a Stack without a back arrow. The menu itself is the app shell's. */
+function TabsNav(props: { children?: ReactNode; screenOptions?: ScreenOptions }) {
+  return <StackNav {...props} noBack />;
+}
+export const Tabs = Object.assign(TabsNav, { Screen: StackScreen });
+
+function Header({ options: o, noBack }: { options: ScreenOptions; noBack?: boolean }) {
+  const tint = o.headerTintColor ?? "#222222";
+  // Literal titles from the layouts are English keys: translate them here, in one place.
+  const tr = (x: any) => (typeof x === "string" ? t(x) : x);
+  const title = typeof o.headerTitle === "function" ? o.headerTitle({ children: tr(o.title) }) : tr(o.headerTitle ?? o.title ?? "");
+  const left = o.headerLeft
+    ? o.headerLeft({ canGoBack: router.canGoBack(), tintColor: tint })
+    : !noBack && o.headerBackVisible !== false
+      ? (
+          <button type="button" className="icon-btn" aria-label={t("Back")} onClick={router.back}>
+            <i className="fa-solid fa-arrow-left" aria-hidden="true" />
+          </button>
+        )
+      : null;
+  const center = (o.headerTitleAlign ?? "left") === "center" || !!o.headerLeft || !noBack;
+  return (
+    <header className="topbar" data-shadow={o.headerShadowVisible === false ? "false" : "true"} data-align={center ? "center" : "left"} style={o.headerStyle?.backgroundColor ? { background: o.headerStyle.backgroundColor, backdropFilter: "none" } : undefined}>
+      <div className="topbar-side">{left}</div>
+      {typeof title === "string" ? (title ? <h1 className="topbar-title">{title}</h1> : <div className="topbar-title" />) : <div className="topbar-title">{title}</div>}
+      <div className="topbar-side topbar-side--right">{o.headerRight ? o.headerRight({ tintColor: tint }) : null}</div>
+    </header>
+  );
+}
+
+// ------------------------------------------------------------ the app root
+
+const lazyCache = new Map<Loader, ComponentType<any>>();
+function lazyOf(l: Loader) {
+  if (!lazyCache.has(l)) lazyCache.set(l, lazy(l));
+  return lazyCache.get(l)!;
+}
+
+/** Renders the matched route: each layout wraps the rest. */
+export function ExpoRouterRoot({ notFound }: { notFound?: ReactNode }) {
+  const loc = useLocationState();
+  const match = useMemo(() => matchPath(loc.pathname), [loc.pathname]);
+  if (!match) return <>{notFound ?? <div className="page"><h1>{t("Not found")}</h1></div>}</>;
+  const { steps, leaf, leafName, params } = match;
+  const layoutIdx = steps.map((s, i) => (s.node.layout ? i : -1)).filter((i) => i >= 0);
+
+  // Build from the inside out.
+  const Leaf = lazyOf(leaf);
+  let render: () => ReactNode = () => <Leaf key={loc.pathname} />;
+  for (let k = layoutIdx.length - 1; k >= 0; k--) {
+    const i = layoutIdx[k];
+    const next = layoutIdx[k + 1] ?? steps.length;
+    // Include the nested layout's own folder: (me)'s child for /settings/profile is "settings".
+    const rel = steps.slice(i + 1, next === steps.length ? next : next + 1).map((s) => s.name);
+    const name = next === steps.length ? [...rel, leafName].join("/") : rel.join("/");
+    const base = "/" + steps.slice(0, i + 1).flatMap((s) => s.consumed).map(encodeURIComponent).join("/");
+    const Layout = lazyOf(steps[i].node.layout!);
+    const inner = render;
+    const childRoute: ChildRoute = { name, base: base.endsWith("/") ? base : base + "/", render: inner };
+    render = () => (
+      <ChildContext.Provider value={childRoute}>
+        <Layout />
+      </ChildContext.Provider>
+    );
+  }
+  return (
+    <ParamsContext.Provider value={params}>
+      <ErrorBoundary key={loc.pathname}>
+        <Suspense fallback={<Loading />}>{render()}</Suspense>
+      </ErrorBoundary>
+    </ParamsContext.Provider>
+  );
+}

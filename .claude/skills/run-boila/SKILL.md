@@ -137,6 +137,18 @@ There is no unit test suite.
   because the page starts on `about:blank`. The driver now opens the app first.
 - **Full-page screenshots** draw the fixed bottom tab bar in the middle of long lists.
   `ss` captures the viewport for that reason. Use `ssfull` only when you need the whole page.
+- **Don't start a second `astro dev` for a test port.** A project gets one background dev server:
+  `npx astro dev --port 4350` detached and *replaced* the shared one on 4341, and stopping it
+  left none. If you must, restart the shared one afterwards with
+  `npx astro dev --background --port 4341 --host` and say so.
+- **After renaming or moving a module, the running dev server serves stale imports.** It kept
+  serving `App.tsx` with `import … "/src/web/router.tsx"` after that file became `router.ts`, and
+  the page went blank (`Failed to fetch dynamically imported module … App.tsx`, 404s in `errors`).
+  Restart the dev server, or `touch` the importers so Vite re-transforms them.
+- **Testing live reload:** a `window.__x` marker that survives an edit means no full reload, but
+  not that module state survived. Count module runs instead (a temporary
+  `globalThis.__runs` counter in the module), and navigate after the edit. Edit probes go
+  at the end of a file and must be removed afterwards (`grep -rl "hmr probe" src`).
 - **The weather chip (12°) comes from Open-Meteo**, so screenshots need network access, but no API key.
 
 ## Troubleshooting
