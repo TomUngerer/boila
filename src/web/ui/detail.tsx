@@ -1,5 +1,5 @@
 /** Pieces shared by the drink, place and profile pages. */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatDistance } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useAttributeByIds } from "@/api/attributes/attributes";
@@ -31,13 +31,27 @@ function useParallax() {
   return layer;
 }
 
+/** True once the page has scrolled past `px` (the hero buttons drop their words then). */
+function useScrolled(px: number) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(scrollY > px);
+    addEventListener("scroll", update, { passive: true });
+    update();
+    return () => removeEventListener("scroll", update);
+  }, [px]);
+  return scrolled;
+}
+
 /** The picture at the top of a drink or place page; `media` replaces the image (the place map). */
 export function Hero({ src, media, actions, children }: { src?: string; media?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
   const layer = useParallax();
+  const scrolled = useScrolled(24);
   return (
     <>
-      {/* Sticky and zero-height: the buttons ride over the hero, then stay at the top as the page scrolls. */}
-      <div className="hero-bar">
+      {/* Sticky and zero-height: the buttons ride over the hero, then stay at the top as the page scrolls.
+          Scrolled, the pills ("J'aime", "Pas pour moi") fold to their icons. */}
+      <div className="hero-bar" data-scrolled={scrolled ? "true" : undefined}>
         <div className="hero-bar-inner">
           <button type="button" className="icon-btn icon-btn--dark" aria-label={t("Back")} onClick={router.back}><Icon name="arrow-left" /></button>
           <div className="row" style={{ gap: 8 }}>{actions}</div>
