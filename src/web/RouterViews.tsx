@@ -149,7 +149,11 @@ function StackScreen({ options }: { name?: string; options?: ScreenOptions | ((p
   return null;
 }
 
-export const Stack = Object.assign(StackNav, { Screen: StackScreen });
+/** <Stack> with <Stack.Screen>: a plain function plus a property, so Fast Refresh sees a component. */
+export function Stack(props: Parameters<typeof StackNav>[0]) {
+  return <StackNav {...props} />;
+}
+Stack.Screen = StackScreen;
 /** For web screens: set the header from inside the screen. */
 export const Screen = StackScreen;
 export function Slot() {
@@ -161,7 +165,10 @@ export function Slot() {
 function TabsNav(props: { children?: ReactNode; screenOptions?: ScreenOptions }) {
   return <StackNav {...props} noBack />;
 }
-export const Tabs = Object.assign(TabsNav, { Screen: StackScreen });
+export function Tabs(props: Parameters<typeof TabsNav>[0]) {
+  return <TabsNav {...props} />;
+}
+Tabs.Screen = StackScreen;
 
 function Header({ options: o, noBack }: { options: ScreenOptions; noBack?: boolean }) {
   const tint = o.headerTintColor ?? "#222222";

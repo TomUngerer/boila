@@ -17,8 +17,8 @@ function readable(e: unknown): Error {
   }
   if (e instanceof Error) {
     // Server errors arrive as "[CONVEX Q(...)] ... Uncaught Error: <msg>"
-    const m = e.message.match(/Uncaught (?:Convex)?Error: ([^\n]+)/);
-    return new Error(m ? m[1] : e.message);
+    const match = e.message.match(/Uncaught (?:Convex)?Error: ([^\n]+)/);
+    return new Error(match ? match[1] : e.message);
   }
   return new Error(String(e));
 }

@@ -182,12 +182,12 @@ export const relationships = query({
 export const follow = mutation({
   args: { friendId: v.id("users") },
   handler: async (ctx, args) => {
-    const me = await requireMember(ctx);
-    if (me._id === args.friendId) return null;
-    const existing = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", me._id).eq("friendId", args.friendId)).first();
+    const self = await requireMember(ctx);
+    if (self._id === args.friendId) return null;
+    const existing = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", self._id).eq("friendId", args.friendId)).first();
     if (!existing) {
-      await ctx.db.insert("friends", { userId: me._id, friendId: args.friendId });
-      await ctx.db.insert("notifications", { userId: args.friendId, body: `@${me.username} started following you.`, kind: "follow", actor: me.username });
+      await ctx.db.insert("friends", { userId: self._id, friendId: args.friendId });
+      await ctx.db.insert("notifications", { userId: args.friendId, body: `@${self.username} started following you.`, kind: "follow", actor: self.username });
     }
     return null;
   },
@@ -196,8 +196,8 @@ export const follow = mutation({
 export const unfollow = mutation({
   args: { friendId: v.id("users") },
   handler: async (ctx, args) => {
-    const me = await requireMember(ctx);
-    const rows = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", me._id).eq("friendId", args.friendId)).take(10);
+    const self = await requireMember(ctx);
+    const rows = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", self._id).eq("friendId", args.friendId)).take(10);
     for (const r of rows) await ctx.db.delete("friends", r._id);
     return null;
   },
@@ -216,8 +216,8 @@ const groupShape = (g: Doc<"friendGroups">) => ({
 export const groupsByUser = query({
   args: { userId: v.union(v.id("users"), v.null()) },
   handler: async (ctx, args) => {
-    const me = await getMember(ctx);
-    if (!args.userId || !me || me._id !== args.userId) return [];
+    const self = await getMember(ctx);
+    if (!args.userId || !self || self._id !== args.userId) return [];
     const rows = await ctx.db.query("friendGroups").withIndex("by_user", (q) => q.eq("userId", args.userId!)).take(200);
     return rows.map(groupShape);
   },
@@ -226,20 +226,20 @@ export const groupsByUser = query({
 export const group = query({
   args: { id: v.union(v.number(), v.null()) },
   handler: async (ctx, args) => {
-    const me = await getMember(ctx);
+    const self = await getMember(ctx);
     const g = await byNum(ctx, "friendGroups", args.id);
-    return g && me && g.userId === me._id ? groupShape(g) : null;
+    return g && self && g.userId === self._id ? groupShape(g) : null;
   },
 });
 
 export const insertGroup = mutation({
   args: { title: v.string(), friend_ids: v.array(v.id("users")) },
   handler: async (ctx, args) => {
-    const me = await requireMember(ctx);
+    const self = await requireMember(ctx);
     const title = args.title.trim();
     if (!title) throw new ConvexError({ code: "TITLE", message: "Give the group a name." });
     const num = await nextNum(ctx, "friendGroups");
-    await ctx.db.insert("friendGroups", { num, userId: me._id, title, friendIds: args.friend_ids });
+    await ctx.db.insert("friendGroups", { num, userId: self._id, title, friendIds: args.friend_ids });
     return [{ id: num }];
   },
 });
@@ -247,9 +247,9 @@ export const insertGroup = mutation({
 export const updateGroup = mutation({
   args: { id: v.number(), title: v.optional(v.string()), friend_ids: v.optional(v.array(v.id("users"))) },
   handler: async (ctx, args) => {
-    const me = await requireMember(ctx);
+    const self = await requireMember(ctx);
     const g = await mustNum(ctx, "friendGroups", args.id);
-    if (g.userId !== me._id) throw new ConvexError({ code: "NOT_YOURS", message: "That group isn't yours." });
+    if (g.userId !== self._id) throw new ConvexError({ code: "NOT_YOURS", message: "That group isn't yours." });
     await ctx.db.patch("friendGroups", g._id, {
       ...(args.title !== undefined ? { title: args.title.trim() } : {}),
       ...(args.friend_ids !== undefined ? { friendIds: args.friend_ids } : {}),
@@ -261,9 +261,9 @@ export const updateGroup = mutation({
 export const deleteGroup = mutation({
   args: { id: v.number() },
   handler: async (ctx, args) => {
-    const me = await requireMember(ctx);
+    const self = await requireMember(ctx);
     const g = await mustNum(ctx, "friendGroups", args.id);
-    if (g.userId === me._id) await ctx.db.delete("friendGroups", g._id);
+    if (g.userId === self._id) await ctx.db.delete("friendGroups", g._id);
     return null;
   },
 });
@@ -273,9 +273,9 @@ export const deleteGroup = mutation({
 export const notifications = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getMember(ctx);
-    if (!me) return [];
-    const rows = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", me._id)).order("desc").take(100);
+    const self = await getMember(ctx);
+    if (!self) return [];
+    const rows = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", self._id)).order("desc").take(100);
     return rows.map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined }));
   },
 });
@@ -284,8 +284,8 @@ export const notifications = query({
 export const markNotificationsRead = mutation({
   args: {},
   handler: async (ctx) => {
-    const me = await requireMember(ctx);
-    const rows = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", me._id)).order("desc").take(100);
+    const self = await requireMember(ctx);
+    const rows = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", self._id)).order("desc").take(100);
     const now = Date.now();
     for (const n of rows) if (n.readAt === undefined) await ctx.db.patch("notifications", n._id, { readAt: now });
     return null;

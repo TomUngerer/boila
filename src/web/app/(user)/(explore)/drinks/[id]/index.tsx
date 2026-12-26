@@ -152,16 +152,16 @@ export default function DrinkPage() {
   );
 }
 
-function Units({ abv, wine }: { abv: number; wine: boolean }) {
+function Units({ abv: drinkAbv, wine }: { abv: number; wine: boolean }) {
   const { getString } = useStrings();
   const sizes = wine ? WINE_SIZES : BEER_SIZES;
-  const [ml, setMl] = useState(sizes[0].ml);
-  const units = calculateUnits(ml, abv);
+  const [sizeMl, setSizeMl] = useState(sizes[0].ml);
+  const units = calculateUnits(sizeMl, drinkAbv);
   return (
     <Card title={<span className="spread grow">{getString("drink.units_calculator")}<span className="units-out" aria-live="polite">{fmtUnits(units)}</span></span>}>
       <div className="sizes-grid" style={{ gridTemplateColumns: `repeat(${sizes.length}, minmax(0, 1fr))` }}>
         {sizes.map((s) => (
-          <button key={s.ml} type="button" className="size" aria-pressed={ml === s.ml} onClick={() => setMl(s.ml)}>
+          <button key={s.ml} type="button" className="size" aria-pressed={sizeMl === s.ml} onClick={() => setSizeMl(s.ml)}>
             <span className="size-icon"><img src={s.icon} alt="" width={40} height={40} /></span>
             <span className="bold">{getString(s.key)}</span>
             <span className="small muted">{s.ml} ml</span>

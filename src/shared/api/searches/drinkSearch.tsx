@@ -41,7 +41,7 @@ const useDrinkSearch = (
 
 		const localDrinkIds = new Set(localDrinksData.map((drink) => drink.id))
 
-		const local = localDrinksData.slice(0, maxDrinks)
+		const localList = localDrinksData.slice(0, maxDrinks)
 
 		const nonLocal = drinksData
 			.filter((drink) => !localDrinkIds.has(drink.id))
@@ -49,7 +49,7 @@ const useDrinkSearch = (
 
 		const home = drinksData.find((drink) => drink.id === LOCATION_HOME_ID)
 
-		const suggestions = home ? [home, ...nonLocal] : nonLocal
+		const suggested = home ? [home, ...nonLocal] : nonLocal
 
 		const normalizedQuery = normalizeString(query)
 		// Score each drink: name first (start of the name best), then brewery,
@@ -65,7 +65,7 @@ const useDrinkSearch = (
 			if (q.length >= 4 && nearMiss(name, q)) return 20
 			return 0
 		}
-		const searchResults =
+		const results =
 			normalizedQuery.length > 0
 				? drinksData
 						.map((drink) => ({ drink, s: score(drink) + (localDrinkIds.has(drink.id) ? 5 : 0) }))
@@ -75,7 +75,7 @@ const useDrinkSearch = (
 						.slice(0, maxDrinks)
 				: []
 
-		return { local, suggestions, searchResults }
+		return { local: localList, suggestions: suggested, searchResults: results }
 	}, [drinksData, localDrinksData, isLoading, error, query, maxDrinks])
 
 	return {

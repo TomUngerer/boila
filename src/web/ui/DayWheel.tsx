@@ -56,8 +56,8 @@ export default function DayWheel({ date, onChange, locale }: { date: Date; onCha
     if (reducedMotion() || Math.abs(target - from) < 0.5) { set(target); done?.(); return; }
     const ms = Math.min(420, 180 + Math.abs(target - from) * 0.6);
     const t0 = performance.now();
-    anim.current = requestAnimationFrame(function tick(t) {
-      const k = Math.min((t - t0) / ms, 1);
+    anim.current = requestAnimationFrame(function tick(now) {
+      const k = Math.min((now - t0) / ms, 1);
       set(from + (target - from) * (1 - Math.pow(1 - k, 3)));
       if (k < 1) anim.current = requestAnimationFrame(tick);
       else done?.();

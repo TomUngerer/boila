@@ -72,7 +72,7 @@ const useLocationSearch = (maxLocations = 10): LocationSearchResult => {
 		)
 
 		// Filter nearby locations
-		const nearby = (nearbyLocationsData as NearbyLocation[])
+		const nearbyList = (nearbyLocationsData as NearbyLocation[])
 			?.map((nearbyLoc) => nearbyLoc.location)
 			.filter((location) => nearbyLocationIds?.has(location?.id))
 			.filter(filterExcludedIds)
@@ -97,11 +97,11 @@ const useLocationSearch = (maxLocations = 10): LocationSearchResult => {
 			? locationsData.find((location) => location.id === LOCATION_AWAY_ID)
 			: null
 
-		const suggestions = nonNearby
+		const suggested = nonNearby
 
 		// Search functionality
 		const normalizedQuery = normalizeString(query)
-		const searchResults = normalizedQuery
+		const results = normalizedQuery
 			? locationsData
 					.filter(
 						(location) =>
@@ -123,7 +123,7 @@ const useLocationSearch = (maxLocations = 10): LocationSearchResult => {
 					.slice(0, maxLocations)
 			: []
 
-		return [nearby, suggestions, searchResults]
+		return [nearbyList, suggested, results]
 	}, [
 		locationsData,
 		nearbyLocationsData,

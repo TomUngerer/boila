@@ -12,16 +12,16 @@ export function useCoordinates() {
 	useEffect(() => {
 		;(async () => {
 			try {
-				const location = await new Promise<GeolocationPosition>((resolve, reject) => {
+				const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
 					if (!navigator.geolocation) return reject(new Error("This browser can't share a location"))
 					navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 })
 				})
-				setLocation(location)
+				setLocation(pos)
 				setIsLoading(false)
-			} catch (error) {
+			} catch (err) {
 				setIsError(true)
 				// A refusal or timeout is a GeolocationPositionError, not an Error.
-				setError((error as { message?: string })?.message ?? "No location")
+				setError((err as { message?: string })?.message ?? "No location")
 				setIsLoading(false)
 			}
 		})()

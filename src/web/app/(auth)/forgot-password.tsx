@@ -19,9 +19,9 @@ export default function ForgotPassword() {
     const v = isValidEmail(email.trim(), []);
     if (!v.isValid) return setError(v.message);
     setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    const { error: authError } = await supabase.auth.resetPasswordForEmail(email);
     setBusy(false);
-    error ? setError(error.message) : setSent(true);
+    authError ? setError(authError.message) : setSent(true);
   };
   if (sent) return (
     <AuthCard title={t("Check your email")} sub={<>{t("We sent a link to")} <strong>{email.trim()}</strong>{t(". Open it in this browser within 10 minutes to choose a new password.")}</>}>

@@ -44,7 +44,7 @@ const useUserSearch = (userId: string) => {
 	}
 
 	const handleRemoveUserId = (id: string) => {
-		setSelectedUserIds(selectedUserIds.filter((userId) => userId !== id))
+		setSelectedUserIds(selectedUserIds.filter((uid) => uid !== id))
 	}
 
 	const createUserObject = (user: any, isFriend = false): User => ({
@@ -61,34 +61,34 @@ const useUserSearch = (userId: string) => {
 
 			const friendsUserIds = friendsData?.map((u) => u.user_id) || []
 
-			let friends: User[] = (allUsers || [])
+			let friendList: User[] = (allUsers || [])
 				.filter((u) => u.user_id !== userId)
 				.filter((u) => friendsUserIds.includes(u.user_id))
 				.map((f) => createUserObject(f, true))
 				.slice(0, 10)
 
-			let nonFriends: User[] = (allUsers || [])
+			let others: User[] = (allUsers || [])
 				.filter((u) => u.user_id !== userId)
 				.filter((u) => !friendsUserIds.includes(u.user_id))
 				.map((f) => createUserObject(f, false))
 				.slice(0, 10)
 
-			const selectedUsers = allUsers?.filter((u) =>
+			const selected = allUsers?.filter((u) =>
 				selectedUserIds.includes(u.user_id)
 			)
 
-			let suggestions: User[] = friends
+			let suggested: User[] = friendList
 
-			if (suggestions.length < 10) {
-				nonFriends = nonFriends.slice(0, 10 - suggestions.length)
-				suggestions = [...friends, ...nonFriends]
+			if (suggested.length < 10) {
+				others = others.slice(0, 10 - suggested.length)
+				suggested = [...friendList, ...others]
 			}
 
-			suggestions = suggestions.filter(
+			suggested = suggested.filter(
 				(u) => !selectedUserIds.includes(u.user_id)
 			)
 
-			const searchResults: User[] | undefined =
+			const results: User[] | undefined =
 				query.length > 0
 					? allUsers
 							?.filter(
@@ -102,7 +102,7 @@ const useUserSearch = (userId: string) => {
 							.slice(0, 10)
 					: []
 
-			return [friends, nonFriends, searchResults, suggestions, selectedUsers]
+			return [friendList, others, results, suggested, selected]
 		}, [allUsers, friendsData, isLoading, error, query, selectedUserIds])
 
 	return {
