@@ -1,0 +1,9 @@
+{
+  "name": "run-boila-driver",
+  "private": true,
+  "type": "module",
+  "description": "Headless Chrome driver for Boilà (agent tooling)",
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

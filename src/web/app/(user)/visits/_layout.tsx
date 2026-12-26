@@ -1,0 +1,13 @@
+import useStrings from "@/constants/strings";
+import { Stack } from "../../../router";
+
+export default function VisitsLayout() {
+  const { getString } = useStrings();
+  return (
+    <Stack screenOptions={{ headerTitleAlign: "center" }}>
+      <Stack.Screen name="new" options={{ title: getString("add_visit.title") }} />
+      <Stack.Screen name="edit" options={{ title: getString("edit_visit.title") }} />
+      <Stack.Screen name="(drinks)" options={{ headerShown: false }} />
+    </Stack>
+  );
+}

@@ -1,0 +1,95 @@
+import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSelectedDateQuery } from "@/api/selected";
+import { useDeleteUserVisit, useUpdateUserVisit, useUserVisit, useUserVisitListByPeriod } from "@/api/visits";
+import { useAuth } from "@/providers/AuthProvider";
+import { useSaveVisitDrinks } from "@/api/visit_drinks";
+import { useDeleteWellbeing } from "@/api/wellbeing";
+import useStrings from "@/constants/strings";
+import { router, useLocalSearchParams } from "../../../router";
+import Button from "../../../ui/Button";
+import Sheet from "../../../ui/Sheet";
+import { Empty, Loading } from "../../../ui/State";
+import VisitForm, { resetSelection, useVisitDraft } from "../../../ui/VisitForm";
+import { toast } from "../../../ui/toast";
+import { t } from "../../../ui/i18n";
+import { friendlyError } from "../../../ui/errors";
+
+/** Change or delete a past visit. */
+export default function EditVisit() {
+  const { getString } = useStrings();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const queryClient = useQueryClient();
+  const { data: visit, isLoading, isError } = useUserVisit(id ?? "");
+  const { data: picked } = useSelectedDateQuery();
+  const initial = useMemo(() => (picked ? new Date(picked as any) : new Date()), [picked]);
+  const draft = useVisitDraft(initial);
+  useEffect(() => { if (visit) draft.setIsPrivate(!!visit.is_private); }, [visit?.id]);
+  const { userId } = useAuth();
+  const update = useUpdateUserVisit();
+  const saveDrinks = useSaveVisitDrinks();
+  const remove = useDeleteUserVisit();
+  const deleteWellbeing = useDeleteWellbeing();
+  // Deleting the day's only visit also removes that day's mood check-in; editing never does.
+  const { data: sameDay } = useUserVisitListByPeriod(userId, initial, "day");
+  const lastOfDay = (((sameDay as any)?.visits as any[]) ?? []).filter((v: any) => v.id !== id).length === 0;
+  const [error, setError] = useState("");
+  const [confirm, setConfirm] = useState(false);
+
+  if (isLoading) return <Loading />;
+  if (isError || !visit || !id) return <div className="page"><Empty title={getString("edit_visit.empty")} /></div>;
+
+  const done = async (msg: string) => {
+    await queryClient.invalidateQueries({ queryKey: ["user_visits"] });
+    resetSelection(queryClient);
+    toast(msg);
+    router.back();
+  };
+  const submit = async () => {
+    if (!draft.location) return setError(getString("edit_visit.location_error"));
+    setError("");
+    try {
+      await update.mutateAsync({ id, timestamp: draft.date, location_id: draft.location.id, attendee_ids: draft.attendeeIds, is_private_session: draft.isPrivate });
+      // One transaction: if it fails, the visit keeps its drinks and the form keeps your edits.
+      await saveDrinks.mutateAsync({
+        visitId: id,
+        drinks: draft.drinks
+          .filter((d) => d.date && !isNaN(new Date(d.date).getTime()))
+          .map((d) => ({ id: d.id, timestamp: new Date(d.date).toISOString(), drink_id: Number(d.drink?.id), ml: Number(d.amount), alcohol_percentage: d.drink?.alcohol_percentage ?? null })),
+      });
+      await done(getString("edit_visit.updated"));
+    } catch (e: any) {
+      setError(friendlyError(e, t("Couldn't save the visit. Try again.")));
+    }
+  };
+  const destroy = async () => {
+    try {
+      await remove.mutateAsync(id);
+      if (lastOfDay) deleteWellbeing.mutate({ date: draft.date });
+      setConfirm(false);
+      await done(t("Visit deleted"));
+    } catch (e: any) {
+      setError(friendlyError(e, t("Couldn't delete the visit.")));
+    }
+  };
+  return (
+    <>
+      <VisitForm
+        draft={draft}
+        submitLabel={getString("edit_visit.button")}
+        busy={update.isPending || saveDrinks.isPending}
+        error={error}
+        onSubmit={submit}
+        onCancel={() => { resetSelection(queryClient); router.back(); }}
+        onDelete={() => setConfirm(true)}
+      />
+      <Sheet open={confirm} onClose={() => setConfirm(false)} title={getString("edit_visit.delete.title")}>
+        <p>{getString("edit_visit.delete.subtitle")} {t("Its drinks go too.")}{lastOfDay ? ` ${t("It's your only visit that day, so that day's mood check-in goes too.")}` : ""}</p>
+        <div className="btn-row">
+          <Button variant="light" onClick={() => setConfirm(false)}>{getString("edit_visit.delete.cancel")}</Button>
+          <Button variant="danger" loading={remove.isPending} onClick={destroy}>{getString("edit_visit.delete.delete")}</Button>
+        </div>
+      </Sheet>
+    </>
+  );
+}

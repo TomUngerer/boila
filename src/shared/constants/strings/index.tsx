@@ -1,0 +1,74 @@
+// useStrings.js
+import { useState, useEffect, useMemo } from "react"
+import { useAuth } from "@/providers/AuthProvider"
+import strings_en from "./strings_en"
+import strings_fr from "./strings_fr"
+import { useMe } from "@/api/me"
+import { type LanguageValues } from "../Data"
+import { useSelectedLanguageQuery } from "@/api/selected"
+
+const interpolateString = (str: string, params: any) => {
+	if (typeof str !== "string") return str
+	return str.replace(/%{(\w+)}/g, (_, key) =>
+		params[key] !== undefined ? params[key] : `%{${key}}`
+	)
+}
+
+const createStringGetter = (strings: any) => {
+	return (key: string, params = {}) => {
+		const keys = key.split(".")
+		let value = strings
+		for (const k of keys) {
+			value = value?.[k]
+			if (value === undefined) return key // Return the key if not found
+		}
+		return interpolateString(value, params)
+	}
+}
+
+const useStrings = () => {
+	const { userId } = useAuth()
+	const [currentStrings, setCurrentStrings] = useState<any>(strings_en)
+	const [language, setLanguage] = useState<LanguageValues>("en")
+	const { data: selectedLanguage } = useSelectedLanguageQuery()
+
+	const { data: userData, error: userError, isLoading: userLoading } = useMe()
+
+	useEffect(() => {
+		if (!userId) {
+			setCurrentStrings(selectedLanguage === "fr" ? strings_fr : strings_en)
+			setLanguage(selectedLanguage || "en")
+		} else if (userData && !userLoading && !userError) {
+			switch (userData.language) {
+				case "fr":
+					setCurrentStrings(strings_fr)
+					setLanguage("fr")
+					break
+				case "en":
+				default:
+					setCurrentStrings(strings_en)
+					setLanguage("en")
+			}
+		}
+	}, [userId, userData, userLoading, userError, selectedLanguage])
+
+	const getString = useMemo(
+		() => createStringGetter(currentStrings),
+		[currentStrings]
+	)
+
+	const getDbString = (obj: any, key: string) => {
+		if (language === "fr" && obj[`${key}_fr`]) {
+			return obj[`${key}_fr`]
+		}
+		return obj[key]
+	}
+
+	return {
+		getString,
+		getDbString,
+		language,
+	}
+}
+
+export default useStrings

@@ -1,0 +1,46 @@
+# Boilà
+
+The Pints of Nice Android app (v1.1.4) rebuilt on Astro + Convex, as Boilà in Marseille.
+
+Plain React and CSS in one client-only Astro page; no React Native.
+
+- `src/web/app/`: the screens, as file routes (`(group)` folders, `[param]` files, `_layout`
+  files), read by `src/web/router.tsx`. The router keeps expo-router's names (`router.push`,
+  `<Link>`, `<Stack>`, `useLocalSearchParams`).
+- `src/web/ui/`: shared components (buttons, fields, rows, sheets, forms, the beer glass...).
+- `src/web/styles/app.css`: the whole look: tokens, the shell (bottom bar on phones, a rail
+  from 700px, a labelled sidebar from 1100px), lists, forms, pages.
+- `src/shared/`: data hooks (`api/`), strings, constants and helpers, imported as `@/…`. The
+  hooks keep the Android app's names, cache keys and return shapes but call Convex.
+- Form state that must survive a trip to a picker screen lives in the query cache
+  (`["selected", …]` keys, or `useDraft` in `src/web/ui/draft.ts`).
+- `convex/`: the backend. `seed.ts` fills an empty deployment (`npx convex run seed:all`).
+
+## Run
+
+    npx convex dev          # backend
+    npx astro dev           # app on http://localhost:4340
+
+The host must serve `index.html` for every path (`public/_redirects` does this on Netlify-style hosts).
+
+## Email
+
+Sign-up, password reset and sign-in links are emailed through Resend. On a local backend,
+`npx convex env set DEV_EMAIL_INBOX 1` keeps them in the `devEmails` table instead; read the
+newest with `npx convex run devEmail:latest`. Never set it on a real deployment.
+
+## Changed from the Android app
+
+- Email codes became links (Convex Auth), so "Forgot password" emails a reset link.
+- Weather is Open-Meteo and address lookup is OpenStreetMap: no API keys.
+- Sign-up no longer downloads every user's email; it reports a taken email itself.
+- No push notifications, Google sign-in or venue maps (the app had none on the venue page).
+
+## Writing conventions
+
+- **Capitals:** the thing a page is about is set in capitals (a place, drink or person on its own page, the Calendar month and its totals), as in the Android app. The same names inside lists, rows and sentences stay in normal case.
+- **Amounts:** `500 ml` (lowercase, with a space), `2,5 unités` / `2.5 units` in the reader's locale. Use `ml()` and `units()` from `src/web/ui/i18n.ts`.
+- **Language:** every string the web screens add goes through `t("English text")` in `src/web/ui/i18n.ts`, with its French in the `FR` table. The Android app's own strings stay in `src/shared/constants/strings`.
+- Every `t("…")` text needs a French entry in `src/web/ui/i18n.ts`. `npm run check:i18n` lists any that are missing (it also runs before `npm run build`). Screen titles in the layouts are translated by the router, so they need entries too.
+- Numbers go through `nf()`, strengths through `abv()` ("5,5 %"), amounts through `ml()` / `units()`, which keep the number and its unit on one line. French strings use a narrow no-break space before `? ! ; :`.
+- Colours come from the tokens in `:root` (`--surface` for cards, `--solid` for dark fills, `--white` only for marks on dark fills); the dark theme overrides them, so don't hard-code light greys.

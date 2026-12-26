@@ -1,0 +1,115 @@
+import { useState, useMemo } from "react"
+import { type Drink, useDrinkList } from "../drinks"
+import { normalizeString } from "@/helpers/normalizeString"
+import { useDrinkListByLocation } from "../drinks/drinks_by_location"
+import { LOCATION_HOME_ID } from "@/constants/Data"
+
+interface UseDrinkSearchResult {
+	query: string
+	setQuery: (query: string) => void
+	searchResults: Drink[]
+	local: Drink[]
+	suggestions: Drink[]
+	isLoading: boolean
+	error: Error | null
+}
+
+const useDrinkSearch = (
+	locationId: number | undefined,
+	maxDrinks = 10
+): UseDrinkSearchResult => {
+	const [query, setQuery] = useState("")
+
+	const {
+		data: drinksData = [],
+		isLoading: drinksIsLoading,
+		error: drinksError,
+	} = useDrinkList()
+
+	const {
+		data: localDrinksData = [],
+		isLoading: localDrinksIsLoading,
+		error: localDrinksError,
+	} = useDrinkListByLocation(locationId)
+
+	const isLoading = drinksIsLoading || localDrinksIsLoading
+	const error = drinksError || localDrinksError
+
+	const { local, suggestions, searchResults } = useMemo(() => {
+		if (isLoading || error)
+			return { local: [], suggestions: [], searchResults: [] }
+
+		const localDrinkIds = new Set(localDrinksData.map((drink) => drink.id))
+
+		const local = localDrinksData.slice(0, maxDrinks)
+
+		const nonLocal = drinksData
+			.filter((drink) => !localDrinkIds.has(drink.id))
+			.slice(0, maxDrinks - 1)
+
+		const home = drinksData.find((drink) => drink.id === LOCATION_HOME_ID)
+
+		const suggestions = home ? [home, ...nonLocal] : nonLocal
+
+		const normalizedQuery = normalizeString(query)
+		// Score each drink: name first (start of the name best), then brewery,
+		// style and country; a near miss on the name (one typo) still counts.
+		const score = (drink: Drink) => {
+			const name = normalizeString(drink.name)
+			const q = normalizedQuery
+			if (name.startsWith(q)) return 100
+			if (name.includes(q)) return 80
+			if (normalizeString((drink as any).brewery).includes(q)) return 60
+			if (normalizeString(drink.subtype?.name).includes(q) || normalizeString(drink.type?.name).includes(q)) return 40
+			if (normalizeString(drink.country?.name).includes(q)) return 30
+			if (q.length >= 4 && nearMiss(name, q)) return 20
+			return 0
+		}
+		const searchResults =
+			normalizedQuery.length > 0
+				? drinksData
+						.map((drink) => ({ drink, s: score(drink) + (localDrinkIds.has(drink.id) ? 5 : 0) }))
+						.filter((x) => x.s > 0)
+						.sort((a, b) => b.s - a.s)
+						.map((x) => x.drink)
+						.slice(0, maxDrinks)
+				: []
+
+		return { local, suggestions, searchResults }
+	}, [drinksData, localDrinksData, isLoading, error, query, maxDrinks])
+
+	return {
+		query,
+		setQuery,
+		searchResults,
+		local,
+		suggestions,
+		isLoading,
+		error: error as Error | null,
+	}
+}
+
+export default useDrinkSearch
+
+/** Does some stretch of `text` match `q` with at most one letter wrong, missing or extra? */
+export function nearMiss(text: string, q: string) {
+	for (let i = 0; i <= text.length - q.length + 1; i++) {
+		for (const len of [q.length - 1, q.length, q.length + 1]) {
+			if (len < 1 || i + len > text.length) continue
+			if (withinOne(text.slice(i, i + len), q)) return true
+		}
+	}
+	return false
+}
+function withinOne(a: string, b: string) {
+	if (Math.abs(a.length - b.length) > 1) return false
+	let i = 0, j = 0, edits = 0
+	while (i < a.length && j < b.length) {
+		if (a[i] === b[j]) { i++; j++; continue }
+		if (++edits > 1) return false
+		if (a.length > b.length) i++
+		else if (a.length < b.length) j++
+		else { i++; j++ }
+	}
+	return edits + (a.length - i) + (b.length - j) <= 1
+}

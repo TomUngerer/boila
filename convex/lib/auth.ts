@@ -1,0 +1,23 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
+import { ConvexError } from "convex/values";
+import type { Doc } from "../_generated/dataModel";
+import type { QueryCtx } from "../_generated/server";
+
+/** A signed-in user who finished sign-up, so `username` is set. */
+export type Member = Doc<"users"> & { username: string };
+
+export async function getMember(ctx: QueryCtx): Promise<Member | null> {
+  const userId = await getAuthUserId(ctx);
+  const user = userId === null ? null : await ctx.db.get("users", userId);
+  return user?.username === undefined ? null : (user as Member);
+}
+
+export async function requireMember(ctx: QueryCtx): Promise<Member> {
+  const userId = await getAuthUserId(ctx);
+  const user = userId === null ? null : await ctx.db.get("users", userId);
+  if (user === null) throw new ConvexError({ code: "NOT_SIGNED_IN", message: "Sign in first." });
+  if (user.username === undefined) {
+    throw new ConvexError({ code: "NOT_ONBOARDED", message: "Finish setting up your profile first." });
+  }
+  return user as Member;
+}

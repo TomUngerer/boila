@@ -1,0 +1,30 @@
+/**
+ * A light haptic tick. Android browsers have navigator.vibrate. iPhones don't
+ * let pages vibrate, but Safari (iOS 18+) plays the system tick when a
+ * "switch" checkbox toggles, so a hidden one is flipped instead. Elsewhere it
+ * does nothing.
+ */
+let label: HTMLLabelElement | null = null;
+let last = 0;
+
+export function haptic(kind: "tick" | "thud" = "tick") {
+  const now = performance.now();
+  if (now - last < 35) return; // don't buzz continuously
+  last = now;
+  if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+    try { if (navigator.vibrate(kind === "thud" ? 14 : 6)) return; } catch { /* not allowed */ }
+  }
+  if (typeof document === "undefined") return;
+  if (!label) {
+    label = document.createElement("label");
+    label.setAttribute("aria-hidden", "true");
+    label.style.cssText = "position:fixed;left:-100px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.setAttribute("switch", "");
+    input.tabIndex = -1;
+    label.appendChild(input);
+    document.body.appendChild(label);
+  }
+  label.click();
+}

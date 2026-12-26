@@ -1,0 +1,543 @@
+/**
+ * Visits (check-ins), the drinks logged on them and their attendees:
+ * api/visits, api/visit_drinks and api/visits/visit_stats in the app.
+ */
+import { ConvexError, v } from "convex/values";
+import type { Doc, Id } from "./_generated/dataModel";
+import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { getMember, requireMember } from "./lib/auth";
+import { byNum, iso, mustNum, parseTime } from "./lib/ids";
+import { calculateUnits, round } from "./lib/units";
+
+/** The next 8 AM after `t` (calculateExpireTime), in Paris. */
+export function expiresAfter(t: number) {
+  const d = new Date(t);
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Paris",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d);
+  const hour = Number(parts.find((p) => p.type === "hour")!.value);
+  const hoursTo8 = hour < 8 ? 8 - hour : 32 - hour;
+  const next = new Date(t + hoursTo8 * 3600_000);
+  next.setUTCMinutes(0, 0, 0);
+  return next.getTime();
+}
+
+async function visitShape(ctx: QueryCtx, visit: Doc<"visits">) {
+  const location = await ctx.db.get("locations", visit.locationId);
+  const rows = await ctx.db
+    .query("visitDrinks")
+    .withIndex("by_visit", (q) => q.eq("visitId", visit._id))
+    .take(500);
+  const drinks = [];
+  for (const r of rows) {
+    const d = await ctx.db.get("drinks", r.drinkId);
+    drinks.push({
+      id: r._id,
+      alcohol_percentage: r.abv,
+      drink_id: d?.num ?? 0,
+      name: d?.name ?? "Unknown drink",
+      timestamp: iso(r.timestamp),
+      ml: r.ml,
+      units: calculateUnits(r.ml, r.abv),
+    });
+  }
+  const totalMl = drinks.reduce((a, d) => a + d.ml, 0);
+  const totalUnits = round(drinks.reduce((a, d) => a + d.units, 0), 1);
+  return {
+    id: visit._id,
+    user_id: visit.userId,
+    timestamp: iso(visit.timestamp),
+    expires: iso(visit.expires),
+    attendees: visit.attendeeIds as string[],
+    drinks,
+    location: { id: location?.num ?? 0, name: location?.name ?? "Unknown place" },
+    is_private: visit.isPrivate,
+    totalMl,
+    totalUnits,
+  };
+}
+
+/** Can the signed-in user see this visit? Your own, or anyone's public one. */
+async function canSee(ctx: QueryCtx, visit: Doc<"visits">) {
+  const me = await getMember(ctx);
+  return !visit.isPrivate || (me !== null && me._id === visit.userId);
+}
+
+export const visit = query({
+  args: { id: v.union(v.id("visits"), v.null()) },
+  handler: async (ctx, args) => {
+    if (!args.id) return null;
+    const visit = await ctx.db.get("visits", args.id);
+    if (!visit || !(await canSee(ctx, visit))) return null;
+    return await visitShape(ctx, visit);
+  },
+});
+
+/** useUserVisitListByPeriod: visits between two instants, oldest first. */
+export const visitsByPeriod = query({
+  args: { userId: v.union(v.id("users"), v.null()), start: v.number(), end: v.number() },
+  handler: async (ctx, args) => {
+    if (!args.userId) return { visits: [], totalMl: 0, totalUnits: 0 };
+    const rows = await ctx.db
+      .query("visits")
+      .withIndex("by_user_time", (q) => q.eq("userId", args.userId!).gte("timestamp", args.start).lte("timestamp", args.end))
+      .take(500);
+    const visits = [];
+    for (const r of rows) if (await canSee(ctx, r)) visits.push(await visitShape(ctx, r));
+    let units = 0;
+    let amount = 0;
+    for (const vis of visits) for (const d of vis.drinks) {
+      units += d.units;
+      amount += d.ml;
+    }
+    return { visits, totalMl: parseFloat((amount / 1000).toFixed(3)), totalUnits: round(units, 2) };
+  },
+});
+
+export const latestVisit = query({
+  args: { userId: v.union(v.id("users"), v.null()) },
+  handler: async (ctx, args) => {
+    if (!args.userId) return null;
+    const rows = await ctx.db
+      .query("visits")
+      .withIndex("by_user_time", (q) => q.eq("userId", args.userId!))
+      .order("desc")
+      .take(20);
+    for (const r of rows) {
+      const l = await ctx.db.get("locations", r.locationId);
+      if (l?.special === "home") continue;
+      if (!(await canSee(ctx, r))) continue;
+      return await visitShape(ctx, r);
+    }
+    return null;
+  },
+});
+
+/** The visit still running (it expires at the next 8 AM). `now` comes from the client. */
+export const currentVisit = query({
+  args: { userId: v.union(v.id("users"), v.null()), now: v.number() },
+  handler: async (ctx, args) => {
+    if (!args.userId) return null;
+    const r = await ctx.db
+      .query("visits")
+      .withIndex("by_user_time", (q) => q.eq("userId", args.userId!))
+      .order("desc")
+      .first();
+    if (!r || r.expires <= args.now || !(await canSee(ctx, r))) return null;
+    return await visitShape(ctx, r);
+  },
+});
+
+async function ownVisit(ctx: QueryCtx, id: Id<"visits">) {
+  const me = await requireMember(ctx);
+  const visit = await ctx.db.get("visits", id);
+  if (!visit || visit.userId !== me._id) throw new ConvexError({ code: "NOT_FOUND", message: "That visit isn't yours." });
+  return { me, visit };
+}
+
+async function setAttendees(ctx: MutationCtx, visitId: Id<"visits">, ids: Id<"users">[]) {
+  const old = await ctx.db.query("visitAttendees").withIndex("by_visit", (q) => q.eq("visitId", visitId)).take(100);
+  for (const o of old) await ctx.db.delete("visitAttendees", o._id);
+  for (const u of ids) await ctx.db.insert("visitAttendees", { visitId, userId: u });
+  // Tell the people newly added that they're on this visit (not for private visits).
+  const visit = await ctx.db.get("visits", visitId);
+  if (!visit || visit.isPrivate) return;
+  const me = await ctx.db.get("users", visit.userId);
+  const place = await ctx.db.get("locations", visit.locationId);
+  const before = new Set(old.map((o) => o.userId));
+  for (const u of ids) {
+    if (before.has(u) || u === visit.userId) continue;
+    await ctx.db.insert("notifications", {
+      userId: u,
+      body: `@${me?.username ?? "someone"} checked in with you at ${place?.name ?? "a bar"}.`,
+      kind: "with",
+      actor: me?.username ?? undefined,
+      place: place?.name ?? undefined,
+    });
+  }
+}
+
+const visitInput = {
+  timestamp: v.optional(v.union(v.string(), v.number())),
+  location_id: v.optional(v.number()),
+  expires: v.optional(v.union(v.string(), v.number())),
+  is_private_session: v.optional(v.boolean()),
+  attendee_ids: v.optional(v.array(v.id("users"))),
+  user_id: v.optional(v.any()),
+};
+
+export const insertVisit = mutation({
+  args: visitInput,
+  handler: async (ctx, args) => {
+    const me = await requireMember(ctx);
+    const location = await mustNum(ctx, "locations", args.location_id);
+    const timestamp = Math.min(parseTime(args.timestamp), Date.now() + 60_000);
+    const id = await ctx.db.insert("visits", {
+      userId: me._id,
+      locationId: location._id,
+      timestamp,
+      expires: args.expires !== undefined ? parseTime(args.expires) : expiresAfter(timestamp),
+      isPrivate: args.is_private_session ?? false,
+      attendeeIds: args.attendee_ids ?? [],
+    });
+    await setAttendees(ctx, id, args.attendee_ids ?? []);
+    return { id, location_id: location.num, timestamp: iso(timestamp) };
+  },
+});
+
+export const updateVisit = mutation({
+  args: { id: v.id("visits"), ...visitInput },
+  handler: async (ctx, args) => {
+    const { visit } = await ownVisit(ctx, args.id);
+    const patch: Partial<Doc<"visits">> = {};
+    if (args.location_id !== undefined) patch.locationId = (await mustNum(ctx, "locations", args.location_id))._id;
+    if (args.timestamp !== undefined) patch.timestamp = Math.min(parseTime(args.timestamp), Date.now() + 60_000);
+    if (args.expires !== undefined) patch.expires = parseTime(args.expires);
+    if (args.is_private_session !== undefined) patch.isPrivate = args.is_private_session;
+    if (args.attendee_ids !== undefined) {
+      patch.attendeeIds = args.attendee_ids;
+      await setAttendees(ctx, visit._id, args.attendee_ids);
+    }
+    await ctx.db.patch("visits", visit._id, patch);
+    if (patch.locationId) {
+      const rows = await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(500);
+      for (const r of rows) await ctx.db.patch("visitDrinks", r._id, { locationId: patch.locationId });
+    }
+    return { id: visit._id };
+  },
+});
+
+export const deleteVisit = mutation({
+  args: { id: v.id("visits") },
+  handler: async (ctx, args) => {
+    const { visit } = await ownVisit(ctx, args.id);
+    await deleteDrinks(ctx, visit._id);
+    await setAttendees(ctx, visit._id, []);
+    await ctx.db.delete("visits", visit._id);
+    return null;
+  },
+});
+
+export const updateAttendees = mutation({
+  args: { visitId: v.id("visits"), newAttendeeIds: v.array(v.id("users")) },
+  handler: async (ctx, args) => {
+    const { visit } = await ownVisit(ctx, args.visitId);
+    await ctx.db.patch("visits", visit._id, { attendeeIds: args.newAttendeeIds });
+    await setAttendees(ctx, visit._id, args.newAttendeeIds);
+    return null;
+  },
+});
+
+export const insertVisitDrink = mutation({
+  args: {
+    user_visit_id: v.id("visits"),
+    drink_id: v.number(),
+    ml: v.union(v.number(), v.string()),
+    timestamp: v.optional(v.union(v.string(), v.number())),
+    alcohol_percentage: v.optional(v.union(v.number(), v.null())),
+  },
+  handler: async (ctx, args) => {
+    const { me, visit } = await ownVisit(ctx, args.user_visit_id);
+    const drink = await mustNum(ctx, "drinks", args.drink_id);
+    const ml = Number(args.ml);
+    if (!(ml >= 10)) throw new ConvexError({ code: "SIZE", message: "Enter a size of at least 10 ml." });
+    if (ml > 3000) throw new ConvexError({ code: "SIZE_LARGE", message: "One drink at a time: 3000 ml at most." });
+    const id = await ctx.db.insert("visitDrinks", {
+      visitId: visit._id,
+      userId: me._id,
+      locationId: visit.locationId,
+      drinkId: drink._id,
+      ml,
+      abv: args.alcohol_percentage ?? drink.abv ?? 0,
+      // A drink can't be logged in the future; a minute of clock drift is allowed.
+      timestamp: Math.min(parseTime(args.timestamp), Date.now() + 60_000),
+    });
+    const served = await ctx.db
+      .query("locationDrinks")
+      .withIndex("by_location", (q) => q.eq("locationId", visit.locationId).eq("drinkId", drink._id))
+      .first();
+    if (!served) await ctx.db.insert("locationDrinks", { locationId: visit.locationId, drinkId: drink._id, visitDrinkId: id });
+    return { id };
+  },
+});
+
+/**
+ * Save a visit's drinks as the edit form has them, in one transaction:
+ * rows with a known id are kept or updated, new rows are added, and rows that
+ * are gone are removed. If anything fails, nothing changes.
+ */
+export const saveVisitDrinks = mutation({
+  args: {
+    visitId: v.id("visits"),
+    drinks: v.array(
+      v.object({
+        id: v.optional(v.string()),
+        drink_id: v.number(),
+        ml: v.number(),
+        timestamp: v.union(v.string(), v.number()),
+        alcohol_percentage: v.optional(v.union(v.number(), v.null())),
+      }),
+    ),
+  },
+  handler: async (ctx, args) => {
+    const { me, visit } = await ownVisit(ctx, args.visitId);
+    const existing = await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(500);
+    const byId = new Map(existing.map((r) => [String(r._id), r]));
+    const keep = new Set<string>();
+    for (const d of args.drinks) {
+      if (!(d.ml >= 10) || d.ml > 3000) throw new ConvexError({ code: "SIZE", message: "Enter a size between 10 and 3000 ml." });
+      const drink = await mustNum(ctx, "drinks", d.drink_id);
+      const row = {
+        drinkId: drink._id,
+        ml: d.ml,
+        abv: d.alcohol_percentage ?? drink.abv ?? 0,
+        timestamp: Math.min(parseTime(d.timestamp), Date.now() + 60_000),
+      };
+      const old = d.id ? byId.get(d.id) : undefined;
+      if (old) {
+        keep.add(String(old._id));
+        await ctx.db.patch("visitDrinks", old._id, row);
+      } else {
+        await ctx.db.insert("visitDrinks", { visitId: visit._id, userId: me._id, locationId: visit.locationId, ...row });
+      }
+    }
+    for (const r of existing) if (!keep.has(String(r._id))) await ctx.db.delete("visitDrinks", r._id);
+    return null;
+  },
+});
+
+async function deleteDrinks(ctx: MutationCtx, visitId: Id<"visits">) {
+  const rows = await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visitId)).take(500);
+  for (const r of rows) await ctx.db.delete("visitDrinks", r._id);
+}
+
+export const deleteDrinksByVisit = mutation({
+  args: { visitId: v.id("visits") },
+  handler: async (ctx, args) => {
+    const { visit } = await ownVisit(ctx, args.visitId);
+    await deleteDrinks(ctx, visit._id);
+    return args.visitId;
+  },
+});
+
+export const deleteVisitDrink = mutation({
+  args: { id: v.id("visitDrinks") },
+  handler: async (ctx, args) => {
+    const me = await requireMember(ctx);
+    const r = await ctx.db.get("visitDrinks", args.id);
+    if (r && r.userId === me._id) await ctx.db.delete("visitDrinks", r._id);
+    return null;
+  },
+});
+
+// ----------------------------------------------------------------- stats
+
+async function statsOf(ctx: QueryCtx, visits: Doc<"visits">[]) {
+  type V = { attendees: string[]; drinks: number[]; location: number; special: boolean; ml: number; units: number };
+  const formatted: V[] = [];
+  for (const vis of visits) {
+    const l = await ctx.db.get("locations", vis.locationId);
+    const rows = await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", vis._id)).take(500);
+    const drinks: number[] = [];
+    let ml = 0;
+    let units = 0;
+    for (const r of rows) {
+      const d = await ctx.db.get("drinks", r.drinkId);
+      drinks.push(d?.num ?? 0);
+      ml += r.ml;
+      units += calculateUnits(r.ml, r.abv);
+    }
+    formatted.push({ attendees: vis.attendeeIds, drinks, location: l?.num ?? 0, special: !!l?.special, ml, units: round(units, 1) });
+  }
+  let totalMl = 0;
+  let totalUnits = 0;
+  for (const f of formatted) {
+    totalMl += f.ml;
+    totalUnits += f.units;
+  }
+  totalUnits = round(totalUnits, 2);
+  const uniqueAttendees = new Set(formatted.flatMap((f) => f.attendees));
+  const uniqueDrinks = new Set(formatted.flatMap((f) => f.drinks));
+  const realVisits = formatted.filter((f) => !f.special);
+  const uniqueLocations = new Set(realVisits.map((f) => f.location));
+  const totalDrinks = formatted.reduce((a, f) => a + f.drinks.length, 0);
+  const drinkCount = new Map<number, number>();
+  const locationCount = new Map<number, number>();
+  for (const f of formatted) {
+    for (const d of f.drinks) drinkCount.set(d, (drinkCount.get(d) ?? 0) + 1);
+    locationCount.set(f.location, (locationCount.get(f.location) ?? 0) + 1);
+  }
+  const consumedDrinks = [...drinkCount].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count);
+  const visitedLocations = [...locationCount].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count);
+  const top = (m: Map<number, number>) => {
+    let best: number | null = null;
+    let n = 0;
+    for (const [k, c] of m) if (c > n) {
+      best = k;
+      n = c;
+    }
+    return best === null ? null : { id: String(best), name: "" };
+  };
+  return {
+    totalAttendees: uniqueAttendees.size,
+    totalDrinks,
+    totalUniqueDrinks: uniqueDrinks.size,
+    totalLocations: realVisits.length,
+    totalUniqueLocations: uniqueLocations.size,
+    totalMl,
+    totalUnits,
+    totalVisits: formatted.length,
+    avgUnitsPerDrink: totalDrinks ? round(totalUnits / totalDrinks, 2) : 0,
+    avgMlPerDrink: totalDrinks ? round(totalMl / totalDrinks, 2) : 0,
+    mostFrequentLocation: top(locationCount),
+    mostFrequentDrink: top(drinkCount),
+    visitedLocationIds: [...uniqueLocations],
+    visitedLocations,
+    consumedDrinkIds: [...uniqueDrinks],
+    consumedDrinks,
+  };
+}
+
+async function visibleVisits(ctx: QueryCtx, userId: Id<"users">, start?: number, end?: number) {
+  const rows = await ctx.db
+    .query("visits")
+    .withIndex("by_user_time", (q) => {
+      const b = q.eq("userId", userId);
+      return start !== undefined && end !== undefined ? b.gte("timestamp", start).lte("timestamp", end) : b;
+    })
+    .take(5000);
+  const out = [];
+  for (const r of rows) if (await canSee(ctx, r)) out.push(r);
+  return out;
+}
+
+export const visitStats = query({
+  args: { userId: v.union(v.id("users"), v.null()) },
+  handler: async (ctx, args) => (args.userId ? await statsOf(ctx, await visibleVisits(ctx, args.userId)) : await statsOf(ctx, [])),
+});
+
+export const visitStatsByPeriod = query({
+  args: { userId: v.union(v.id("users"), v.null()), start: v.number(), end: v.number() },
+  handler: async (ctx, args) =>
+    args.userId ? await statsOf(ctx, await visibleVisits(ctx, args.userId, args.start, args.end)) : await statsOf(ctx, []),
+});
+
+export const visitCount = query({
+  args: { userId: v.union(v.id("users"), v.null()) },
+  handler: async (ctx, args) => (args.userId ? (await visibleVisits(ctx, args.userId)).length : 0),
+});
+
+async function userMini(ctx: QueryCtx, id: Id<"users">) {
+  const u = await ctx.db.get("users", id);
+  return { user_id: id, username: u?.username ?? "", avatar: u?.avatarId ? (await ctx.db.get("avatars", u.avatarId))?.num ?? null : null };
+}
+
+/** useVisitListByDrink: who drank it, where, newest first. */
+export const visitsByDrink = query({
+  args: { drinkId: v.union(v.number(), v.null()) },
+  handler: async (ctx, args) => {
+    const d = await byNum(ctx, "drinks", args.drinkId);
+    if (!d) return [];
+    const rows = await ctx.db.query("visitDrinks").withIndex("by_drink_time", (q) => q.eq("drinkId", d._id)).order("desc").take(100);
+    const out = [];
+    for (const r of rows) {
+      const vis = await ctx.db.get("visits", r.visitId);
+      if (!vis || !(await canSee(ctx, vis))) continue;
+      const l = await ctx.db.get("locations", vis.locationId);
+      out.push({
+        id: r._id,
+        timestamp: iso(r.timestamp),
+        ml: r.ml,
+        visit: { user: await userMini(ctx, vis.userId), location: { id: l?.num ?? 0, name: l?.name ?? "" } },
+      });
+    }
+    return out;
+  },
+});
+
+/** useVisitListByLocation: what people drank here, newest first. */
+export const visitsByLocation = query({
+  args: { locationId: v.union(v.number(), v.null()) },
+  handler: async (ctx, args) => {
+    const l = await byNum(ctx, "locations", args.locationId);
+    if (!l) return [];
+    const rows = await ctx.db.query("visitDrinks").withIndex("by_location_time", (q) => q.eq("locationId", l._id)).order("desc").take(100);
+    const out = [];
+    for (const r of rows) {
+      const vis = await ctx.db.get("visits", r.visitId);
+      if (!vis || !(await canSee(ctx, vis))) continue;
+      const d = await ctx.db.get("drinks", r.drinkId);
+      out.push({
+        id: r._id,
+        timestamp: iso(r.timestamp),
+        ml: r.ml,
+        visit: { user: await userMini(ctx, vis.userId) },
+        drink: { id: d?.num ?? 0, name: d?.name ?? "", brewery: d?.brewery ?? null },
+      });
+    }
+    return out;
+  },
+});
+
+/**
+ * The Explore map's cards: the latest drink at each place, newest first, for
+ * visits the caller may see. Reads the most recent drinks only, so it stays cheap.
+ */
+export const recentActivityByPlace = query({
+  args: {},
+  handler: async (ctx) => {
+    const rows = await ctx.db.query("visitDrinks").order("desc").take(300);
+    const seen = new Set<string>();
+    const out = [];
+    for (const r of rows) {
+      const key = String(r.locationId);
+      if (seen.has(key)) continue;
+      const vis = await ctx.db.get("visits", r.visitId);
+      if (!vis || !(await canSee(ctx, vis))) continue;
+      const place = await ctx.db.get("locations", r.locationId);
+      if (!place || place.special) continue;
+      seen.add(key);
+      const d = await ctx.db.get("drinks", r.drinkId);
+      out.push({
+        id: r._id,
+        timestamp: iso(r.timestamp),
+        ml: r.ml,
+        location_id: place.num,
+        user: await userMini(ctx, vis.userId),
+        drink: { id: d?.num ?? 0, name: d?.name ?? "", brewery: d?.brewery ?? null },
+      });
+      if (out.length >= 40) break;
+    }
+    return out;
+  },
+});
+
+// ------------------------------------------------------------ friends out now
+
+/**
+ * The people you follow who are out right now: their open, non-private visit,
+ * with where and since when. Newest first.
+ */
+export const friendsOut = query({
+  args: { now: v.number() },
+  handler: async (ctx, args) => {
+    const me = await getMember(ctx);
+    if (!me) return [];
+    const follows = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", me._id)).take(200);
+    const out = [];
+    for (const f of follows) {
+      const visit = await ctx.db
+        .query("visits")
+        .withIndex("by_user_time", (q) => q.eq("userId", f.friendId))
+        .order("desc")
+        .first();
+      if (!visit || visit.isPrivate || visit.expires <= args.now) continue;
+      const [user, place] = await Promise.all([ctx.db.get("users", f.friendId), ctx.db.get("locations", visit.locationId)]);
+      if (!user?.username || !place) continue;
+      out.push({ user_id: user._id, username: user.username, location: { id: place.num, name: place.name }, since: iso(visit.timestamp) });
+    }
+    return out.sort((a, b) => (a.since < b.since ? 1 : -1));
+  },
+});

@@ -1,0 +1,60 @@
+import type { ReactElement } from "react";
+import useStrings from "@/constants/strings";
+import { CountUp, useMounted } from "../motion";
+
+const KEG = 30000;
+const PINT = 500;
+
+/** A glass that fills with orange up to `ml` (full, with foam, from a pint). */
+export function BeerGlass({ ml = 0, size = 80, bg = false }: { ml?: number; size?: number; bg?: boolean }) {
+  const fill = Math.min(ml / PINT, 1);
+  const on = useMounted();
+  return (
+    <span className="glass" style={{ width: size * 1.3, height: size * 1.3, background: bg ? "var(--line)" : undefined }} aria-hidden="true">
+      <span className="glass-liquid" style={{ width: size * 0.46, height: `${(on ? fill : 0) * size * 0.95}px`, left: "50%", transform: "translateX(-50%)" }} />
+      <img src="/assets/images/glass.svg" alt="" style={{ height: size, marginLeft: size * 0.14 }} />
+      <img className="glass-foam" data-on={(on && ml >= PINT) || undefined} src="/assets/images/foam.svg" alt="" style={{ height: size * 0.71, bottom: size * 0.6 }} />
+    </span>
+  );
+}
+
+export function Keg({ size = 80 }: { size?: number }) {
+  return (
+    <span className="glass" style={{ width: size * 1.3, height: size * 1.3 }} aria-hidden="true">
+      <img src="/assets/images/keg.svg" alt="" style={{ height: size }} />
+    </span>
+  );
+}
+
+/** "1 keg + 3 pints + 250 mL", drawn as kegs and glasses, as on the APK's Today. */
+export default function BeerAmount({ ml = 0, size = 80 }: { ml: number; size?: number }) {
+  const { getString } = useStrings();
+  const kegs = Math.floor(ml / KEG);
+  const pints = Math.floor((ml - kegs * KEG) / PINT);
+  const rest = Math.round(ml - kegs * KEG - pints * PINT);
+  const parts: { key: string; icon: ReactElement; n: number; unit: string }[] = [];
+  if (kegs) parts.push({ key: "k", icon: <Keg size={size} />, n: kegs, unit: getString(kegs === 1 ? "units.keg" : "units.kegs") });
+  if (pints) parts.push({ key: "p", icon: <BeerGlass ml={PINT} size={size} />, n: pints, unit: getString(pints === 1 ? "units.pint" : "units.pints") });
+  if (rest) parts.push({ key: "m", icon: <BeerGlass ml={rest} size={size} />, n: rest, unit: "ml" });
+  const said = parts.map((p) => `${p.n} ${p.unit}`).join(" + ");
+  if (!parts.length) {
+    return (
+      <div className="amount" role="img" aria-label={getString("units.empty")}>
+        <figure className="amount-part"><BeerGlass size={size} /><figcaption>{getString("units.empty")}</figcaption></figure>
+      </div>
+    );
+  }
+  return (
+    <div className="amount" role="img" aria-label={said}>
+      {parts.map((p, i) => (
+        <span key={p.key} className="row" style={{ gap: 0 }}>
+          {i > 0 ? <span className="amount-plus" aria-hidden="true">+</span> : null}
+          <figure className="amount-part" aria-hidden="true" style={{ animationDelay: `${i * 90}ms` }}>
+            {p.icon}
+            <figcaption><b><CountUp value={p.n} pop /></b> {p.unit}</figcaption>
+          </figure>
+        </span>
+      ))}
+    </div>
+  );
+}

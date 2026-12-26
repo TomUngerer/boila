@@ -1,0 +1,87 @@
+import { api, m } from "@/lib/convex"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+
+export type UserVisitDrink = {
+	alcohol_percentage: number
+	drink_id: number
+	id: string
+	timestamp: string
+	ml: number
+	name: string
+	units: number
+}
+
+const one = (d: any) =>
+	m(api.visits.insertVisitDrink, {
+		user_visit_id: d.user_visit_id,
+		drink_id: Number(d.drink_id),
+		ml: d.ml,
+		timestamp: d.timestamp,
+		alcohol_percentage: d.alcohol_percentage ?? null,
+	})
+
+export const useInsertVisitDrink = () => {
+	const queryClient = useQueryClient()
+	return useMutation({
+		async mutationFn(data: any) {
+			for (const d of Array.isArray(data) ? data : [data]) await one(d)
+		},
+		async onSuccess() {
+			await queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] })
+		},
+	})
+}
+
+export const useInsertUserVisitDrink = () => {
+	const queryClient = useQueryClient()
+	return useMutation({
+		async mutationFn(data: any) {
+			return (await one(data.drink)) as { id: string }
+		},
+		async onSuccess() {
+			await queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] })
+		},
+	})
+}
+
+export const useDeleteDrinkByUserVisit = () => {
+	const queryClient = useQueryClient()
+	return useMutation({
+		async mutationFn(visitId: string) {
+			await m(api.visits.deleteDrinksByVisit, { visitId: visitId as any })
+			return visitId
+		},
+		async onSuccess(visitId) {
+			await queryClient.invalidateQueries({ queryKey: ["user_visit_drinks", visitId] })
+			await queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] })
+		},
+	})
+}
+
+/** Remove one logged drink (the toast's "Annuler", or the visit form's bin). */
+export const useDeleteVisitDrink = () => {
+	const queryClient = useQueryClient()
+	return useMutation({
+		async mutationFn(id: string) {
+			await m(api.visits.deleteVisitDrink, { id: id as any })
+		},
+		async onSuccess() {
+			await queryClient.invalidateQueries({ queryKey: ["user_visits"] })
+			await queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] })
+		},
+	})
+}
+
+/** Save a visit's drinks from the edit form in one go (keeps, updates, adds, removes). */
+export const useSaveVisitDrinks = () => {
+	const queryClient = useQueryClient()
+	return useMutation({
+		async mutationFn({ visitId, drinks }: { visitId: string; drinks: { id?: string; drink_id: number; ml: number; timestamp: string; alcohol_percentage?: number | null }[] }) {
+			await m(api.visits.saveVisitDrinks, { visitId: visitId as any, drinks })
+		},
+		async onSuccess() {
+			await queryClient.invalidateQueries({ queryKey: ["user_visits"] })
+			await queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] })
+		},
+	})
+}

@@ -1,0 +1,240 @@
+/**
+ * Boilà: a Convex port of the Pints of Nice Android app (v1.1.4, the
+ * ~/Desktop/Sites/pon2025 source). Tables follow its Supabase schema one to
+ * one; ids become Convex ids, snake_case becomes camelCase, timestamps are
+ * milliseconds.
+ */
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+export const gender = v.union(
+  v.literal("male"),
+  v.literal("female"),
+  v.literal("non-binary"),
+  v.literal("prefer-not-to-say"),
+  v.literal("other"),
+);
+export const language = v.union(v.literal("en"), v.literal("fr"));
+export const attributeType = v.union(v.literal("drink"), v.literal("location"));
+
+export default defineSchema({
+  /** Auth emails caught on a local dev backend (DEV_EMAIL_INBOX=1). */
+  devEmails: defineTable({ to: v.array(v.string()), subject: v.optional(v.string()), text: v.optional(v.string()), html: v.optional(v.string()) }),
+
+  /** Next numeric id per table (the app's ids are integers). */
+  counters: defineTable({ table: v.string(), next: v.number() }).index("by_table", ["table"]),
+
+  // ---------------------------------------------------------------- people
+  /** profiles. Created empty at sign-up; the sign-up form fills it. */
+  users: defineTable({
+    email: v.optional(v.string()),
+    username: v.optional(v.string()), // lowercase, unique
+    firstName: v.optional(v.string()),
+    lastName: v.optional(v.string()),
+    dob: v.optional(v.string()), // YYYY-MM-DD
+    gender: v.optional(gender),
+    height: v.optional(v.number()), // cm
+    weight: v.optional(v.number()), // kg
+    avatarId: v.optional(v.id("avatars")), // a stock avatar
+    imageId: v.optional(v.id("_storage")), // or an uploaded photo
+    imageUrl: v.optional(v.string()),
+    language: v.optional(language),
+    city: v.optional(v.string()), // CURRENT_CITIES value
+    userNumber: v.optional(v.number()),
+    isAdmin: v.optional(v.boolean()), // profiles.group === "admin"
+  })
+    .index("by_username", ["username"])
+    .index("by_email", ["email"])
+    .searchIndex("search_username", { searchField: "username" }),
+
+  avatarTypes: defineTable({
+    num: v.number(), name: v.string(), description: v.optional(v.string()) }).index("by_num", ["num"]),
+  avatars: defineTable({
+    num: v.number(), name: v.string(), slug: v.string(), typeId: v.optional(v.id("avatarTypes")) }).index("by_num", ["num"]),
+
+  /** friends: one row per follow (userId follows friendId). */
+  friends: defineTable({ userId: v.id("users"), friendId: v.id("users") })
+    .index("by_user", ["userId", "friendId"])
+    .index("by_friend", ["friendId"]),
+
+  friendGroups: defineTable({
+    num: v.number(), // the app's numeric id
+    userId: v.id("users"),
+    title: v.string(),
+    friendIds: v.array(v.id("users")),
+  }).index("by_user", ["userId"]).index("by_num", ["num"]),
+
+  notifications: defineTable({
+    userId: v.id("users"),
+    body: v.string(),
+    readAt: v.optional(v.number()),
+    // What happened, so the app can phrase it in the reader's language.
+    kind: v.optional(v.union(v.literal("follow"), v.literal("with"))),
+    actor: v.optional(v.string()),
+    place: v.optional(v.string()),
+  }).index("by_user", ["userId"]),
+
+  // ------------------------------------------------------------- reference
+  countries: defineTable({
+    num: v.number(), name: v.string(), nameFr: v.optional(v.string()) }).index("by_name", ["name"]).index("by_num", ["num"]),
+  drinkTypes: defineTable({
+    num: v.number(), name: v.string(), nameFr: v.optional(v.string()) }).index("by_num", ["num"]),
+  drinkSubtypes: defineTable({
+    num: v.number(), // the app's numeric id
+    typeId: v.id("drinkTypes"),
+    name: v.string(),
+    nameFr: v.optional(v.string()),
+  }).index("by_type", ["typeId"]).index("by_num", ["num"]),
+  locationTypes: defineTable({
+    num: v.number(), name: v.string(), nameFr: v.optional(v.string()) }).index("by_num", ["num"]),
+  /** Amenities of a place, or traits of a drink. `icon` is an IcoMoon glyph name. */
+  attributes: defineTable({
+    num: v.number(), // the app's numeric id
+    type: attributeType,
+    name: v.string(),
+    icon: v.optional(v.string()),
+    description: v.optional(v.string()),
+  }).index("by_type", ["type"]).index("by_num", ["num"]),
+
+  // ---------------------------------------------------------------- places
+  locations: defineTable({
+    num: v.number(), // the app's numeric id
+    name: v.string(),
+    address: v.optional(v.string()),
+    city: v.optional(v.string()),
+    postcode: v.optional(v.string()),
+    latitude: v.optional(v.number()),
+    longitude: v.optional(v.number()),
+    typeId: v.optional(v.id("locationTypes")),
+    instagram: v.optional(v.string()),
+    website: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    wifi: v.optional(v.string()),
+    attributeIds: v.array(v.id("attributes")),
+    favouriteCount: v.number(),
+    /** "home" (Home / Shop) and "away" are the two special places. */
+    special: v.optional(v.union(v.literal("home"), v.literal("away"))),
+  })
+    .index("by_special", ["special"])
+    .searchIndex("search_name", { searchField: "name" }).index("by_num", ["num"]),
+
+  /** opening_hours and happy_hours share a shape. days: 0 = Monday … 6 = Sunday. */
+  openingHours: defineTable({
+    num: v.number(), // the app's numeric id
+    locationId: v.id("locations"),
+    days: v.array(v.number()),
+    openTime: v.string(), // "HH:MM"
+    closeTime: v.string(),
+  }).index("by_location", ["locationId"]).index("by_num", ["num"]),
+  happyHours: defineTable({
+    num: v.number(), // the app's numeric id
+    locationId: v.id("locations"),
+    days: v.array(v.number()),
+    openTime: v.string(),
+    closeTime: v.string(),
+  }).index("by_location", ["locationId"]).index("by_num", ["num"]),
+
+  // ---------------------------------------------------------------- drinks
+  drinks: defineTable({
+    num: v.number(), // the app's numeric id
+    name: v.string(),
+    brewery: v.optional(v.string()),
+    countryId: v.optional(v.id("countries")),
+    typeId: v.optional(v.id("drinkTypes")),
+    subtypeId: v.optional(v.id("drinkSubtypes")),
+    abv: v.optional(v.number()), // alcohol_percentage
+    attributeIds: v.array(v.id("attributes")),
+    favouriteCount: v.number(),
+  }).searchIndex("search_name", { searchField: "name" }).index("by_num", ["num"]),
+
+  /** location_drinks: which drinks a place serves (from what people logged there). */
+  locationDrinks: defineTable({
+    locationId: v.id("locations"),
+    drinkId: v.id("drinks"),
+    visitDrinkId: v.optional(v.id("visitDrinks")),
+  })
+    .index("by_location", ["locationId", "drinkId"])
+    .index("by_drink", ["drinkId"])
+    .index("by_visit_drink", ["visitDrinkId"]),
+
+  // ---------------------------------------------------------------- visits
+  /** user_visits. A visit lasts until `expires` (the next 8 AM). */
+  visits: defineTable({
+    userId: v.id("users"),
+    locationId: v.id("locations"),
+    timestamp: v.number(),
+    expires: v.number(),
+    isPrivate: v.boolean(),
+    attendeeIds: v.array(v.id("users")),
+  })
+    .index("by_user_time", ["userId", "timestamp"])
+    .index("by_location_time", ["locationId", "timestamp"]),
+
+  /** user_visit_attendees: who was with whom, for "visits together". */
+  visitAttendees: defineTable({ visitId: v.id("visits"), userId: v.id("users") })
+    .index("by_visit", ["visitId"])
+    .index("by_user", ["userId"]),
+
+  /** user_visit_drinks */
+  visitDrinks: defineTable({
+    visitId: v.id("visits"),
+    userId: v.id("users"),
+    locationId: v.id("locations"),
+    drinkId: v.id("drinks"),
+    ml: v.number(),
+    abv: v.number(),
+    timestamp: v.number(),
+  })
+    .index("by_visit", ["visitId", "timestamp"])
+    .index("by_user_time", ["userId", "timestamp"])
+    .index("by_drink_time", ["drinkId", "timestamp"])
+    .index("by_location_time", ["locationId", "timestamp"]),
+
+  /** wellbeing: how you felt the day after. state: 1 Great … 5 Awful. */
+  wellbeing: defineTable({
+    num: v.number(), // the app's numeric id
+    userId: v.id("users"),
+    date: v.string(), // dd/MM/yyyy, as the app writes it
+    state: v.number(),
+    comment: v.optional(v.string()),
+    units: v.optional(v.number()),
+  }).index("by_user_date", ["userId", "date"]).index("by_num", ["num"]),
+
+  // ------------------------------------------------------- likes, dislikes
+  favouriteDrinks: defineTable({ userId: v.id("users"), drinkId: v.id("drinks") })
+    .index("by_user", ["userId", "drinkId"])
+    .index("by_drink", ["drinkId"]),
+  dislikedDrinks: defineTable({ userId: v.id("users"), drinkId: v.id("drinks") })
+    .index("by_user", ["userId", "drinkId"]),
+  favouriteLocations: defineTable({ userId: v.id("users"), locationId: v.id("locations") })
+    .index("by_user", ["userId", "locationId"])
+    .index("by_location", ["locationId"]),
+  dislikedLocations: defineTable({ userId: v.id("users"), locationId: v.id("locations") })
+    .index("by_user", ["userId", "locationId"]),
+  favouriteCrawls: defineTable({ userId: v.id("users"), crawlId: v.id("crawls") })
+    .index("by_user", ["userId", "crawlId"])
+    .index("by_crawl", ["crawlId"]),
+
+  // ---------------------------------------------------------------- crawls
+  crawls: defineTable({
+    num: v.number(), // the app's numeric id
+    creatorId: v.optional(v.id("users")),
+    title: v.string(),
+    excerpt: v.optional(v.string()),
+    description: v.optional(v.string()),
+    image: v.optional(v.string()),
+    isFeatured: v.boolean(),
+    locationIds: v.array(v.id("locations")),
+  })
+    .index("by_creator", ["creatorId"])
+    .index("by_featured", ["isFeatured"]).index("by_num", ["num"]),
+
+  userCrawls: defineTable({
+    userId: v.id("users"),
+    crawlId: v.id("crawls"),
+    attendeeIds: v.array(v.id("users")),
+    isCompleted: v.boolean(),
+    completedIds: v.array(v.id("locations")),
+    skippedIds: v.array(v.id("locations")),
+  }).index("by_user", ["userId", "crawlId"]),
+});

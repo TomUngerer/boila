@@ -1,0 +1,178 @@
+/** Profile parts shared by Me and other people's pages. */
+import { useMemo, useRef, useState } from "react";
+import { CountUp } from "./motion";
+import { useSwipe } from "./swipe";
+import { addDays, addMonths, addWeeks, differenceInHours, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, isToday, isYesterday } from "date-fns";
+import { fr } from "date-fns/locale";
+import { useUserRelationships } from "@/api/friends";
+import { useUserVisitLatest } from "@/api/visits";
+import { useUserVisitCount, useUserVisitStats, useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
+import { useUserFavouriteDrinksList } from "@/api/favourites/drinks";
+import { useUserFavouriteLocationsList } from "@/api/favourites/locations";
+import { useUserWellbeingHistory } from "@/api/wellbeing";
+import { analyzeWellbeingThresholds } from "@/helpers/wellbeingAnalysis";
+import { WELLBEING_STATES } from "@/constants/Data";
+import useStrings from "@/constants/strings";
+import { Link } from "../router";
+import Avatar from "./Avatar";
+import BeerAmount from "./drink/BeerAmount";
+import Icon from "./Icon";
+import { Card, Stats } from "./detail";
+import { Segmented } from "./Field";
+import { FollowButton } from "./rows";
+import { t, units, nf } from "./i18n";
+
+export function ProfileHeader({ user, isMe }: { user: any; isMe?: boolean }) {
+  const { getString, language } = useStrings();
+  return (
+    <header className="profile-head">
+      <Avatar userId={user.user_id} size={96} />
+      <div className="profile-id">
+        {user.f_name || user.l_name ? <h2 className="profile-name">{[user.f_name, user.l_name].filter(Boolean).join(" ")}</h2> : null}
+        <p className="muted">@{user.username}</p>
+      </div>
+      <dl className="profile-counts">
+        <Count userId={user.user_id} username={user.username} type="followers" />
+        {user.created_at ? (
+          <div><dt>{getString("user.joined")}</dt><dd>{format(new Date(user.created_at), "PP", { locale: language === "fr" ? fr : undefined })}</dd></div>
+        ) : null}
+        <Count userId={user.user_id} username={user.username} type="friends" />
+      </dl>
+      {!isMe ? <FollowButton userId={user.user_id} /> : null}
+      <LastSeen userId={user.user_id} />
+    </header>
+  );
+}
+
+function Count({ userId, username, type }: { userId: string; username: string; type: "followers" | "friends" }) {
+  const { getString } = useStrings();
+  const { data } = useUserRelationships(userId, type);
+  return (
+    <div>
+      <dt>{getString(type === "followers" ? "user.followers_label" : "user.following_label")}</dt>
+      <dd><Link href={{ pathname: `/users/${username}/relationships`, params: { id: userId, username, type } }} className="count-link">{data?.length ?? 0}</Link></dd>
+    </div>
+  );
+}
+
+/** "● Bar du Port, 2 hours ago" (green within the hour). */
+export function LastSeen({ userId }: { userId: string }) {
+  const { language } = useStrings();
+  const { data } = useUserVisitLatest(userId);
+  if (!data?.location || !data.timestamp) return null;
+  const fresh = differenceInHours(new Date(), new Date(data.timestamp)) < 1;
+  // Still checked in: say "there now, since 18 h 49", not "seen an hour ago".
+  const here = data.expires ? new Date(data.expires).getTime() > Date.now() : false;
+  const since = format(new Date(data.timestamp), language === "fr" ? "H' h 'mm" : "HH:mm");
+  return (
+    <p className="last-seen">
+      <span className="dot" style={{ background: here || fresh ? "var(--green)" : "var(--tint)" }} aria-hidden="true" />
+      <span className="sr-only">{t(here ? "There now:" : "Last seen at")}</span>
+      <Link href={`/locations/${data.location.id}`} className="bold">{data.location.name}</Link>
+      <span className="muted">{here ? t("there now, since %{time}", { time: since }) : formatDistanceToNow(new Date(data.timestamp), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
+    </p>
+  );
+}
+
+/** Check-ins, unique drinks, unique venues. */
+export function UserTotals({ userId }: { userId: string }) {
+  const { getString } = useStrings();
+  const { data: count = 0 } = useUserVisitCount(userId);
+  const { data: s } = useUserVisitStats(userId);
+  return (
+    <Stats items={[
+      { icon: <Icon name="calendar-check" />, label: getString("user.checkins"), value: count },
+      { icon: <Icon name="beer-glass-full" />, label: getString("user.unique_drinks"), value: s?.totalUniqueDrinks ?? 0 },
+      { icon: <Icon name="location-dot" />, label: getString("user.unique_venues"), value: s?.totalUniqueLocations ?? 0 },
+    ]} />
+  );
+}
+
+type Period = "day" | "week" | "month" | "total";
+
+/** Day / Week / Month / Total: how much, where, with how many people. */
+export function PeriodStats({ userId }: { userId: string }) {
+  const { getString, language } = useStrings();
+  const [period, setPeriod] = useState<Period>("day");
+  const [date, setDate] = useState(() => new Date());
+  const locale = language === "fr" ? fr : undefined;
+  const byPeriod = useUserVisitStatsByPeriod(userId, date, period === "total" ? "day" : period);
+  const total = useUserVisitStats(userId);
+  const s: any = period === "total" ? total.data : byPeriod.data;
+  const loading = period === "total" ? total.isPending : byPeriod.isPending;
+
+  const dir = useRef<"prev" | "next" | "none">("none");
+  const step = (n: number) => (dir.current = n < 0 ? "prev" : "next", setDate((d) => (period === "day" ? addDays(d, n) : period === "week" ? addWeeks(d, n) : addMonths(d, n))));
+  const now = new Date();
+  const atNow = period === "day" ? isSameDay(date, now) : period === "week" ? isSameWeek(date, now, { weekStartsOn: 1 }) : isSameMonth(date, now);
+  const label = useMemo(() => {
+    if (period === "day") return isToday(date) ? getString("me.today") : isYesterday(date) ? getString("me.yesterday") : format(date, "EEEE d MMMM", { locale });
+    if (period === "week") return atNow ? getString("me.this_week") : `Week of ${format(date, "d MMM", { locale })}`;
+    if (period === "month") return atNow ? getString("me.this_month") : format(date, "MMMM yyyy", { locale });
+    return getString("me.total");
+  }, [period, date, atNow, language]);
+  const swipe = useSwipe({ onPrev: () => step(-1), onNext: () => step(1), canPrev: period !== "total", canNext: period !== "total" && !atNow });
+  const venues = s?.totalUniqueLocations ?? 0;
+  const units = s?.totalUnits ?? 0;
+  const met = s?.totalAttendees ?? 0;
+
+  return (
+    <section className="card stack" aria-label={t("Your drinking by period")}>
+      <Segmented<Period>
+        label={t("Period")}
+        value={period}
+        onChange={(p) => { dir.current = "none"; setPeriod(p); setDate(new Date()); }}
+        options={(["day", "week", "month", "total"] as Period[]).map((p) => ({ value: p, label: getString(`me.${p}`) }))}
+      />
+      <div className="period-nav">
+        {period !== "total" ? <button type="button" className="icon-btn" aria-label={t("Previous")} onClick={() => step(-1)}><Icon name="chevron-left" /></button> : <span />}
+        <p className="bold period-label" aria-live="polite"><span key={label} data-dir={dir.current}>{label}</span></p>
+        {period !== "total" ? <button type="button" className="icon-btn" aria-label={t("Next")} onClick={() => step(1)} disabled={atNow}><Icon name="chevron-right" /></button> : <span />}
+      </div>
+      <div className="swipe-zone" {...swipe.handlers} data-dragging={swipe.dragging || undefined}
+        style={{ transform: swipe.dx ? `translateX(${swipe.dx}px) rotate(${swipe.dx / 60}deg)` : undefined, opacity: swipe.dx ? 1 - Math.min(Math.abs(swipe.dx) / 400, 0.4) : undefined }}>
+      {loading ? <div className="skeleton" style={{ height: 150 }} /> : <div className="amount-swap" key={`${period}-${label}`} data-dir={dir.current}><BeerAmount ml={Math.round(s?.totalMl ?? 0)} size={70} /></div>}
+      <Stats tight items={[
+        { icon: <Icon name="location-dot" />, label: getString(venues === 1 ? "me.stat_place" : "me.stat_places"), value: <CountUp value={venues} /> },
+        { icon: <Icon name="beer-glass-full" />, label: getString(units === 1 ? "me.stat_unit" : "me.stat_units"), value: <CountUp value={units} /> },
+        { icon: <Icon name="users" />, label: getString(met === 1 ? "me.stat_mate" : "me.stat_mates"), value: <CountUp value={met} /> },
+      ]} />
+      </div>
+    </section>
+  );
+}
+
+export function Wellbeing() {
+  const { data } = useUserWellbeingHistory();
+  const thresholds = useMemo(() => (data ? analyzeWellbeingThresholds(data) : []), [data]);
+  if (!thresholds.some(Boolean)) return null;
+  const fmt = (r: any) => (!r ? "–" : r.min === r.max ? units(r.avg) : t("%{min}–%{max} (avg %{avg})", { min: nf(r.min), max: units(r.max), avg: nf(r.avg) }));
+  return (
+    <Card title={t("How you felt the next day")} icon={<Icon name="chart-line" />}>
+      <dl className="hours">
+        {thresholds.map((r, i) => <div key={i}><dt>{WELLBEING_STATES[i].emoji} {t(WELLBEING_STATES[i].label)}</dt><dd>{fmt(r)}</dd></div>)}
+      </dl>
+    </Card>
+  );
+}
+
+export function Favourites({ userId }: { userId: string }) {
+  const { getString } = useStrings();
+  const { data: drinks = [] } = useUserFavouriteDrinksList(userId, 5);
+  const { data: places = [] } = useUserFavouriteLocationsList(userId, 5);
+  if (!drinks.length && !places.length) return null;
+  return (
+    <div className="grid grid--2">
+      {drinks.length ? (
+        <Card title={getString("user.favourite_drinks")} icon={<Icon name="beer-glass-full" />}>
+          <ol className="found-at">{drinks.map((f: any) => f.drink ? <li key={f.drink.id}><Link href={`/drinks/${f.drink.id}`} className="bold">{f.drink.name}</Link>{f.drink.brewery && f.drink.brewery.toLowerCase() !== String(f.drink.name).toLowerCase() ? <span className="muted"> · {f.drink.brewery}</span> : null}</li> : null)}</ol>
+        </Card>
+      ) : null}
+      {places.length ? (
+        <Card title={getString("user.favourite_locations")} icon={<Icon name="location-dot" />}>
+          <ol className="found-at">{places.map((f: any) => f.location ? <li key={f.location.id}><Link href={`/locations/${f.location.id}`} className="bold">{f.location.name}</Link></li> : null)}</ol>
+        </Card>
+      ) : null}
+    </div>
+  );
+}

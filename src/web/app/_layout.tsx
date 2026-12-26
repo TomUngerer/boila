@@ -1,0 +1,27 @@
+import { Fragment, type ReactNode } from "react";
+import QueryProvider from "@/providers/QueryProvider";
+import AuthProvider from "@/providers/AuthProvider";
+import useStrings from "@/constants/strings";
+import { Slot } from "../router";
+import { setLang } from "../ui/i18n";
+
+/** Keeps t() (ui/i18n) on the user's language; the routes re-render when it changes. */
+function LanguageSync({ children }: { children: ReactNode }) {
+  const { language } = useStrings();
+  setLang(language);
+  if (typeof document !== "undefined") document.documentElement.lang = language;
+  return <Fragment key={language}>{children}</Fragment>;
+}
+
+/** Every screen: data cache and session around the routes. */
+export default function RootLayout() {
+  return (
+    <QueryProvider>
+      <AuthProvider>
+        <LanguageSync>
+          <Slot />
+        </LanguageSync>
+      </AuthProvider>
+    </QueryProvider>
+  );
+}

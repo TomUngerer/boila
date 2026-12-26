@@ -1,0 +1,58 @@
+/**
+ * Drinks logged without a connection (a cellar bar, a dead zone). They wait
+ * here, in this browser, with the time they were logged, and are sent in
+ * order as soon as the connection is back. Today shows how many are waiting.
+ */
+import { useSyncExternalStore } from "react";
+import { api, m } from "@/lib/convex";
+
+export type PendingDrink = { key: string; user_visit_id: string; drink_id: number; ml: number; timestamp: string; name?: string };
+
+const KEY = "boila:pending-drinks";
+const listeners = new Set<() => void>();
+let cache: PendingDrink[] | null = null;
+
+function read(): PendingDrink[] {
+  if (cache) return cache;
+  try { cache = JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { cache = []; }
+  return cache!;
+}
+function write(next: PendingDrink[]) {
+  cache = next;
+  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
+  listeners.forEach((l) => l());
+}
+
+export function enqueue(d: Omit<PendingDrink, "key">) {
+  write([...read(), { ...d, key: crypto.randomUUID() }]);
+}
+
+let flushing = false;
+/** Send waiting drinks, oldest first; stop at the first failure and try again later. */
+export async function flush(onSent?: () => void) {
+  if (flushing || !read().length || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
+  flushing = true;
+  try {
+    for (const d of [...read()]) {
+      try {
+        await m(api.visits.insertVisitDrink, { user_visit_id: d.user_visit_id as any, drink_id: d.drink_id, ml: d.ml, timestamp: d.timestamp });
+      } catch (e: any) {
+        // A real rejection (visit gone, size refused) drops the drink; a network failure keeps it for later.
+        if (/network|fetch|websocket|connection|timed? ?out/i.test(String(e?.message ?? ""))) break;
+      }
+      write(read().filter((x) => x.key !== d.key));
+      onSent?.();
+    }
+  } finally {
+    flushing = false;
+  }
+}
+
+const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };
+export function usePendingDrinks() {
+  return useSyncExternalStore(subscribe, read, () => [] as PendingDrink[]);
+}
+
+export const isOfflineError = (e: unknown) =>
+  (typeof navigator !== "undefined" && navigator.onLine === false) ||
+  /network|fetch|websocket|connection|timed? ?out/i.test(String((e as any)?.message ?? ""));

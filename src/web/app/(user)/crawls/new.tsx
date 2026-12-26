@@ -1,0 +1,26 @@
+import { useInsertCrawl } from "@/api/crawls";
+import { router } from "../../../router";
+import CrawlForm, { useCrawlDraft } from "../../../ui/CrawlForm";
+import { toast } from "../../../ui/toast";
+import { t } from "../../../ui/i18n";
+
+export default function NewCrawl() {
+  const [draft, set, clear] = useCrawlDraft("crawl-new");
+  const insert = useInsertCrawl();
+  return (
+    <CrawlForm
+      draft={draft}
+      set={set}
+      submitLabel={t("Create crawl")}
+      busy={insert.isPending}
+      onCancel={() => { clear(); router.back(); }}
+      onSubmit={async (data) => {
+        const res: any = await insert.mutateAsync(data);
+        clear();
+        toast(t("Crawl created"));
+        const id = res?.id ?? res;
+        typeof id === "number" ? router.replace(`/crawls/${id}`) : router.back();
+      }}
+    />
+  );
+}
