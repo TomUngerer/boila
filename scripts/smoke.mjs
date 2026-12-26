@@ -27,6 +27,8 @@ const BASE = (process.env.BOILA_URL || "http://localhost:4341").replace(/\/$/, "
 const STAMP = Date.now();
 const OUT = join(tmpdir(), `boila-smoke-${STAMP}`);
 const USER = `smoke${STAMP}`;
+// A real bar from the Marseille import (seed:marseille), where the smoke user checks in.
+const BAR = "Coquetel Club";
 const PASSWORD = "Smoke-Test-1";
 
 function fail(msg) {
@@ -74,7 +76,8 @@ const steps = [
   "click Add your location",
   "check",
   "click Select your location",
-  "click Test Bar du Port",
+  "fill Search locations = Coquetel",
+  `click ${BAR}`,
   "click Confirm",
   assert(`location.pathname === "/add-users"`, "Checking in didn't move on to who you're with"),
   "click No",
@@ -85,7 +88,7 @@ const steps = [
   "click Submit",
   assert(`location.pathname === "/"`, "Logging the drink didn't return to Today"),
   // 500 ml at 5.5 %: 22 g of alcohol, 2.2 French units (10 g each).
-  "expect Test Bar du Port",
+  `expect ${BAR}`,
   "expect 1 pint",
   "expect 2.2",
   "ss logged-today",
@@ -94,13 +97,13 @@ const steps = [
   "expect 4.4",
   "click Calendar",
   "check",
-  "expect Test Bar du Port",
+  `expect ${BAR}`,
   "expect 4.4 units",
   "ss logged-calendar",
 
   "# the tabs",
   // Mid-session, Explore lists what's been poured at your bar ("All drinks" otherwise).
-  ...screen("/explore", "explore-drinks", "Poured at Test Bar du Port"),
+  ...screen("/explore", "explore-drinks", `Poured at ${BAR}`),
   "click Locations",
   "check",
   "ss explore-locations",
@@ -126,7 +129,7 @@ const steps = [
   ...screen("/locations/new", "place-new"),
   ...screen("/stats", "stats"),
   ...screen("/stats/drinks", "stats-drinks", "1664"),
-  ...screen("/stats/locations", "stats-places", "Test Bar du Port"),
+  ...screen("/stats/locations", "stats-places", BAR),
   ...screen("/stats/favourite-drinks", "stats-fav-drinks"),
   ...screen("/stats/favourite-locations", "stats-fav-places"),
   ...screen("/stats/disliked-drinks", "stats-disliked-drinks"),
@@ -134,6 +137,7 @@ const steps = [
   ...screen("/settings", "settings"),
   ...screen("/settings/profile", "settings-profile"),
   ...screen("/settings/account", "settings-account"),
+  ...screen("/settings/preferences", "settings-preferences", "Theme"),
   ...screen("/settings/privacy-policy", "privacy"),
   ...screen("/settings/terms-and-conditions", "terms"),
   ...screen("/update-password", "update-password"),

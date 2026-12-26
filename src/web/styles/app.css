@@ -105,6 +105,13 @@
 	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 	color-scheme: light dark;
 }
+/* A forced theme (Settings → Theme) also sets the browser's own parts: form controls, scrollbars. */
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+:root[data-theme="dark"] {
+	color-scheme: dark;
+}
 
 /* Dark: follows the phone. Same layout and accent; surfaces go to near-black so the app
    doesn't light up the table in a dark bar. The Calendar's black bar stays black. */
@@ -382,7 +389,7 @@ button {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 4px;
+	gap: 2px;
 	min-height: 44px;
 	text-decoration: none;
 	color: var(--muted);
@@ -415,6 +422,8 @@ button {
 	font-size: 12px;
 	font-weight: 600;
 	line-height: 1;
+	position: relative;
+	top: -2px;
 }
 .nav-item--me .nav-label {
 	display: none;
@@ -428,6 +437,16 @@ button {
 @media (max-width: 699px) {
 	.nav-item--me .avatar {
 		transform: translateY(-11px);
+	}
+}
+/* Trying it: in dark mode the phone bottom bar takes the page colour. The date on the
+   Calendar icon is cut out in the bar's colour, so it follows. */
+@media (max-width: 699px) and (prefers-color-scheme: dark) {
+	.nav {
+		background: #111214;
+	}
+	.nav-date span {
+		color: #111214;
 	}
 }
 
@@ -3975,13 +3994,14 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	isolation: isolate;
 }
 .explore-map-canvas { position: absolute; inset: 0; z-index: 0; background: #efe4d4; }
-/* Map view: the map runs up under the search bar to the middle of the Drinks / Places /
-   Users switch, and the bar's background fades out into it from there. --fade is that
-   distance: the bar's bottom padding plus half the switch (52px tall). */
-.explore[data-over-map] {
+/* The search bar's background fades out from the middle of the Drinks / Places / Users
+   switch down, so whatever passes under it (the scrolling list, or the map, which runs up
+   to that point) fades out there. --fade is that distance: the bar's bottom padding plus
+   half the switch (52px tall). */
+.explore {
 	--fade: calc(var(--s3) + 26px);
 }
-.explore[data-over-map] .explore-bar {
+.explore .explore-bar {
 	background: linear-gradient(to bottom, var(--bg) calc(100% - var(--fade)), transparent);
 }
 .explore[data-over-map] .explore-map {
@@ -3991,7 +4011,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	top: calc(var(--s3) + var(--fade));
 }
 @media (min-width: 700px) {
-	.explore[data-over-map] {
+	.explore {
 		--fade: calc(var(--s2) + 30px); /* the page gap above the map is 4px wider here */
 	}
 	.explore[data-over-map] .explore-bar {

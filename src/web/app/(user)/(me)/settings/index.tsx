@@ -9,6 +9,7 @@ import { t } from "../../../../ui/i18n";
 const LINKS = [
   { href: "/settings/profile", label: "My profile", icon: "user" },
   { href: "/settings/account", label: "My account", icon: "gear" },
+  { href: "/settings/preferences", label: "Preferences", icon: "sliders" },
   { href: "/update-password", label: "Change password", icon: "key" },
   { href: "/groups", label: "Friend groups", icon: "users" },
   { href: "/settings/privacy-policy", label: "Privacy policy", icon: "shield-halved" },
