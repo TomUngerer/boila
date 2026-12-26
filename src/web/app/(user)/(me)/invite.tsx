@@ -16,7 +16,7 @@ export default function Invite() {
   const url = useMemo(() => (me?.username ? `${location.origin}/users/${me.username}?ponsh=${code()}` : ""), [me?.username]);
   if (!me) return <Loading />;
   const share = async () => {
-    try { await navigator.share({ title: "Boilà", text: t("Follow me on Boilà: @%{u}", { u: me.username ?? "" }), url }); } catch { /* closed */ }
+    try { await navigator.share({ title: "Boilà", text: t("Buddy up with me on Boilà: @%{u}", { u: me.username ?? "" }), url }); } catch { /* closed */ }
   };
   const copy = async () => { await navigator.clipboard.writeText(url); toast(t("Link copied")); };
   const download = () => {

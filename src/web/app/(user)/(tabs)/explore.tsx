@@ -14,6 +14,7 @@ import { Empty, ErrorNotice, Section, SkeletonList } from "../../../ui/State";
 import Avatar from "../../../ui/Avatar";
 import { useFriendsOut } from "@/api/visits";
 import { nearMiss } from "@/api/searches/drinkSearch";
+import { abvRange } from "../../../ui/abvQuery";
 import { formatDistanceStrict } from "date-fns";
 import { fr } from "date-fns/locale";
 import Icon from "../../../ui/Icon";
@@ -76,7 +77,7 @@ export default function Explore() {
       {/* Over the map, the bar fades out into it (from the middle of the tabs down). */}
       <div className="page page--wide explore" data-over-map={tab === "locations" && !query.trim() && view !== "list" ? "true" : undefined}>
         <div className="explore-bar">
-          <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
+          <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
           <Segmented<Tab>
             label={t("What to explore")}
             value={tab}
@@ -100,11 +101,13 @@ export default function Explore() {
 type PaneProps = { query: string; recent: any[]; open: (x: any) => void; clear: () => void };
 
 /** The shared shape of the three panes: results when searching; recent + suggested otherwise. */
-function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank }: PaneProps & {
+function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order }: PaneProps & {
   all: any[] | undefined; matches: (x: any, q: string) => boolean; row: (x: any) => ReactElement; isPending: boolean; error: unknown;
   recentTitle: string; suggestedTitle: string; idKey?: string; newHref?: string;
   /** Puts the list in suggestion order; without it the section is honestly "everything". */
   rank?: (list: any[]) => any[];
+  /** Puts search results in an order for this search (drinks by strength for "5%"). */
+  order?: (results: any[], q: string) => any[];
 }) {
   const { getString } = useStrings();
   const list = all ?? [];
@@ -114,7 +117,9 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   const recentIds = new Set(recentNow.map((x: any) => String(x[idKey])));
   const results = useMemo(() => {
     const q = normalizeString(query.trim());
-    return q ? list.filter((x) => matches(x, q)).slice(0, 30) : [];
+    if (!q) return [];
+    const found = list.filter((x) => matches(x, q));
+    return (order ? order(found, q) : found).slice(0, 30);
   }, [list, query]);
   const suggested = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey]))).slice(0, MAX_SUGGESTED);
   const grid = (items: any[]) => <ul className="list list--cards grid grid--2 grid--3">{items.map((x) => <li key={String(x[idKey])}>{row(x)}</li>)}</ul>;
@@ -147,7 +152,13 @@ function Drinks(p: PaneProps) {
   return (
     <Pane {...p} all={data} isPending={isPending} error={error} newHref="/drinks/new" rank={rank}
       recentTitle={getString("explore.recent_drinks")} suggestedTitle={served.size ? t("Poured at %{bar}", { bar: current?.location?.name ?? "" }) : t("All drinks")}
-      matches={(d, q) => [d.name, d.brewery, d.type?.name, d.subtype?.name].some((s) => normalizeString(s ?? "").includes(q)) || (q.length >= 4 && nearMiss(normalizeString(d.name), q))}
+      matches={(d, q) => {
+        // "5%", ">6", "4-6": drinks of that strength, as well as any whose name has it ("Pastis 51").
+        const strength = abvRange(q);
+        if (strength && d.alcohol_percentage != null && d.alcohol_percentage >= strength.min && d.alcohol_percentage <= strength.max) return true;
+        return [d.name, d.brewery, d.type?.name, d.subtype?.name].some((s) => normalizeString(s ?? "").includes(q)) || (q.length >= 4 && nearMiss(normalizeString(d.name), q));
+      }}
+      order={(found, q) => (abvRange(q) ? [...found].sort((a, b) => (a.alcohol_percentage ?? 0) - (b.alcohol_percentage ?? 0)) : found)}
       row={(d) => <DrinkRow drink={d} onClick={() => p.open(d)} />} />
   );
 }

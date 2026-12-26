@@ -7,6 +7,7 @@
  *   npx convex run seed:marseille    # bars, pubs and cavistes (OpenStreetMap)
  *   npx convex run seed:drinks       # the drinks catalogue
  */
+import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { COUNTRIES } from "./lib/countries";
@@ -297,5 +298,56 @@ export const removeTestData = internalMutation({
     for (const l of places) await ctx.db.delete("locations", l._id);
     for (const d of drinkRows) await ctx.db.delete("drinks", d._id);
     return `Removed ${n.places} places, ${n.drinks} drinks, ${n.visits} visits, ${n.drinksLogged} logged drinks, ${n.other} other rows.`;
+  },
+});
+
+/**
+ * Deletes the throwaway accounts the smoke test and the run-boila driver sign up
+ * (usernames smoke<digits> and drv<digits>), with everything they logged, so they
+ * stop filling "Suggested users". `only` deletes just that one username (the smoke
+ * test passes its own at the end). Local backend only: the accounts' sign-in records
+ * stay in the auth component, which has no delete; nobody signs in with them again.
+ *   npx convex run seed:removeTestUsers
+ */
+export const removeTestUsers = internalMutation({
+  args: { only: v.optional(v.string()) },
+  handler: async (ctx, { only }) => {
+    const isTest = (u?: string) => (only ? u === only : /^(smoke|drv)\d+$/.test(u ?? ""));
+    const people = (await ctx.db.query("users").take(5000)).filter((u) => isTest(u.username));
+    const gone = new Set<string>(people.map((u) => u._id));
+    const count: Record<string, number> = {};
+    const del = async (table: any, id: any) => { await ctx.db.delete(table, id); count[table] = (count[table] ?? 0) + 1; };
+    for (const u of people) {
+      for (const table of ["favouriteDrinks", "dislikedDrinks", "favouriteLocations", "dislikedLocations", "favouriteCrawls", "userCrawls", "friendGroups"] as const) {
+        for (const row of await ctx.db.query(table).withIndex("by_user", (q: any) => q.eq("userId", u._id)).take(1000)) await del(table, row._id);
+      }
+      for (const row of await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("friends", row._id);
+      for (const row of await ctx.db.query("friends").withIndex("by_friend", (q) => q.eq("friendId", u._id)).take(1000)) await del("friends", row._id);
+      for (const row of await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("notifications", row._id);
+      for (const row of await ctx.db.query("wellbeing").withIndex("by_user_date", (q) => q.eq("userId", u._id)).take(1000)) await del("wellbeing", row._id);
+      for (const row of await ctx.db.query("visitAttendees").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("visitAttendees", row._id);
+      for (const visit of await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", u._id)).take(1000)) {
+        for (const row of await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(1000)) await del("visitDrinks", row._id);
+        for (const row of await ctx.db.query("visitAttendees").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(1000)) await del("visitAttendees", row._id);
+        await del("visits", visit._id);
+      }
+      for (const crawl of await ctx.db.query("crawls").withIndex("by_creator", (q) => q.eq("creatorId", u._id)).take(1000)) await ctx.db.patch("crawls", crawl._id, { creatorId: undefined });
+      if (u.imageId) await ctx.storage.delete(u.imageId);
+    }
+    // Other people's rows that list them.
+    if (gone.size) {
+      const keep = (ids: string[]) => ids.filter((id) => !gone.has(id));
+      for (const table of ["visits", "userCrawls"] as const) {
+        for (const row of await ctx.db.query(table).take(10000)) {
+          if (row.attendeeIds.some((id) => gone.has(id))) await ctx.db.patch(table, row._id, { attendeeIds: keep(row.attendeeIds) as any });
+        }
+      }
+      for (const row of await ctx.db.query("friendGroups").take(10000)) {
+        if (row.friendIds.some((id) => gone.has(id))) await ctx.db.patch("friendGroups", row._id, { friendIds: keep(row.friendIds) as any });
+      }
+    }
+    for (const u of people) await ctx.db.delete("users", u._id);
+    const rows = Object.entries(count).map(([k, n]) => `${n} ${k}`).join(", ");
+    return `Removed ${people.length} test accounts${rows ? ` (${rows})` : ""}.`;
   },
 });

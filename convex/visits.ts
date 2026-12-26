@@ -159,6 +159,67 @@ async function setAttendees(ctx: MutationCtx, visitId: Id<"visits">, ids: Id<"us
   }
 }
 
+// ------------------------------------------------- "a buddy is drinking near you"
+const NEAR_M = 1500; // within this of the place
+const POS_FRESH_MS = 2 * 60 * 60_000; // a position older than this is ignored
+const LOG_FRESH_MS = 30 * 60_000; // only drinks logged as they happen, not past ones
+
+function metresBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const r = Math.PI / 180;
+  const x = (b.lng - a.lng) * r * Math.cos(((a.lat + b.lat) / 2) * r);
+  const y = (b.lat - a.lat) * r;
+  return Math.sqrt(x * x + y * y) * 6371e3;
+}
+
+/**
+ * A drink logged now at a real place: tell the people who have the drinker as a buddy
+ * and are within 1.5 km (where their app last was, in the last 2 hours, or the bar they're
+ * checked in at). Once per visit each; not for private visits, people already on the
+ * visit, or anyone who turned the alerts off.
+ */
+async function notifyNearbyBuddies(ctx: MutationCtx, visitRow: Doc<"visits">, drinker: Doc<"users">, drinkName: string, timestamp: number) {
+  const now = Date.now();
+  if (visitRow.isPrivate || timestamp < now - LOG_FRESH_MS) return;
+  const place = await ctx.db.get("locations", visitRow.locationId);
+  if (!place || place.special || place.latitude == null || place.longitude == null) return;
+  const at = { lat: place.latitude, lng: place.longitude };
+  const along = new Set<string>(visitRow.attendeeIds);
+  const fans = await ctx.db.query("friends").withIndex("by_friend", (q) => q.eq("friendId", drinker._id)).take(500);
+  for (const f of fans) {
+    if (f.userId === drinker._id || along.has(f.userId)) continue;
+    const them = await ctx.db.get("users", f.userId);
+    if (!them || them.nearbyAlerts === false) continue;
+    let metres: number | null = null;
+    if (them.lastPos && now - them.lastPos.at < POS_FRESH_MS) metres = metresBetween(them.lastPos, at);
+    if (metres == null || metres > NEAR_M) {
+      // Or checked in at a bar nearby right now.
+      const theirs = await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", them._id)).order("desc").first();
+      if (theirs && theirs.expires > now && theirs._id !== visitRow._id) {
+        const bar = await ctx.db.get("locations", theirs.locationId);
+        if (bar && !bar.special && bar.latitude != null && bar.longitude != null) {
+          const d = metresBetween({ lat: bar.latitude, lng: bar.longitude }, at);
+          if (metres == null || d < metres) metres = d;
+        }
+      }
+    }
+    if (metres == null || metres > NEAR_M) continue;
+    const recent = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", them._id)).order("desc").take(50);
+    if (recent.some((n) => n.kind === "nearby" && n.visitId === visitRow._id)) continue;
+    const rounded = metres < 100 ? 100 : Math.round(metres / 100) * 100;
+    await ctx.db.insert("notifications", {
+      userId: them._id,
+      body: `@${drinker.username ?? "someone"} is having a ${drinkName} at ${place.name}, ${rounded} m from you.`,
+      kind: "nearby",
+      actor: drinker.username ?? undefined,
+      place: place.name,
+      placeNum: place.num,
+      drink: drinkName,
+      metres: rounded,
+      visitId: visitRow._id,
+    });
+  }
+}
+
 const visitInput = {
   timestamp: v.optional(v.union(v.string(), v.number())),
   location_id: v.optional(v.number()),
@@ -259,6 +320,7 @@ export const insertVisitDrink = mutation({
       .withIndex("by_location", (q) => q.eq("locationId", visitRow.locationId).eq("drinkId", drink._id))
       .first();
     if (!served) await ctx.db.insert("locationDrinks", { locationId: visitRow.locationId, drinkId: drink._id, visitDrinkId: id });
+    await notifyNearbyBuddies(ctx, visitRow, me, drink.name, Math.min(parseTime(args.timestamp), Date.now() + 60_000));
     return { id };
   },
 });
@@ -301,6 +363,7 @@ export const saveVisitDrinks = mutation({
         await ctx.db.patch("visitDrinks", old._id, row);
       } else {
         await ctx.db.insert("visitDrinks", { visitId: visitRow._id, userId: me._id, locationId: visitRow.locationId, ...row });
+        await notifyNearbyBuddies(ctx, visitRow, me, drink.name, row.timestamp);
       }
     }
     for (const r of existing) if (!keep.has(String(r._id))) await ctx.db.delete("visitDrinks", r._id);

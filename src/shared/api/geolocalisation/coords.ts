@@ -1,4 +1,21 @@
 import { useEffect, useState } from "react"
+import { api, m } from "@/lib/convex"
+
+/**
+ * Tells the backend where the app is, for "a buddy is drinking near you" (rounded and
+ * kept there only while fresh; ignored when signed out or with the alerts off).
+ * At most every 5 minutes per tab.
+ */
+function report(pos: GeolocationPosition) {
+	try {
+		const last = Number(sessionStorage.getItem("boila-pos-at") || 0)
+		if (Date.now() - last < 5 * 60_000) return
+		sessionStorage.setItem("boila-pos-at", String(Date.now()))
+	} catch {
+		// No sessionStorage: report anyway.
+	}
+	m(api.people.reportPosition, { lat: pos.coords.latitude, lng: pos.coords.longitude }).catch(() => {})
+}
 
 /** Marseille's Vieux-Port, used when the browser won't share a position. */
 const MARSEILLE = { latitude: 43.2951, longitude: 5.3741, accuracy: 0 }
@@ -17,6 +34,7 @@ export function useCoordinates() {
 					navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 })
 				})
 				setLocation(pos)
+				report(pos)
 				setIsLoading(false)
 			} catch (err) {
 				setIsError(true)

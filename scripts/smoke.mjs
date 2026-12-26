@@ -189,6 +189,15 @@ for (let i = 0; i < lines.length; i++) {
     failures.push(`${step.length > 60 ? step.slice(0, 57) + "..." : step}: ${lines[i].slice(6)}`);
   }
 }
+// Delete the throwaway account (and what it logged) so runs don't pile up in "Suggested users".
+// Kept when KEEP=1, to look around as it afterwards.
+if (!process.env.KEEP) {
+  try {
+    execFileSync("npx", ["convex", "run", "seed:removeTestUsers", JSON.stringify({ only: USER })], { cwd: ROOT, stdio: "ignore" });
+  } catch {
+    console.error(`smoke: couldn't delete the test account ${USER} (npx convex run seed:removeTestUsers)`);
+  }
+}
 if (failures.length || code !== 0) {
   console.error(`\nsmoke: FAILED (${failures.length} of ${steps.filter((s) => !s.startsWith("#")).length} steps)`);
   for (const f of failures) console.error(`  ✗ ${f}`);

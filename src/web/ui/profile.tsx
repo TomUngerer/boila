@@ -117,7 +117,7 @@ export function PeriodStats({ userId }: { userId: string }) {
   const met = s?.totalAttendees ?? 0;
 
   return (
-    <section className="card stack" aria-label={t("Your drinking by period")}>
+    <section className="card stack period-card" aria-label={t("Your drinking by period")}>
       <Segmented<Period>
         label={t("Period")}
         value={period}

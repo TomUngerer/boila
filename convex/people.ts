@@ -40,6 +40,7 @@ export const me = query({
       city: u.city ?? "mrs",
       needsProfile: u.username === undefined,
       isAdmin: !!u.isAdmin,
+      nearbyAlerts: u.nearbyAlerts !== false,
     };
   },
 });
@@ -57,6 +58,7 @@ const profileInput = {
   weight: v.optional(v.union(v.number(), v.null())),
   language: v.optional(language),
   city: v.optional(v.string()),
+  nearby_alerts: v.optional(v.boolean()),
   image: v.optional(v.union(v.id("_storage"), v.null())),
   email: v.optional(v.string()),
 };
@@ -86,12 +88,35 @@ export const updateMe = mutation({
     if (a.weight !== undefined) patch.weight = a.weight ?? undefined;
     if (a.language !== undefined) patch.language = a.language;
     if (a.city !== undefined) patch.city = a.city;
+    if (a.nearby_alerts !== undefined) {
+      patch.nearbyAlerts = a.nearby_alerts;
+      if (!a.nearby_alerts) patch.lastPos = undefined; // off: forget where they were
+    }
     if (a.email !== undefined && u.email === undefined) patch.email = a.email.trim().toLowerCase();
     if (a.image !== undefined) {
       if (u.imageId && u.imageId !== a.image) await ctx.storage.delete(u.imageId);
       patch.imageId = a.image ?? undefined;
     }
     await ctx.db.patch("users", id, patch);
+    return null;
+  },
+});
+
+/**
+ * Where the app is now, for "a buddy is drinking near you". Rounded to ~100 m and only
+ * the latest is kept; nothing is stored when signed out or with the alerts off.
+ */
+export const reportPosition = mutation({
+  args: { lat: v.number(), lng: v.number() },
+  handler: async (ctx, { lat, lng }) => {
+    const self = await getMember(ctx);
+    if (!self || self.nearbyAlerts === false) return null;
+    if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return null;
+    const pos = { lat: Math.round(lat * 1000) / 1000, lng: Math.round(lng * 1000) / 1000, at: Date.now() };
+    const was = self.lastPos;
+    // Same spot within 5 minutes: no write.
+    if (was && was.lat === pos.lat && was.lng === pos.lng && pos.at - was.at < 5 * 60_000) return null;
+    await ctx.db.patch("users", self._id, { lastPos: pos });
     return null;
   },
 });
@@ -187,7 +212,7 @@ export const follow = mutation({
     const existing = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", self._id).eq("friendId", args.friendId)).first();
     if (!existing) {
       await ctx.db.insert("friends", { userId: self._id, friendId: args.friendId });
-      await ctx.db.insert("notifications", { userId: args.friendId, body: `@${self.username} started following you.`, kind: "follow", actor: self.username });
+      await ctx.db.insert("notifications", { userId: args.friendId, body: `@${self.username} buddied up with you.`, kind: "follow", actor: self.username });
     }
     return null;
   },
@@ -276,7 +301,7 @@ export const notifications = query({
     const self = await getMember(ctx);
     if (!self) return [];
     const rows = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", self._id)).order("desc").take(100);
-    return rows.map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined }));
+    return rows.map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined }));
   },
 });
 

@@ -2358,6 +2358,9 @@ button.item[aria-pressed="true"],
 .detail-contact .icon-btn {
 	color: var(--ink);
 }
+.detail-head--center .detail-facts {
+	justify-content: center;
+}
 .detail-head--center .detail-sub {
 	font-size: 16px;
 }
@@ -3172,6 +3175,11 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .amount-swap .amount-plus { animation: part-in 0.4s var(--ease) 60ms both; }
 
 /* ---------- swipe between periods ---------- */
+/* The period card keeps its swipe inside: the glass sliding past the edge would make the
+   page wider than the screen, and a phone then zooms out and drops the bottom bar off screen. */
+.period-card {
+	overflow: clip;
+}
 .swipe-zone {
 	display: flex;
 	flex-direction: column;
@@ -3712,7 +3720,12 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	position: absolute;
 	inset: -13px;
 }
+/* .sheet: the sheet sits inside the Calendar totals in the page, whose `.total dl div` rule would win. */
+.sheet .units-sheet { gap: var(--s4); }
 .units-sheet p { margin: 0; }
+/* The note reads as an aside to the two facts; the button stands apart from all three. */
+.units-sheet .small { margin-top: calc(-1 * var(--s2)); }
+.units-sheet > .btn { margin-top: var(--s2); }
 
 /* La même names what it repeats, in two small lines under the label. */
 .same-again-text {
@@ -3819,7 +3832,8 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	inset: 0;
 	display: grid;
 	place-items: center;
-	padding-bottom: 64px; /* the content panel overlaps the hero's last ~40px */
+	/* Top: clear of the back / Like / Not for me bar. Bottom: the content panel overlaps the hero's last ~40px. */
+	padding: 64px 0 36px;
 	background:
 		radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--tint) 55%, transparent) 0 22%, transparent 60%),
 		color-mix(in srgb, var(--tint) 28%, var(--bg));

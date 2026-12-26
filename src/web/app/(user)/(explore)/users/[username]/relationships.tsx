@@ -25,7 +25,7 @@ export default function Relationships() {
   }, [followers.data, friends.data, mine.data, isMe]);
   const tabs: Tab[] = isMe ? ["followers", "friends"] : ["mutual", "followers", "friends"];
   const [tab, setTab] = useState<Tab>(type === "friends" ? "friends" : type === "followers" ? "followers" : tabs[0]);
-  const label = (k: Tab) => k === "mutual" ? t("%{n} mutual", { n: lists.mutual.length }) : k === "followers" ? t(lists.followers.length === 1 ? "%{n} follower" : "%{n} followers", { n: lists.followers.length }) : t("%{n} following", { n: lists.friends.length });
+  const label = (k: Tab) => k === "mutual" ? t("%{n} mutual", { n: lists.mutual.length }) : k === "followers" ? t(lists.followers.length === 1 ? "%{n} follower" : "%{n} followers", { n: lists.followers.length }) : t(lists.friends.length === 1 ? "%{n} buddy" : "%{n} buddies", { n: lists.friends.length });
   const loading = followers.isPending || friends.isPending;
   const rows = lists[tab];
   return (

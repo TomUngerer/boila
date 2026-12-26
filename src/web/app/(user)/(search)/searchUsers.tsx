@@ -40,7 +40,7 @@ export default function SearchUsers() {
             {people.map((u: any) => <li key={u.user_id}><UserRow user={u} onClick={() => s.handleAddUserId(u.user_id)} /></li>)}
           </ul>
         </Section>
-      ) : s.query ? <Empty title={getString("search.no_results")} /> : <Empty title={t("No one to add yet")}>{t("Follow people from Explore and they'll show up here.")}</Empty>}
+      ) : s.query ? <Empty title={getString("search.no_results")} /> : <Empty title={t("No one to add yet")}>{t("Buddy up with people from Explore and they'll show up here.")}</Empty>}
       <div className="flow-foot">
         <Button block onClick={done}>{t("Confirm")}</Button>
       </div>

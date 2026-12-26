@@ -84,7 +84,7 @@ export default function DrinkPage() {
       <Hero
         media={
           <div className="hero-drawn" data-kind={wine ? "wine" : "beer"}>
-            {wine ? <Icon name="wine-glass-full" size={96} /> : <BeerGlass ml={500} size={96} />}
+            {wine ? <Icon name="wine-glass-full" size={80} /> : <BeerGlass ml={500} size={80} />}
           </div>
         }
         actions={drink ? (
@@ -97,7 +97,7 @@ export default function DrinkPage() {
       />
       {isPending || !drink ? <Loading /> : (
         <div className="page page--wide detail">
-          <header className="detail-head">
+          <header className="detail-head detail-head--center">
             <h1 className="detail-title">{drink.name}</h1>
             {drink.brewery && drink.brewery.toLowerCase() !== String(drink.name).toLowerCase() ? <p className="detail-sub">{getString("drink.by")} {drink.brewery}</p> : null}
             <ul className="row-wrap detail-facts">

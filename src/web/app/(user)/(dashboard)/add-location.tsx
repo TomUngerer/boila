@@ -77,9 +77,12 @@ export default function AddLocation() {
 
       <div className="flow-foot">
         {error ? <p className="field-error" role="alert">{error}</p> : null}
-        <Button block loading={loading} onClick={() => checkIn(selected ? Number(selected.id) : null)} disabled={!selected}>
-          {getString(selected ? "home.actions.location.button" : "home.actions.location.button_empty")}
-        </Button>
+        {/* Only once a place is picked: a greyed-out button before that reads as broken. */}
+        {selected ? (
+          <Button block loading={loading} onClick={() => checkIn(Number(selected.id))}>
+            {getString("home.actions.location.button")}
+          </Button>
+        ) : null}
       </div>
     </div>
   );

@@ -42,6 +42,11 @@ export default defineSchema({
     city: v.optional(v.string()), // CURRENT_CITIES value
     userNumber: v.optional(v.number()),
     isAdmin: v.optional(v.boolean()), // profiles.group === "admin"
+    // "A buddy is drinking near you" alerts. Off: false (unset is on).
+    nearbyAlerts: v.optional(v.boolean()),
+    // Where the app last was, rounded to ~100 m, while open with location allowed.
+    // Only for those alerts; ignored after 2 hours, cleared when they're turned off.
+    lastPos: v.optional(v.object({ lat: v.number(), lng: v.number(), at: v.number() })),
   })
     .index("by_username", ["username"])
     .index("by_email", ["email"])
@@ -69,9 +74,14 @@ export default defineSchema({
     body: v.string(),
     readAt: v.optional(v.number()),
     // What happened, so the app can phrase it in the reader's language.
-    kind: v.optional(v.union(v.literal("follow"), v.literal("with"))),
+    kind: v.optional(v.union(v.literal("follow"), v.literal("with"), v.literal("nearby"))),
     actor: v.optional(v.string()),
     place: v.optional(v.string()),
+    // "nearby": the place's number, the drink, how far it was, and the visit (one alert per visit).
+    placeNum: v.optional(v.number()),
+    drink: v.optional(v.string()),
+    metres: v.optional(v.number()),
+    visitId: v.optional(v.id("visits")),
   }).index("by_user", ["userId"]),
 
   // ------------------------------------------------------------- reference
