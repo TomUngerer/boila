@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+/**
+ * Smoke test: drives the running app in headless Chrome through the run-boila
+ * driver (.claude/skills/run-boila/driver.mjs) and fails if any screen is
+ * blank, shows the error boundary or a not-found page, or logs a browser error.
+ *
+ *   npm run smoke                       # against http://localhost:4341
+ *   BOILA_URL=http://localhost:4341 npm run smoke
+ *
+ * Needs the local Convex backend and the dev server running, DEV_EMAIL_INBOX=1
+ * on the backend (sign-up is confirmed through the dev inbox), and the driver's
+ * dependency: npm install --prefix .claude/skills/run-boila
+ *
+ * Each run signs up a new user (smoke<timestamp>@boila.test) in the local
+ * database, in a fresh browser profile, so runs don't depend on each other.
+ * Screenshots: $TMPDIR/boila-smoke-<timestamp>/shots.
+ */
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const DRIVER = join(ROOT, ".claude/skills/run-boila/driver.mjs");
+const BASE = (process.env.BOILA_URL || "http://localhost:4341").replace(/\/$/, "");
+const STAMP = Date.now();
+const OUT = join(tmpdir(), `boila-smoke-${STAMP}`);
+const USER = `smoke${STAMP}`;
+const PASSWORD = "Smoke-Test-1";
+
+function fail(msg) {
+  console.error(`smoke: ${msg}`);
+  process.exit(2);
+}
+
+// ------------------------------------------------------------- preflight
+if (!existsSync(join(ROOT, ".claude/skills/run-boila/node_modules/playwright-core"))) fail("driver not installed: npm install --prefix .claude/skills/run-boila");
+try {
+  const r = await fetch(BASE + "/");
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+} catch (e) {
+  fail(`the app isn't answering at ${BASE} (${e.message}). Start it: npx astro dev --background --port 4341`);
+}
+let inbox = "";
+try {
+  inbox = execFileSync("npx", ["convex", "env", "get", "DEV_EMAIL_INBOX"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+} catch (e) {
+  fail(`can't reach the Convex backend (${String(e.stderr || e.message).trim().split("\n")[0]}). Start it: npx convex dev`);
+}
+if (inbox !== "1") fail("DEV_EMAIL_INBOX isn't 1 on this backend, so sign-up can't be confirmed (local backend only: npx convex env set DEV_EMAIL_INBOX 1)");
+
+// ---------------------------------------------------------------- script
+/** A screen: open it, make sure it rendered, screenshot it. */
+const screen = (path, name, ...expects) => [`goto ${path}`, "check", ...expects.map((x) => `expect ${x}`), `ss ${name}`];
+/** Fails the run (driver prints ERROR) when the JS throws. */
+const assert = (js, message) => `eval (() => { if (!(${js})) throw new Error(${JSON.stringify(message)}); return "ok"; })()`;
+
+const steps = [
+  "# signed out",
+  ...screen("/sign-in", "sign-in", "Sign in"),
+  ...screen("/sign-up", "sign-up", "Create account"),
+  ...screen("/forgot-password", "forgot-password"),
+
+  "# sign up, confirm through the dev inbox, land signed in",
+  `signup ${USER}@boila.test ${PASSWORD} ${USER}`,
+  "verify",
+  ...screen("/", "today", "Good"),
+
+  "# the tabs",
+  ...screen("/explore", "explore-drinks", "All drinks"),
+  "click Locations",
+  "check",
+  "ss explore-locations",
+  "click Users",
+  "check",
+  "ss explore-users",
+  ...screen("/history", "calendar", "Add a visit"),
+  ...screen("/me", "me", `@${USER}`),
+
+  "# a drink, and its edit form (opens prefilled)",
+  ...screen("/explore", "explore-again"),
+  "click 1664",
+  "check",
+  "expect Kronenbourg",
+  "ss drink",
+  "goto /drinks/1/edit",
+  "check",
+  "sleep 1000",
+  assert(`document.querySelector("input")?.value === "1664"`, "Edit drink didn't prefill the name"),
+
+  "# everything else a signed-in user can open",
+  ...screen("/drinks/new", "drink-new", "Select type"),
+  ...screen("/locations/new", "place-new"),
+  ...screen("/stats", "stats"),
+  ...screen("/stats/drinks", "stats-drinks"),
+  ...screen("/stats/locations", "stats-places"),
+  ...screen("/stats/favourite-drinks", "stats-fav-drinks"),
+  ...screen("/stats/favourite-locations", "stats-fav-places"),
+  ...screen("/stats/disliked-drinks", "stats-disliked-drinks"),
+  ...screen("/stats/disliked-locations", "stats-disliked-places"),
+  ...screen("/settings", "settings"),
+  ...screen("/settings/profile", "settings-profile"),
+  ...screen("/settings/account", "settings-account"),
+  ...screen("/settings/privacy-policy", "privacy"),
+  ...screen("/settings/terms-and-conditions", "terms"),
+  ...screen("/update-password", "update-password"),
+  ...screen("/notifications", "notifications"),
+  ...screen("/invite", "invite"),
+  ...screen("/groups", "groups"),
+  ...screen("/groups/new", "group-new"),
+  ...screen("/add-location", "add-location"),
+  ...screen("/add-drink", "add-drink"),
+  ...screen("/visits/new", "visit-new"),
+
+  "# desktop layout (labelled sidebar from 1100px)",
+  "viewport 1280 800",
+  ...screen("/", "desktop-today"),
+  ...screen("/explore", "desktop-explore"),
+  ...screen("/history", "desktop-calendar"),
+  ...screen("/me", "desktop-me"),
+  "viewport 390 844",
+
+  "# sign out",
+  "signout",
+  "check",
+  "expect Sign in",
+
+  "noerrors",
+];
+
+// ------------------------------------------------------------------- run
+console.log(`smoke: ${BASE}, user ${USER}, screenshots in ${join(OUT, "shots")}`);
+const driver = spawn(process.execPath, [DRIVER], { cwd: ROOT, env: { ...process.env, BOILA_URL: BASE, BOILA_OUT: OUT }, stdio: ["pipe", "pipe", "inherit"] });
+driver.stdin.end(steps.join("\n") + "\n");
+
+let out = "";
+driver.stdout.setEncoding("utf8");
+driver.stdout.on("data", (chunk) => {
+  out += chunk;
+  if (process.env.VERBOSE) process.stdout.write(chunk);
+});
+const code = await new Promise((resolve) => driver.on("close", resolve));
+
+// The driver echoes "> cmd" then the result; a failed command's result starts with ERROR.
+const lines = out.split("\n");
+const failures = [];
+let screens = 0;
+for (let i = 0; i < lines.length; i++) {
+  if (lines[i] === "> check" && lines[i + 1] && !lines[i + 1].startsWith("ERROR")) screens++;
+  if (lines[i].startsWith("ERROR")) {
+    const step = (lines[i - 1] ?? "").replace(/^> /, "");
+    failures.push(`${step.length > 60 ? step.slice(0, 57) + "..." : step}: ${lines[i].slice(6)}`);
+  }
+}
+if (failures.length || code !== 0) {
+  console.error(`\nsmoke: FAILED (${failures.length} of ${steps.filter((s) => !s.startsWith("#")).length} steps)`);
+  for (const f of failures) console.error(`  ✗ ${f}`);
+  if (!failures.length) console.error(`  driver exited with code ${code}`);
+  console.error(`\nFull log: VERBOSE=1 npm run smoke. Screenshots: ${join(OUT, "shots")}`);
+  process.exit(1);
+}
+console.log(`smoke: ok, ${screens} screens rendered, no browser errors`);

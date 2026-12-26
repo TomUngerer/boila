@@ -27,14 +27,14 @@ export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, o
     if (!type) queryClient.setQueryData(["selected", "drink_type"], drink.type ?? null);
     if (!sub) queryClient.setQueryData(["selected", "drink_sub_type"], drink.subtype ?? null);
   }, [drink]);
-  const c: any = country, t: any = type, s: any = sub;
-  const subOk = s && (!t || !s.type?.id || s.type.id === t.id);
+  const c: any = country, dt: any = type, s: any = sub; // not `t`: that's the translator
+  const subOk = s && (!dt || !s.type?.id || s.type.id === dt.id);
   const reset = () => { clear(); for (const k of ["country", "drink_type", "drink_sub_type"]) queryClient.setQueryData(["selected", k], null); };
   const submit = async () => {
     const abv = Number(d.abv.replace(",", "."));
     if (!d.name.trim()) return setError("Enter the drink's name.");
     if (!c) return setError("Choose a country.");
-    if (!t) return setError("Choose a type.");
+    if (!dt) return setError("Choose a type.");
     if (!subOk) return setError("Choose a subtype.");
     if (d.abv === "" || isNaN(abv) || abv < 0 || abv > 100) return setError("Enter the alcohol percentage, from 0 to 100.");
     setError("");
@@ -52,8 +52,8 @@ export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, o
       <TextField label={t("Brewery or producer")} hint={t("Optional")} value={d.brewery} onChange={(e) => set({ brewery: e.target.value })} placeholder={t("Brewery")} autoComplete="off" />
       <PickerField label={t("Country")} value={c?.name} placeholder={t("Select country")} onClick={() => router.push("/searchCountries")} />
       <div className="grid grid--2">
-        <PickerField label={t("Type")} value={t?.name} placeholder={t("Select type")} onClick={() => router.push("/searchDrinkTypes")} />
-        {t ? <PickerField label={t("Subtype")} value={subOk ? s?.name : undefined} placeholder={t("Select subtype")} onClick={() => router.push("/searchDrinkSubTypes")} /> : null}
+        <PickerField label={t("Type")} value={dt?.name} placeholder={t("Select type")} onClick={() => router.push("/searchDrinkTypes")} />
+        {dt ? <PickerField label={t("Subtype")} value={subOk ? s?.name : undefined} placeholder={t("Select subtype")} onClick={() => router.push("/searchDrinkSubTypes")} /> : null}
       </div>
       <label className="field">
         <span className="field-label">{t("Alcohol")}</span>

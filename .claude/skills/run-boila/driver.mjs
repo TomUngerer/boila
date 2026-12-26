@@ -43,6 +43,10 @@ const HELP = `commands (one per line; # starts a comment):
   signin <email> <password>              sign in with a password
   signout                  clear the profile's storage (signed out)
   errors                   print console errors / page errors seen so far
+  check                    fail if the screen is blank, the error boundary or a not-found page;
+                           else print "<path> :: <heading>"
+  expect <text>            fail unless the text is visible (10 s)
+  noerrors                 fail if any console / page errors were seen, listing them
   sleep <ms>
   quit`;
 
@@ -55,7 +59,17 @@ const ctx = await chromium.launchPersistentContext(join(OUT, "profile"), {
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 page.setDefaultTimeout(10000);
 const errors = [];
-page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+page.on("console", async (m) => {
+  if (m.type() !== "error") return;
+  let text = m.text();
+  // React logs errors as format strings ("%o\n\n%s"): print the arguments instead.
+  if (/%[osdifcO]/.test(text)) {
+    const args = await Promise.all(m.args().map((a) => a.evaluate((v) => (v instanceof Error ? `${v.name}: ${v.message}` : String(v))).catch(() => "")));
+    const shown = args.filter((a) => a && !/^%[osdifcO]/.test(a) && a.trim()).join(" ").trim();
+    if (shown) text = shown;
+  }
+  errors.push(text.split("\n")[0]);
+});
 page.on("pageerror", (e) => errors.push(String(e)));
 
 const url = (p) => (/^https?:/.test(p) ? p : BASE + (p.startsWith("/") ? p : "/" + p));
@@ -143,6 +157,21 @@ async function run(line) {
       if (!page.url().startsWith(BASE)) await page.goto(BASE + "/"); // about:blank has no localStorage
       await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await page.reload(); await rendered(); return page.url();
     case "errors": return errors.length ? errors.join("\n") : "(no errors)";
+    case "check": {
+      const s = await page.evaluate(() => {
+        const island = document.querySelector("#root astro-island");
+        const text = (island?.innerText ?? "").trim();
+        const h = document.querySelector(".topbar-title, main h1, h1, h2")?.textContent?.trim();
+        return { path: location.pathname, text, heading: h || text.split("\n")[0] || "" };
+      });
+      const bad = [["Something went wrong", "error boundary"], ["This page doesn't exist", "not-found page"], ["Not found", "router fallback"]]
+        .find(([needle]) => s.text.includes(needle));
+      if (!s.text) throw new Error(`${s.path}: blank screen`);
+      if (bad) throw new Error(`${s.path}: ${bad[1]} (${s.text.split("\n").slice(0, 2).join(" / ")})`);
+      return `${s.path} :: ${s.heading}`;
+    }
+    case "expect": await page.getByText(arg).first().waitFor({ state: "visible" }); return "ok";
+    case "noerrors": if (errors.length) throw new Error(`${errors.length} browser error(s): ${errors.join(" | ")}`); return "ok";
     case "quit": case "exit": return null;
     default: return `unknown command: ${cmd} (try help)`;
   }

@@ -90,6 +90,9 @@ EOF
 | `verify` | `npx convex run devEmail:latest`, then open its first link |
 | `signin <email> <pw>` / `signout` | password sign-in / clear localStorage (signed out) |
 | `errors` | browser console errors and page errors seen during this run |
+| `check` | fail if the screen is blank, the error boundary or a not-found page; else print `<path> :: <heading>` |
+| `expect <text>` | fail unless the text is visible (10 s). Input values don't count: read them with `eval` |
+| `noerrors` | fail if any browser error was seen (React's `%o` format strings are expanded) |
 | `help`, `quit` | |
 
 Interactive: run `node .claude/skills/run-boila/driver.mjs` in tmux and send one command at a time
@@ -112,9 +115,15 @@ npx convex env list                 # names only (values are hidden from agents)
 npm run check:i18n   # "every t() text has a French entry."
 npm run check        # astro check + tsc on convex/: 0 errors, 0 warnings, 11 hints (~10 s)
 npm run build        # runs check:i18n, then astro build -> dist/ (~2 s)
+npm run smoke        # the driver through 39 screens: "smoke: ok, 39 screens rendered, no browser errors" (~60 s)
 ```
 
-There is no unit test suite.
+There is no unit test suite. `npm run smoke` (`scripts/smoke.mjs`) is the regression check: it needs the
+backend and the dev server on 4341 running. It signs up a fresh `smoke<timestamp>` user through the dev
+inbox in a fresh profile, then visits the signed-out screens, the tabs, a drink and its edit form, every
+other signed-in screen and the desktop layout, and signs out. It fails on any driver `ERROR` or browser
+error and lists the failing steps. `VERBOSE=1` prints the driver's full log, and screenshots land in
+`$TMPDIR/boila-smoke-<timestamp>/shots`. When you add a screen, add it to `steps` in `scripts/smoke.mjs`.
 
 ## Run (human path)
 

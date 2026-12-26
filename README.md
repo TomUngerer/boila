@@ -20,7 +20,11 @@ Plain React and CSS in one client-only Astro page; no React Native.
 ## Run
 
     npx convex dev          # backend
-    npx astro dev           # app on http://localhost:4340
+    npx astro dev --port 4341   # app; email links point at 4341 (the backend's SITE_URL)
+
+Smoke test (backend and app running): `npm run smoke` drives headless Chrome through every screen
+and fails on a crash, a blank or not-found screen, or a browser error. Install its driver once:
+`npm install --prefix .claude/skills/run-boila`.
 
 The host must serve `index.html` for every path (`public/_redirects` does this on Netlify-style hosts).
 
