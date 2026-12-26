@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Real bars and pubs in Marseille from OpenStreetMap → convex/data/marseille-bars.json,
+ * Real bars, pubs and wine shops (cavistes) in Marseille from OpenStreetMap →
+ * convex/data/marseille-bars.json,
  * which `npx convex run seed:marseille` loads (adds new places, updates known ones).
  *
  *   node scripts/osm-marseille.mjs            # fetch from the Overpass API
@@ -17,7 +18,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "convex/data/marseille-bars.json");
 const QUERY = `[out:json][timeout:90];
 area["boundary"="administrative"]["admin_level"="8"]["name"="Marseille"]->.m;
-(nwr["amenity"~"^(bar|pub)$"]["name"](area.m););
+(nwr["amenity"~"^(bar|pub)$"]["name"](area.m);nwr["shop"="wine"]["name"](area.m););
 out center tags;`;
 
 async function load() {
@@ -65,6 +66,7 @@ function hours(spec) {
 
 function type(tags) {
   const name = tags.name;
+  if (tags.shop === "wine") return "Wine shop"; // a caviste: "Cave" in French
   if (tags.amenity === "pub") return "Pub";
   if (tags.craft === "brewery" || tags.microbrewery === "yes") return "Brewery";
   if (tags.brewery || /bi[eè]res?\b|beer|brew|craft|houblon|mousse/i.test(name)) return "Craft beer bar";

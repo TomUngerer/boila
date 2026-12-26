@@ -1,9 +1,11 @@
 /**
- * Sample data for an empty deployment: reference tables, a few drinks and
- * some clearly-labelled test venues in Marseille. Safe to run twice (it
- * stops if drink types already exist).
+ * Data for an empty deployment: reference tables and a few drinks. Then load the
+ * real places and the drinks catalogue. Safe to run twice (it stops if drink types
+ * already exist).
  *
  *   npx convex run seed:all
+ *   npx convex run seed:marseille    # bars, pubs and cavistes (OpenStreetMap)
+ *   npx convex run seed:drinks       # the drinks catalogue
  */
 import { internalMutation } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
@@ -17,7 +19,7 @@ const FR: Record<string, string> = {
   Red: "Rouge", White: "Blanc", "Rosé": "Rosé", Sparkling: "Pétillant", Dry: "Brut", Sweet: "Doux",
   Pastis: "Pastis", Whisky: "Whisky", Gin: "Gin", Rum: "Rhum",
   Bar: "Bar", Pub: "Pub", "Craft beer bar": "Bar à bières", "Wine bar": "Bar à vin", Brewery: "Brasserie artisanale",
-  Restaurant: "Restaurant", Club: "Boîte de nuit", Café: "Café", Shop: "Cave",
+  Restaurant: "Restaurant", Club: "Boîte de nuit", Café: "Café", "Wine shop": "Cave",
 };
 
 const DRINK_TYPES: Record<string, string[]> = {
@@ -27,7 +29,7 @@ const DRINK_TYPES: Record<string, string[]> = {
   Spirits: ["Pastis", "Whisky", "Gin", "Rum"],
 };
 
-const LOCATION_TYPES = ["Bar", "Pub", "Craft beer bar", "Wine bar", "Brewery", "Restaurant", "Club", "Café", "Shop"];
+const LOCATION_TYPES = ["Bar", "Pub", "Craft beer bar", "Wine bar", "Brewery", "Restaurant", "Club", "Café", "Wine shop"];
 
 /** Font Awesome 5 names, as the app's attribute icons. */
 const ATTRIBUTES: { type: "location" | "drink"; name: string; icon: string; description: string }[] = [
@@ -52,18 +54,8 @@ const DRINKS: { name: string; brewery?: string; country: string; subtype: string
   { name: "Leffe Blonde", brewery: "Leffe", country: "Belgium", subtype: "Pale ale", abv: 6.6 },
   { name: "Hoegaarden", brewery: "Hoegaarden", country: "Belgium", subtype: "Wheat", abv: 4.9 },
   { name: "Guinness Draught", brewery: "Guinness", country: "Ireland", subtype: "Stout", abv: 4.2 },
-  { name: "Test IPA du Port", brewery: "Test brewery", country: "France", subtype: "IPA", abv: 6.2 },
-  { name: "Test Rosé de Provence", country: "France", subtype: "Rosé", abv: 12.5 },
-  { name: "Test Pastis", country: "France", subtype: "Pastis", abv: 45 },
 ];
 
-/** Test venues around the Vieux-Port. Not real places: names say "Test". */
-const LOCATIONS: { name: string; address: string; postcode: string; lat: number; lng: number; type: string; attrs: string[] }[] = [
-  { name: "Test Bar du Port", address: "1 Quai du Port", postcode: "13002", lat: 43.2961, lng: 5.3727, type: "Bar", attrs: ["Terrace", "Card payment", "Sports on TV"] },
-  { name: "Test Brasserie Panier", address: "2 Rue du Panier", postcode: "13002", lat: 43.2994, lng: 5.3683, type: "Pub", attrs: ["Food", "Wi-Fi"] },
-  { name: "Test Cave Noailles", address: "12 Rue des Feuillants", postcode: "13001", lat: 43.2967, lng: 5.3812, type: "Wine bar", attrs: ["Terrace", "Live music"] },
-  { name: "Test Craft Cours Julien", address: "20 Cours Julien", postcode: "13006", lat: 43.2938, lng: 5.3838, type: "Craft beer bar", attrs: ["Board games", "Dog friendly", "Wi-Fi"] },
-];
 
 export const all = internalMutation({
   args: {},
@@ -111,20 +103,6 @@ export const all = internalMutation({
       });
     }
 
-    for (const l of LOCATIONS) {
-      await ctx.db.insert("locations", {
-        num: await nextNum(ctx, "locations"),
-        name: l.name,
-        address: l.address,
-        city: "Marseille",
-        postcode: l.postcode,
-        latitude: l.lat,
-        longitude: l.lng,
-        typeId: locationTypes.get(l.type),
-        attributeIds: l.attrs.map((a) => attributes.get(a)!),
-        favouriteCount: 0,
-      });
-    }
     return "Seeded.";
   },
 });
@@ -140,6 +118,10 @@ export const all = internalMutation({
 export const marseille = internalMutation({
   args: {},
   handler: async (ctx) => {
+    // Older seeds called the cavistes' type "Shop": rename it in place.
+    for (const ty of await ctx.db.query("locationTypes").take(100)) {
+      if (ty.name === "Shop") await ctx.db.patch("locationTypes", ty._id, { name: "Wine shop", nameFr: "Cave" });
+    }
     const types = new Map((await ctx.db.query("locationTypes").take(100)).map((t) => [t.name, t._id]));
     const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
     if (!types.size) throw new Error("No place types yet: run seed:all first.");
@@ -178,5 +160,142 @@ export const marseille = internalMutation({
       }
     }
     return `Marseille: ${added} added, ${updated} updated, ${hours} opening-hour rows.`;
+  },
+});
+
+/**
+ * The drinks you'd order in Marseille. ABV is the usual figure (it can vary by vintage
+ * or market). Adds missing drinks and updates known ones, matched on name.
+ *
+ *   npx convex run seed:drinks
+ */
+const CATALOGUE: { name: string; brewery?: string; country: string; subtype: string; abv: number }[] = [
+  // Beer
+  { name: "1664", brewery: "Kronenbourg", country: "France", subtype: "Lager", abv: 5.5 },
+  { name: "1664 Blanc", brewery: "Kronenbourg", country: "France", subtype: "Wheat", abv: 5 },
+  { name: "Kronenbourg", brewery: "Kronenbourg", country: "France", subtype: "Lager", abv: 4.2 },
+  { name: "Pelforth Blonde", brewery: "Pelforth", country: "France", subtype: "Lager", abv: 5.8 },
+  { name: "Heineken", brewery: "Heineken", country: "Netherlands", subtype: "Lager", abv: 5 },
+  { name: "Desperados", brewery: "Heineken", country: "Netherlands", subtype: "Lager", abv: 5.9 },
+  { name: "Carlsberg", brewery: "Carlsberg", country: "Denmark", subtype: "Lager", abv: 5 },
+  { name: "Corona Extra", brewery: "Grupo Modelo", country: "Mexico", subtype: "Lager", abv: 4.5 },
+  { name: "Leffe Blonde", brewery: "Leffe", country: "Belgium", subtype: "Pale ale", abv: 6.6 },
+  { name: "Affligem Blonde", brewery: "Affligem", country: "Belgium", subtype: "Pale ale", abv: 6.7 },
+  { name: "Grimbergen Blonde", brewery: "Grimbergen", country: "Belgium", subtype: "Pale ale", abv: 6.7 },
+  { name: "La Chouffe", brewery: "Brasserie d'Achouffe", country: "Belgium", subtype: "Pale ale", abv: 8 },
+  { name: "Duvel", brewery: "Duvel Moortgat", country: "Belgium", subtype: "Pale ale", abv: 8.5 },
+  { name: "Hoegaarden", brewery: "Hoegaarden", country: "Belgium", subtype: "Wheat", abv: 4.9 },
+  { name: "Paulaner Hefe-Weissbier", brewery: "Paulaner", country: "Germany", subtype: "Wheat", abv: 5.5 },
+  { name: "Punk IPA", brewery: "BrewDog", country: "United Kingdom", subtype: "IPA", abv: 5.4 },
+  { name: "Goose IPA", brewery: "Goose Island", country: "United States", subtype: "IPA", abv: 5.9 },
+  { name: "Guinness Draught", brewery: "Guinness", country: "Ireland", subtype: "Stout", abv: 4.2 },
+  { name: "Mort Subite Kriek", brewery: "Mort Subite", country: "Belgium", subtype: "Sour", abv: 4 },
+  // Wine (by appellation)
+  { name: "Côtes de Provence rosé", country: "France", subtype: "Rosé", abv: 13 },
+  { name: "Bandol rosé", country: "France", subtype: "Rosé", abv: 13.5 },
+  { name: "Bandol rouge", country: "France", subtype: "Red", abv: 14 },
+  { name: "Cassis blanc", country: "France", subtype: "White", abv: 13 },
+  { name: "Côtes du Rhône rouge", country: "France", subtype: "Red", abv: 13.5 },
+  { name: "Bordeaux rouge", country: "France", subtype: "Red", abv: 13 },
+  { name: "Picpoul de Pinet", country: "France", subtype: "White", abv: 12.5 },
+  { name: "Sancerre blanc", country: "France", subtype: "White", abv: 12.5 },
+  { name: "Champagne brut", country: "France", subtype: "Sparkling", abv: 12 },
+  { name: "Crémant de Bourgogne", country: "France", subtype: "Sparkling", abv: 12 },
+  { name: "Prosecco", country: "Italy", subtype: "Sparkling", abv: 11 },
+  // Cider
+  { name: "Loïc Raison Brut", brewery: "Loïc Raison", country: "France", subtype: "Dry", abv: 5.5 },
+  // Pastis and spirits
+  { name: "Ricard", brewery: "Pernod Ricard", country: "France", subtype: "Pastis", abv: 45 },
+  { name: "Pastis 51", brewery: "Pernod Ricard", country: "France", subtype: "Pastis", abv: 45 },
+  { name: "Pastis Henri Bardouin", brewery: "Distilleries et Domaines de Provence", country: "France", subtype: "Pastis", abv: 45 },
+  { name: "Jameson", brewery: "Jameson", country: "Ireland", subtype: "Whisky", abv: 40 },
+  { name: "Jack Daniel's Old No. 7", brewery: "Jack Daniel's", country: "United States", subtype: "Whisky", abv: 40 },
+  { name: "Bombay Sapphire", brewery: "Bombay Spirits", country: "United Kingdom", subtype: "Gin", abv: 40 },
+  { name: "Havana Club 3 Años", brewery: "Havana Club", country: "Cuba", subtype: "Rum", abv: 40 },
+];
+
+export const drinks = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const subtypes = new Map((await ctx.db.query("drinkSubtypes").take(200)).map((st) => [st.name, st]));
+    const countries = new Map((await ctx.db.query("countries").take(400)).map((c) => [c.name, c._id]));
+    if (!subtypes.size) throw new Error("No drink types yet: run seed:all first.");
+    const existing = new Map((await ctx.db.query("drinks").take(5000)).map((d) => [d.name.toLowerCase(), d]));
+    let added = 0, updated = 0;
+    for (const d of CATALOGUE) {
+      const sub = subtypes.get(d.subtype);
+      if (!sub) throw new Error(`Unknown subtype ${d.subtype}`);
+      const fields = { name: d.name, brewery: d.brewery, countryId: countries.get(d.country), subtypeId: sub._id, typeId: sub.typeId, abv: d.abv };
+      const known = existing.get(d.name.toLowerCase());
+      if (known) {
+        await ctx.db.patch("drinks", known._id, fields);
+        updated++;
+      } else {
+        await ctx.db.insert("drinks", { num: await nextNum(ctx, "drinks"), attributeIds: [], favouriteCount: 0, ...fields });
+        added++;
+      }
+    }
+    return `Drinks: ${added} added, ${updated} updated.`;
+  },
+});
+
+/**
+ * Deletes the made-up "Test …" places and drinks from older seeds, with everything that
+ * points at them: visits there (and their drinks and company), drinks logged of them,
+ * likes, dislikes, hours, "served here" rows and crawl stops. Local data only.
+ *
+ *   npx convex run seed:removeTestData
+ */
+export const removeTestData = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const isTest = (name: string) => /^Test /.test(name);
+    const places = (await ctx.db.query("locations").take(5000)).filter((l) => !l.special && isTest(l.name));
+    const drinkRows = (await ctx.db.query("drinks").take(5000)).filter((d) => isTest(d.name));
+    const placeIds = new Set<string>(places.map((l) => l._id));
+    const drinkIds = new Set<string>(drinkRows.map((d) => d._id));
+    const n = { places: places.length, drinks: drinkRows.length, visits: 0, drinksLogged: 0, other: 0 };
+
+    const dropVisitDrink = async (vdId: Id<"visitDrinks">) => {
+      for (const ld of await ctx.db.query("locationDrinks").withIndex("by_visit_drink", (q) => q.eq("visitDrinkId", vdId)).take(100)) {
+        await ctx.db.delete("locationDrinks", ld._id); n.other++;
+      }
+      await ctx.db.delete("visitDrinks", vdId); n.drinksLogged++;
+    };
+
+    for (const l of places) {
+      for (const visit of await ctx.db.query("visits").withIndex("by_location_time", (q) => q.eq("locationId", l._id)).take(5000)) {
+        for (const vd of await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(500)) await dropVisitDrink(vd._id);
+        for (const a of await ctx.db.query("visitAttendees").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(500)) { await ctx.db.delete("visitAttendees", a._id); n.other++; }
+        await ctx.db.delete("visits", visit._id); n.visits++;
+      }
+      for (const table of ["openingHours", "happyHours"] as const) {
+        for (const h of await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", l._id)).take(500)) { await ctx.db.delete(table, h._id); n.other++; }
+      }
+      for (const f of await ctx.db.query("favouriteLocations").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(5000)) { await ctx.db.delete("favouriteLocations", f._id); n.other++; }
+      for (const ld of await ctx.db.query("locationDrinks").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(5000)) { await ctx.db.delete("locationDrinks", ld._id); n.other++; }
+    }
+    for (const dl of (await ctx.db.query("dislikedLocations").take(10000)).filter((x) => placeIds.has(x.locationId))) { await ctx.db.delete("dislikedLocations", dl._id); n.other++; }
+
+    for (const d of drinkRows) {
+      for (const vd of await ctx.db.query("visitDrinks").withIndex("by_drink_time", (q) => q.eq("drinkId", d._id)).take(5000)) await dropVisitDrink(vd._id);
+      for (const ld of await ctx.db.query("locationDrinks").withIndex("by_drink", (q) => q.eq("drinkId", d._id)).take(5000)) { await ctx.db.delete("locationDrinks", ld._id); n.other++; }
+      for (const f of await ctx.db.query("favouriteDrinks").withIndex("by_drink", (q) => q.eq("drinkId", d._id)).take(5000)) { await ctx.db.delete("favouriteDrinks", f._id); n.other++; }
+    }
+    for (const dd of (await ctx.db.query("dislikedDrinks").take(10000)).filter((x) => drinkIds.has(x.drinkId))) { await ctx.db.delete("dislikedDrinks", dd._id); n.other++; }
+
+    for (const c of await ctx.db.query("crawls").take(5000)) {
+      const kept = c.locationIds.filter((id) => !placeIds.has(id));
+      if (kept.length !== c.locationIds.length) { await ctx.db.patch("crawls", c._id, { locationIds: kept }); n.other++; }
+    }
+    for (const uc of await ctx.db.query("userCrawls").take(10000)) {
+      const completedIds = uc.completedIds.filter((id) => !placeIds.has(id));
+      const skippedIds = uc.skippedIds.filter((id) => !placeIds.has(id));
+      if (completedIds.length !== uc.completedIds.length || skippedIds.length !== uc.skippedIds.length) { await ctx.db.patch("userCrawls", uc._id, { completedIds, skippedIds }); n.other++; }
+    }
+
+    for (const l of places) await ctx.db.delete("locations", l._id);
+    for (const d of drinkRows) await ctx.db.delete("drinks", d._id);
+    return `Removed ${n.places} places, ${n.drinks} drinks, ${n.visits} visits, ${n.drinksLogged} logged drinks, ${n.other} other rows.`;
   },
 });
