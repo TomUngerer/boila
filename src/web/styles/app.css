@@ -2305,6 +2305,96 @@ button.item[aria-pressed="true"],
 	color: var(--muted);
 	font-size: 14px;
 }
+/* Place page header: centred, the type between two rules ("—— MUSIC VENUE ——"),
+   plain contact icons, the address, then a full-width Check in. */
+.detail-head--center {
+	align-items: center;
+	text-align: center;
+	gap: var(--s3);
+}
+.detail-kind {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	max-width: 300px;
+	margin: 0;
+	color: var(--muted);
+	font-size: 15px;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+.detail-kind::before,
+.detail-kind::after {
+	content: "";
+	flex: 1;
+	border-top: 1.5px solid var(--edge, #c8c8c8);
+}
+.detail-contact {
+	display: flex;
+	justify-content: center;
+	gap: 2px;
+	margin: -4px 0;
+}
+.detail-contact .icon-btn {
+	color: var(--ink);
+}
+.detail-head--center .detail-sub {
+	font-size: 16px;
+}
+.detail-head--center > .btn {
+	max-width: 480px;
+}
+
+/* Legend card: outlined, no fill; the title sits on the top border and the line runs
+   on to the icon at the right. Title and icon take the page colour to cut the line. */
+.card--legend {
+	position: relative;
+	background: none;
+	box-shadow: none;
+	border: 1px solid var(--edge, #c8c8c8);
+	border-radius: 14px;
+	padding: 22px 16px 16px;
+	margin-top: 12px;
+}
+.legend-title {
+	position: absolute;
+	top: 0;
+	left: 10px;
+	right: 10px;
+	transform: translateY(-50%);
+	margin: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+.legend-title > span {
+	background: var(--bg);
+	padding: 0 8px;
+}
+.legend-icon {
+	display: inline-flex;
+	font-size: 17px;
+}
+.card--legend .hours dd {
+	font-weight: 400;
+}
+.card--legend .hours div::after {
+	border-bottom-width: 1px;
+}
+.nearby-far {
+	font-size: 14px;
+	font-weight: 700;
+}
+/* Phones: a place's opening and happy hours come first (the side column on wide screens). */
+@media (max-width: 959px) {
+	.split--place > aside {
+		order: -1;
+	}
+}
 .found-at {
 	margin: 0;
 	padding-left: 1.4em;
@@ -2354,7 +2444,7 @@ button.item[aria-pressed="true"],
 	content: "";
 	order: 1;
 	flex: 1;
-	border-bottom: 2px dotted rgba(34, 34, 34, 0.25);
+	border-bottom: 2px dotted var(--edge, rgba(34, 34, 34, 0.25));
 }
 .hours dd {
 	order: 2;
@@ -2455,13 +2545,16 @@ button.item[aria-pressed="true"],
 	.split--profile > aside {
 		order: -1;
 	}
-	/* Me has no bar (headerBare): the profile column sticks at the top of the page, and the
-	   stats column starts below the floating Stats / Settings buttons. */
+	/* Me has no bar (headerBare): the profile column sticks at the top of the page. */
 	.page--me .split--profile > aside {
 		top: var(--s5);
 	}
-	.page--me .split--profile > :not(aside) {
-		margin-top: calc(var(--topbar) - var(--s5));
+}
+/* With the sidebar (700px and up), Stats and Settings live in it: the Me page's
+   corner buttons go, and the page starts at the top. */
+@media (min-width: 700px) {
+	.topbar[data-bare="true"] {
+		display: none;
 	}
 }
 .btn-row .btn {
@@ -3067,11 +3160,15 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	touch-action: pan-y;
 	user-select: none;
 	-webkit-user-select: none;
+}
+.swipe-move {
 	transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
 }
 .swipe-zone[data-dragging] {
-	transition: none;
 	cursor: grabbing;
+}
+.swipe-zone[data-dragging] .swipe-move {
+	transition: none;
 }
 .amount-swap[data-dir="next"] { animation: swap-from-right 0.32s var(--ease); }
 .amount-swap[data-dir="prev"] { animation: swap-from-left 0.32s var(--ease); }
@@ -3696,9 +3793,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	border-radius: 0;
 	padding: var(--s2) var(--s1);
 }
-.card .stat + .stat {
-	border-left: 1px solid var(--line);
-}
 
 /* Drink page hero: the app's own glass on a warm tint, in place of a stock photo. */
 .hero-drawn {
@@ -3857,6 +3951,13 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	.auth-shell, .crawl-stops, .day[aria-current][data-today] .day-name, .icon-btn--dark[data-tone="tint"],
 	.total--day h2, .same-again-what { color: #222222; }
 	.same-again-what { color: #5a3305; }
+	/* Sign-in / sign-up: the dark ink is for the orange page only. The card is dark, so its
+	   title, labels and fields go back to the light ink; the brand and the unselected
+	   language on the orange keep the dark ink (they were picking up the light one). */
+	.auth-shell .auth-card { color: var(--ink); }
+	.auth-brand, .lang-switch button:not([aria-pressed="true"]) { color: #222222; }
+	/* Dropdown arrow: the light ink on dark fields (the light theme's arrow is #222). */
+	.select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ececee' stroke-width='2'/%3E%3C/svg%3E"); }
 }
 
 /* Today: the glass sits in the middle of its space. The foam rises above the glass's box,
@@ -3874,6 +3975,30 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	isolation: isolate;
 }
 .explore-map-canvas { position: absolute; inset: 0; z-index: 0; background: #efe4d4; }
+/* Map view: the map runs up under the search bar to the middle of the Drinks / Places /
+   Users switch, and the bar's background fades out into it from there. --fade is that
+   distance: the bar's bottom padding plus half the switch (52px tall). */
+.explore[data-over-map] {
+	--fade: calc(var(--s3) + 26px);
+}
+.explore[data-over-map] .explore-bar {
+	background: linear-gradient(to bottom, var(--bg) calc(100% - var(--fade)), transparent);
+}
+.explore[data-over-map] .explore-map {
+	margin-top: calc(-1 * var(--s4) - var(--fade));
+}
+.explore[data-over-map] .map-chips {
+	top: calc(var(--s3) + var(--fade));
+}
+@media (min-width: 700px) {
+	.explore[data-over-map] {
+		--fade: calc(var(--s2) + 30px); /* the page gap above the map is 4px wider here */
+	}
+	.explore[data-over-map] .explore-bar {
+		position: relative;
+		z-index: 5;
+	}
+}
 .hero-map { background: #efe4d4; }
 /* The OSM tiles, warmed to the mockup's sand: roads pale, blocks beige. */
 /* Both maps (Explore and a place's hero) share the warmed tiles; pins keep their colour. */
@@ -3925,8 +4050,13 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 }
 .map-chip[aria-pressed="true"] { background: var(--tint); color: #222; }
 .map-chip:active { transform: scale(0.96); }
-/* Outside the map (above the list), the same chip switches back */
-.page > .map-chip--switch, .explore > .map-chip--switch { align-self: flex-start; margin-top: var(--s3); }
+/* Above the list: the same row, at the same height as over the map (the map sits flush
+   under the tabs and its chips 12px down; the page gap is 16px). */
+.map-chips--static {
+	position: static;
+	margin: calc(var(--s3) - var(--s4)) calc(-1 * var(--s5)) 0;
+	padding-block: 0 4px;
+}
 
 /* Cards along the bottom: swipe, one snaps to the middle */
 .map-cards {

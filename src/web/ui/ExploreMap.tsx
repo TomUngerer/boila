@@ -27,11 +27,11 @@ const ME = L.divIcon({ className: "map-me-wrap", html: '<span class="map-me"></s
 
 /** "une pinte" / "un demi": how a bar says the size; anything else in ml. */
 function serving(ml: number) {
-  const fr = currentLang() === "fr";
-  if (ml === 500) return fr ? "une pinte" : "a pint";
-  if (ml === 250) return fr ? "un demi" : "a half";
-  if (ml === 330) return fr ? "une bouteille" : "a bottle";
-  if (ml === 125) return fr ? "un galopin" : "a small glass";
+  const isFr = currentLang() === "fr";
+  if (ml === 500) return isFr ? "une pinte" : "a pint";
+  if (ml === 250) return isFr ? "un demi" : "a half";
+  if (ml === 330) return isFr ? "une bouteille" : "a bottle";
+  if (ml === 125) return isFr ? "un galopin" : "a small glass";
   return `${Math.round(ml)}\u00a0ml`;
 }
 function drank(a: PlaceActivity) {
@@ -40,14 +40,35 @@ function drank(a: PlaceActivity) {
   return { verb: "drank", amount: serving(a.ml), of: "of ", name };
 }
 
-export default function ExploreMap({ places, activity, me, onList }: { places: Place[]; activity: PlaceActivity[]; me: { latitude: number; longitude: number } | null; onList?: () => void }) {
+/**
+ * The row over the map (and above the list): the switch to the other view, then All and
+ * one chip per place type. The type lives in the page address, so it survives the switch.
+ */
+export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating }: { types: string[]; type: string | null; onType: (t: string | null) => void; switchTo: "list" | "map"; onSwitch: () => void; floating?: boolean }) {
+  return (
+    <div className={floating ? "map-chips" : "map-chips map-chips--static"} role="group" aria-label={t("Filter places")}>
+      <button type="button" className="map-chip map-chip--switch" onClick={onSwitch}>
+        <Icon name={switchTo === "list" ? "list" : "map"} size={14} /> {switchTo === "list" ? t("List") : t("Map")}
+      </button>
+      {types.length > 1 ? (
+        <>
+          <button type="button" className="map-chip" aria-pressed={!type} onClick={() => { haptic("tick"); onType(null); }}>{t("All")}</button>
+          {types.map((ty) => (
+            <button key={ty} type="button" className="map-chip" aria-pressed={type === ty} onClick={() => { haptic("tick"); onType(type === ty ? null : ty); }}>{ty}</button>
+          ))}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+export default function ExploreMap({ places, activity, me, onList, type, onType }: { places: Place[]; activity: PlaceActivity[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const mapEl = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLUListElement>(null);
   const map = useRef<L.Map | null>(null);
   const markers = useRef(new Map<number, L.Marker>());
   const [height, setHeight] = useState(480);
-  const [type, setType] = useState<string | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const fromPin = useRef(false);
 
@@ -82,7 +103,7 @@ export default function ExploreMap({ places, activity, me, onList }: { places: P
     if (!mapEl.current) return;
     const m = L.map(mapEl.current, { zoomControl: false, attributionControl: true, center: [43.2951, 5.3741], zoom: 15 });
     m.attributionControl.setPrefix(false);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(m);
     map.current = m;
     return () => { m.remove(); map.current = null; markers.current.clear(); };
   }, []);
@@ -153,15 +174,7 @@ export default function ExploreMap({ places, activity, me, onList }: { places: P
   return (
     <div className="explore-map" ref={box} style={{ height }}>
       <div ref={mapEl} className="explore-map-canvas" role="application" aria-label={t("Map of places")} />
-      {types.length > 1 || onList ? (
-        <div className="map-chips" role="group" aria-label={t("Filter places")}>
-          {onList ? <button type="button" className="map-chip map-chip--switch" onClick={onList}><Icon name="list" size={14} /> {t("List")}</button> : null}
-          <button type="button" className="map-chip" aria-pressed={!type} onClick={() => { haptic("tick"); setType(null); setSelected(null); }}>{t("All")}</button>
-          {types.map((ty) => (
-            <button key={ty} type="button" className="map-chip" aria-pressed={type === ty} onClick={() => { haptic("tick"); setType(type === ty ? null : ty); setSelected(null); }}>{ty}</button>
-          ))}
-        </div>
-      ) : null}
+      <PlaceChips floating types={types} type={type} onType={(ty) => { onType(ty); setSelected(null); }} switchTo="list" onSwitch={onList} />
       <ul className="map-cards" ref={strip} aria-label={t("Places on the map")}>
         {cards.map((p) => {
           return (

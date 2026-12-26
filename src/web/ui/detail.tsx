@@ -75,7 +75,19 @@ export function HeroAction({ icon, label, text, onClick, pressed, tone, disabled
   );
 }
 
-export function Card({ title, icon, children, className = "" }: { title?: ReactNode; icon?: ReactNode; children: ReactNode; className?: string }) {
+/**
+ * A card. `legend`: outlined, with the title sitting on the top border and the icon at
+ * its right end ("— Opening hours ———— 🕑 —"), as on the place page.
+ */
+export function Card({ title, icon, children, className = "", legend }: { title?: ReactNode; icon?: ReactNode; children: ReactNode; className?: string; legend?: boolean }) {
+  if (legend) {
+    return (
+      <section className={`card card--legend stack-sm ${className}`}>
+        {title ? <h2 className="legend-title"><span>{title}</span>{icon ? <span className="legend-icon" aria-hidden="true">{icon}</span> : null}</h2> : null}
+        {children}
+      </section>
+    );
+  }
   return (
     <section className={`card stack-sm ${className}`}>
       {title ? <h2 className="card-title">{icon}{title}</h2> : null}

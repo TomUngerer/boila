@@ -4,8 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "@/api/locations";
 import { useLocationHappyHours, useLocationOpeningHours } from "@/api/locations/location_hours";
 import { useNearbyLocationsByLocation } from "@/api/locations/nearby_locations";
-import { useRecentActivityByPlace } from "@/api/visits";
-import { PlaceCard } from "../../../../../ui/ExploreMap";
 import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
 import { useVisitListByLocation } from "@/api/visits/visits_by_location";
 import { useUserVisitCurrent } from "@/api/visits";
@@ -23,9 +21,9 @@ import Icon from "../../../../../ui/Icon";
 import { Activity, Amenities, Card, Hero, HeroAction, Stats } from "../../../../../ui/detail";
 import { Empty, Loading } from "../../../../../ui/State";
 import { toast } from "../../../../../ui/toast";
-import { t } from "../../../../../ui/i18n";
+import { distance, t } from "../../../../../ui/i18n";
 
-const time = (t: string) => format(new Date(`1991-06-09T${t}`), "HH:mm");
+const time = (hhmm: string) => format(new Date(`1991-06-09T${hhmm}`), "HH:mm");
 
 /** A place: where it is, when it's open, what people drink there. */
 export default function LocationPage() {
@@ -86,32 +84,32 @@ export default function LocationPage() {
       />
       {isPending || !location ? <Loading /> : (
         <div className="page page--wide detail">
-          <header className="detail-head">
+          <header className="detail-head detail-head--center">
             <h1 className="detail-title">{location.name}</h1>
-            <ul className="row-wrap detail-facts">
-              {location.type?.name ? <li className="badge">{location.type.name}</li> : null}
-            </ul>
+            {location.type?.name ? <p className="detail-kind"><span>{location.type.name}</span></p> : null}
             {hereNow ? <p className="here-now" id="here-now"><Icon name="location-dot" size={14} /> {t("You're here")}</p> : null}
-            <p className="detail-sub">{location.address}</p>
+            {location.website || (location as any).phone || location.instagram || (lat && lng) ? (
+              <div className="detail-contact">
+                {location.website ? <a className="icon-btn" href={location.website} target="_blank" rel="noreferrer" aria-label={t("Website")}><Icon name="globe" /></a> : null}
+                {location.instagram ? <a className="icon-btn" href={`https://instagram.com/${location.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="instagram" brand /></a> : null}
+                {(location as any).phone ? <a className="icon-btn" href={`tel:${(location as any).phone}`} aria-label={t("Call %{n}", { n: (location as any).phone })}><Icon name="phone" /></a> : null}
+                {lat && lng ? <a className="icon-btn" href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" /></a> : null}
+              </div>
+            ) : null}
+            {location.address ? <p className="detail-sub">{[location.address, [location.postcode, location.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</p> : null}
             {location.wifi ? (
               <button type="button" className="link-row" onClick={copyWifi}>
                 <Icon name="wifi" /> {getString("location.wifi")} <b>{location.wifi}</b> <span className="small muted">{t("Copy")}</span>
               </button>
             ) : null}
-            <div className="row" style={{ marginTop: 4 }}>
-              {hereNow ? (
-                <Button onClick={() => router.push("/add-drink")} aria-describedby="here-now"><Icon name="beer-glass-full" /> {t("Add a drink")}</Button>
-              ) : (
-                <Button onClick={checkIn}>{getString("location.check_in")}</Button>
-              )}
-              {location.website ? <a className="icon-btn icon-btn--filled" href={location.website} target="_blank" rel="noreferrer" aria-label={t("Website")}><Icon name="globe" /></a> : null}
-              {(location as any).phone ? <a className="icon-btn icon-btn--filled" href={`tel:${(location as any).phone}`} aria-label={t("Call %{n}", { n: (location as any).phone })}><Icon name="phone" /></a> : null}
-              {location.instagram ? <a className="icon-btn icon-btn--filled" href={`https://instagram.com/${location.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="instagram" brand /></a> : null}
-              {lat && lng ? <a className="icon-btn icon-btn--filled" href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" /></a> : null}
-            </div>
+            {hereNow ? (
+              <Button block onClick={() => router.push("/add-drink")} aria-describedby="here-now"><Icon name="beer-glass-full" /> {t("Add a drink")}</Button>
+            ) : (
+              <Button block onClick={checkIn}>{getString("location.check_in")}</Button>
+            )}
           </header>
 
-          <div className="split">
+          <div className="split split--place">
             <div className="stack">
               {visits.length ? (
                 <Stats items={[
@@ -143,10 +141,10 @@ function Hours({ locationId, kind }: { locationId: number; kind: "opening" | "ha
   const rows = [...((kind === "opening" ? opening.data : happy.data) ?? [])].sort((a: any, b: any) => Math.min(...a.days) - Math.min(...b.days));
   if (!rows.length) return null;
   return (
-    <Card title={getString(kind === "opening" ? "location.opening_hours" : "location.happy_hours")} icon={<Icon name={kind === "opening" ? "clock" : "champagne-glasses"} regular={kind === "opening"} />}>
+    <Card legend title={getString(kind === "opening" ? "location.opening_hours" : "location.happy_hours")} icon={<Icon name={kind === "opening" ? "clock" : "champagne-glasses"} regular={kind === "opening"} />}>
       <dl className="hours">
         {rows.map((h: any) => (
-          <div key={h.id}><dt>{formatOpeningDays(h.days)}</dt><dd>{time(h.open_time)} – {time(h.close_time)}</dd></div>
+          <div key={h.id}><dt>{formatOpeningDays(h.days, getString)}</dt><dd>{time(h.open_time)} – {time(h.close_time)}</dd></div>
         ))}
       </dl>
     </Card>
@@ -158,9 +156,9 @@ function Drinks({ locationId }: { locationId: number }) {
   const { data = [] } = useDrinkListByLocation(locationId);
   if (!data.length) return null;
   return (
-    <Card title={getString("location.beers_logged")} icon={<Icon name="beer-glass-full" />}>
+    <Card legend title={getString("location.beers_logged")} icon={<Icon name="beer-glass-full" />}>
       <ol className="found-at">
-        {data.map((d: any) => <li key={d.id}><Link href={`/drinks/${d.id}`} className="bold">{d.name}</Link>{d.brewery && String(d.brewery).toLowerCase() !== String(d.name).toLowerCase() ? <span className="muted"> · {d.brewery}</span> : null}</li>)}
+        {data.map((d: any) => <li key={d.id}><Link href={`/drinks/${d.id}`} className="bold">{d.name}</Link>{d.brewery && String(d.brewery).toLowerCase() !== String(d.name).toLowerCase() ? <span> ({d.brewery})</span> : null}</li>)}
       </ol>
     </Card>
   );
@@ -169,17 +167,19 @@ function Drinks({ locationId }: { locationId: number }) {
 function Nearby({ locationId }: { locationId: number }) {
   const { getString } = useStrings();
   const { data = [] } = useNearbyLocationsByLocation(locationId, 5);
-  const { data: activity = [] } = useRecentActivityByPlace();
-  const lastAt = new Map(activity.map((x) => [x.location_id, x]));
   if (!data.length) return null;
-  // The same cards as the Explore map, in a row you swipe.
   return (
-    <section className="place-strip-wrap" aria-labelledby="nearby-title">
-      <h2 className="card-title" id="nearby-title"><Icon name="location-dot" />{getString("location.nearby_places")}</h2>
-      <ul className="place-strip">
-        {(data as any[]).map((l) => <li key={l.id} className="map-card-li"><PlaceCard place={l} activity={lastAt.get(Number(l.id))} /></li>)}
-      </ul>
-    </section>
+    <Card legend title={getString("location.nearby_places")} icon={<Icon name="location-dot" />}>
+      <ol className="found-at">
+        {(data as any[]).map((l) => (
+          <li key={l.id}>
+            {/* Replace, not push: hopping bar to bar, Back still goes straight to where you came from. */}
+            <Link href={`/locations/${l.id}`} replace className="bold">{l.name}</Link>
+            {l.distance != null ? <span className="nearby-far"> ({distance(l.distance)})</span> : null}
+          </li>
+        ))}
+      </ol>
+    </Card>
   );
 }
 
@@ -187,7 +187,7 @@ function Recent({ visits }: { visits: any[] }) {
   const { getString } = useStrings();
   const recent = visits.slice(0, 8);
   return (
-    <Card title={getString("location.recent_activities.title")}>
+    <Card legend title={getString("location.recent_activities.title")} icon={<Icon name="clock-rotate-left" />}>
       {recent.length ? <ul className="list list--divided">{recent.map((v) => <Activity key={v.id} log={{ ...v, visit: { ...v.visit, location: null } }} showDrink />)}</ul> : <p className="muted">{getString("location.recent_activities.empty")}</p>}
     </Card>
   );

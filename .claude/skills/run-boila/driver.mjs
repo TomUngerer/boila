@@ -55,6 +55,8 @@ const ctx = await chromium.launchPersistentContext(join(OUT, "profile"), {
   headless: !process.env.HEADED,
   viewport: { width: 390, height: 844 },
   locale: "en-GB",
+  // SCHEME=dark renders with prefers-color-scheme: dark (the app follows the system theme).
+  colorScheme: process.env.SCHEME === "dark" ? "dark" : "light",
 });
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 page.setDefaultTimeout(10000);

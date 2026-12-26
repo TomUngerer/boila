@@ -20,7 +20,7 @@ import Icon from "../../../ui/Icon";
 import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
 import { useUserVisitCurrent, useRecentActivityByPlace } from "@/api/visits";
-import ExploreMap from "../../../ui/ExploreMap";
+import ExploreMap, { PlaceChips } from "../../../ui/ExploreMap";
 import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
 import { useCoordinates } from "@/api/geolocalisation/coords";
 import { useUserRelationships } from "@/api/friends";
@@ -55,8 +55,8 @@ export default function Explore() {
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<Recent>(loadRecent);
 
-  const open = (t: Tab, item: any, href: string) => {
-    const next = { ...recent, [t]: [item, ...recent[t].filter((x) => idOf(t, x) !== idOf(t, item))].slice(0, MAX_RECENT) };
+  const open = (kind: Tab, item: any, href: string) => {
+    const next = { ...recent, [kind]: [item, ...recent[kind].filter((x) => idOf(kind, x) !== idOf(kind, item))].slice(0, MAX_RECENT) };
     setRecent(next);
     localStorage.setItem(KEY, JSON.stringify(next));
     router.push(href);
@@ -73,7 +73,8 @@ export default function Explore() {
 
   return (
     <>
-      <div className="page page--wide explore">
+      {/* Over the map, the bar fades out into it (from the middle of the tabs down). */}
+      <div className="page page--wide explore" data-over-map={tab === "locations" && !query.trim() && view !== "list" ? "true" : undefined}>
         <div className="explore-bar">
           <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
           <Segmented<Tab>
@@ -163,19 +164,31 @@ function Locations(p: PaneProps) {
   ), [data, coords]);
   const near = places.some((l: any) => l.distance != null);
   // Not searching: the places as a map (the list is one tap away).
-  const { view } = useLocalSearchParams<{ view?: string }>();
+  const { view, type: typeParam } = useLocalSearchParams<{ view?: string; type?: string }>();
+  // The type filter is in the address, so switching between map and list keeps it.
+  const type = typeParam || null;
+  const types = useMemo(() => [...new Set(places.map((l: any) => l.type?.name).filter(Boolean) as string[])].sort(), [places]);
+  const go = (params: { view?: string; type?: string | null }) => {
+    const next: Record<string, string> = { tab: "locations" };
+    const v = "view" in params ? params.view : view;
+    const ty = "type" in params ? params.type : type;
+    if (v) next.view = v;
+    if (ty) next.type = ty;
+    router.replace({ pathname: "/explore", params: next });
+  };
+  const onType = (ty: string | null) => go({ type: ty });
   const { data: activity = [] } = useRecentActivityByPlace();
   const me = coords && (coords as any).accuracy > 0 ? { latitude: Number((coords as any).latitude), longitude: Number((coords as any).longitude) } : null;
   if (!p.query.trim() && view !== "list") {
     if (isPending) return <SkeletonList rows={4} />;
     if (error) return <ErrorNotice error={error} />;
-    return <ExploreMap places={places} activity={activity} me={me} onList={() => router.replace({ pathname: "/explore", params: { tab: "locations", view: "list" } })} />;
+    return <ExploreMap places={places} activity={activity} me={me} type={type} onType={onType} onList={() => go({ view: "list" })} />;
   }
   const rank = near ? (list: any[]) => [...list].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity)) : undefined;
   return (
     <>
-    {!p.query.trim() ? <button type="button" className="map-chip map-chip--switch" onClick={() => router.replace({ pathname: "/explore", params: { tab: "locations" } })}><Icon name="map" size={14} /> {t("Map")}</button> : null}
-    <Pane {...p} recent={p.recent.filter(real)} all={places} isPending={isPending} error={error} newHref="/locations/new" rank={rank}
+    {!p.query.trim() ? <PlaceChips types={types} type={type} onType={onType} switchTo="map" onSwitch={() => go({ view: undefined })} /> : null}
+    <Pane {...p} recent={p.recent.filter(real)} all={!p.query.trim() && type ? places.filter((l: any) => l.type?.name === type) : places} isPending={isPending} error={error} newHref="/locations/new" rank={rank}
       recentTitle={getString("explore.recent_locations")} suggestedTitle={near ? t("Near you") : t("All places")}
       matches={(l, q) => [l.name, l.address, l.type?.name].some((s) => normalizeString(s ?? "").includes(q))}
       row={(l) => <LocationRow location={l} onClick={() => p.open(l)} />} />

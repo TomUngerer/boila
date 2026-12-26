@@ -113,7 +113,7 @@ export function PeriodStats({ userId }: { userId: string }) {
   }, [period, date, atNow, language]);
   const swipe = useSwipe({ onPrev: () => step(-1), onNext: () => step(1), canPrev: period !== "total", canNext: period !== "total" && !atNow });
   const venues = s?.totalUniqueLocations ?? 0;
-  const units = s?.totalUnits ?? 0;
+  const unitTotal = s?.totalUnits ?? 0;
   const met = s?.totalAttendees ?? 0;
 
   return (
@@ -129,12 +129,15 @@ export function PeriodStats({ userId }: { userId: string }) {
         <p className="bold period-label" aria-live="polite"><span key={label} data-dir={dir.current}>{label}</span></p>
         {period !== "total" ? <button type="button" className="icon-btn" aria-label={t("Next")} onClick={() => step(1)} disabled={atNow}><Icon name="chevron-right" /></button> : <span />}
       </div>
-      <div className="swipe-zone" {...swipe.handlers} data-dragging={swipe.dragging || undefined}
-        style={{ transform: swipe.dx ? `translateX(${swipe.dx}px) rotate(${swipe.dx / 60}deg)` : undefined, opacity: swipe.dx ? 1 - Math.min(Math.abs(swipe.dx) / 400, 0.4) : undefined }}>
-      {loading ? <div className="skeleton" style={{ height: 150 }} /> : <div className="amount-swap" key={`${period}-${label}`} data-dir={dir.current}><BeerAmount ml={Math.round(s?.totalMl ?? 0)} size={70} /></div>}
+      {/* Swiping anywhere here changes the period, but only the glass moves with the finger:
+          the place / units / mates row stays put and its numbers count to the new values. */}
+      <div className="swipe-zone" {...swipe.handlers} data-dragging={swipe.dragging || undefined}>
+      <div className="swipe-move" style={{ transform: swipe.dx ? `translateX(${swipe.dx}px) rotate(${swipe.dx / 60}deg)` : undefined, opacity: swipe.dx ? 1 - Math.min(Math.abs(swipe.dx) / 400, 0.4) : undefined }}>
+        {loading ? <div className="skeleton" style={{ height: 150 }} /> : <div className="amount-swap" key={`${period}-${label}`} data-dir={dir.current}><BeerAmount ml={Math.round(s?.totalMl ?? 0)} size={70} /></div>}
+      </div>
       <Stats tight items={[
         { icon: <Icon name="location-dot" />, label: getString(venues === 1 ? "me.stat_place" : "me.stat_places"), value: <CountUp value={venues} /> },
-        { icon: <Icon name="beer-glass-full" />, label: getString(units === 1 ? "me.stat_unit" : "me.stat_units"), value: <CountUp value={units} /> },
+        { icon: <Icon name="beer-glass-full" />, label: getString(unitTotal === 1 ? "me.stat_unit" : "me.stat_units"), value: <CountUp value={unitTotal} /> },
         { icon: <Icon name="users" />, label: getString(met === 1 ? "me.stat_mate" : "me.stat_mates"), value: <CountUp value={met} /> },
       ]} />
       </div>

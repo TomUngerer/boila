@@ -65,7 +65,8 @@ const steps = [
   "# sign up, confirm through the dev inbox, land signed in",
   `signup ${USER}@boila.test ${PASSWORD} ${USER}`,
   "verify",
-  ...screen("/", "today", "Good", "nothing yet"),
+  // The greeting changes with the hour (Good morning / Good evening / Hello); the name is always in it.
+  ...screen("/", "today", "Test!", "nothing yet"),
 
   "# log a drink: check in at a place (the picker, not the nearby suggestion, which",
   "# depends on location), skip company, pick a drink and a size. Clicks stay in the",
