@@ -256,6 +256,8 @@ export type ScreenOptions = {
   headerShadowVisible?: boolean;
   headerTintColor?: string;
   headerBackVisible?: boolean;
+  /** No bar: just the side buttons in the corners, scrolling away with the page (no title, background or shadow). */
+  headerBare?: boolean;
   href?: string | null;
   tabBarIcon?: (p: { focused: boolean; color: string; size: number }) => ReactNode;
   tabBarStyle?: any;

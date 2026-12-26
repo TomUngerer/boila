@@ -12,7 +12,7 @@ export default function Me() {
   const { data: me, isPending } = useMe();
   if (isPending || !me || !userId) return <Loading />;
   return (
-    <div className="page page--wide">
+    <div className="page page--wide page--me">
       <div className="split split--profile">
         <aside className="stack">
           <ProfileHeader user={{ ...me, user_id: userId }} isMe />

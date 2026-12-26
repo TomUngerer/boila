@@ -1,4 +1,3 @@
-import { useMe } from "@/api/me";
 import { Link, Tabs } from "../../../router";
 import { IconButton } from "../../../ui/Button";
 import Icon from "../../../ui/Icon";
@@ -6,7 +5,6 @@ import { t } from "../../../ui/i18n";
 
 /** The tab screens' headers. (The menu itself is drawn by the signed-in shell.) */
 export default function TabLayout() {
-  const { data: me } = useMe();
   return (
     <Tabs screenOptions={{ headerTitleAlign: "center" }}>
       <Tabs.Screen name="index" />
@@ -23,7 +21,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="me"
         options={{
-          title: me?.username ? `@${me.username}` : "",
+          // No bar or title (the username is on the page): Stats and Settings in the corners.
+          headerBare: true,
           headerLeft: () => <Link href="/stats" className="head-pill"><Icon name="chart-simple" size={16} /><span>{t("Stats")}</span></Link>,
           headerRight: () => <IconButton href="/settings" label={t("Settings")} icon={<Icon name="gear" />} />,
         }}

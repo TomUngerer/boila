@@ -572,6 +572,27 @@ button {
 		backdrop-filter: saturate(1.4) blur(12px);
 	}
 }
+/* headerBare (Me): no bar, only its buttons, floating in the corners over the top of the
+   page (taking no space) and scrolling away with it. Only the buttons catch clicks. */
+.screen {
+	position: relative;
+}
+.topbar[data-bare="true"] {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	background: none;
+	box-shadow: none;
+	backdrop-filter: none;
+	pointer-events: none;
+}
+.topbar[data-bare="true"] .topbar-side > * {
+	pointer-events: auto;
+}
+.topbar[data-bare="true"] + .screen-body {
+	padding-top: var(--safe-t);
+}
 
 /* ------------------------------------------------------------------ pages */
 .page {
@@ -2375,6 +2396,13 @@ button.item[aria-pressed="true"],
 .profile-counts dd {
 	margin: 0;
 	font-weight: 700;
+	/* The counts are tap targets taller than the Joined date's line: every value fills the
+	   rest of its column (the grid row gives all three the same height) and is centred
+	   in it, so the date sits level with the numbers. */
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 .count-link {
 	display: inline-block;
@@ -2426,6 +2454,14 @@ button.item[aria-pressed="true"],
 	}
 	.split--profile > aside {
 		order: -1;
+	}
+	/* Me has no bar (headerBare): the profile column sticks at the top of the page, and the
+	   stats column starts below the floating Stats / Settings buttons. */
+	.page--me .split--profile > aside {
+		top: var(--s5);
+	}
+	.page--me .split--profile > :not(aside) {
+		margin-top: calc(var(--topbar) - var(--s5));
 	}
 }
 .btn-row .btn {
