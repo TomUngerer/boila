@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { format } from "date-fns";
+import { addDays, addMinutes, format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSelectedDateQuery, useSelectedDrinkQuery, useSelectedVisitDrinksQuery } from "@/api/selected";
 import { calculateUnits } from "@/helpers/calculateUnits";
@@ -18,6 +18,24 @@ const SIZES = [
   { ml: 500, key: "units.pint", icon: "/assets/images/quickadd-pint.svg" },
 ];
 
+/**
+ * When a new drink was probably had: after the last one, by the same gap as between the
+ * last two (15 min to 2 h), else 30 min; the first one at the visit's start. Not before
+ * the start, not in the future.
+ */
+function nextTime(start: Date, drinks: { date: string }[]): Date {
+  const times = drinks.map((x) => new Date(x.date)).filter((x) => !Number.isNaN(+x));
+  let at = start;
+  if (times.length) {
+    const last = times[times.length - 1];
+    const gap = times.length > 1 ? Math.min(120, Math.max(15, Math.round((+last - +times[times.length - 2]) / 60000))) : 30;
+    at = addMinutes(last, gap);
+  }
+  if (at < start) at = start;
+  const now = new Date();
+  return at > now ? (start > now ? start : now) : at;
+}
+
 /** One drink for the visit being added or edited; saved with the visit. */
 export default function NewVisitDrink() {
   const { getString } = useStrings();
@@ -27,11 +45,16 @@ export default function NewVisitDrink() {
   const { data: list } = useSelectedVisitDrinksQuery();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
   const editing: any = edit ? ((list as any[]) ?? []).find((x: any) => x.id === edit) : null;
-  const day = useMemo(() => (picked ? new Date(picked as any) : new Date()), [picked]);
-  const [date, setDate] = useState(() => (editing?.date ? new Date(editing.date) : day));
-  const [ml, setMl] = useState(editing ? String(editing.amount) : "");
+  // When the visit starts (its day and time).
+  const start = useMemo(() => (picked ? new Date(picked as any) : new Date()), [picked]);
+  // The drinks already on the visit, in order; a new one follows on from the last.
+  const others = useMemo(() => ((list as any[]) ?? []).filter((x: any) => x.id !== editing?.id).sort((a: any, b: any) => +new Date(a.date) - +new Date(b.date)), [list, editing?.id]);
+  const last: any = others[others.length - 1] ?? null;
+  const [date, setDate] = useState(() => (editing?.date ? new Date(editing.date) : nextTime(start, others)));
+  const [ml, setMl] = useState(editing ? String(editing.amount) : last ? String(last.amount) : "");
   const [error, setError] = useState("");
-  const d: any = drink;
+  // Adding: the same as last time until you pick another.
+  const d: any = drink ?? (!editing ? last?.drink : null) ?? null;
 
   const submit = () => {
     const n = Number(ml);
@@ -45,10 +68,13 @@ export default function NewVisitDrink() {
     queryClient.setQueryData(["selected", "drink"], null);
     router.back();
   };
-  // Keep the visit's day; only the time can change.
+  // Only the time is picked: on the visit's day, or the next one when it's earlier than
+  // the visit's start (00:30 after a 22:00 start is after midnight). Never in the future.
   const onTime = (v: string) => {
-    const at = fromLocalInput(`${toLocalInput(day).slice(0, 10)}T${v}`);
-    if (at.getTime() > Date.now()) { setError(t("Pick a time that isn't in the future.")); return setDate(new Date()); }
+    let at = fromLocalInput(`${toLocalInput(start).slice(0, 10)}T${v}`);
+    if (at < start) at = addDays(at, 1);
+    if (at.getTime() > Date.now()) { setError(t("Pick a time that isn't in the future.")); return setDate(new Date(Math.max(Date.now(), +start))); }
+    setError("");
     setDate(at);
   };
   return (
@@ -63,7 +89,7 @@ export default function NewVisitDrink() {
 
       <div className="vf-row vf-when ad-when">
         <span className="vf-pick" aria-disabled="true">
-          <span>{format(day, "dd/MM/yyyy")}</span><Icon name="chevron-down" size={14} />
+          <span>{format(date, "dd/MM/yyyy")}</span><Icon name="chevron-down" size={14} />
         </span>
         <label className="vf-pick">
           <span>{format(date, "HH:mm")}</span><Icon name="chevron-down" size={14} />
@@ -90,7 +116,7 @@ export default function NewVisitDrink() {
       </section>
 
       <div className="ad-foot">
-        <Button type="submit" block>{getString("edit_drink.button")}</Button>
+        <Button type="submit" block>{getString(editing ? "edit_drink.button" : "edit_drink.title")}</Button>
         {error ? <p className="ad-error" role="alert">{error}</p> : null}
         <button type="button" className="vf-cancel" onClick={() => router.back()}>{getString("edit_drink.cancel")}</button>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { addDays, addWeeks, format, isFuture, isSameDay, isThisYear, isToday, startOfDay, startOfWeek, subDays, subWeeks } from "date-fns";
+import { addDays, addWeeks, format, isFuture, isSameDay, isThisYear, isToday, startOfDay, startOfWeek, subDays, subWeeks, setHours, setMinutes } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
@@ -165,7 +165,9 @@ function AddVisit({ date }: { date: Date }) {
     queryClient.setQueryData(["selected", "users"], []);
     queryClient.setQueryData(["selected", "drink"], null);
     queryClient.setQueryData(["selected", "visit_drinks"], []);
-    queryClient.setQueryData(["selected", "date"], date.toString());
+    // A likely start, not midnight: now for today, 20:00 for a past day.
+    const start = isSameDay(date, new Date()) ? new Date() : setMinutes(setHours(startOfDay(date), 20), 0);
+    queryClient.setQueryData(["selected", "date"], start.toString());
     router.push("/visits/new");
   };
   return <button type="button" className="add-visit" onClick={add}><Icon name="plus" /> {t("Add a visit")}</button>;
