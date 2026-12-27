@@ -44,7 +44,7 @@ function drank(a: PlaceActivity) {
  * The row over the map (and above the list): the switch to the other view, then All and
  * one chip per place type. The type lives in the page address, so it survives the switch.
  */
-export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating }: { types: string[]; type: string | null; onType: (t: string | null) => void; switchTo: "list" | "map"; onSwitch: () => void; floating?: boolean }) {
+export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, counts }: { counts?: Record<string, number>; types: string[]; type: string | null; onType: (t: string | null) => void; switchTo: "list" | "map"; onSwitch: () => void; floating?: boolean }) {
   return (
     <div className={floating ? "map-chips" : "map-chips map-chips--static"} role="group" aria-label={t("Filter places")}>
       <button type="button" className="map-chip map-chip--switch" onClick={onSwitch}>
@@ -52,9 +52,9 @@ export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating }
       </button>
       {types.length > 1 ? (
         <>
-          <button type="button" className="map-chip" aria-pressed={!type} onClick={() => { haptic("tick"); onType(null); }}>{t("All")}</button>
+          <button type="button" className="map-chip" aria-pressed={!type} onClick={() => { haptic("tick"); onType(null); }}>{t("All")}{counts ? <span className="map-chip-n">{Object.values(counts).reduce((a, b) => a + b, 0)}</span> : null}</button>
           {types.map((ty) => (
-            <button key={ty} type="button" className="map-chip" aria-pressed={type === ty} onClick={() => { haptic("tick"); onType(type === ty ? null : ty); }}>{ty}</button>
+            <button key={ty} type="button" className="map-chip" aria-pressed={type === ty} onClick={() => { haptic("tick"); onType(type === ty ? null : ty); }}>{ty}{counts?.[ty] ? <span className="map-chip-n">{counts[ty]}</span> : null}</button>
           ))}
         </>
       ) : null}
@@ -74,6 +74,7 @@ export default function ExploreMap({ places, activity, me, onList, type, onType 
 
   const located = useMemo(() => places.filter((p) => p.latitude != null && p.longitude != null), [places]);
   const types = useMemo(() => [...new Set(located.map((p) => p.type?.name).filter(Boolean) as string[])].sort(), [located]);
+  const counts = useMemo(() => { const c: Record<string, number> = {}; for (const p of located) if (p.type?.name) c[p.type.name] = (c[p.type.name] ?? 0) + 1; return c; }, [located]);
   const shown = useMemo(() => located.filter((p) => !type || p.type?.name === type), [located, type]);
   const lastAt = useMemo(() => new Map(activity.map((a) => [a.location_id, a])), [activity]);
   // Cards: places with something recent first (newest first), then the nearest of the rest.
@@ -174,7 +175,7 @@ export default function ExploreMap({ places, activity, me, onList, type, onType 
   return (
     <div className="explore-map" ref={box} style={{ height }}>
       <div ref={mapEl} className="explore-map-canvas" role="application" aria-label={t("Map of places")} />
-      <PlaceChips floating types={types} type={type} onType={(ty) => { onType(ty); setSelected(null); }} switchTo="list" onSwitch={onList} />
+      <PlaceChips floating types={types} counts={counts} type={type} onType={(ty) => { onType(ty); setSelected(null); }} switchTo="list" onSwitch={onList} />
       <ul className="map-cards" ref={strip} aria-label={t("Places on the map")}>
         {cards.map((p) => {
           return (

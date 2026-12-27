@@ -94,7 +94,7 @@
 	--shadow-lift: 0 4px 16px rgba(34, 34, 34, 0.14);
 
 	--topbar: 64px;
-	--bottombar: 72px;
+	--bottombar: 74px; /* the floating pill (64px) and the 10px under it */
 	--rail: 96px;
 	--sidebar: 240px;
 	--page: 640px; /* reading and form column */
@@ -434,19 +434,90 @@ button {
 .nav-item--me[aria-current="page"] .avatar {
 	box-shadow: 0 0 0 3px var(--ink);
 }
+/* Phones: a floating black pill (after LMAB). Icons only; the current tab grows into a
+   capsule with its label. Labels stay in the page for screen readers. */
 @media (max-width: 699px) {
-	.nav-item--me .avatar {
-		transform: translateY(-11px);
-	}
-}
-/* Trying it: in dark mode the phone bottom bar takes the page colour. The date on the
-   Calendar icon is cut out in the bar's colour, so it follows. */
-@media (max-width: 699px) and (prefers-color-scheme: dark) {
 	.nav {
-		background: #111214;
+		--pill-bg: #111214;
+		--pill-on: #2a2b2f;
+		left: calc(12px + env(safe-area-inset-left, 0px));
+		right: calc(12px + env(safe-area-inset-right, 0px));
+		bottom: calc(10px + var(--safe-b));
+		height: 64px;
+		padding: 8px;
+		gap: 4px;
+		border-radius: 999px;
+		background: var(--pill-bg);
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06);
 	}
+	.nav-list {
+		gap: 4px;
+		justify-content: space-between;
+	}
+	.nav-list li {
+		flex: 0 1 auto;
+	}
+	.nav-item {
+		flex: 0 0 auto;
+		min-width: 48px;
+		flex-direction: row;
+		gap: 8px;
+		padding: 0 12px;
+		border-radius: 999px;
+		color: #a7a7b3;
+		font-size: 14px;
+		transition: background-color 0.18s, padding 0.18s;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.nav-item .nav-label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.nav-item[aria-current="page"] {
+		background: var(--pill-on);
+		color: #f5f5f5;
+		padding: 0 18px 0 14px;
+	}
+	.nav-item[aria-current="page"] .nav-label {
+		position: static;
+		width: auto;
+		height: auto;
+		clip-path: none;
+	}
+	.nav-item[aria-current="page"] .nav-icon {
+		color: var(--tint);
+	}
+	/* The date is cut out of the Calendar icon in whatever is behind it. */
 	.nav-date span {
-		color: #111214;
+		color: var(--pill-bg);
+	}
+	.nav-item[aria-current="page"] .nav-date span {
+		color: var(--pill-on);
+	}
+	/* Me: the avatar fills its cell; a ring says it's the current tab. */
+	.nav-item--me {
+		padding: 0;
+		min-width: 48px;
+	}
+	.nav-item--me[aria-current="page"] {
+		padding: 0;
+		background: none;
+	}
+	.nav-item--me .nav-icon {
+		height: 48px;
+	}
+	.nav-item--me .avatar {
+		width: 44px !important;
+		height: 44px !important;
+		font-size: 15px;
+		box-shadow: 0 0 0 2px #3a3b40;
+	}
+	.nav-item--me[aria-current="page"] .avatar {
+		box-shadow: 0 0 0 2px var(--tint);
 	}
 }
 
@@ -743,9 +814,13 @@ button {
 	justify-content: space-between;
 	gap: var(--s3);
 }
+/* Section labels (after LMAB): small, uppercase, tracked, grey. */
 .section-title {
-	font-size: 18px;
+	font-size: 13px;
 	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--muted);
 }
 .section-link {
 	font-size: 14px;
@@ -2035,6 +2110,46 @@ a.today-place:hover {
 	border-radius: 50%;
 	background: var(--solid);
 	color: var(--white);
+}
+/* A kind of thing (drink, type of place): a soft rounded tile, not a black disc. */
+.item-media--tile {
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--ink) 7%, var(--surface));
+	color: var(--ink);
+}
+/* A value on the right of a row: strength, distance. */
+.item-meta {
+	flex: none;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted);
+	box-shadow: inset 0 0 0 1px var(--line);
+	white-space: nowrap;
+}
+/* A list is one panel with hairlines between rows, not a stack of cards (after LMAB). */
+.list--panel {
+	gap: 0;
+	background: var(--surface);
+	border-radius: var(--r);
+	box-shadow: inset 0 0 0 1px var(--line);
+	overflow: hidden;
+}
+.list--panel > li + li {
+	border-top: 1px solid var(--line);
+}
+.list--panel .item {
+	background: none;
+	border-radius: 0;
+	min-height: 64px;
+	padding: var(--s3) var(--s4);
+}
+.list--panel .item--split {
+	padding: 0 var(--s4) 0 0;
 }
 .item-dist {
 	font-weight: 400;
@@ -4110,7 +4225,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	min-height: 36px;
 	padding: 0 16px;
 	border: 0;
-	border-radius: 10px;
+	border-radius: 999px;
 	background: var(--surface);
 	color: var(--ink);
 	font: inherit;
@@ -4123,6 +4238,11 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	cursor: pointer;
 }
 .map-chip[aria-pressed="true"] { background: var(--tint); color: #222; }
+/* How many of each: quiet, after the name. */
+.map-chip-n { font-weight: 600; font-size: 13px; opacity: 0.6; font-variant-numeric: tabular-nums; }
+/* Above the list (not over the map): hairline chips that fill when picked (after LMAB). */
+.map-chips--static .map-chip { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); border-radius: 999px; }
+.map-chips--static .map-chip[aria-pressed="true"] { background: var(--tint); box-shadow: none; }
 .map-chip:active { transform: scale(0.96); }
 /* Above the list: the same row, at the same height as over the map (the map sits flush
    under the tabs and its chips 12px down; the page gap is 16px). */
@@ -4236,3 +4356,191 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 /* Grid and flex columns must not grow to fit a sliding row; the row scrolls inside them. */
 @media (max-width: 959px) { .split { grid-template-columns: minmax(0, 1fr); } }
 .split > *, .stack > * { min-width: 0; }
+
+/* ------------------------------------------------------- grouped menus (after LMAB) */
+.menu-page {
+	gap: var(--s6);
+}
+.menu-group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s2);
+}
+.menu-group-title {
+	padding-inline: var(--s4);
+}
+.menu {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	background: var(--surface);
+	border-radius: 16px;
+	box-shadow: inset 0 0 0 1px var(--line);
+	overflow: hidden;
+}
+/* Hairlines start after the icon, as in a phone's settings. */
+.menu > li + li .menu-row {
+	box-shadow: inset 0 1px 0 var(--line);
+}
+.menu > li + li .menu-row:has(.menu-icon) {
+	box-shadow: none;
+	background-image: linear-gradient(var(--line), var(--line));
+	background-size: calc(100% - 60px) 1px;
+	background-position: right top;
+	background-repeat: no-repeat;
+}
+.menu-row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--s3);
+	width: 100%;
+	min-height: 52px;
+	padding: 8px var(--s4);
+	border: 0;
+	background-color: transparent;
+	color: var(--ink);
+	font: inherit;
+	text-align: left;
+	text-decoration: none;
+	cursor: default;
+	-webkit-tap-highlight-color: transparent;
+}
+a.menu-row,
+button.menu-row,
+label.menu-row {
+	cursor: pointer;
+}
+a.menu-row:active,
+button.menu-row:active,
+label.menu-row:active {
+	background-color: color-mix(in srgb, var(--ink) 5%, var(--surface));
+}
+@media (hover: hover) and (pointer: fine) {
+	a.menu-row:hover,
+	button.menu-row:hover,
+	label.menu-row--select:hover {
+		background-color: color-mix(in srgb, var(--ink) 4%, var(--surface));
+	}
+}
+.menu-row:focus-visible {
+	outline: 2px solid var(--tint);
+	outline-offset: -2px;
+}
+.menu-icon {
+	flex: none;
+	width: 32px;
+	height: 32px;
+	border-radius: 9px;
+	display: grid;
+	place-items: center;
+	background: color-mix(in srgb, var(--ink) 7%, var(--surface));
+	color: var(--ink);
+}
+.menu-text {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+.menu-label {
+	font-size: 16px;
+	font-weight: 600;
+}
+.menu-sub {
+	font-size: 13px;
+	color: var(--muted);
+}
+.menu-value {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 15px;
+	color: var(--muted);
+}
+.menu-chevron {
+	flex: none;
+	color: var(--muted);
+	font-size: 14px;
+}
+.menu-row--danger,
+.menu-row--danger .menu-icon {
+	color: var(--danger, #c62828);
+}
+.menu-row--danger .menu-icon {
+	background: color-mix(in srgb, var(--danger, #c62828) 10%, var(--surface));
+}
+.menu-note {
+	margin: 0;
+	padding-inline: var(--s4);
+	font-size: 13px;
+	color: var(--muted);
+}
+/* A picked value: the real select covers the row, see-through, so the whole row opens it. */
+.menu-select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	font-size: 16px; /* no zoom on iOS */
+	cursor: pointer;
+}
+.menu-row--select:has(.menu-select:focus-visible) {
+	outline: 2px solid var(--tint);
+	outline-offset: -2px;
+}
+/* The theme pick sits on the right of its row. */
+.menu-row .segmented {
+	flex: none;
+	min-width: 0;
+}
+.menu-row .segmented button {
+	min-height: 34px;
+	padding-inline: 10px;
+	font-size: 14px;
+}
+/* On/off switch */
+.switch {
+	appearance: none;
+	flex: none;
+	position: relative;
+	width: 50px;
+	height: 30px;
+	margin: 0;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ink) 18%, var(--surface));
+	transition: background-color 0.18s;
+	cursor: pointer;
+}
+.switch::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+	transition: transform 0.18s;
+}
+.switch:checked {
+	background: var(--tint);
+}
+.switch:checked::after {
+	transform: translateX(20px);
+}
+.switch:focus-visible {
+	outline: 2px solid var(--tint);
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.switch,
+	.switch::after {
+		transition: none;
+	}
+}

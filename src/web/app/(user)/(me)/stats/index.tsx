@@ -1,6 +1,5 @@
 import { t } from "../../../../ui/i18n";
-import { Link } from "../../../../router";
-import Icon from "../../../../ui/Icon";
+import { MenuGroup, MenuRow } from "../../../../ui/Menu";
 
 const GROUPS = [
   { title: "Drinks", links: [["/stats/drinks", "Drinks you've had", "beer-glass-full"], ["/stats/favourite-drinks", "Favourite drinks", "heart"], ["/stats/disliked-drinks", "Disliked drinks", "face-tired"]] },
@@ -10,16 +9,11 @@ const GROUPS = [
 export default function Stats() {
   return (
     <div className="page page--wide">
-      <div className="grid grid--2">
+      <div className="grid grid--2 menu-page">
         {GROUPS.map((g) => (
-          <section key={g.title} className="stack-sm">
-            <h2 className="field-label">{t(g.title)}</h2>
-            <ul className="list list--card">
-              {g.links.map(([href, label, icon]) => (
-                <li key={href}><Link href={href} className="item"><Icon name={icon} /><span className="item-body"><span className="item-title">{t(label)}</span></span><Icon name="angle-right" className="muted" /></Link></li>
-              ))}
-            </ul>
-          </section>
+          <MenuGroup key={g.title} title={t(g.title)}>
+            {g.links.map(([href, label, icon]) => <MenuRow key={href} href={href} icon={icon} label={t(label)} />)}
+          </MenuGroup>
         ))}
       </div>
     </div>

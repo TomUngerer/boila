@@ -1,8 +1,7 @@
 import { format } from "date-fns";
 import { useMe } from "@/api/me";
 import useStrings from "@/constants/strings";
-import { Link } from "../../../../router";
-import { TextField } from "../../../../ui/Field";
+import { MenuGroup, MenuRow } from "../../../../ui/Menu";
 import { Loading } from "../../../../ui/State";
 import { t } from "../../../../ui/i18n";
 
@@ -12,11 +11,15 @@ export default function Account() {
   const { data: me } = useMe();
   if (!me) return <Loading />;
   return (
-    <div className="page stack">
-      <TextField label={getString("settings.username_label")} value={me.username ?? ""} readOnly hint={t("Usernames can't be changed.")} />
-      <TextField label={getString("settings.email_label")} value={(me as any).email ?? ""} readOnly />
-      <TextField label={t("Date of birth")} value={me.dob ? format(new Date(me.dob), "d MMMM yyyy") : "–"} readOnly />
-      <p className="small muted">{t("Language and city are in")} <Link href="/settings/preferences" className="link">{t("Preferences")}</Link>.</p>
+    <div className="page stack menu-page">
+      <MenuGroup title={t("Account")} note={t("Usernames can't be changed.")}>
+        <MenuRow icon="at" label={getString("settings.username_label")} value={me.username ?? ""} />
+        <MenuRow icon="envelope" label={getString("settings.email_label")} value={(me as any).email ?? ""} />
+        <MenuRow icon="cake-candles" label={t("Date of birth")} value={me.dob ? format(new Date(me.dob), "d MMMM yyyy") : "–"} />
+      </MenuGroup>
+      <MenuGroup>
+        <MenuRow href="/settings/preferences" icon="sliders" label={t("Preferences")} sub={t("Theme, language and city")} />
+      </MenuGroup>
     </div>
   );
 }

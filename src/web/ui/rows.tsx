@@ -15,7 +15,8 @@ import { drinkIcon } from "./drinkIcon";
 
 type Act = { href?: string; onClick?: () => void; end?: ReactNode; selected?: boolean };
 
-export function Row({ media, title, sub, extra, href, onClick, end, selected }: Act & { media: ReactNode; title: ReactNode; sub?: ReactNode; extra?: ReactNode }) {
+/** `meta`: a short value on the right of the row (a strength, a distance), as a pill. */
+export function Row({ media, title, sub, extra, meta, href, onClick, end, selected }: Act & { media: ReactNode; title: ReactNode; sub?: ReactNode; extra?: ReactNode; meta?: ReactNode }) {
   const body = (
     <>
       {media}
@@ -24,6 +25,7 @@ export function Row({ media, title, sub, extra, href, onClick, end, selected }: 
         {sub ? <span className="item-sub">{sub}</span> : null}
         {extra ? <span className="item-sub">{extra}</span> : null}
       </span>
+      {meta ? <span className="item-meta">{meta}</span> : null}
     </>
   );
   // A row with its own button (follow…) can't be one big link: keep them side by side.
@@ -41,6 +43,21 @@ export function Row({ media, title, sub, extra, href, onClick, end, selected }: 
 }
 
 const round = (icon: ReactNode) => <span className="item-media item-media--round">{icon}</span>;
+/** A rounded tile for a kind of thing (a drink, a type of place), quieter than the round black disc. */
+const tile = (icon: ReactNode) => <span className="item-media item-media--tile">{icon}</span>;
+
+/** One glyph per type of place (English or French names). */
+function placeIcon(type: string | undefined) {
+  const s = String(type ?? "").toLowerCase();
+  if (/wine|vin|cave/.test(s)) return "wine-glass-full";
+  if (/brew|brasserie artisanale|microbrasserie/.test(s)) return "keg";
+  if (/craft|artisan/.test(s)) return "beer-glass";
+  if (/pub/.test(s)) return "beer-glass-full";
+  if (/club/.test(s)) return "music";
+  if (/caf/.test(s)) return "mug-hot";
+  if (/restau/.test(s)) return "utensils";
+  return "martini-glass-citrus";
+}
 
 function distance(m: number) {
   return m <= 500 ? `${Math.round(m)} m` : `${nf(m / 1000)} km`;
@@ -50,13 +67,14 @@ export function LocationRow({ location, ...act }: Act & { location: any }) {
   if (!location) return null;
   const special = location.id === LOCATION_HOME_ID || location.id === LOCATION_AWAY_ID;
   const icon = location.id === LOCATION_HOME_ID ? "house" : location.id === LOCATION_AWAY_ID ? "plane" : "location-dot";
+  if (special) return <Row {...act} media={round(<Icon name={icon} size={20} />)} title={location.name} />;
   return (
     <Row
       {...act}
-      media={round(<Icon name={icon} size={20} />)}
-      title={<>{location.name}{location.distance ? <span className="item-dist"> · {distance(location.distance)}</span> : null}</>}
-      sub={special ? null : location.address}
-      extra={special ? null : location.type?.name}
+      media={tile(<Icon name={placeIcon(location.type?.name)} size={18} />)}
+      title={location.name}
+      sub={[location.type?.name, location.address].filter(Boolean).join(" · ") || undefined}
+      meta={location.distance ? distance(location.distance) : undefined}
     />
   );
 }
@@ -68,10 +86,10 @@ export function DrinkRow({ drink, ...act }: Act & { drink: any }) {
   return (
     <Row
       {...act}
-      media={round(<Icon name={icon} size={24} />)}
+      media={tile(<Icon name={icon} size={22} />)}
       title={drink.name}
-      sub={drink.brewery && String(drink.brewery).toLowerCase() !== String(drink.name).toLowerCase() ? drink.brewery : undefined}
-      extra={[info, drink.alcohol_percentage ? abv(drink.alcohol_percentage) : null].filter(Boolean).join(" · ")}
+      sub={[drink.brewery && String(drink.brewery).toLowerCase() !== String(drink.name).toLowerCase() ? drink.brewery : null, info].filter(Boolean).join(" · ") || undefined}
+      meta={drink.alcohol_percentage ? abv(drink.alcohol_percentage) : undefined}
     />
   );
 }

@@ -122,7 +122,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
     return (order ? order(found, q) : found).slice(0, 30);
   }, [list, query]);
   const suggested = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey]))).slice(0, MAX_SUGGESTED);
-  const grid = (items: any[]) => <ul className="list list--cards grid grid--2 grid--3">{items.map((x) => <li key={String(x[idKey])}>{row(x)}</li>)}</ul>;
+  const grid = (items: any[]) => <ul className="list list--cards list--panel grid grid--2 grid--3">{items.map((x) => <li key={String(x[idKey])}>{row(x)}</li>)}</ul>;
 
   if (error) return <ErrorNotice error={error} />;
   if (isPending) return <SkeletonList rows={6} />;
@@ -179,6 +179,7 @@ function Locations(p: PaneProps) {
   // The type filter is in the address, so switching between map and list keeps it.
   const type = typeParam || null;
   const types = useMemo(() => [...new Set(places.map((l: any) => l.type?.name).filter(Boolean) as string[])].sort(), [places]);
+  const counts = useMemo(() => { const c: Record<string, number> = {}; for (const l of places as any[]) if (l.type?.name) c[l.type.name] = (c[l.type.name] ?? 0) + 1; return c; }, [places]);
   const go = (params: { view?: string; type?: string | null }) => {
     const next: Record<string, string> = { tab: "locations" };
     const v = "view" in params ? params.view : view;
@@ -198,7 +199,7 @@ function Locations(p: PaneProps) {
   const rank = near ? (list: any[]) => [...list].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity)) : undefined;
   return (
     <>
-    {!p.query.trim() ? <PlaceChips types={types} type={type} onType={onType} switchTo="map" onSwitch={() => go({ view: undefined })} /> : null}
+    {!p.query.trim() ? <PlaceChips types={types} counts={counts} type={type} onType={onType} switchTo="map" onSwitch={() => go({ view: undefined })} /> : null}
     <Pane {...p} recent={p.recent.filter(real)} all={!p.query.trim() && type ? places.filter((l: any) => l.type?.name === type) : places} isPending={isPending} error={error} newHref="/locations/new" rank={rank}
       recentTitle={getString("explore.recent_locations")} suggestedTitle={near ? t("Near you") : t("All places")}
       matches={(l, q) => [l.name, l.address, l.type?.name].some((s) => normalizeString(s ?? "").includes(q))}
