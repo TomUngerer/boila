@@ -8,3 +8,6 @@ dist
 .convex
 # Design-tool cache and session data
 .impeccable
+
+# Wrangler (Cloudflare Pages emulator) local state
+.wrangler/
