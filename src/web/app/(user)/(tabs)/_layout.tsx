@@ -21,11 +21,9 @@ export default function TabLayout() {
       <Tabs.Screen
         name="me"
         options={{
-          // No bar or title (the username is on the page): Stats and Settings in the corners.
-          headerBare: true,
-          pageTitle: "Me",
-          headerLeft: () => <Link href="/stats" className="head-pill"><Icon name="chart-simple" size={16} /><span>{t("Stats")}</span></Link>,
-          headerRight: () => <IconButton href="/settings" label={t("Settings")} icon={<Icon name="gear" />} />,
+          // No bar: the page has its own header, with Settings and your buddies on it.
+          headerShown: false,
+          title: "Me",
         }}
       />
     </Tabs>

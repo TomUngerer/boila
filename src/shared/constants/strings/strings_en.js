@@ -357,7 +357,7 @@ const strings_en = {
 		followers_label: "Followers",
 		following_label: "Buddies",
 		joined: "Joined",
-		last_seen: "Last seen",
+		last_seen: "Last seen at",
 		follow: "Buddy up",
 		following: "Buddies",
 		follow_back: "Buddy up too",

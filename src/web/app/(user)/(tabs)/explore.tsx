@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { useDrinkList } from "@/api/drinks";
 import { useLocationList } from "@/api/locations";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
@@ -49,6 +49,29 @@ function loadRecent(): Recent {
   }
 }
 
+/**
+ * On phones the search box sits at the bottom, above the tab bar. An iPhone's keyboard covers the page instead of
+ * shrinking it, so the box is moved up by what is covered. Only while typing in it, and for more than 200px: Chrome on
+ * Android's own two bars cover 136px as they slide back in, and the box must not move for those.
+ */
+function useAboveKeyboard() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => {
+      const covered = vv.scale > 1.01 ? 0 : Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
+      const box = ref.current;
+      if (box) box.style.bottom = covered > 200 && box.contains(document.activeElement) && matchMedia("(max-width: 699px)").matches ? `${covered}px` : "";
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); };
+  }, []);
+  return ref;
+}
+
 /** Explore: search drinks, places and people; what you opened lately first. */
 export default function Explore() {
   const { getString } = useStrings();
@@ -56,6 +79,7 @@ export default function Explore() {
   const tab: Tab = tabParam === "locations" || tabParam === "users" ? tabParam : "drinks";
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<Recent>(loadRecent);
+  const searchBox = useAboveKeyboard();
 
   const open = (kind: Tab, item: any, href: string) => {
     const next = { ...recent, [kind]: [item, ...recent[kind].filter((x) => idOf(kind, x) !== idOf(kind, item))].slice(0, MAX_RECENT) };
@@ -76,9 +100,11 @@ export default function Explore() {
   return (
     <>
       {/* Over the map, the bar fades out into it (from the middle of the tabs down). */}
-      <div className="page page--wide explore picker" data-over-map={tab === "locations" && !query.trim() && view !== "list" ? "true" : undefined}>
+      <div className="page page--wide explore picker slab" data-over-map={tab === "locations" && !query.trim() && view !== "list" ? "true" : undefined}>
         <div className="explore-bar">
-          <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
+          <div className="explore-search" ref={searchBox}>
+            <SearchInput big value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
+          </div>
           <Segmented<Tab>
             label={t("What to explore")}
             value={tab}

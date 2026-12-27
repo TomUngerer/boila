@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, useRef } from "react";
 import { t } from "./i18n";
 
 type Wrap = { label?: ReactNode; hint?: ReactNode; error?: ReactNode | null; className?: string };
@@ -84,16 +84,24 @@ export function Checkbox({ label, checked, onChange, hint }: { label: ReactNode;
   );
 }
 
-export function SearchInput({ value, onChange, placeholder = "Search", autoFocus, label = "Search" }: { value: string; onChange: (v: string) => void; placeholder?: string; autoFocus?: boolean; label?: string }) {
+/** `big` (Explore): a blinking cursor on the left while it's empty, and the magnifying glass as a button on the right. */
+export function SearchInput({ value, onChange, placeholder = "Search", autoFocus, label = "Search", big }: { value: string; onChange: (v: string) => void; placeholder?: string; autoFocus?: boolean; label?: string; big?: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  // Nothing typed yet: start typing. Something typed: the results are already there, so put the keyboard away.
+  const go = () => {
+    const input = box.current?.querySelector("input");
+    if (value.trim()) input?.blur(); else input?.focus();
+  };
   return (
-    <div className="search" role="search">
-      <i className="fa-solid fa-magnifying-glass muted" aria-hidden="true" />
+    <div className={big ? "search search--big" : "search"} role="search" ref={box}>
+      {!big ? <i className="fa-solid fa-magnifying-glass muted" aria-hidden="true" /> : !value ? <span className="search-cursor" aria-hidden="true" /> : null}
       <input type="search" name="q" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={label} autoFocus={autoFocus} enterKeyHint="search" autoComplete="off" />
       {value ? (
         <button type="button" className="icon-btn" aria-label={t("Clear search")} onClick={() => onChange("")}>
           <i className="fa-solid fa-xmark" aria-hidden="true" />
         </button>
       ) : null}
+      {big ? <button type="button" className="search-go" aria-label={t("Search")} onClick={go}><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /></button> : null}
     </div>
   );
 }

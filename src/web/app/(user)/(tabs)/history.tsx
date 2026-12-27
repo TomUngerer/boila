@@ -10,13 +10,13 @@ import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../router";
 import AvatarGroup from "../../../ui/AvatarGroup";
+import BigButton from "../../../ui/BigButton";
 import DayWheel from "../../../ui/DayWheel";
 import UnitsInfo from "../../../ui/UnitsInfo";
 import Icon from "../../../ui/Icon";
 import { Empty, SkeletonList } from "../../../ui/State";
 import { t, units, ml, nf, currentLang } from "../../../ui/i18n";
 
-import { toast } from "../../../ui/toast";
 
 /** Calendar: one day at a time, with its visits, totals and how you felt. */
 export default function History() {
@@ -74,7 +74,7 @@ export default function History() {
         </div>
       </div>
 
-      <div className="page page--wide">
+      <div className="page page--wide cal slab">
         <div className="split">
           <div className="stack">
             <h2 className="sr-only">{format(date, "EEEE d MMMM", { locale })}</h2>
@@ -173,7 +173,7 @@ function AddVisit({ date }: { date: Date }) {
     queryClient.setQueryData(["selected", "date"], start.toString());
     router.push("/visits/new");
   };
-  return <button type="button" className="add-visit" onClick={add}><Icon name="plus" /> {t("Add a visit")}</button>;
+  return <BigButton className="cal-add" onClick={add}>{t("Add a visit")}</BigButton>;
 }
 
 function Totals({ userId, date, type }: { userId: string; date: Date; type: "day" | "week" }) {
@@ -208,8 +208,6 @@ function Wellbeing({ date }: { date: Date }) {
   const { data: stats } = useUserVisitStatsByPeriod(userId, date, "day");
   const insert = useInsertWellbeing();
   const update = useUpdateWellbeing();
-  const [comment, setComment] = useState("");
-  useEffect(() => setComment(data?.comment ?? ""), [data?.id, data?.comment]);
   const busy = insert.isPending || update.isPending;
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["wellbeing", key] });
@@ -217,16 +215,8 @@ function Wellbeing({ date }: { date: Date }) {
   };
   const pick = (state: number) => {
     if (busy) return;
-    const row: any = { state, user_id: userId, units: stats?.totalUnits || 0, date: key, ...(data && { id: data.id }), ...(comment && { comment }) };
+    const row: any = { state, user_id: userId, units: stats?.totalUnits || 0, date: key, ...(data && { id: data.id }) };
     (data ? update : insert).mutate(row, { onSuccess: refresh });
-  };
-  const [saved, setSaved] = useState(false);
-  const saveComment = () => {
-    if (!data || comment.trim() === (data.comment ?? "")) return;
-    update.mutate({ id: data.id, comment: comment.trim() || null } as any, {
-      onSuccess() { refresh(); setSaved(true); setTimeout(() => setSaved(false), 2200); },
-      onError: () => toast(t("Couldn't save. Try again."), "error"),
-    });
   };
   return (
     <section className="feel-box stack-sm">
@@ -238,13 +228,6 @@ function Wellbeing({ date }: { date: Date }) {
           </button>
         ))}
       </div>
-      {data?.state ? (
-        <label className="field feel-note">
-          <span className="sr-only">{t("A note about how you felt")}</span>
-          <input className="input" name="wellbeing-note" value={comment} maxLength={80} placeholder={t("How did you feel after this?")} onChange={(e) => setComment(e.target.value)} onBlur={saveComment} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} enterKeyHint="done" />
-          <span className="feel-saved" role="status" data-on={saved || undefined}>{saved ? <><Icon name="check" size={14} /> {t("Note saved")}</> : null}</span>
-        </label>
-      ) : null}
     </section>
   );
 }

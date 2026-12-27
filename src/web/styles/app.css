@@ -104,7 +104,10 @@
 	--sidebar: 240px;
 	--page: 640px; /* reading and form column */
 	--page-wide: 1080px; /* lists, grids, dashboards */
-	--safe-b: env(safe-area-inset-bottom, 0px);
+	/* The gesture bar's full height, even while Chrome on Android slides its own strip over it away: sizes and
+	   paddings made from this stay still. Bars fixed to the bottom follow the strip with their `bottom` only,
+	   written out in full (Chrome moves that exact pattern without a new layout: developer.chrome.com/docs/css-ui/edge-to-edge). */
+	--safe-b: env(safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px));
 	--safe-t: env(safe-area-inset-top, 0px);
 
 	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -187,7 +190,6 @@ button,
 .link-row,
 .chip,
 .slot,
-.add-visit,
 .vf-add,
 .vf-add-wide,
 .vf-place,
@@ -204,7 +206,6 @@ button,
 .link-row:active,
 .chip:active,
 .slot:active,
-.add-visit:active,
 .vf-add:active,
 .vf-add-wide:active,
 .vf-place:active,
@@ -360,7 +361,7 @@ button {
 	z-index: 40;
 	left: 0;
 	right: 0;
-	bottom: 0;
+	bottom: calc(env(safe-area-inset-bottom, 0px) - env(safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px)));
 	height: calc(var(--bottombar) + var(--safe-b));
 	padding-bottom: var(--safe-b);
 	display: flex;
@@ -448,6 +449,9 @@ button {
 	display: none;
 }
 /* The tabs you're not on: icons in the same grey as the photo's ring (their names stay darker, to be readable). */
+/* The 1px edge of the bottom bar, and of Me's slant and round buttons. */
+:root { --hairline: #b9c1c4; }
+@media (prefers-color-scheme: dark) { :root { --hairline: #4a4d55; } }
 .nav { --nav-off: #8e8e8f; }
 .nav-item:not([aria-current="page"]) .nav-icon {
 	color: var(--nav-off);
@@ -464,17 +468,19 @@ button {
 		padding-left: env(safe-area-inset-left, 0px);
 		padding-right: env(safe-area-inset-right, 0px);
 		background: var(--bg);
-		box-shadow: none;
+		box-shadow: 0 -1px 0 var(--hairline);
 	}
-	/* What scrolls under the bar fades into it. */
-	.nav::before {
+	/* Both bottom bars go on below the screen: while a phone browser's own bars slide, it can draw ours a few
+	   pixels high for a moment, and the page would show through underneath. */
+	.nav::after,
+	.explore-search::after {
 		content: "";
 		position: absolute;
+		top: 100%;
 		left: 0;
 		right: 0;
-		bottom: 100%;
-		height: 20px;
-		background: linear-gradient(to top, var(--bg), transparent);
+		height: 120px;
+		background: var(--bg);
 		pointer-events: none;
 	}
 	.nav-item {
@@ -660,26 +666,8 @@ button {
 		backdrop-filter: saturate(1.4) blur(12px);
 	}
 }
-/* headerBare (Me): no bar, only its buttons, floating in the corners over the top of the
-   page (taking no space) and scrolling away with it. Only the buttons catch clicks. */
 .screen {
 	position: relative;
-}
-.topbar[data-bare="true"] {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	background: none;
-	box-shadow: none;
-	backdrop-filter: none;
-	pointer-events: none;
-}
-.topbar[data-bare="true"] .topbar-side > * {
-	pointer-events: auto;
-}
-.topbar[data-bare="true"] + .screen-body {
-	padding-top: var(--safe-t);
 }
 
 /* ------------------------------------------------------------------ pages */
@@ -2138,12 +2126,13 @@ button.item[aria-pressed="true"],
 	flex-direction: column;
 	gap: var(--s3);
 	position: sticky;
-	/* Explore has no header: stick to the top of the screen (below the notch). */
-	top: var(--safe-t);
+	/* Explore has no header: this is its top bar, behind the notch too. */
+	top: 0;
 	z-index: 5;
 	margin: calc(-1 * var(--s5)) calc(-1 * var(--s5)) 0;
-	padding: var(--s3) var(--s5);
+	padding: calc(var(--safe-t) + var(--s3)) var(--s5) var(--s3);
 	background: var(--bg);
+	box-shadow: 0 1px 0 var(--hairline);
 }
 @media (min-width: 700px) {
 	.explore-bar {
@@ -2152,8 +2141,9 @@ button.item[aria-pressed="true"],
 		margin: 0;
 		padding: 0 0 var(--s2);
 		position: static;
+		box-shadow: none;
 	}
-	.explore-bar .search {
+	.explore-search {
 		flex: 1;
 	}
 	.explore-bar .segmented {
@@ -2614,16 +2604,9 @@ button.item[aria-pressed="true"],
 	.split--profile > aside {
 		order: -1;
 	}
-	/* Me has no bar (headerBare): the profile column sticks at the top of the page. */
+	/* Me has no bar: the profile column sticks at the top of the page. */
 	.page--me .split--profile > aside {
 		top: var(--s5);
-	}
-}
-/* With the sidebar (700px and up), Stats and Settings live in it: the Me page's
-   corner buttons go, and the page starts at the top. */
-@media (min-width: 700px) {
-	.topbar[data-bare="true"] {
-		display: none;
 	}
 }
 .btn-row .btn {
@@ -2949,25 +2932,6 @@ button.item[aria-pressed="true"],
 	color: var(--ink);
 }
 }
-.add-visit {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--s2);
-	min-height: 56px;
-	border: 2px dashed #bbb;
-	border-radius: var(--r);
-	background: none;
-	color: var(--muted);
-	font-weight: 700;
-}
-@media (hover: hover) and (pointer: fine) {
-.add-visit:hover {
-	background: rgba(0, 0, 0, 0.04);
-	color: var(--ink);
-}
-}
-
 /* Totals: an orange "today" box and a black "this week" box. */
 .total {
 	border: 1px solid var(--ink);
@@ -3073,25 +3037,6 @@ button.item[aria-pressed="true"],
 	border-style: solid;
 	border-color: var(--tint);
 	background: color-mix(in srgb, var(--tint) 35%, transparent);
-}
-.feel-note {
-	width: 100%;
-	max-width: 420px;
-}
-.feel-saved {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 4px;
-	min-height: 18px;
-	color: var(--muted);
-	font-size: 13px;
-	font-weight: 700;
-	opacity: 0;
-	transition: opacity 0.2s;
-}
-.feel-saved[data-on] {
-	opacity: 1;
 }
 .slot { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 48px; padding: 0 var(--s4); border: 2px dashed #bbb; border-radius: var(--r); background: none; font-weight: 700; color: var(--muted); }
 @media (hover: hover) and (pointer: fine) {
@@ -4034,9 +3979,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 @media (prefers-reduced-motion: reduce) {
 	.icon-btn.hero-pill, .hero-pill span { transition: none; }
 }
-/* Labelled header link: Me → Stats */
-.head-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
-.head-pill:active { background: rgba(0, 0, 0, 0.06); }
 
 /* Dark: component overrides. Last in the file so they win over the light rules above. */
 @media (prefers-color-scheme: dark) {
@@ -4080,25 +4022,21 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	isolation: isolate;
 }
 .explore-map-canvas { position: absolute; inset: 0; z-index: 0; background: #efe4d4; }
-/* The search bar's background fades out from the middle of the Drinks / Places / Users
-   switch down, so whatever passes under it (the scrolling list, or the map, which runs up
-   to that point) fades out there. --fade is that distance: the bar's bottom padding plus
-   half the switch (52px tall). */
-.explore {
-	--fade: calc(var(--s3) + 26px);
-}
-.explore .explore-bar {
-	background: linear-gradient(to bottom, var(--bg) calc(100% - var(--fade)), transparent);
-}
-.explore[data-over-map] .explore-map {
-	margin-top: calc(-1 * var(--s4) - var(--fade));
-}
-.explore[data-over-map] .map-chips {
-	top: calc(var(--s3) + var(--fade));
-}
+/* Phones: the Drinks / Locations / Users bar is solid with a line under it, like the bars at the bottom.
+   Wider, the bar's background fades out from the middle of the switch down, so the map, which runs up to that
+   point, fades out there. --fade is that distance: the bar's bottom padding plus half the switch. */
 @media (min-width: 700px) {
 	.explore {
 		--fade: calc(var(--s2) + 30px); /* the page gap above the map is 4px wider here */
+	}
+	.explore .explore-bar {
+		background: linear-gradient(to bottom, var(--bg) calc(100% - var(--fade)), transparent);
+	}
+	.explore[data-over-map] .explore-map {
+		margin-top: calc(-1 * var(--s4) - var(--fade));
+	}
+	.explore[data-over-map] .map-chips {
+		top: calc(var(--s3) + var(--fade));
 	}
 	.explore[data-over-map] .explore-bar {
 		position: relative;
@@ -4669,32 +4607,139 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 
 /* ------------------------------------------------ Explore, in the pickers' look */
 .same-again-icon { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.explore .segmented { gap: 10px; padding: 0 0 4px; border-radius: 0; background: none; }
-.explore .segmented-thumb { display: none; }
-.explore .segmented button, .explore .map-chip, .explore .btn, .explore .section-link, .explore .out-now-title, .explore .map-card-text { font: 400 16px/1.15 "liquor-store", "Squada One", "Sen", sans-serif; letter-spacing: 0; }
+.slab .segmented { gap: 10px; padding: 0 0 4px; border-radius: 0; background: none; }
+.slab .segmented-thumb { display: none; }
+.slab .segmented button, .explore .map-chip, .slab .btn, .slab .section-link, .explore .out-now-title, .explore .map-card-text { font: 400 16px/1.15 "liquor-store", "Squada One", "Sen", sans-serif; letter-spacing: 0; }
 .explore .map-card-text b { font-weight: 400; }
 .explore .out-now-title { font-size: 15px; }
 /* Same depth as the rows; the chosen one stays sunk. */
-.explore .segmented button, .explore .map-chip, .explore .map-card, .explore .out-now-item, .explore .btn { --lip: 4px; --face: var(--surface); --edge-c: #cdd4d6; border: 0; border-radius: 5px; background: var(--face); color: var(--ink); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
-.explore .segmented button:active, .explore .segmented button[aria-pressed="true"], .explore .map-chip:active, .explore .map-chip[aria-pressed="true"], .explore .map-card:active, .explore .out-now-item:active, .explore .btn:active { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
-.explore .segmented button[aria-pressed="true"] { --face: #2b2b2b; color: #ffffff; }
+.slab .segmented button, .explore .map-chip, .explore .map-card, .explore .out-now-item, .slab .btn { --lip: 4px; --face: var(--surface); --edge-c: #cdd4d6; border: 0; border-radius: 5px; background: var(--face); color: var(--ink); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.slab .segmented button:active, .slab .segmented button[aria-pressed="true"], .explore .map-chip:active, .explore .map-chip[aria-pressed="true"], .explore .map-card:active, .explore .out-now-item:active, .slab .btn:active { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
+.slab .segmented button[aria-pressed="true"] { --face: #2b2b2b; color: #ffffff; }
 .explore .map-chip { min-height: 40px; padding: 0 14px; }
 .explore .map-chip[aria-pressed="true"] { --face: var(--tint); color: #222222; }
 .explore .map-chip-n { font-weight: 400; font-size: 14px; }
 .explore .map-chips { gap: 10px; padding-bottom: 6px; }
 .explore .map-cards { padding-bottom: 6px; bottom: 10px; }
 .explore .map-card[data-on] { --edge-c: var(--tint); }
-.explore .btn { --face: #2b2b2b; --edge-c: #000000; min-height: 40px; padding: 0 14px; color: #ffffff; }
-.explore .btn[aria-pressed="true"] { --face: #737577; --edge-c: #4a4c4e; }
+.slab .btn { --face: #2b2b2b; --edge-c: #000000; min-height: 40px; padding: 0 14px; color: #ffffff; }
+.slab .btn[aria-pressed="true"] { --face: #737577; --edge-c: #4a4c4e; }
 /* Rows stand apart instead of sharing one panel. */
 .explore .list--panel { gap: 14px; padding-bottom: 6px; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .explore .list--panel > li + li { border-top: 0; }
 .explore .list--panel .item { border-radius: 5px; background: var(--face); }
 .explore .item--split:has(.item-main:active) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) {
-	.explore .segmented button:not([aria-pressed="true"]), .explore .map-chip:not([aria-pressed="true"]), .explore .map-card, .explore .out-now-item { --face: #34363b; --edge-c: #1f2023; }
+	.slab .segmented button:not([aria-pressed="true"]), .explore .map-chip:not([aria-pressed="true"]), .explore .map-card, .explore .out-now-item { --face: #34363b; --edge-c: #1f2023; }
 	.explore .map-card[data-on] { --edge-c: var(--tint); }
-	.explore .segmented button[aria-pressed="true"] { --face: #ececee; color: #222222; }
-	.explore .btn { --face: #4a4d55; --edge-c: #2a2c31; color: #ececee; }
+	.slab .segmented button[aria-pressed="true"] { --face: #ececee; color: #222222; }
+	.slab .btn { --face: #4a4d55; --edge-c: #2a2c31; color: #ececee; }
 }
-@media (prefers-reduced-motion: reduce) { .same-again-icon, .explore .segmented button, .explore .map-chip, .explore .map-card, .explore .out-now-item, .explore .btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .same-again-icon, .slab .segmented button, .explore .map-chip, .explore .map-card, .explore .out-now-item, .slab .btn { transition: none; } }
+
+/* The search box: square, a wide grey edge, a blinking cursor and a dark button that sinks.
+   On phones it's at the bottom, above the tab bar (or the keyboard: useAboveKeyboard). */
+.explore .search--big { gap: 6px; height: 54px; padding: 0 3px 0 14px; border: 3px solid var(--hairline); border-radius: 2px; }
+.explore .search--big:focus-within { border-color: var(--tint); box-shadow: none; }
+.search-cursor { flex: none; width: 3px; height: 24px; background: var(--ink); pointer-events: none; animation: cursor-blink 1.1s steps(1) infinite; }
+@keyframes cursor-blink { 50% { opacity: 0; } }
+/* While it's empty our cursor stands in for the browser's own. */
+.search--big input { caret-color: var(--ink); }
+.search--big input:placeholder-shown { caret-color: transparent; }
+.search-go { --lip: 4px; --face: #2b2b2b; --edge-c: #000000; flex: none; align-self: flex-start; display: grid; place-items: center; width: 46px; height: 38px; margin-top: 3px; padding: 0; border: 0; border-radius: 2px; background: var(--face); color: #ffffff; font-size: 17px; box-shadow: 0 var(--lip) 0 var(--edge-c); cursor: pointer; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.search-go:active { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
+@media (prefers-color-scheme: dark) { .search-go { --face: #4a4d55; --edge-c: #2a2c31; color: #ececee; } }
+@media (prefers-reduced-motion: reduce) { .search-cursor { animation: none; } .search-go { transition: none; } }
+@media (max-width: 699px) {
+	.explore-search { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
+	.explore { padding-bottom: calc(var(--s5) + 68px); }
+	body:has(astro-island .explore) .toast { bottom: calc(var(--bottombar) + var(--safe-b) + 68px + var(--s4)); }
+}
+
+/* ------------------------------------------------ Calendar and profiles, in the same look */
+/* .slab: any page whose tabs, buttons and cards take the logo's lettering, square corners and depth. */
+.slab .btn--light { --face: var(--surface); --edge-c: #cdd4d6; color: var(--ink); }
+.slab .btn .icon, .slab .btn i { font-size: 14px; }
+.slab .card, .slab .stat { border-radius: 5px; box-shadow: none; }
+.slab .card-title, .slab .stat dd, .slab .stat dt, .slab .period-label, .slab .hours, .slab .found-at a, .slab .empty-title,
+.slab .profile-name, .slab .profile-counts, .slab .count-link { font-family: "liquor-store", "Squada One", "Sen", sans-serif; font-weight: 400; letter-spacing: 0; }
+.slab .card-title { font-size: 18px; }
+.slab .period-label { font-size: 20px; }
+.slab .found-at a { font-size: 17px; }
+.slab .count-link { font-size: 22px; }
+
+.cal-month h1, .day-name, .day-num, .cal-today-pill, .cal .visit-name, .cal .visit-edit, .cal .visit-expand, .cal .total h2, .cal .total dt, .cal .total dd, .cal .feel-title, .cal .feel-label { font-family: "liquor-store", "Squada One", "Sen", sans-serif; font-weight: 400; letter-spacing: 0; }
+.cal-month h1 { font-size: 23px; text-transform: none; }
+/* Month and pill together fit the bar's 44px, so the day band below stays in line. */
+.cal-month:not(:disabled) h1 { font-size: 20px; line-height: 1; }
+.cal-today-pill { padding: 1px 8px; border-radius: 5px; font-size: 13px; line-height: 1.3; }
+.day { border-radius: 0 0 12px 12px; }
+.day-name { font-size: 16px; text-transform: none; }
+.day-num { font-size: 23px; }
+.cal .stack { gap: 14px; }
+.cal .visit { gap: 10px; padding: var(--s4); border-radius: 5px; background: var(--surface); }
+.cal .visit-head { min-height: 0; margin: 0; padding: 0 28px; border: 0; background: none; }
+.cal .visit-name { font-size: 20px; line-height: 1.2; }
+.cal .visit-name time, .cal .visit-sep { font-weight: 400; color: var(--muted); }
+.cal .visit-private { right: 0; }
+.cal .visit-edit { margin-bottom: -10px; font-size: 16px; }
+.cal .cal-add { flex: none; align-self: center; width: 270px; max-width: 100%; margin: 6px 0 var(--s3); }
+.cal .total { border: 0; border-radius: 5px; background: var(--surface); }
+.cal .total h2 { font-size: 17px; text-transform: none; background: #2b2b2b; }
+.cal .total--day h2 { background: var(--tint); }
+.cal .total dd { font-size: 26px; line-height: 1.1; }
+.cal .total dt { font-size: 15px; color: var(--muted); }
+.cal .feel-title { font-size: 18px; }
+.cal .feel-label { font-size: 14px; }
+.cal .feel { flex-wrap: nowrap; width: 100%; }
+.cal .feel-btn { flex: 0 1 62px; min-width: 0; align-content: start; }
+.cal .feel-emoji { width: 54px; height: 54px; border: 0; background: var(--line); }
+.cal .feel-btn[aria-checked="true"] .feel-emoji { background: var(--tint); }
+
+.page--me { padding-top: 0; }
+.me-head { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 calc(-1 * var(--s5)); padding: calc(var(--safe-t) + var(--s4)) var(--s5) 0; text-align: center; }
+/* The slant, the two icons and the photo share one centre line, 132px down. As the photo shrinks to 45%
+   (from its bottom edge, so it stays by the name) its centre drops by 68px * 0.55 = --drop, and the others follow it. */
+.page--me { --drop: 37.4px; }
+.me-head::before, .me-head::after { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--safe-t) + 154px + var(--drop) * var(--p, 0)); background: var(--surface); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px + 22px * var(--p, 0)), 0 calc(100% - 22px * var(--p, 0))); }
+/* Its 1px edge, same as the icons': the line colour behind, the white 1px higher on top. */
+.me-head::before { background: var(--hairline); }
+.me-head::after { top: -1px; }
+.me-top { display: flex; justify-content: space-between; gap: var(--s4); width: 100%; min-height: 42px; }
+.me-top p { display: grid; align-content: start; min-width: 0; margin: 0; font-size: 14px; line-height: 1.35; text-align: left; color: var(--muted); }
+.me-top p:last-child { text-align: right; }
+.me-top a, .me-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 18px/1.25 "liquor-store", "Squada One", "Sen", sans-serif; color: var(--ink); text-decoration: none; }
+.me-photo { display: flex; align-items: center; justify-content: space-evenly; width: 100%; }
+.me-photo .avatar { flex: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 7px var(--ink); }
+.me-round { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); text-decoration: none; }
+.me-round:active { transform: scale(0.94); }
+/* The two buttons, either side of the photo. On phones they climb with the page, stop at the top
+   and slide out to the corners (--p: see MeHeader). The columns around them step aside
+   (display: contents) so they stay for the whole page, not just the header. */
+.me-corners { position: absolute; z-index: 20; top: 108px; left: var(--s5); right: var(--s5); display: flex; justify-content: space-between; pointer-events: none; }
+.me-corners .me-round { pointer-events: auto; }
+@media (max-width: 959.98px) {
+	.page--me .split--profile, .page--me .split--profile > aside { display: contents; }
+	.me-corners { position: sticky; top: calc(var(--safe-t) + 8px - var(--drop)); left: auto; right: auto; flex: none; height: 56px; margin: calc(var(--safe-t) + 104px) 0 calc(-1 * (var(--safe-t) + 160px + var(--me-gap))); container-type: inline-size; }
+	.page--me { --me-gap: var(--s4); gap: var(--me-gap); }
+	/* "Last seen at" and "Joined in" are gone before they reach the edge. */
+	.me-top { opacity: calc(1 - 2.6 * var(--p, 0)); }
+	.me-photo .avatar { transform-origin: 50% 100%; scale: calc(1 - 0.55 * var(--p, 0)); }
+	.me-corners .me-round { position: absolute; left: calc((100cqw - 248px) / 4); translate: calc(var(--p, 0) * -1 * ((100cqw - 248px) / 4 + 13.6px)) calc(var(--p, 0) * var(--drop)); scale: calc(1 - 0.2 * var(--p, 0)); }
+	.me-corners .me-round:last-child { left: auto; right: calc((100cqw - 248px) / 4); translate: calc(var(--p, 0) * ((100cqw - 248px) / 4 + 13.6px)) calc(var(--p, 0) * var(--drop)); }
+}
+@media (prefers-reduced-motion: reduce) { .me-head::before, .me-head::after { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 0 100%); } .me-photo .avatar { scale: none; } .page--me { --drop: 0px; } }
+.me-name { margin: 18px 0 0; font: 400 28px/1.1 "liquor-store", "Squada One", "Sen", sans-serif; text-transform: uppercase; }
+.me-user { margin: 0; color: var(--muted); }
+.me-facts { display: flex; align-items: center; justify-content: center; margin: 4px 0; font-size: 17px; font-weight: 700; }
+.me-facts > * + *::before { content: "•"; margin: 0 10px; font-weight: 400; }
+.me-head .profile-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 240px; }
+.page--me .btn-row { justify-content: center; flex-wrap: nowrap; gap: 8px; }
+.page--me .btn-row .btn { flex: 1 1 auto; gap: 6px; padding: 0 8px; }
+@media (min-width: 960px) { .me-round { width: 48px; height: 48px; } .me-head { margin: 0; border-radius: 5px; overflow: hidden; } .page--me { padding-top: var(--s5); } }
+@media (prefers-color-scheme: dark) {
+	.slab .btn--light { --face: #34363b; --edge-c: #1f2023; }
+	.cal .total h2:not(.total--day h2) { background: #4a4d55; }
+	.day:disabled { color: #5c5f66; }
+	.day[data-today]:not([aria-current]) .day-name { color: #ffe3bf; }
+}

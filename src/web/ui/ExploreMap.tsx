@@ -84,14 +84,14 @@ export default function ExploreMap({ places, activity, me, onList, type, onType 
     return [...withNews, ...rest];
   }, [shown, lastAt]);
 
-  // Fill the screen down to the tab bar.
+  // Fill the screen down to the search bar (phones) or the bottom.
   useLayoutEffect(() => {
     const fit = () => {
       const el = box.current;
       if (!el) return;
-      const bottomBar = window.matchMedia("(min-width: 700px)").matches ? 0 : 72;
-      const safe = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-b")) || 0;
-      setHeight(Math.max(360, window.innerHeight - el.getBoundingClientRect().top - window.scrollY - bottomBar - safe));
+      const bar = window.matchMedia("(min-width: 700px)").matches ? null : el.closest(".explore")?.querySelector(".explore-search");
+      const end = bar?.getBoundingClientRect().top || window.innerHeight;
+      setHeight(Math.max(360, end - el.getBoundingClientRect().top - window.scrollY));
     };
     fit();
     addEventListener("resize", fit);

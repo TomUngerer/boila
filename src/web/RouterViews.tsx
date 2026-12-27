@@ -218,7 +218,7 @@ function Header({ options: o, noBack }: { options: ScreenOptions; noBack?: boole
       : null;
   const center = (o.headerTitleAlign ?? "left") === "center" || !!o.headerLeft || !noBack;
   return (
-    <header className="topbar" data-bare={o.headerBare ? "true" : undefined} data-shadow={o.headerShadowVisible === false ? "false" : "true"} data-align={center ? "center" : "left"} style={o.headerStyle?.backgroundColor ? { background: o.headerStyle.backgroundColor, backdropFilter: "none" } : undefined}>
+    <header className="topbar" data-shadow={o.headerShadowVisible === false ? "false" : "true"} data-align={center ? "center" : "left"} style={o.headerStyle?.backgroundColor ? { background: o.headerStyle.backgroundColor, backdropFilter: "none" } : undefined}>
       <div className="topbar-side">{left}</div>
       {typeof title === "string" ? (title ? <h1 className="topbar-title">{title}</h1> : <div className="topbar-title" />) : <div className="topbar-title">{title}</div>}
       <div className="topbar-side topbar-side--right">{o.headerRight ? o.headerRight({ tintColor: tint }) : null}</div>

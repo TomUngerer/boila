@@ -13,7 +13,7 @@ export default function UserPage() {
       <Screen options={{ title: username ? `@${username}` : "", headerTitleAlign: "center" }} />
       {isError ? <div className="page"><Empty title={t("No one goes by that name.")} action={<Link href="/explore?tab=users" className="btn btn--small">{t("Find people")}</Link>} /></div>
         : isPending || !user ? <Loading /> : (
-        <div className="page page--wide">
+        <div className="page page--wide slab">
           <div className="split split--profile">
             <aside><ProfileHeader user={user} /></aside>
             <div className="stack">

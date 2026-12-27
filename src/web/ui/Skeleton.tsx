@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from "react";
 
-type Kind = "today" | "explore" | "calendar" | "profile" | "menu" | "detail" | "form" | "step" | "list";
+type Kind = "today" | "explore" | "calendar" | "me" | "profile" | "menu" | "detail" | "form" | "step" | "list";
 
 /** Which shape an address loads as. Add a line here when a new screen isn't a plain list. */
 function kindOf(pathname: string): Kind {
@@ -16,7 +16,8 @@ function kindOf(pathname: string): Kind {
   if (last === "new" || last === "edit" || last.startsWith("edit-") || last.startsWith("new-") || last === "update-password" || pathname === "/settings/profile") return "form";
   if (s[0] === "explore") return "explore";
   if (s[0] === "history") return "calendar";
-  if (s[0] === "me" || s[0] === "invite" || (s[0] === "users" && s.length === 2)) return "profile";
+  if (s[0] === "me") return "me";
+  if (s[0] === "invite" || (s[0] === "users" && s.length === 2)) return "profile";
   if (s[0] === "settings" || pathname === "/stats") return "menu";
   if (["drinks", "locations", "attributes", "crawls"].includes(s[0]) && s.length === 2) return "detail";
   return "list";
@@ -54,8 +55,8 @@ const BODY: Record<Kind, () => ReactNode> = {
     </div>
   ),
   explore: () => (
-    <div className="page page--wide explore picker">
-      <div className="explore-bar"><Box h={48} /><Box h={44} /></div>
+    <div className="page page--wide explore picker slab">
+      <div className="explore-bar"><div className="explore-search"><Box h={54} /></div><Box h={44} /></div>
       <SkRows rows={7} />
     </div>
   ),
@@ -67,6 +68,14 @@ const BODY: Record<Kind, () => ReactNode> = {
       </div>
       <div className="page page--wide"><div className="split"><div className="stack"><Lines /><Lines /></div><aside className="stack"><div className="grid grid--2"><Box h={90} /><Box h={90} /></div></aside></div></div>
     </>
+  ),
+  me: () => (
+    <div className="page page--wide page--me">
+      <div className="split split--profile">
+        <aside className="stack"><div className="me-head"><div className="me-top" /><div className="me-photo"><Box h={56} w={56} round /><Box h={136} w={136} round /><Box h={56} w={56} round /></div><Bar w={45} strong /><Bar w={28} /></div><Box h={52} /></aside>
+        <div className="stack"><Box h={320} /><Lines /></div>
+      </div>
+    </div>
   ),
   profile: () => (
     <div className="page page--wide">
@@ -108,7 +117,7 @@ function Body({ path, whole }: { path: string; whole?: boolean }) {
 
 /** The screen's own top bar, for the ones that have one. */
 function Top({ path }: { path: string }) {
-  if (["explore", "calendar", "profile", "detail"].includes(kindOf(path))) return null;
+  if (["explore", "calendar", "me", "profile", "detail"].includes(kindOf(path))) return null;
   return <header className="topbar" data-align="center" data-shadow="false"><div className="topbar-side" /><div className="topbar-title sk-mid"><Bar w={45} strong /></div><div className="topbar-side" /></header>;
 }
 

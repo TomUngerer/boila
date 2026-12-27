@@ -1,8 +1,8 @@
 /** Profile parts shared by Me and other people's pages. */
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CountUp } from "./motion";
 import { useSwipe } from "./swipe";
-import { addDays, addMonths, addWeeks, differenceInHours, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, isToday, isYesterday } from "date-fns";
+import { addDays, addMonths, addWeeks, differenceInHours, differenceInYears, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, isToday, isYesterday } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useUserRelationships } from "@/api/friends";
 import { useUserVisitLatest } from "@/api/visits";
@@ -11,7 +11,7 @@ import { useUserFavouriteDrinksList } from "@/api/favourites/drinks";
 import { useUserFavouriteLocationsList } from "@/api/favourites/locations";
 import { useUserWellbeingHistory } from "@/api/wellbeing";
 import { analyzeWellbeingThresholds } from "@/helpers/wellbeingAnalysis";
-import { WELLBEING_STATES } from "@/constants/Data";
+import { CURRENT_CITIES, WELLBEING_STATES } from "@/constants/Data";
 import useStrings from "@/constants/strings";
 import { Link } from "../router";
 import Avatar from "./Avatar";
@@ -22,7 +22,8 @@ import { Segmented } from "./Field";
 import { FollowButton } from "./rows";
 import { t, units, nf } from "./i18n";
 
-export function ProfileHeader({ user, isMe }: { user: any; isMe?: boolean }) {
+/** Someone else's header. */
+export function ProfileHeader({ user }: { user: any }) {
   const { getString, language } = useStrings();
   return (
     <header className="profile-head">
@@ -38,9 +39,76 @@ export function ProfileHeader({ user, isMe }: { user: any; isMe?: boolean }) {
         ) : null}
         <Count userId={user.user_id} username={user.username} type="friends" />
       </dl>
-      {!isMe ? <FollowButton userId={user.user_id} /> : null}
+      <FollowButton userId={user.user_id} />
       <LastSeen userId={user.user_id} />
     </header>
+  );
+}
+
+const SIGN: Record<string, string> = { male: "mars", female: "venus", "non-binary": "genderless" };
+
+/** How far Me scrolls while its top straightens: the icons' way up to the corners (.me-corners in app.css). */
+const ME_TRAVEL = 133.4;
+
+/**
+ * Me: a white top cut on a slant, your photo across it, Settings and your buddies either side.
+ * Scrolling down levels the slant and takes the two buttons to the top corners, where they stay (--p, 0 to 1).
+ */
+export function MeHeader({ user }: { user: any }) {
+  const { getString, language } = useStrings();
+  const { data: last } = useUserVisitLatest(user.user_id);
+  const locale = language === "fr" ? fr : undefined;
+  const city = CURRENT_CITIES.find((c) => c.value === user.city && c.value !== "away")?.label;
+  const age = user.dob ? differenceInYears(new Date(), new Date(user.dob)) : null;
+  const facts = [
+    SIGN[user.gender] ? <Icon key="sign" name={SIGN[user.gender]} label={t(user.gender === "male" ? "Male" : user.gender === "female" ? "Female" : "Non-binary")} /> : null,
+    age ? <span key="age">{age}</span> : null,
+    city ? <span key="city">{city}</span> : null,
+  ].filter(Boolean);
+  const head = useRef<HTMLElement>(null);
+  const corners = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    // The tallest the window gets at this width: a phone browser's bars come and go while scrolling, and must not
+    // change how far there is to go.
+    let width = 0;
+    let tallest = 0;
+    const update = () => {
+      if (!head.current) return;
+      tallest = innerWidth === width ? Math.max(tallest, innerHeight) : innerHeight;
+      width = innerWidth;
+      // A page a little too short to scroll that far finishes at its end instead.
+      const room = document.documentElement.scrollHeight - tallest;
+      const travel = room > 60 ? Math.min(ME_TRAVEL, room) : ME_TRAVEL;
+      const p = String(Math.min(Math.max(-head.current.getBoundingClientRect().top / travel, 0), 1));
+      for (const el of [head.current, corners.current]) if (el && el.style.getPropertyValue("--p") !== p) el.style.setProperty("--p", p);
+    };
+    update();
+    addEventListener("scroll", update, { passive: true });
+    return () => removeEventListener("scroll", update);
+  }, []);
+  return (
+    <>
+    <nav className="me-corners" ref={corners} aria-label={t("Me")}>
+      <Link href="/settings" className="me-round" aria-label={t("Settings")}><Icon name="gear" size={22} /></Link>
+      <Link href={{ pathname: `/users/${user.username}/relationships`, params: { id: user.user_id, username: user.username, type: "friends" } }} className="me-round" aria-label={t("Your buddies")}><Icon name="users" size={22} /></Link>
+    </nav>
+    <header className="me-head" ref={head}>
+      <div className="me-top">
+        <p>{last?.location ? <>{getString("user.last_seen")}<Link href={`/locations/${last.location.id}`}>{last.location.name}</Link></> : null}</p>
+        <p>{user.created_at ? <>{t("Joined in")}<b>{format(new Date(user.created_at), "MMM yyyy", { locale })}</b></> : null}</p>
+      </div>
+      <div className="me-photo">
+        <Avatar userId={user.user_id} size={136} />
+      </div>
+      <h1 className="me-name">{[user.f_name, user.l_name].filter(Boolean).join(" ") || user.username}</h1>
+      <p className="me-user">@{user.username}</p>
+      {facts.length ? <p className="me-facts">{facts}</p> : null}
+      <dl className="profile-counts">
+        <Count userId={user.user_id} username={user.username} type="followers" />
+        <Count userId={user.user_id} username={user.username} type="friends" />
+      </dl>
+    </header>
+    </>
   );
 }
 
