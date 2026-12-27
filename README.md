@@ -26,7 +26,11 @@ Smoke test (backend and app running): `npm run smoke` drives headless Chrome thr
 and fails on a crash, a blank or not-found screen, or a browser error. Install its driver once:
 `npm install --prefix .claude/skills/run-boila`.
 
-The host must serve `index.html` for every path (`public/_redirects` does this on Netlify-style hosts).
+Pages, as in LMAB: Today, Explore, Calendar, Me and Settings are each an Astro page (`src/pages`).
+Moving between them loads the page; inside one, the app's router switches screens in place. Addresses
+outside every section (check-in flow, pickers, sign-in) open in whichever page is showing. The map of
+addresses to pages is `src/web/sections.mjs`; the router, the dev server and the build all read it, and
+the build writes `dist/_redirects` from it for Cloudflare Pages.
 
 ## Email
 

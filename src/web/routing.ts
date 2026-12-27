@@ -6,6 +6,7 @@
  * Import everything from "./router".
  */
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { sectionOf } from "./sections.mjs";
 
 // ------------------------------------------------------------ the route tree
 
@@ -106,6 +107,8 @@ function readLoc(): Loc {
  */
 type Shared = {
   current: Loc;
+  /** The section whose page is open (src/web/sections.mjs); null for an address outside them all. */
+  section: string | null;
   listeners: Set<() => void>;
   ParamsContext: ReturnType<typeof createContext<Record<string, string>>>;
   ChildContext: ReturnType<typeof createContext<ChildRoute | null>>;
@@ -115,6 +118,7 @@ const g = globalThis as typeof globalThis & { __boilaRouter?: Shared };
 const store: Shared = (g.__boilaRouter ??= (() => {
   const s: Shared = {
     current: readLoc(),
+    section: typeof window === "undefined" ? "today" : sectionOf(location.pathname),
     listeners: new Set(),
     ParamsContext: createContext<Record<string, string>>({}),
     ChildContext: createContext<ChildRoute | null>(null),
@@ -178,6 +182,14 @@ function sameLeaf(a: Match | null, b: Match | null) {
 function go(href: Href, mode: "push" | "replace") {
   const url = resolveHref(href);
   if (url === store.current.pathname + store.current.search) return;
+  // Another section is another page (as in LMAB): load it. Addresses outside every
+  // section (the check-in flow, pickers) open in place, keeping what was picked.
+  const target = sectionOf(url);
+  if (target !== null && target !== store.section) {
+    if (mode === "push") location.assign(url);
+    else location.replace(url);
+    return;
+  }
   if (mode === "push") history.pushState({ idx: store.current.idx + 1 }, "", url);
   else history.replaceState({ idx: store.current.idx }, "", url);
   window.scrollTo(0, 0);

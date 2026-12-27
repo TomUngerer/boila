@@ -4544,3 +4544,22 @@ label.menu-row:active {
 		transition: none;
 	}
 }
+
+/* ------------------------------------------------- moving between section pages */
+/* Each section is its own page (src/web/sections.mjs): the browser crossfades
+   between them, and the nav stays put instead of flashing. */
+@view-transition {
+	navigation: auto;
+}
+.nav {
+	view-transition-name: nav;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+}
