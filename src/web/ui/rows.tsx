@@ -11,12 +11,14 @@ import { Link } from "../router";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
 import Button from "./Button";
+import PressButton from "./PressButton";
 import { drinkIcon } from "./drinkIcon";
 
-type Act = { href?: string; onClick?: () => void; end?: ReactNode; selected?: boolean };
+/** `press`: the row sinks and springs back before acting (the pickers). */
+type Act = { href?: string; onClick?: () => void; end?: ReactNode; selected?: boolean; press?: boolean };
 
 /** `meta`: a short value on the right of the row (a strength, a distance), as a pill. */
-export function Row({ media, title, sub, extra, meta, href, onClick, end, selected }: Act & { media: ReactNode; title: ReactNode; sub?: ReactNode; extra?: ReactNode; meta?: ReactNode }) {
+export function Row({ media, title, sub, extra, meta, href, onClick, end, selected, press }: Act & { media: ReactNode; title: ReactNode; sub?: ReactNode; extra?: ReactNode; meta?: ReactNode }) {
   const body = (
     <>
       {media}
@@ -38,6 +40,7 @@ export function Row({ media, title, sub, extra, meta, href, onClick, end, select
     );
   }
   if (href) return <Link href={href} className="item">{body}</Link>;
+  if (onClick && press) return <PressButton className="item" onClick={onClick} aria-pressed={selected}>{body}{end}</PressButton>;
   if (onClick) return <button type="button" className="item" onClick={onClick} aria-pressed={selected}>{body}{end}</button>;
   return <div className="item">{body}{end ? <span className="item-end">{end}</span> : null}</div>;
 }

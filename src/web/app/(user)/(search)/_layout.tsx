@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import useStrings from "@/constants/strings"
 import { Stack } from "../../../router"
 import { IconButton } from "../../../ui/Button"
@@ -12,6 +13,7 @@ export default function SearchLayout() {
 		<Stack
 			screenOptions={{
 				headerTitleAlign: "center",
+				headerTitle: ({ children }: { children?: ReactNode }) => <h1 className="picker-title">{children}</h1>,
 				headerStyle: { backgroundColor: "var(--bg)" },
 				headerShadowVisible: false,
 			}}>

@@ -69,7 +69,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
   const is = (p: string) => (p === "/" ? path === "/" : path === p || path.startsWith(p + "/"));
   const items = [
     { href: "/", label: t("Today"), icon: <span className="nav-glass"><Icon name="beer-glass" size={20} /><Icon name="beer-glass-full" size={20} /></span> },
-    { href: "/explore", label: t("Explore"), icon: <Icon name={man} size={20} /> },
+    { href: "/explore", label: t("Explore"), icon: <Icon name={man.icon} size={20} style={man.mirrored ? { transform: "scaleX(-1)" } : undefined} /> },
     { href: "/history", label: t("Calendar"), icon: <span className="nav-date"><span>{day}</span></span> },
   ];
   return (

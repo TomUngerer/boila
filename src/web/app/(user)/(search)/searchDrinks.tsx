@@ -5,6 +5,7 @@ import { useUserVisitCurrent } from "@/api/visits";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { router } from "../../../router";
+import BigButton from "../../../ui/BigButton";
 import { SearchInput } from "../../../ui/Field";
 import { DrinkRow } from "../../../ui/rows";
 import { Empty, ErrorNotice, Section, SkeletonList } from "../../../ui/State";
@@ -28,15 +29,15 @@ export default function SearchDrinks() {
   };
   const list = (items: any[]) => (
     <ul className="list list--cards">
-      {items.filter((d, i) => items.findIndex((x) => x.id === d.id) === i).map((d) => <li key={d.id}><DrinkRow drink={d} onClick={() => pick(d)} /></li>)}
+      {items.filter((d, i) => items.findIndex((x) => x.id === d.id) === i).map((d) => <li key={d.id}><DrinkRow drink={d} press onClick={() => pick(d)} /></li>)}
     </ul>
   );
   return (
-    <div className="page">
+    <div className="page picker">
       <SearchInput value={query} onChange={setQuery} placeholder={t("Beer, brewery, style…")} autoFocus label={t("Search drinks")} />
       {error ? <ErrorNotice error={error} /> : isLoading ? <SkeletonList /> : query ? (
         searchResults.length ? <Section title={getString("search.search_results")}>{list(searchResults)}</Section> : (
-          <Empty title={getString("search.no_results")} action={<button type="button" className="btn btn--small" onClick={() => router.replace("/drinks/new")}>{t("Add “%{q}”", { q: query })}</button>} />
+          <Empty title={getString("search.no_results")} action={<BigButton onClick={() => router.replace("/drinks/new")}>{t("Add “%{q}”", { q: query })}</BigButton>} />
         )
       ) : (
         <>

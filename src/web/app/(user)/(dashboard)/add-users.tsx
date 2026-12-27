@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useUpdateUserVisitAttendees } from "@/api/visits/visit_attendees";
 import { useUserVisitCurrent } from "@/api/visits";
@@ -24,6 +25,7 @@ export default function AddUsers() {
   const { direct } = useLocalSearchParams<{ direct?: string }>();
   const { userId } = useAuth();
   const { getString } = useStrings();
+  const queryClient = useQueryClient();
   const { data: picked } = useSelectedUsersQuery();
   const { data: current, isPending } = useUserVisitCurrent(userId);
   const [ids, setIds] = useState<string[]>([]);
@@ -44,14 +46,18 @@ export default function AddUsers() {
       },
     );
   };
-  const pick = () => router.push({ pathname: "/searchUsers", params: { user_ids: ids } });
+  // The list saves and moves on by itself: nobody confirms the same people twice.
+  const pick = () => {
+    queryClient.setQueryData(["selected", "users"], ids);
+    router.push({ pathname: "/searchUsers", params: { then: direct ? "home" : "drink" } });
+  };
 
   return (
     <Step
       title={getString("home.actions.users.title")}
       steps={<Steps at={1} friends={ids.length} />}
       cancel
-      foot={<BigButton tone={ids.length ? "ink" : "grey"} loading={update.isPending} onClick={save}>{getString(ids.length ? "home.actions.users.button" : "home.actions.users.button_empty")}</BigButton>}
+      foot={<BigButton tone={ids.length ? "ink" : "grey"} loading={update.isPending} onClick={save}>{getString(ids.length || current?.attendees?.length ? "home.actions.users.button" : "home.actions.users.button_empty")}</BigButton>}
     >
       {ids.length ? <span className="step-faces"><AvatarGroup userIds={ids} size={44} max={5} /></span> : null}
       {ids.length

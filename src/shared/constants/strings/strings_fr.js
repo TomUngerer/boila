@@ -161,7 +161,7 @@ const strings_fr = {
 				label: "Potes sélectionnés :",
 				label_empty: "Choisis tes potes :",
 				button: "C'est bon !",
-				button_empty: "Juste moi",
+				button_empty: "Passer",
 			},
 			drink: {
 				title: "Qu'est-ce que tu bois ?",

@@ -161,7 +161,7 @@ const strings_en = {
 				label: "Selected attendees:",
 				label_empty: "Select attendees:",
 				button: "Confirm",
-				button_empty: "Just me",
+				button_empty: "Skip",
 			},
 			drink: {
 				title: "What are you drinking?",

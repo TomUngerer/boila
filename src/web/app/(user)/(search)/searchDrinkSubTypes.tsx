@@ -11,7 +11,7 @@ export default function SearchDrinkSubTypes() {
   const { data: cur } = useSelectedDrinkSubTypeQuery();
   const { data = [], isPending } = useDrinkSubTypeList();
   const t: any = type;
-  if (!t) return <div className="page"><Empty title={getString("search.drink_sub_types.no_drink_type_selected")} /></div>;
+  if (!t) return <div className="page picker"><Empty title={getString("search.drink_sub_types.no_drink_type_selected")} /></div>;
   const items = (data as any[]).filter((s) => s.type?.id === t.id);
   return <SimplePicker selectKey="drink_sub_type" items={items} loading={isPending} empty={getString("search.drink_sub_types.no_sub_types")} current={(cur as any)?.id}
     footer={<p className="center">{getString("search.not_in_the_list")} <Link href="/new-drink-subtype" className="link">{getString("search.add_it")}</Link></p>} />;

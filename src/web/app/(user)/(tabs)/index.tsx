@@ -94,7 +94,7 @@ export default function Today() {
           {ml > 0 ? (
             <p className="today-amount">
               <b>{amountOf(ml)}</b> <span aria-hidden="true">•</span> <span className="muted"><CountUp value={visit?.totalUnits ?? 0} pop /> {t("units")}</span>
-              {severalBars ? <small>{getString("home.latest_visit.total_units_today")} <CountUp value={today?.totalUnits ?? 0} pop /></small> : null}
+              {severalBars ? <small>{getString("home.latest_visit.total_units_today")} <b><CountUp value={today?.totalUnits ?? 0} pop /></b></small> : null}
             </p>
           ) : visit ? <p className="today-amount muted">{getString("home.latest_visit.nothing")}</p> : <p className="today-amount today-ready">{say("first.title")}</p>}
           <PendingNote />

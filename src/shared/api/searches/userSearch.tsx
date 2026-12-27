@@ -47,63 +47,26 @@ const useUserSearch = (userId: string) => {
 		setSelectedUserIds(selectedUserIds.filter((uid) => uid !== id))
 	}
 
-	const createUserObject = (user: any, isFriend = false): User => ({
-		user_id: user.user_id,
-		f_name: user.f_name,
-		l_name: user.l_name,
-		username: user.username,
-		isFriends: isFriend,
-	})
+	const { searchResults, buddies, suggestions, selectedUsers } = useMemo(() => {
+		if (isLoading || error) return { searchResults: [], buddies: [], suggestions: [], selectedUsers: [] }
 
-	const [friends, nonFriends, searchResults, suggestions, selectedUsers] =
-		useMemo(() => {
-			if (isLoading || error) return [[], [], [], [], []]
+		const buddyIds = new Set((friendsData ?? []).map((u) => u.user_id))
+		const free: User[] = (allUsers ?? [])
+			.filter((u) => u.user_id !== userId && !selectedUserIds.includes(u.user_id))
+			.map((u) => ({ user_id: u.user_id, f_name: u.f_name, l_name: u.l_name, username: u.username, isFriends: buddyIds.has(u.user_id) }))
+		// Your buddies, all of them; a few other people only when there's room.
+		const mates = free.filter((u) => u.isFriends)
+		const others = free.filter((u) => !u.isFriends)
 
-			const friendsUserIds = friendsData?.map((u) => u.user_id) || []
-
-			let friendList: User[] = (allUsers || [])
-				.filter((u) => u.user_id !== userId)
-				.filter((u) => friendsUserIds.includes(u.user_id))
-				.map((f) => createUserObject(f, true))
-				.slice(0, 10)
-
-			let others: User[] = (allUsers || [])
-				.filter((u) => u.user_id !== userId)
-				.filter((u) => !friendsUserIds.includes(u.user_id))
-				.map((f) => createUserObject(f, false))
-				.slice(0, 10)
-
-			const selected = allUsers?.filter((u) =>
-				selectedUserIds.includes(u.user_id)
-			)
-
-			let suggested: User[] = friendList
-
-			if (suggested.length < 10) {
-				others = others.slice(0, 10 - suggested.length)
-				suggested = [...friendList, ...others]
-			}
-
-			suggested = suggested.filter(
-				(u) => !selectedUserIds.includes(u.user_id)
-			)
-
-			const results: User[] | undefined =
-				query.length > 0
-					? allUsers
-							?.filter(
-								(u) =>
-									u.f_name.toLowerCase().includes(query.toLowerCase()) ||
-									u.l_name.toLowerCase().includes(query.toLowerCase()) ||
-									u.username.toLowerCase().includes(query.toLowerCase())
-							)
-							.filter((u) => !selectedUserIds.includes(u.user_id))
-							.map((u) => createUserObject(u))
-							.slice(0, 10)
-					: []
-
-			return [friendList, others, results, suggested, selected]
-		}, [allUsers, friendsData, isLoading, error, query, selectedUserIds])
+		const wanted = query.trim().toLowerCase()
+		const found = (u: User) => [u.f_name, u.l_name, u.username].some((x) => (x ?? "").toLowerCase().includes(wanted))
+		return {
+			searchResults: wanted ? [...mates.filter(found), ...others.filter(found)].slice(0, 10) : [],
+			buddies: mates,
+			suggestions: others.slice(0, Math.max(0, 10 - mates.length)),
+			selectedUsers: (allUsers ?? []).filter((u) => selectedUserIds.includes(u.user_id)),
+		}
+	}, [allUsers, friendsData, isLoading, error, query, selectedUserIds, userId])
 
 	return {
 		query,
@@ -112,6 +75,7 @@ const useUserSearch = (userId: string) => {
 		handleAddUserId,
 		handleRemoveUserId,
 		searchResults,
+		buddies,
 		suggestions,
 		selectedUsers,
 		isLoading,

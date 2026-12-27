@@ -79,7 +79,7 @@ const steps = [
   `click ${BAR}`,
   "click Confirm",
   assert(`location.pathname === "/add-users"`, "Checking in didn't move on to who you're with"),
-  "click Just me",
+  "click Skip",
   assert(`location.pathname === "/add-drink"`, "Skipping company didn't move on to the drink"),
   "click Select drink",
   "click 1664",

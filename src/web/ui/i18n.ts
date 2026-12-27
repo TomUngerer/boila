@@ -388,6 +388,8 @@ const FR: Record<string, string> = {
   "Buddy up with people from Explore and they'll show up here.": "Trinque avec des gens depuis Explorer et ils apparaîtront ici.",
   "Name or username": "Nom ou nom d'utilisateur",
   "Search people": "Chercher des gens",
+  "Your buddies": "Tes potes",
+  "Other people": "D'autres gens",
   "No one to add yet": "Personne à ajouter pour l'instant",
   "No one goes by that name.": "Personne ne s'appelle comme ça.",
   "Find people": "Trouver des gens",
