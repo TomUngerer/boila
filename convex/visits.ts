@@ -395,6 +395,36 @@ export const deleteVisitDrink = mutation({
   },
 });
 
+/** Remove several logged drinks at once (a group on the Calendar): all of them, or none. */
+export const deleteVisitDrinks = mutation({
+  args: { visitId: v.id("visits"), ids: v.array(v.id("visitDrinks")) },
+  handler: async (ctx, args) => {
+    const { visit: visitRow } = await ownVisit(ctx, args.visitId);
+    for (const id of args.ids.slice(0, 500)) {
+      const r = await ctx.db.get("visitDrinks", id);
+      if (r && r.visitId === visitRow._id) await ctx.db.delete("visitDrinks", r._id);
+    }
+    return null;
+  },
+});
+
+/** Undo of deleteVisitDrinks: the same drinks, sizes and times, all of them or none. Nobody is told again. */
+export const restoreVisitDrinks = mutation({
+  args: {
+    visitId: v.id("visits"),
+    drinks: v.array(v.object({ drink_id: v.number(), ml: v.number(), timestamp: v.union(v.string(), v.number()), alcohol_percentage: v.number() })),
+  },
+  handler: async (ctx, args) => {
+    const { me, visit: visitRow } = await ownVisit(ctx, args.visitId);
+    for (const d of args.drinks.slice(0, 500)) {
+      if (!(d.ml >= 10) || d.ml > 3000) throw new ConvexError({ code: "SIZE", message: "Enter a size between 10 and 3000 ml." });
+      const drink = await mustNum(ctx, "drinks", d.drink_id);
+      await ctx.db.insert("visitDrinks", { visitId: visitRow._id, userId: me._id, locationId: visitRow.locationId, drinkId: drink._id, ml: d.ml, abv: d.alcohol_percentage, timestamp: Math.min(parseTime(d.timestamp), Date.now() + 60_000) });
+    }
+    return null;
+  },
+});
+
 // ----------------------------------------------------------------- stats
 
 async function statsOf(ctx: QueryCtx, visits: Doc<"visits">[]) {

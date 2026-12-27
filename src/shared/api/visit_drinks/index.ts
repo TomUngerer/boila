@@ -73,6 +73,27 @@ export const useDeleteVisitDrink = () => {
 	})
 }
 
+const useVisitDrinksMutation = <T,>(mutationFn: (args: T) => Promise<unknown>) => {
+	const queryClient = useQueryClient()
+	return useMutation({
+		networkMode: "always",
+		mutationFn,
+		async onSuccess() {
+			await Promise.all([queryClient.invalidateQueries({ queryKey: ["user_visits"] }), queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] })])
+		},
+	})
+}
+
+/** Remove one or several of a visit's drinks, all or none. */
+export const useDeleteVisitDrinks = () =>
+	useVisitDrinksMutation(({ visitId, drinks }: { visitId: string; drinks: UserVisitDrink[] }) => mNow(api.visits.deleteVisitDrinks, { visitId: visitId as any, ids: drinks.map((d) => d.id) as any }))
+
+/** Put them back as they were. */
+export const useRestoreVisitDrinks = () =>
+	useVisitDrinksMutation(({ visitId, drinks }: { visitId: string; drinks: UserVisitDrink[] }) =>
+		mNow(api.visits.restoreVisitDrinks, { visitId: visitId as any, drinks: drinks.map((d) => ({ drink_id: Number(d.drink_id), ml: d.ml, timestamp: d.timestamp, alcohol_percentage: d.alcohol_percentage })) }),
+	)
+
 /** Save a visit's drinks from the edit form in one go (keeps, updates, adds, removes). */
 export const useSaveVisitDrinks = () => {
 	const queryClient = useQueryClient()

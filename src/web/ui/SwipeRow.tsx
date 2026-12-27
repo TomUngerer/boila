@@ -15,9 +15,9 @@ let closeOpen: (() => void) | null = null;
 
 /**
  * A row that slides off like a lid, with an action under each end: swipe it to the right to edit, to the left to remove. Two stops: a short swipe leaves
- * the action open, to tap; a longer one buzzes, and does it when you let go (pull back to change your mind).
+ * the action open, to tap; a longer one buzzes, and does it when you let go (pull back to change your mind). Without `edit` it only goes to the left.
  */
-export default function SwipeRow({ children, edit, remove }: { children: ReactNode; edit: SwipeAction; remove: SwipeAction }) {
+export default function SwipeRow({ children, edit, remove }: { children: ReactNode; edit?: SwipeAction; remove: SwipeAction }) {
   const row = useRef<HTMLLIElement>(null);
   const [x, setX] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -28,7 +28,7 @@ export default function SwipeRow({ children, edit, remove }: { children: ReactNo
   useEffect(() => () => { if (closeOpen === close) closeOpen = null; }, [close]);
 
   const open = (to: number) => { setX(to); setArmed(false); closeOpen = to ? close : null; };
-  const doEdit = () => { open(0); edit.run(); };
+  const doEdit = () => { open(0); edit?.run(); };
   /** The row leaves to the left; back it comes if that didn't work. */
   const doRemove = async () => {
     setX(-(row.current?.offsetWidth ?? 400) - 8);
@@ -52,7 +52,7 @@ export default function SwipeRow({ children, edit, remove }: { children: ReactNo
       setDragging(true);
       row.current?.setPointerCapture(e.pointerId);
     }
-    s.dx = s.from + mx;
+    s.dx = edit ? s.from + mx : Math.min(0, s.from + mx); // no action on that side: the lid stays put
     const far = Math.abs(s.dx) > (row.current?.offsetWidth ?? 350) * FAR;
     if (far !== s.armed) { s.armed = far; setArmed(far); haptic(far ? "thud" : "tick"); }
     setX(s.dx);
@@ -83,9 +83,9 @@ export default function SwipeRow({ children, edit, remove }: { children: ReactNo
     <li ref={row} className="swipe-row" data-dragging={dragging || undefined} data-armed={armed || undefined} data-side={x > 0 ? "edit" : x < 0 ? "remove" : undefined} style={{ "--x": `${x}px` } as React.CSSProperties}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={end} onPointerCancel={(e) => end(e, true)}
       onClickCapture={onClickCapture} onDragStart={(e) => e.preventDefault()} onFocus={onFocus} onBlur={onBlur}>
-      <button type="button" className="swipe-action swipe-action--edit" aria-label={edit.name} onClick={() => { haptic(); doEdit(); }}>
+      {edit ? <button type="button" className="swipe-action swipe-action--edit" aria-label={edit.name} onClick={() => { haptic(); doEdit(); }}>
         <span><Icon name={edit.icon} size={18} />{edit.label}</span>
-      </button>
+      </button> : null}
       <div className="swipe-front">{children}</div>
       <button type="button" className="swipe-action swipe-action--remove" aria-label={remove.name} onClick={() => { haptic(); void doRemove(); }}>
         <span><Icon name={remove.icon} size={18} />{remove.label}</span>

@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useDeleteVisitDrink, useInsertUserVisitDrink } from "@/api/visit_drinks";
+import { useDeleteVisitDrink, useDeleteVisitDrinks, useInsertUserVisitDrink, useRestoreVisitDrinks, type UserVisitDrink } from "@/api/visit_drinks";
 import { useAuth } from "@/providers/AuthProvider";
 import { haptic } from "./haptics";
 import { t } from "./i18n";
@@ -26,28 +26,26 @@ export function useUndoDrink() {
   };
 }
 
-/** Remove a drink from a past or current visit, with a message that can put it back as it was. Answers false when it's still there. */
-export function useRemoveDrink() {
-  const { userId } = useAuth();
-  const queryClient = useQueryClient();
-  const remove = useDeleteVisitDrink();
-  const insert = useInsertUserVisitDrink();
-  const putBack = async (visitId: string, d: any) => {
-    try {
-      await insert.mutateAsync({ drink: { user_visit_id: visitId, drink_id: d.drink_id, ml: d.ml, timestamp: d.timestamp, alcohol_percentage: d.alcohol_percentage } });
-      queryClient.invalidateQueries({ queryKey: ["user_visits", userId] });
-    } catch (e) {
-      toast(friendlyError(e as Error, t("Couldn't put it back. Try again.")), "error");
-    }
-  };
-  return async (visitId: string, d: any) => {
+/** Remove a visit's drinks (one, or a group of the same), with a message that can put them back. Answers false when they're still there. */
+export function useRemoveDrinks() {
+  const remove = useDeleteVisitDrinks();
+  const restore = useRestoreVisitDrinks();
+  return async (visitId: string, drinks: UserVisitDrink[]) => {
     if (remove.isPending) return false;
+    const several = drinks.length > 1;
+    const putBack = async () => {
+      try {
+        await restore.mutateAsync({ visitId, drinks });
+      } catch (e) {
+        toast(friendlyError(e as Error, t(several ? "Couldn't put them back. Try again." : "Couldn't put it back. Try again.")), "error");
+      }
+    };
     try {
-      await remove.mutateAsync(d.id);
-      toast(d.name ?? t("Your drink"), "success", { label: t("Drink removed"), ms: 6000, action: { label: t("Undo"), run: () => putBack(visitId, d) } });
+      await remove.mutateAsync({ visitId, drinks });
+      toast(drinks[0].name ?? t("Your drink"), "success", { label: several ? t("%{n} drinks removed", { n: drinks.length }) : t("Drink removed"), ms: several ? 8000 : 6000, action: { label: t("Undo"), run: putBack } });
       return true;
     } catch (e) {
-      toast(friendlyError(e as Error, t("Couldn't remove it.")), "error");
+      toast(friendlyError(e as Error, t(several ? "Couldn't remove them." : "Couldn't remove it.")), "error");
       return false;
     }
   };
