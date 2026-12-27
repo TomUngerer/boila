@@ -46,6 +46,6 @@ export function redirectsFile() {
       lines.push(`/${p}/* ${s.page} 200`);
     }
   }
-  lines.push("/* / 200");
+  lines.push("/* /index.html 200"); // as before: this form leaves real files (/_astro/…, the manifest) alone
   return lines.join("\n") + "\n";
 }
