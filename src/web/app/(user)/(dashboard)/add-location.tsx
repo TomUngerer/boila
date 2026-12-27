@@ -9,8 +9,11 @@ import useStrings from "@/constants/strings";
 import { Link, router } from "../../../router";
 import { t, currentLang } from "../../../ui/i18n";
 import { friendlyError } from "../../../ui/errors";
-import Button from "../../../ui/Button";
-import { Checkbox, PickerField } from "../../../ui/Field";
+import BigButton from "../../../ui/BigButton";
+import Step from "../../../ui/Step";
+import Steps from "../../../ui/Steps";
+import { Checkbox } from "../../../ui/Field";
+import { haptic } from "../../../ui/haptics";
 
 /** Step 1 of a check-in: where you are. */
 export default function AddLocation() {
@@ -36,54 +39,49 @@ export default function AddLocation() {
     const next = () => {
       queryClient.setQueryData(["selected", "users"], []);
       queryClient.setQueryData(["selected", "drink"], null);
-      router.push("/add-users");
+      router.replace("/add-users");
     };
     const fail = (e: Error) => setError(friendlyError(e, t("Couldn't check you in. Try again.")));
     // Same bar again: update tonight's visit; a new bar: a new visit.
     if (current?.id && Number(current.location?.id) === locationId) update.mutate({ ...fields, id: current.id }, { onSuccess: next, onError: fail });
-    else insert.mutate({ ...fields, user_id: userId }, { onSuccess: next, onError: fail });
+    else insert.mutate({ ...fields, user_id: userId }, {
+      onSuccess: ({ id }) => {
+        // What "cancel" undoes (ui/Step.tsx), until the check-in is over.
+        queryClient.setQueryData<string[]>(["selected", "started"], (ids) => [...(ids ?? []), id]);
+        next();
+      },
+      onError: fail,
+    });
   }
 
   // When you've moved, the nearest bar is often the one you just left: suggest the next one.
   const suggestion = ((nearby as any[] | undefined) ?? []).find((l: any) => Number(l.id) !== Number(here?.id));
   const q = currentLang() === "fr" ? "\u202f?" : "?";
+  const pick = () => { setError(null); router.push("/searchLocations"); };
   return (
-    <div className="page flow">
-      {here ? <p className="muted">{getString("home.actions.location.moved_on")} <b className="ink">{here.name}</b>{q}</p> : null}
-      <h1 className="flow-title">{getString(current ? "home.actions.location.new_title" : "home.actions.location.title")}</h1>
-
-      {suggestion && suggestion.id !== selected?.id ? (
-        <button type="button" className="suggest" onClick={() => checkIn(Number(suggestion.id))} disabled={loading}>
-          <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
-          <span>{getString("home.actions.location.geo_button")} <b>{suggestion.name}</b>{q}</span>
-          <b className="suggest-yes">{getString("home.actions.location.geo_button_yes")}</b>
+    <Step
+      title={getString(current ? "home.actions.location.new_title" : "home.actions.location.title")}
+      steps={<Steps at={0} onNext={selected && Number(selected.id) !== Number(here?.id) ? () => checkIn(Number(selected.id)) : undefined} />}
+      cancel
+      foot={selected ? <BigButton loading={loading} onClick={() => checkIn(Number(selected.id))}>{getString("home.actions.location.button")}</BigButton> : null}
+    >
+      {here ? <p className="step-note">{getString("home.actions.location.moved_on")} <b>{here.name}</b>{q}</p> : null}
+      {selected
+        ? <BigButton tone="tint" onClick={pick} sub={t("change")}>{selected.name}</BigButton>
+        : <BigButton onClick={pick}>{getString("home.actions.location.placeholder")}</BigButton>}
+      {error ? <p className="field-error" role="alert">{error}</p> : null}
+      <p className="step-note">{getString("home.actions.location.not_in_the_list")} <Link href="/locations/new">{getString("home.actions.location.add_it")}</Link></p>
+      {suggestion && Number(suggestion.id) !== Number(selected?.id) ? (
+        <button type="button" className="today-near" onClick={() => { haptic(); checkIn(Number(suggestion.id)); }} disabled={loading}>
+          <span>{t("Looks like you're at")} <b>{suggestion.name}</b>{q}</span>
         </button>
       ) : null}
-
-      <PickerField
-        label={getString(current ? "home.actions.location.new_label" : "home.actions.location.label")}
-        value={selected?.name}
-        placeholder={getString("home.actions.location.placeholder")}
-        onClick={() => { setError(null); router.push("/searchLocations"); }}
-      />
-      <p>{getString("home.actions.location.not_in_the_list")} <Link href="/locations/new" className="link">{getString("home.actions.location.add_it")}</Link></p>
-
       <Checkbox
         label={getString("home.actions.location.hide_button")}
         checked={isPrivate}
         onChange={setIsPrivate}
         hint={isPrivate ? getString("home.actions.location.hide_instructions") : undefined}
       />
-
-      <div className="flow-foot">
-        {error ? <p className="field-error" role="alert">{error}</p> : null}
-        {/* Only once a place is picked: a greyed-out button before that reads as broken. */}
-        {selected ? (
-          <Button block loading={loading} onClick={() => checkIn(Number(selected.id))}>
-            {getString("home.actions.location.button")}
-          </Button>
-        ) : null}
-      </div>
-    </div>
+    </Step>
   );
 }

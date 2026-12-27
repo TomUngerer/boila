@@ -6,11 +6,11 @@
 @font-face { font-family: "SenExtra"; src: url("/fonts/Sen-ExtraBold.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "IcoMoon"; src: url("/fonts/icomoon.ttf") format("truetype"); font-display: block; }
 
-html, body { margin: 0; height: 100%; background: #f3f3f3; color: #222222; }
+html, body { margin: 0; height: 100%; background: #ecf0f1; color: #222222; }
 body { font-family: "Sen", system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
-#root { min-height: 100%; display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; background: #f3f3f3; }
+#root { min-height: 100%; display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; background: #ecf0f1; }
 @media (min-width: 560px) { #root { box-shadow: 0 0 0 1px #E8E9EB; } }
-:focus-visible { outline: 2px solid #fba83f; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #f5ac56; outline-offset: 2px; }
 
 .rn-toast {
   position: fixed; left: 50%; z-index: 1000; transform: translate(-50%, 8px);

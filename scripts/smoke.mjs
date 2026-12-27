@@ -67,8 +67,7 @@ const steps = [
   "# sign up, confirm through the dev inbox, land signed in",
   `signup ${USER}@boila.test ${PASSWORD} ${USER}`,
   "verify",
-  // The greeting changes with the hour (Good morning / Good evening / Hello); the name is always in it.
-  ...screen("/", "today", "Test!", "nothing yet"),
+  ...screen("/", "today", "Ready to start?"),
 
   "# log a drink: check in at a place (the picker, not the nearby suggestion, which",
   "# depends on location), skip company, pick a drink and a size. Clicks stay in the",
@@ -80,7 +79,7 @@ const steps = [
   `click ${BAR}`,
   "click Confirm",
   assert(`location.pathname === "/add-users"`, "Checking in didn't move on to who you're with"),
-  "click No",
+  "click Just me",
   assert(`location.pathname === "/add-drink"`, "Skipping company didn't move on to the drink"),
   "click Select drink",
   "click 1664",
@@ -92,7 +91,7 @@ const steps = [
   "expect 1 pint",
   "expect 2.2",
   "ss logged-today",
-  "click Same again",
+  "click .same-again",
   "expect 2 pints",
   "expect 4.4",
   "click Calendar",

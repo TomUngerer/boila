@@ -16,12 +16,12 @@ export function getColorWithOpacity(hexColor: string, opacity: number) {
 	return `rgba(${r || 0}, ${g || 0}, ${b || 0}, ${opacity})`
 }
 
-const tintColor = "#fba83f"
+const tintColor = "#f5ac56"
 
 export default {
 	light: {
 		text: "#222222",
-		background: "#f3f3f3",
+		background: "#ecf0f1",
 		tint: tintColor,
 		tabIconDefault: "#ccc",
 		tabIconSelected: tintColor,
@@ -33,7 +33,7 @@ export default {
 	},
 	dark: {
 		text: "#222222",
-		background: "#f3f3f3",
+		background: "#ecf0f1",
 		tint: tintColor,
 		tabIconDefault: "#ccc",
 		tabIconSelected: tintColor,
@@ -65,9 +65,9 @@ export default {
 	// },
 
 	white: "#ffffff",
-	background: "#f3f3f3",
+	background: "#ecf0f1",
 	text: "#222222",
-	tint: "#fba83f",
+	tint: "#f5ac56",
 	lgray: "#E8E9EB",
 	gray: "#808080",
 	red: "#eb4664",
@@ -76,7 +76,7 @@ export default {
 // 	white: "#000000",            // Switch white to black for dark mode.
 // background: "#121212",        // A very dark background for dark mode (common in dark themes).
 // text: "#e0e0e0",             // Light text to contrast against the dark background.
-// tint: "#fba83f",             // Tint can remain the same if it works well in both themes (optional).
+// tint: "#f5ac56",             // Tint can remain the same if it works well in both themes (optional).
 // lgray: "#303030",            // Lighter gray for subtle elements against the dark background.
 // gray: "#A0A0A0",             // Slightly lighter gray for text or borders.
 // red: "#ff6b81",              // A brighter red to pop against a dark background.

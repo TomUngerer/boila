@@ -6,7 +6,7 @@
  * Import everything from "./router".
  */
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
-import { handOver, keepScroll, takeOver } from "./carry";
+import { cancelRestore, restoreSpot, saveSpot } from "./carry";
 
 // ------------------------------------------------------------ the route tree
 
@@ -116,7 +116,7 @@ type Shared = {
 };
 const g = globalThis as typeof globalThis & { __boilaRouter?: Shared };
 const store: Shared = (g.__boilaRouter ??= (() => {
-  if (typeof window !== "undefined" && (history.state as { idx?: number } | null)?.idx === undefined) history.replaceState({ idx: takeOver() }, "");
+  if (typeof window !== "undefined" && (history.state as { idx?: number } | null)?.idx === undefined) history.replaceState({ idx: 0 }, "");
   const s: Shared = {
     current: readLoc(),
     listeners: new Set(),
@@ -126,15 +126,21 @@ const store: Shared = (g.__boilaRouter ??= (() => {
     ShellContext: createContext(false),
   };
   if (typeof window !== "undefined") {
-    window.addEventListener("popstate", () => emitTo(s));
-    keepScroll(() => s.current.idx);
-    // Brought back as it was left (the browser's back/forward cache): what the pages since then changed isn't in it.
-    window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+    history.scrollRestoration = "manual"; // the browser tries before the screen has drawn
+    window.addEventListener("popstate", () => {
+      saveSpot(s.current.idx, s.current.pathname);
+      emitTo(s);
+      restoreSpot(s.current.idx);
+    });
+    window.addEventListener("pagehide", () => saveSpot(s.current.idx, s.current.pathname));
+    restoreSpot(s.current.idx); // after a refresh
   }
   return s;
 })());
 function emitTo(s: Shared) {
+  const before = s.current.pathname;
   s.current = readLoc();
+  if (s.current.pathname !== before) document.title = "Boilà"; // until the screen gives its own (RouterViews.tsx)
   s.listeners.forEach((l) => l());
 }
 const emit = () => emitTo(store);
@@ -185,42 +191,23 @@ function sameLeaf(a: Match | null, b: Match | null) {
 function go(href: Href, mode: "push" | "replace") {
   const url = resolveHref(href);
   if (url === store.current.pathname + store.current.search) return;
-  // Every screen is its own page (as in LMAB): load it. Only the same one with other parameters changes in place.
-  if (url.split("?")[0] !== store.current.pathname) {
-    void leave(() => {
-      handOver(url, store.current.idx + (mode === "push" ? 1 : 0));
-      if (mode === "push") location.assign(url);
-      else location.replace(url);
-    });
-    return;
-  }
-  if (mode === "push") history.pushState({ idx: store.current.idx + 1 }, "", url);
-  else history.replaceState({ idx: store.current.idx }, "", url);
+  // In place, whatever the screen: each has its own Astro page, for opening it directly, but they all hold the whole
+  // app, so moving around never reloads and the menu stays put.
+  saveSpot(store.current.idx, store.current.pathname);
+  cancelRestore();
+  if (mode === "push") history.pushState({ idx: store.current.idx + 1, from: store.current.pathname }, "", url);
+  else history.replaceState({ idx: store.current.idx, from: (history.state as { from?: string } | null)?.from }, "", url);
   window.scrollTo(0, 0);
   emit();
-}
-
-let next: (() => void) | null = null;
-/**
- * Leaves the page once the changes on their way have arrived (a like, just before a tap on the menu): unloading would
- * cut them off. Not for long, and not with no signal: then the page head asks first (AppPage.astro).
- */
-async function leave(to: () => void) {
-  const waiting = next !== null;
-  next = to; // the last tap wins
-  if (waiting) return;
-  const sending = () => !!(window as { __boilaPending?: () => boolean }).__boilaPending?.();
-  for (let i = 0; i < 80 && sending() && navigator.onLine; i++) await new Promise((r) => setTimeout(r, 50));
-  const run: () => void = next;
-  next = null;
-  run();
 }
 
 export const router = {
   push: (href: Href) => go(href, "push"),
   navigate: (href: Href) => go(href, "push"),
   replace: (href: Href) => go(href, "replace"),
-  back: () => (store.current.idx > 0 ? void leave(() => history.back()) : go("/", "replace")),
+  back: () => (store.current.idx > 0 ? history.back() : go("/", "replace")),
+  /** Out of a flow, to Today: a real step back when that's where it was opened from. */
+  home: () => ((history.state as { from?: string } | null)?.from === "/" && store.current.idx > 0 ? history.back() : go("/", "replace")),
   canGoBack: () => store.current.idx > 0,
   dismiss: () => router.back(),
   dismissAll: () => go("/", "replace"),

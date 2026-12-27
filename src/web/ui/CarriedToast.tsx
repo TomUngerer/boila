@@ -4,7 +4,7 @@ import { t } from "./i18n";
 import { toast } from "./toast";
 import { useUndoDrink } from "./useLogDrink";
 
-/** The message the page before was showing when it left ("Logged", with its Undo), for the time it had left. */
+/** The message on screen when the page was refreshed or left ("Logged", with its Undo), for the time it had left. */
 export default function CarriedToast() {
   const undo = useUndoDrink();
   useEffect(() => {

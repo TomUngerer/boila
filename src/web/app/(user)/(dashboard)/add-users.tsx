@@ -7,9 +7,12 @@ import { arraysEqual } from "@/helpers/arraysEqual";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, useLocalSearchParams } from "../../../router";
-import Button from "../../../ui/Button";
+import BigButton from "../../../ui/BigButton";
+import Step from "../../../ui/Step";
+import Steps from "../../../ui/Steps";
+import { haptic } from "../../../ui/haptics";
 import AvatarGroup from "../../../ui/AvatarGroup";
-import { Loading, SkeletonList } from "../../../ui/State";
+import { Loading } from "../../../ui/State";
 import { toast } from "../../../ui/toast";
 import { t } from "../../../ui/i18n";
 import { friendlyError } from "../../../ui/errors";
@@ -36,7 +39,7 @@ export default function AddUsers() {
     update.mutate(
       { visitId: current.id, newAttendeeIds: ids },
       {
-        onSuccess: () => (direct ? router.replace("/") : router.push("/add-drink")),
+        onSuccess: () => (direct ? router.home() : router.replace("/add-drink")),
         onError: (e: any) => toast(friendlyError(e, t("Couldn't save. Try again.")), "error"),
       },
     );
@@ -44,54 +47,39 @@ export default function AddUsers() {
   const pick = () => router.push({ pathname: "/searchUsers", params: { user_ids: ids } });
 
   return (
-    <div className="page flow">
-      <h1 className="flow-title">{getString("home.actions.users.title")}</h1>
-      <div className="stack-sm">
-        <p className="field-label">{getString(ids.length ? "home.actions.users.label" : "home.actions.users.label_empty")}</p>
-        <div className="row">
-          {ids.length ? <button type="button" className="plain-btn" onClick={pick} aria-label={t("Change who's with you")}><AvatarGroup userIds={ids} size={44} /></button> : null}
-          <button type="button" className="icon-btn icon-btn--filled" onClick={pick} aria-label={t("Add people")}><i className="fa-solid fa-plus" aria-hidden="true" /></button>
-        </div>
-      </div>
-
+    <Step
+      title={getString("home.actions.users.title")}
+      steps={<Steps at={1} friends={ids.length} />}
+      cancel
+      foot={<BigButton tone={ids.length ? "ink" : "grey"} loading={update.isPending} onClick={save}>{getString(ids.length ? "home.actions.users.button" : "home.actions.users.button_empty")}</BigButton>}
+    >
+      {ids.length ? <span className="step-faces"><AvatarGroup userIds={ids} size={44} max={5} /></span> : null}
+      {ids.length
+        ? <BigButton tone="tint" onClick={pick} sub={t("change")} label={t("Change who's with you")}>{ids.length === 1 ? t("1 person") : t("%{n} people", { n: ids.length })}</BigButton>
+        : <BigButton onClick={pick}>{t("Add people")}</BigButton>}
       <Groups ids={ids} setIds={setIds} />
-
-      <div className="flow-foot">
-        <Button block loading={update.isPending} onClick={save}>
-          {getString(ids.length ? "home.actions.users.button" : "home.actions.users.button_empty")}
-        </Button>
-      </div>
-    </div>
+    </Step>
   );
 }
 
 function Groups({ ids, setIds }: { ids: string[]; setIds: (v: string[]) => void }) {
   const { userId } = useAuth();
   const { data, isPending } = useFriendGroupsByUser(userId);
+  if (isPending) return null;
   const groups: any[] = data ?? [];
+  if (!groups.length) return <p className="step-note">{t("Always the same crew?")} <Link href="/groups">{t("Make a group")}</Link></p>;
   return (
-    <section className="section" aria-labelledby="groups-title">
-      <div className="section-head">
-        <h2 className="section-title" id="groups-title">{t("Your groups")}</h2>
-        <Link href="/groups" className="section-link">{groups.length ? "Manage" : "Add a group"}</Link>
-      </div>
-      {isPending ? <SkeletonList rows={2} height={72} /> : groups.length === 0 ? (
-        <p className="muted">{t("Save the friends you go out with as a group to add them in one tap.")}</p>
-      ) : (
-        <ul className="list list--cards">
-          {groups.map((g) => {
-            const on = arraysEqual(ids, g.friend_ids);
-            return (
-              <li key={g.id}>
-                <button type="button" className="group-pick" aria-pressed={on} onClick={() => setIds(on ? [] : g.friend_ids)}>
-                  <span className="bold">{g.title}</span>
-                  <AvatarGroup userIds={g.friend_ids} size={30} max={10} />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+    <section className="step-body" aria-label={t("Your groups")}>
+      {groups.map((g) => {
+        const on = arraysEqual(ids, g.friend_ids);
+        return (
+          <button key={g.id} type="button" className="big big--group" data-tone="paper" aria-pressed={on} onClick={() => { haptic(); setIds(on ? [] : g.friend_ids); }}>
+            <span className="ellipsis">{g.title}</span>
+            <AvatarGroup userIds={g.friend_ids} size={30} max={4} />
+          </button>
+        );
+      })}
+      <p className="step-note"><Link href="/groups">{t("Manage groups")}</Link></p>
     </section>
   );
 }

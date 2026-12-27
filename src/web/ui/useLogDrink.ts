@@ -14,14 +14,16 @@ export function useUndoDrink() {
   const { userId } = useAuth();
   const queryClient = useQueryClient();
   const remove = useDeleteVisitDrink();
-  return (id: string) =>
-    remove.mutate(id as any, {
-      onSuccess() {
-        queryClient.invalidateQueries({ queryKey: ["user_visits", userId] });
-        toast(t("Drink removed"), "success");
-      },
-      onError: () => toast(t("Couldn't remove it."), "error"),
-    });
+  // A promise, not mutate's callbacks: those are dropped once the screen that logged the drink is gone.
+  return async (id: string) => {
+    try {
+      await remove.mutateAsync(id as any);
+      queryClient.invalidateQueries({ queryKey: ["user_visits", userId] });
+      toast(t("Drink removed"), "success");
+    } catch {
+      toast(t("Couldn't remove it."), "error");
+    }
+  };
 }
 
 /**

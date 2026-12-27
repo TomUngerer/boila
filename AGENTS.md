@@ -28,10 +28,11 @@ Boilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
 - **Routes:** every screen is its own Astro page. A new one needs two files at the same address: the screen in
   `src/web/app` and its page in `src/pages` (copy a neighbour; `[id]` pages need their `getStaticPaths`). Nothing else
   lists them.
-- **Between screens the page reloads,** so nothing in memory survives. What the next screen needs goes in the address,
-  or in react-query under `["selected", …]` or `useDraft`, which `src/web/carry.ts` keeps for the flow (its `FLOW`
-  pattern says which pages belong to one). Values must survive JSON. Navigate with `router` or `<Link>`, never
-  `location.href`: they wait for changes still being sent.
+- **Moving between screens never reloads the page:** use `router` or `<Link>`, never `location.href`. The layouts and
+  the menu stay mounted; only the screen changes.
+- **What the next screen needs** goes in the address, or in react-query under `["selected", …]` or `useDraft`, which
+  `src/web/carry.ts` keeps for the flow, through a refresh too (its `FLOW` pattern says which screens belong to one).
+  Values must survive JSON.
 - **Data:** go through `q`, `m` and `a` in `src/shared/lib/convex.ts` with react-query, never `convex.query` directly.
   They wait for the session, and every answer is saved on the phone (`src/web/offline/saved.ts`), so the screen opens
   offline with nothing to add. Answers must survive JSON (no `Date`, `Map` or `Set`). Something that must not stay on a

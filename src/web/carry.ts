@@ -1,14 +1,13 @@
 /**
- * What crosses a page load. Every screen is its own page, so anything a screen leaves for the next one goes through
- * this tab's sessionStorage: what was picked and typed along a flow, which saved copies a change has made out of
- * date, how far back the back arrow can go, where the page was scrolled, and the message on screen.
+ * What one screen leaves for the next, kept in this tab's sessionStorage so a refresh doesn't lose it: what was picked
+ * and typed along a flow, which saved copies a change has made out of date, where each screen was scrolled, and the
+ * message on screen.
  * Storage can be blocked: every access is wrapped.
  */
 import type { QueryClient } from "@tanstack/react-query";
 
 const FORMS = "boila-forms";
 const STALE = "boila-stale";
-const NAV = "boila-nav";
 const SCROLL = "boila-scroll";
 const TOAST = "boila-toast";
 
@@ -30,9 +29,15 @@ const isForm = (key: readonly unknown[]) => key[0] === "selected" || key[0] === 
 /** The forms, check-in steps and pickers. Any other page is outside a flow: what an abandoned one left is dropped there. */
 const FLOW = /^\/(search\w+|add-\w+|new-[\w-]+|visits\/\w+|\w+\/(new|edit)|\w+\/[^/]+\/edit|locations\/edit-[\w-]+)$/;
 
-/** Puts back what the flow's earlier pages picked, and keeps what this one picks. Values must survive JSON. */
+const inFlow = () => FLOW.test(location.pathname.replace(/\/+$/, ""));
+let forgetForms = () => {};
+/** A screen outside every flow is on show: drop what the last one left (the router calls it). */
+export const leaveFlow = () => { if (!inFlow()) forgetForms(); };
+
+/** Puts back what the flow picked before a refresh, and keeps what's picked from now on. Values must survive JSON. */
 export function keepForms(client: QueryClient) {
-  if (!FLOW.test(location.pathname.replace(/\/+$/, ""))) write(FORMS, null);
+  if (!inFlow()) write(FORMS, null);
+  forgetForms = () => client.removeQueries({ predicate: ({ queryKey }) => isForm(queryKey) && queryKey[1] !== "language" });
   const forms = read<Record<string, { k: readonly unknown[]; v: unknown }>>(FORMS, {});
   for (const { k, v } of Object.values(forms)) client.setQueryData(k, v);
   // The language chosen on a signed-out page holds on the next one, and for the account being made (ui/auth.tsx).
@@ -60,34 +65,28 @@ export function markStale(hash: string, stale: boolean) {
   write(STALE, [...all]);
 }
 
-// -------------------------------------------------- back arrow and scroll
-
-/** The next page's place in this tab's history, so its back arrow knows there's somewhere to go. */
-export const handOver = (url: string, idx: number) => write(NAV, { url: new URL(url, location.href).href, idx });
-export function takeOver(): number {
-  const nav = read<{ url: string; idx: number } | null>(NAV, null);
-  write(NAV, null);
-  return nav?.url === location.href ? nav.idx : 0;
-}
+// ----------------------------------------------------------------- scroll
 
 type Spot = { path: string; y: number };
-/** Going back to a page returns to where it was scrolled: the browser tries before the content is there. */
-export function keepScroll(idx: () => number) {
-  addEventListener("pagehide", () => write(SCROLL, { ...read<Record<string, Spot>>(SCROLL, {}), [idx()]: { path: location.pathname, y: Math.round(scrollY) } }));
-  const type = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
-  const spot = read<Record<string, Spot>>(SCROLL, {})[idx()];
-  if ((type !== "back_forward" && type !== "reload") || !spot?.y || spot.path !== location.pathname) return;
+let waiting = 0;
+/** Remember where this screen is scrolled, by its place in the tab's history. */
+export const saveSpot = (idx: number, path: string) => write(SCROLL, { ...read<Record<string, Spot>>(SCROLL, {}), [idx]: { path, y: Math.round(scrollY) } });
+/** Going back returns to that spot, once the screen is tall enough again; touching the screen first cancels it. */
+export function restoreSpot(idx: number) {
+  const mine = ++waiting;
+  const spot = read<Record<string, Spot>>(SCROLL, {})[idx];
+  const y = spot?.path === location.pathname ? spot.y : 0;
+  if (!y) return scrollTo(0, 0);
   const until = performance.now() + 3000;
-  let stop = false;
-  for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, () => (stop = true), { once: true, passive: true });
+  for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, () => { if (mine === waiting) waiting++; }, { once: true, passive: true });
   const step = () => {
-    if (stop) return;
-    const late = performance.now() > until;
-    if (late || document.documentElement.scrollHeight - innerHeight >= spot.y) return scrollTo(0, spot.y);
+    if (mine !== waiting) return;
+    if (performance.now() > until || document.documentElement.scrollHeight - innerHeight >= y) return scrollTo(0, y);
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
+export const cancelRestore = () => void waiting++;
 
 // ---------------------------------------------------------------- message
 

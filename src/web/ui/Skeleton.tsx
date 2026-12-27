@@ -5,14 +5,15 @@
  */
 import type { ReactNode } from "react";
 
-type Kind = "today" | "explore" | "calendar" | "profile" | "menu" | "detail" | "form" | "list";
+type Kind = "today" | "explore" | "calendar" | "profile" | "menu" | "detail" | "form" | "step" | "list";
 
 /** Which shape an address loads as. Add a line here when a new screen isn't a plain list. */
 function kindOf(pathname: string): Kind {
   const s = pathname.split("/").filter((x) => x && !x.startsWith("("));
   const last = s.at(-1) ?? "";
   if (!s.length) return "today";
-  if (last === "new" || last === "edit" || last.startsWith("edit-") || last.startsWith("new-") || ["add-location", "add-drink", "update-password"].includes(last) || pathname === "/settings/profile") return "form";
+  if (["add-location", "add-users", "add-drink"].includes(last)) return "step";
+  if (last === "new" || last === "edit" || last.startsWith("edit-") || last.startsWith("new-") || last === "update-password" || pathname === "/settings/profile") return "form";
   if (s[0] === "explore") return "explore";
   if (s[0] === "history") return "calendar";
   if (s[0] === "me" || s[0] === "invite" || (s[0] === "users" && s.length === 2)) return "profile";
@@ -40,12 +41,16 @@ const Lines = ({ n = 3 }: { n?: number }) => <div className="card sk-lines">{tim
 
 const BODY: Record<Kind, () => ReactNode> = {
   today: () => (
-    <div className="page today page--center">
-      <section className="today-summary">
-        <div className="sk-lines sk-mid"><Bar w={40} /><Bar w={60} strong /></div>
-        <div className="sk-lines sk-mid"><Box h={110} w={80} /><Bar w={30} /></div>
-      </section>
-      <div className="today-actions"><Box h={76} /><Box h={76} /></div>
+    <div className="page today">
+      <div className="today-glass"><Box h={22} w={80} /><div className="today-where"><Box h={42} w={160} /></div><Box h={122} w={122} round /></div>
+      <div className="today-go"><Box h={55} /></div>
+    </div>
+  ),
+  step: () => (
+    <div className="page flow step">
+      <Box h={24} w={180} />
+      <div className="steps"><Box h={100} w={100} round /><Box h={70} w={70} round /><Box h={60} w={60} round /></div>
+      <div className="step-body"><Box h={55} /></div>
     </div>
   ),
   explore: () => (

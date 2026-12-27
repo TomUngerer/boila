@@ -13,6 +13,7 @@ import { FEATURES } from "../../ui/features";
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { flush } from "../../ui/pendingDrinks";
+import { useStickMan } from "../../ui/stickMan";
 
 /** Send drinks logged offline: on open, when the connection comes back, and every 30 s. */
 function PendingSync({ userId }: { userId: string }) {
@@ -64,10 +65,11 @@ export default function UserLayout() {
 function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: boolean; userId: string }) {
   const { data: me } = useMe();
   const day = new Date().getDate();
+  const man = useStickMan(userId);
   const is = (p: string) => (p === "/" ? path === "/" : path === p || path.startsWith(p + "/"));
   const items = [
-    { href: "/", label: t("Today"), icon: <Icon name={is("/") ? "beer-glass-full" : "beer-glass"} size={20} /> },
-    { href: "/explore", label: t("Explore"), icon: <Icon name="magnifying-glass" size={20} /> },
+    { href: "/", label: t("Today"), icon: <span className="nav-glass"><Icon name="beer-glass" size={20} /><Icon name="beer-glass-full" size={20} /></span> },
+    { href: "/explore", label: t("Explore"), icon: <Icon name={man} size={20} /> },
     { href: "/history", label: t("Calendar"), icon: <span className="nav-date"><span>{day}</span></span> },
   ];
   return (
@@ -87,7 +89,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
         ))}
         {FEATURES.crawls ? <li className="nav-wide-only">
           <Link href="/crawls" replace className="nav-item" aria-current={is("/crawls") ? "page" : undefined}>
-            <span className="nav-icon"><Icon name="person-walking" size={22} /></span>
+            <span className="nav-icon"><Icon name="person-crawling" size={22} /></span>
             <span className="nav-label">{t("Crawls")}</span>
           </Link>
         </li> : null}

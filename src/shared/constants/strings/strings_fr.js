@@ -106,8 +106,8 @@ const strings_fr = {
 		},
 		latest_visit: {
 			amount_drunk: "Ce que t'as bu :",
-			amount_drunk_at: "Ce que t'as bu à :",
-			nothing: "rien pour l'instant",
+			amount_drunk_at: "Ce que t'as bu à",
+			nothing: "rien pour l'instant !",
 			nothing_yet: "Rien pour le moment...",
 			total_units: "Unités à cet endroit :",
 			total_units_today: "Total des unités aujourd'hui :",
@@ -116,7 +116,7 @@ const strings_fr = {
 		start_a_session: "Tu sors boire un verre ? Enregistre-toi là où tu es.",
 		action_buttons: {
 			first: {
-				title: "Tu commences une visite ?",
+				title: "On commence ?",
 				subtitle: "Ajoute ton emplacement",
 			},
 			location: {
@@ -124,7 +124,7 @@ const strings_fr = {
 				subtitle: "Mets à jour ta position",
 			},
 			no_users: {
-				title: "Tu bois tout seul ?",
+				title: "En solo ?",
 				subtitle: "Ajoute tes potes",
 			},
 			users: {
@@ -133,12 +133,10 @@ const strings_fr = {
 				subtitle: "D'autres t'ont rejoints ?",
 			},
 			drinks: {
-				title: "Un autre verre ?",
-				subtitle: "Ajoute-le",
+				title: "Un autre ?",
 			},
 			no_drinks: {
 				title: "Ton premier verre ?",
-				subtitle: "Ajoute-le",
 			},
 		},
 		actions: {
@@ -159,11 +157,11 @@ const strings_fr = {
 				hide_instructions: "Tes consos ne seront visibles que par toi 🤫",
 			},
 			users: {
-				title: "Y'a-t-il d'autres gens avec toi ?",
+				title: "T'es avec qui ?",
 				label: "Potes sélectionnés :",
 				label_empty: "Choisis tes potes :",
 				button: "C'est bon !",
-				button_empty: "Non, tout seul",
+				button_empty: "Juste moi",
 			},
 			drink: {
 				title: "Qu'est-ce que tu bois ?",

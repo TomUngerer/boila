@@ -42,7 +42,7 @@ const { title, path } = Astro.props;
     </script>
     <script is:inline>
       // The one "Leave site?" prompt, registered before any library so it stops theirs: Convex asks whenever anything is
-      // in flight, a routine session refresh included, and each screen is a page load. Ask only for a real change.
+      // in flight, a routine session refresh included. Ask only for a real change.
       addEventListener("beforeunload", function (e) {
         if (typeof window.__boilaPending === "function" && window.__boilaPending()) { e.preventDefault(); e.returnValue = ""; }
         e.stopImmediatePropagation();
@@ -56,6 +56,10 @@ const { title, path } = Astro.props;
     <meta name="apple-mobile-web-app-title" content="Boilà" />
     <title>{title}</title>
     <link rel="icon" href="/favicon.png" />
+    {/* Liquorstore, the logo's lettering, for the big buttons. Adobe Fonts only allows it from its own servers, so it isn't
+        kept for offline: Squada One stands in. Loaded as "print" first, so it never holds up the page. */}
+    <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+    <link rel="stylesheet" href="https://use.typekit.net/hrm0pld.css" media="print" onload="this.media='all'" />
     <link rel="preload" href="/fonts/Sen-Bold.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body>

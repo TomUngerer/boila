@@ -25,6 +25,7 @@ import { t } from "./ui/i18n";
 import Skeleton from "./ui/Skeleton";
 import { useLate, useOnline } from "./offline/online";
 import { savedSession } from "./offline/saved";
+import { leaveFlow } from "./carry";
 import {
   ChildContext,
   OptionsContext,
@@ -63,10 +64,13 @@ export function Link({ href, asChild, children, replace, style, className, onPre
   );
 }
 
-export class ErrorBoundary extends Component<{ children?: ReactNode; error?: Error }, { error: Error | null }> {
+export class ErrorBoundary extends Component<{ children?: ReactNode; error?: Error; path?: string }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) {
     return { error };
+  }
+  componentDidUpdate(prev: { path?: string }) {
+    if (this.state.error && prev.path !== this.props.path) this.setState({ error: null }); // moved on from the broken screen
   }
   render() {
     if (this.state.error) {
@@ -225,6 +229,15 @@ function Header({ options: o, noBack }: { options: ScreenOptions; noBack?: boole
 // ------------------------------------------------------------ the app root
 
 const lazyCache = new Map<Loader, ComponentType<any>>();
+/** The menu's screens and the check-in's, fetched once the first one is up, so a tap draws straight away. */
+const AHEAD = ["/", "/add-location", "/add-users", "/add-drink", "/searchLocations", "/searchUsers", "/searchDrinks", "/explore", "/history", "/me"];
+function preloadScreens() {
+  for (const m of AHEAD.map(matchPath)) {
+    for (const l of m ? [m.leaf, ...m.steps.flatMap((s) => s.node.layout ?? [])] : []) {
+      if (!lazyCache.has(l)) l().then((mod) => { if (!lazyCache.has(l)) lazyCache.set(l, mod.default); }, () => {});
+    }
+  }
+}
 function lazyOf(l: Loader) {
   if (!lazyCache.has(l)) lazyCache.set(l, lazy(l));
   return lazyCache.get(l)!;
@@ -234,13 +247,19 @@ function lazyOf(l: Loader) {
 export function ExpoRouterRoot({ notFound }: { notFound?: ReactNode }) {
   const loc = useLocationState();
   const match = useMemo(() => matchPath(loc.pathname), [loc.pathname]);
+  useEffect(leaveFlow, [loc.pathname]);
+  useEffect(() => {
+    const timer = setTimeout(preloadScreens, 400);
+    return () => clearTimeout(timer);
+  }, []);
   if (!match) return <>{notFound ?? <div className="page"><h1>{t("Not found")}</h1></div>}</>;
   const { steps, leaf, leafName, params } = match;
   const layoutIdx = steps.map((s, i) => (s.node.layout ? i : -1)).filter((i) => i >= 0);
 
   // Build from the inside out.
   const Leaf = lazyOf(leaf);
-  let render: () => ReactNode = () => <Leaf key={loc.pathname} />;
+  // Only the screen is new for each address: the layouts around it, the menu among them, stay as they are.
+  let render: () => ReactNode = () => <ErrorBoundary key={loc.pathname}><Leaf /></ErrorBoundary>;
   for (let k = layoutIdx.length - 1; k >= 0; k--) {
     const i = layoutIdx[k];
     const next = layoutIdx[k + 1] ?? steps.length;
@@ -259,7 +278,7 @@ export function ExpoRouterRoot({ notFound }: { notFound?: ReactNode }) {
   }
   return (
     <ParamsContext.Provider value={params}>
-      <ErrorBoundary key={loc.pathname}>
+      <ErrorBoundary path={loc.pathname}>
         <Suspense fallback={<Loading />}>{render()}</Suspense>
       </ErrorBoundary>
     </ParamsContext.Provider>

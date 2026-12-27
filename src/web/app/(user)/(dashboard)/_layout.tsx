@@ -1,6 +1,17 @@
-import { Stack } from "../../../router";
+import { router, Stack, useCleanPath } from "../../../router";
+import { t } from "../../../ui/i18n";
+import { Wordmark } from "../../../ui/Logo";
 
-/** The check-in steps: a plain header on the page colour, back arrow only. */
+const STEPS = ["/add-location", "/add-users", "/add-drink"];
+
+/**
+ * The check-in steps: on the page colour, a back arrow and the BOILÀ word, as on Today. Back leaves the check-in
+ * (the circles move between steps, and take each other's place in the history). The "new type" forms go back as usual.
+ */
 export default function DashboardLayout() {
-  return <Stack screenOptions={{ title: "", headerShadowVisible: false, headerStyle: { backgroundColor: "var(--bg)" } }} />;
+  const step = STEPS.includes(useCleanPath());
+  const headerLeft = step
+    ? () => <button type="button" className="icon-btn" aria-label={t("Back")} onClick={router.home}><i className="fa-solid fa-arrow-left" aria-hidden="true" /></button>
+    : undefined;
+  return <Stack screenOptions={{ title: "", headerLeft, headerTitle: () => <Wordmark height={26} />, headerTitleAlign: "center", headerShadowVisible: false, headerStyle: { backgroundColor: "var(--bg)" } }} />;
 }

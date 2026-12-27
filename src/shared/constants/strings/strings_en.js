@@ -106,8 +106,8 @@ const strings_en = {
 		},
 		latest_visit: {
 			amount_drunk: "Amount consumed:",
-			amount_drunk_at: "Amount consumed at:",
-			nothing: "nothing yet",
+			amount_drunk_at: "Amount consumed at",
+			nothing: "nothing yet!",
 			nothing_yet: "Nothing yet...",
 			total_units: "Units at this location:",
 			total_units_today: "Total units today:",
@@ -116,7 +116,7 @@ const strings_en = {
 		start_a_session: "Out for a drink? Check in where you are.",
 		action_buttons: {
 			first: {
-				title: "Starting a session?",
+				title: "Ready to start?",
 				subtitle: "Add your location",
 			},
 			location: {
@@ -124,7 +124,7 @@ const strings_en = {
 				subtitle: "Update your location",
 			},
 			no_users: {
-				title: "Drinking alone?",
+				title: "Drinking solo?",
 				subtitle: "Add attendees",
 			},
 			users: {
@@ -133,12 +133,10 @@ const strings_en = {
 				subtitle: "Has anyone else joined?",
 			},
 			drinks: {
-				title: "Had another drink?",
-				subtitle: "Log it in",
+				title: "Had another?",
 			},
 			no_drinks: {
 				title: "Had a beer?",
-				subtitle: "Log it in",
 			},
 		},
 		actions: {
@@ -159,11 +157,11 @@ const strings_en = {
 				hide_instructions: "Your logged drinks will only be visible to you 🤫",
 			},
 			users: {
-				title: "Are other users there?",
+				title: "Who's with you?",
 				label: "Selected attendees:",
 				label_empty: "Select attendees:",
-				button: "Submit",
-				button_empty: "No",
+				button: "Confirm",
+				button_empty: "Just me",
 			},
 			drink: {
 				title: "What are you drinking?",

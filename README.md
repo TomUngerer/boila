@@ -26,12 +26,13 @@ Smoke test (backend and app running): `npm run smoke` drives headless Chrome thr
 and fails on a crash, a blank or not-found screen, or a browser error. Install its driver once:
 `npm install --prefix .claude/skills/run-boila`.
 
-Pages, as in LMAB: every screen is its own Astro page in `src/pages`, and moving between screens loads
-the page. Each one is a frame (`src/layouts/AppPage.astro`) around the app, which draws the screen of the
-same address from `src/web/app`. An address with a part that varies (`/drinks/12`) is served by one built
-page (`src/pages/drinks/[id]`). `src/web/pages.mjs` lists them for the dev server, the service worker and
-`dist/_redirects` (Cloudflare Pages). What a flow keeps from page to page (the place picked, a form half
-filled, the back arrow, an Undo) is in `src/web/carry.ts`.
+Pages: every screen has its own Astro page in `src/pages`, which serves it when it's opened directly (a
+link, a refresh, offline) with its title and placeholder. Each one is a frame (`src/layouts/AppPage.astro`)
+around the whole app, so from there moving between screens happens in place: nothing reloads, and the menu
+stays put. An address with a part that varies (`/drinks/12`) is served by one built page
+(`src/pages/drinks/[id]`). `src/web/pages.mjs` lists them for the dev server, the service worker and
+`dist/_redirects` (Cloudflare Pages). What a flow must keep through a refresh (the place picked, a form
+half filled) is in `src/web/carry.ts`.
 
 ## Offline
 

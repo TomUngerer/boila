@@ -97,6 +97,9 @@ export function keepCopies(client: QueryClient) {
     clearSaved();
   }
   keepForms(client);
+  // The browser's back button can bring a page back as it was left: not after signing out.
+  const hadSession = !!savedSession();
+  window.addEventListener("pageshow", (e) => { if (e.persisted && hadSession && !savedSession()) location.reload(); });
   client.getQueryCache().subscribe((e) => {
     if (e.type === "updated" && e.action.type === "invalidate" && !SKIP.has(String(e.query.queryKey[0]))) markStale(e.query.queryHash, true);
     // Answers from the server only, not setQueryData (forms, or the copies above).

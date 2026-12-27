@@ -7,9 +7,9 @@ import { calculateUnits } from "@/helpers/calculateUnits";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router } from "../../../router";
-import Button from "../../../ui/Button";
-import { PickerField } from "../../../ui/Field";
-import { BeerGlass } from "../../../ui/drink/BeerAmount";
+import BigButton from "../../../ui/BigButton";
+import Step from "../../../ui/Step";
+import Steps from "../../../ui/Steps";
 import { haptic } from "../../../ui/haptics";
 import { t, nf } from "../../../ui/i18n";
 import { drinkIcon } from "../../../ui/drinkIcon";
@@ -58,89 +58,75 @@ export default function AddDrink() {
   const { data: drink } = useDrink(drinkId);
   const { data: current, isPending: loadingVisit } = useUserVisitCurrent(userId);
   const { log, isPending } = useLogDrink();
-  const [ml, setMl] = useState("");
-  const [touched, setTouched] = useState(false);
+  // The size picked for this drink, kept while you look at another step ("selected" data lasts as long as the flow).
+  const kept = queryClient.getQueryData<{ drinkId: any; ml: string }>(["selected", "size"]);
+  const keptMl = kept && kept.drinkId === drinkId ? kept.ml : "";
+  const [ml, setMl] = useState(keptMl);
+  const [touched, setTouched] = useState(!!keptMl);
   // Start on the size you last had of this drink (or of anything), until you pick one.
   // With nothing remembered on this phone, start on the size of the visit's last drink.
   const visitLast = (current?.drinks ?? []).at(-1)?.ml;
   useEffect(() => { if (!touched) setMl(String(lastMl(drinkId ?? "_") || visitLast || "")); }, [drinkId, touched, visitLast]);
-  const [error, setError] = useState<{ drink?: string; size?: string }>({});
+  const [error, setError] = useState<string | null>(null);
 
-  const abv = drink?.alcohol_percentage ?? 0;
-  const units = calculateUnits(Number(ml), Number(abv));
-  useEffect(() => setError({}), [drinkId]);
+  const abv = Number(drink?.alcohol_percentage ?? 0);
+  const units = calculateUnits(Number(ml), abv);
+  const setSize = (v: string) => { setTouched(true); setMl(v); setError(null); queryClient.setQueryData(["selected", "size"], { drinkId, ml: v }); };
 
   const submit = () => {
-    if (!current?.id || !current.location?.id) return;
-    const e: typeof error = {};
-    if (!drinkId) e.drink = getString("home.actions.drink.drink_error");
-    if (!(Number(ml) > 0)) e.size = getString("home.actions.drink.size_error");
-    else if (Number(ml) < 10 || Number(ml) > 3000) e.size = t("Enter a size between 10 and 3000 ml.");
-    setError(e);
-    if (e.drink || e.size) return;
+    if (!current?.id || !current.location?.id || !drinkId) return;
+    if (Number(ml) < 10 || Number(ml) > 3000) return setError(t("Enter a size between 10 and 3000 ml."));
     rememberMl(drinkId, ml);
-    log(current, { id: drinkId, name: drink?.name ?? selected?.name }, ml, { onLogged: () => router.replace("/") });
+    log(current, { id: drinkId, name: drink?.name ?? selected?.name }, ml, { onLogged: () => { queryClient.setQueryData(["selected", "size"], null); router.replace("/"); } });
   };
 
   if (!loadingVisit && !current?.id) {
     return (
-      <div className="page flow">
-        <h1 className="flow-title">{t("No visit in progress")}</h1>
-        <p className="center">{t("Check in at a bar first, then add your drink.")}</p>
-        <div className="flow-foot"><Button block onClick={() => router.replace("/add-location")}>{t("Check in")}</Button></div>
-      </div>
+      <Step title={t("No visit in progress")} steps={<Steps at={2} />} cancel>
+        <p className="step-note">{t("Check in at a bar first, then add your drink.")}</p>
+        <BigButton onClick={() => router.replace("/add-location")}>{t("Check in")}</BigButton>
+      </Step>
+    );
+  }
+
+  const pick = () => router.push("/searchDrinks");
+  if (!drinkId) {
+    return (
+      <Step title={getString("home.actions.drink.title")} steps={<Steps at={2} />} cancel>
+        <BigButton onClick={pick}>{getString("home.actions.drink.drink_placeholder")}</BigButton>
+        <p className="step-note">{getString("home.actions.drink.not_in_the_list")} <Link href="/drinks/new">{getString("home.actions.drink.add_it")}</Link></p>
+      </Step>
     );
   }
 
   return (
-    <div className="page flow">
-      <h1 className="flow-title">{getString("home.actions.drink.title")}</h1>
-      <div className="center" style={{ display: "flex", justifyContent: "center" }}><BeerGlass ml={Number(ml)} size={80} bg /></div>
+    <Step
+      title={getString("home.actions.drink.title")}
+      steps={<Steps at={2} ml={Number(ml)} />}
+      cancel
+      foot={<BigButton loading={isPending} disabled={!(Number(ml) > 0)} onClick={submit}>{getString("home.actions.drink.submit")}</BigButton>}
+    >
+      <p className="today-amount" aria-live="polite">{Number(ml) > 0 ? <>{fmtSize(Number(ml))} <span aria-hidden="true">•</span> <span className="muted">{nf(units)} {t("units")}</span></> : <span className="muted">{t("How much?")}</span>}</p>
+      <BigButton tone="tint" onClick={pick} sub={abv ? `${nf(abv)} % · ${t("change")}` : t("change")}>{drink?.name ?? selected?.name}</BigButton>
 
-      <div className="stack-sm">
-        <PickerField
-          label={getString("home.actions.drink.drink_label")}
-          value={drink?.name ?? selected?.name}
-          placeholder={getString("home.actions.drink.drink_placeholder")}
-          onClick={() => router.push("/searchDrinks")}
-          error={error.drink}
-        />
-        <p>{getString("home.actions.drink.not_in_the_list")} <Link href="/drinks/new" className="link">{getString("home.actions.drink.add_it")}</Link></p>
-      </div>
-
-      <fieldset className="sizes">
-        <legend className="field-label">{getString("home.actions.drink.size_label")}</legend>
-        <div className="sizes-grid">
-          {SIZES[kindOf(drink)].map((s) => (
-            <button key={s.ml} type="button" className="size" aria-pressed={Number(ml) === s.ml} onClick={() => { haptic(); setTouched(true); setMl(String(s.ml)); setError((x) => ({ ...x, size: undefined })); }}>
-              <span className="size-icon"><img src={s.icon} alt="" width={40} height={40} style={s.scale ? { transform: `scale(${s.scale})` } : undefined} /></span>
-              <span className="bold">{t(s.label)}</span>
-              <span className="small muted">{fmtSize(s.ml)}</span>
-            </button>
-          ))}
-        </div>
+      <fieldset className="pours">
+        <legend className="sr-only">{getString("home.actions.drink.size_label")}</legend>
+        {SIZES[kindOf(drink)].map((s) => (
+          <button key={s.ml} type="button" className="big pour" data-tone="paper" aria-pressed={Number(ml) === s.ml} onClick={() => { haptic(); setSize(String(s.ml)); }}>
+            <img src={s.icon} alt="" width={36} height={36} style={s.scale ? { transform: `scale(${s.scale})` } : undefined} />
+            <span>{t(s.label)}</span>
+            <small>{fmtSize(s.ml)}</small>
+          </button>
+        ))}
       </fieldset>
 
-      <div className="drink-numbers">
-        <label className="field">
-          <span className="field-label">{t("Other size")}</span>
-          <span className="input-group">
-            <input className="input input--big" inputMode="numeric" pattern="[0-9]*" placeholder="0" value={ml} aria-invalid={error.size ? true : undefined}
-              name="ml" maxLength={4} onChange={(e) => { setTouched(true); setMl(e.target.value.replace(/[^0-9]/g, "")); setError((x) => ({ ...x, size: undefined })); }} />
-            <span className="input-suffix">ml</span>
-          </span>
-        </label>
-        <div className="field">
-          <span className="field-label">{getString("home.actions.drink.abv_label")}</span>
-          <output className="input input--big input--static">{abv ? nf(Number(abv)) : "–"}<span className="input-suffix">%</span></output>
-        </div>
-      </div>
-      {error.size ? <p className="field-error" role="alert">{error.size}</p> : null}
-
-      <div className="flow-foot">
-        <p className="center">{getString("home.actions.drink.total_units")} <b>{nf(units)}</b></p>
-        <Button block loading={isPending} disabled={!(Number(ml) > 0)} onClick={submit}>{getString("home.actions.drink.submit")}</Button>
-      </div>
-    </div>
+      <label className="pour-other">
+        <span>{t("Other size")}</span>
+        <input className="input" inputMode="numeric" pattern="[0-9]*" placeholder="0" value={ml} aria-invalid={error ? true : undefined}
+          name="ml" maxLength={4} onChange={(e) => setSize(e.target.value.replace(/[^0-9]/g, ""))} />
+        <span>ml</span>
+      </label>
+      {error ? <p className="field-error" role="alert">{error}</p> : null}
+    </Step>
   );
 }
