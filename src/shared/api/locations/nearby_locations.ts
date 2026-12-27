@@ -8,7 +8,7 @@ import useStrings from "@/constants/strings"
 
 
 export const useNearbyLocations = (maxLocations = 10) => {
-  const { coords: userCoordinates } = useCoordinates();
+  const { coords: userCoordinates, isLoading: locating, isDefault } = useCoordinates();
   const { language } = useStrings();
 	
   const { data: geoLocations, isLoading, error: geoLocationsError } = useQuery({
@@ -19,15 +19,14 @@ export const useNearbyLocations = (maxLocations = 10) => {
   const nearestLocations = useMemo(() => {
     if (!userCoordinates || !geoLocations) return [];
 
-    const orderedLocations = orderByDistance(
-      { latitude: userCoordinates.latitude, longitude: userCoordinates.longitude },
-      geoLocations
-    );
+    // A plain object: geolib can't read the browser's own coordinates one.
+    const from = { latitude: userCoordinates.latitude, longitude: userCoordinates.longitude };
+    const orderedLocations = orderByDistance(from, geoLocations);
 
     return orderedLocations
       .slice(0, maxLocations)
       .map((location) => {
-        const distance = getDistance(userCoordinates, {
+        const distance = getDistance(from, {
           latitude: (location as any).latitude!,
           longitude: (location as any).longitude!,
         });
@@ -35,7 +34,8 @@ export const useNearbyLocations = (maxLocations = 10) => {
       });
   }, [userCoordinates, geoLocations, maxLocations]);
 
-  return { data: nearestLocations, isLoading, error: geoLocationsError };
+  // `isDefault`: measured from the Vieux-Port, since the phone didn't say where it is.
+  return { data: nearestLocations, isLoading, locating, isDefault, error: geoLocationsError };
 };
 
 

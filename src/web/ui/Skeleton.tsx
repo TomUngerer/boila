@@ -48,15 +48,15 @@ const BODY: Record<Kind, () => ReactNode> = {
     </div>
   ),
   step: () => (
-    <div className="page flow step">
+    <div className="page flow step step--list picker">
       <Box h={24} w={180} />
       <div className="steps"><Box h={100} w={100} round /><Box h={70} w={70} round /><Box h={60} w={60} round /></div>
-      <div className="step-body"><Box h={55} /></div>
+      <div className="step-body"><Box h={56} /><SkRows rows={4} /></div>
     </div>
   ),
   explore: () => (
     <div className="page page--wide explore picker slab">
-      <div className="explore-bar"><div className="explore-search"><Box h={54} /></div><Box h={44} /></div>
+      <div className="explore-bar"><div className="explore-search"><Box h={56} /></div><Box h={44} /></div>
       <SkRows rows={7} />
     </div>
   ),
@@ -66,7 +66,7 @@ const BODY: Record<Kind, () => ReactNode> = {
         <div className="cal-bar"><div className="cal-nav page page--wide sk-mid"><Bar w={35} strong /></div></div>
         <div className="page page--wide"><div className="sk-week">{times(7, (i) => <Box key={i} h={56} />)}</div></div>
       </div>
-      <div className="page page--wide"><div className="split"><div className="stack"><Lines /><Lines /></div><aside className="stack"><div className="grid grid--2"><Box h={90} /><Box h={90} /></div></aside></div></div>
+      <div className="page page--wide cal"><div className="split"><div className="stack"><Lines /><Lines /></div><aside className="stack"><div className="grid grid--2 cal-totals"><Box h={90} /><Box h={90} /></div></aside></div></div>
     </>
   ),
   me: () => (
@@ -95,10 +95,11 @@ const BODY: Record<Kind, () => ReactNode> = {
     </div>
   ),
   detail: () => (
-    <div className="page page--wide detail">
-      <header className="detail-head detail-head--center"><div className="sk-lines sk-mid"><Bar w={55} strong /><Bar w={35} /><Bar w={48} /></div></header>
-      <div className="stack"><Box h={96} /><Lines /><Lines n={4} /></div>
-    </div>
+    <>
+      <div className="dt-hero"><div className="dt-media" /></div>
+      <div className="dt-row"><Box h={56} w={56} round /><Box h={112} w={112} round /><Box h={56} w={56} round /></div>
+      <div className="page page--wide place"><div className="sk-lines sk-mid"><Bar w={55} strong /><Bar w={35} /><Bar w={48} /></div><Box h={61} /><Lines /><Lines n={4} /></div>
+    </>
   ),
   form: () => (
     <div className="page stack">

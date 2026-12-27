@@ -60,6 +60,18 @@ export async function m<F extends FunctionReference<"mutation">>(fn: F, args: F[
     throw readable(e);
   }
 }
+/**
+ * A change that must happen now or not at all (checking in): with no signal it fails within seconds, and is never
+ * sent later. Use it in a mutation with `networkMode: "always"`, or react-query waits for the signal by itself.
+ */
+export async function mNow<F extends FunctionReference<"mutation">>(fn: F, args: F["_args"]): Promise<F["_returnType"]> {
+  const until = Date.now() + 6000;
+  while (!convex.connectionState().isWebSocketConnected || navigator.onLine === false) {
+    if (navigator.onLine === false || Date.now() > until) throw new Error("No connection");
+    await new Promise((done) => setTimeout(done, 150));
+  }
+  return m(fn, args);
+}
 export async function a<F extends FunctionReference<"action">>(fn: F, args: F["_args"]): Promise<F["_returnType"]> {
   try {
     return await track(() => convex.action(fn, clean(args)));

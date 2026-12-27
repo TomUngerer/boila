@@ -577,6 +577,38 @@ export const recentActivityByPlace = query({
   },
 });
 
+/**
+ * Who is at each place, or was there last, for the Explore map's cards: someone still there first, then the latest
+ * visit. Only visits the caller may see. "There" is a person's newest visit, still open; `now` comes from the client.
+ */
+export const lastPersonByPlace = query({
+  args: { now: v.number() },
+  handler: async (ctx, args) => {
+    const me = await getMember(ctx);
+    if (!me) return [];
+    const rows = await ctx.db.query("visits").order("desc").take(200);
+    const newest = new Map<Id<"users">, Id<"visits"> | undefined>();
+    const best = new Map<Id<"locations">, { visit: Doc<"visits">; here: boolean }>();
+    for (const r of rows) {
+      if (r.isPrivate && r.userId !== me._id) continue;
+      if (!newest.has(r.userId)) {
+        const last = await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", r.userId)).order("desc").first();
+        newest.set(r.userId, last?._id);
+      }
+      const here = r.expires > args.now && newest.get(r.userId) === r._id;
+      const had = best.get(r.locationId);
+      if (!had || (here && !had.here) || (here === had.here && r.timestamp > had.visit.timestamp)) best.set(r.locationId, { visit: r, here });
+    }
+    const out = [];
+    for (const [locationId, { visit: r, here }] of best) {
+      const [user, place] = await Promise.all([ctx.db.get("users", r.userId), ctx.db.get("locations", locationId)]);
+      if (!user?.username || !place || place.special) continue;
+      out.push({ location_id: place.num, username: user.username, here, since: iso(r.timestamp) });
+    }
+    return out;
+  },
+});
+
 // ------------------------------------------------------------ friends out now
 
 /**

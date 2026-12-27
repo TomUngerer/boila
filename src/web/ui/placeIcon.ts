@@ -1,0 +1,12 @@
+/** One glyph per type of place (English or French names). */
+export function placeIcon(type: string | undefined) {
+  const s = String(type ?? "").toLowerCase();
+  if (/wine|vin|cave/.test(s)) return "wine-glass-full";
+  if (/brew|brasserie artisanale|microbrasserie/.test(s)) return "keg";
+  if (/craft|artisan|bar à bières/.test(s)) return "bottle-full";
+  if (/pub/.test(s)) return "beer-glass-full";
+  if (/club/.test(s)) return "music";
+  if (/caf/.test(s)) return "mug-hot";
+  if (/restau/.test(s)) return "utensils";
+  return "martini-glass-citrus";
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDrink } from "@/api/drinks";
+import { useDrink, useDrinkList } from "@/api/drinks";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useSelectedDrinkQuery } from "@/api/selected";
 import { calculateUnits } from "@/helpers/calculateUnits";
@@ -13,15 +13,13 @@ import Steps from "../../../ui/Steps";
 import { haptic } from "../../../ui/haptics";
 import { t, nf } from "../../../ui/i18n";
 import { drinkIcon } from "../../../ui/drinkIcon";
+import { DrinkPicker } from "../../../ui/pickers";
 
 /** "25 cl" for glasses and up, "2 cl" for spirits: how French bars say it. */
 const fmtSize = (ml: number) => `${nf(ml / 10)} cl`;
 import { useLogDrink } from "../../../ui/useLogDrink";
 
 const LAST_ML = "boila:last-ml";
-const lastMl = (drinkId: any) => { try { const m = JSON.parse(localStorage.getItem(LAST_ML) ?? "{}"); return m[drinkId] ?? m._ ?? ""; } catch { return ""; } };
-const rememberMl = (drinkId: any, ml: string) => { try { const m = JSON.parse(localStorage.getItem(LAST_ML) ?? "{}"); localStorage.setItem(LAST_ML, JSON.stringify({ ...m, [drinkId]: ml, _: ml })); } catch {} };
-
 type Size = { ml: number; label: string; icon: string; scale?: number };
 /** The sizes French bars pour, by kind of drink. */
 const SIZES: Record<"beer" | "wine" | "spirit", Size[]> = {
@@ -43,10 +41,16 @@ const SIZES: Record<"beer" | "wine" | "spirit", Size[]> = {
     { ml: 60, label: "Triple", icon: "/assets/images/quickadd-schooner.svg", scale: 0.9 },
   ],
 };
-const kindOf = (drink: any): keyof typeof SIZES => {
+const kindOf = (drink: any): Kind => {
   const icon = drinkIcon(drink);
   return icon === "wine-glass-full" ? "wine" : icon === "glass-full" ? "spirit" : "beer";
 };
+
+type Kind = keyof typeof SIZES;
+const sizesHad = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(LAST_ML) ?? "{}"); } catch { return {}; } };
+/** The size you last had of this drink, or of its kind: never a pint of gin because the last one was a beer. */
+const lastMl = (drinkId: any, kind: Kind) => { const had = sizesHad(); return had[drinkId] ?? had[kind] ?? ""; };
+const rememberMl = (drinkId: any, kind: Kind, ml: string) => { try { localStorage.setItem(LAST_ML, JSON.stringify({ ...sizesHad(), [drinkId]: ml, [kind]: ml })); } catch { /* blocked or full */ } };
 
 /** Step 3: what you're drinking, and how much. */
 export default function AddDrink() {
@@ -55,7 +59,10 @@ export default function AddDrink() {
   const queryClient = useQueryClient();
   const { data: selected } = useSelectedDrinkQuery();
   const drinkId = selected?.id ?? null;
-  const { data: drink } = useDrink(drinkId);
+  const { data: full } = useDrink(drinkId);
+  const { data: all } = useDrinkList();
+  // The list has it already: its sizes show at once, and with no signal.
+  const drink: any = full ?? (all as any[] | undefined)?.find((d) => Number(d.id) === Number(drinkId));
   const { data: current, isPending: loadingVisit } = useUserVisitCurrent(userId);
   const { log, isPending } = useLogDrink();
   // The size picked for this drink, kept while you look at another step ("selected" data lasts as long as the flow).
@@ -63,10 +70,11 @@ export default function AddDrink() {
   const keptMl = kept && kept.drinkId === drinkId ? kept.ml : "";
   const [ml, setMl] = useState(keptMl);
   const [touched, setTouched] = useState(!!keptMl);
-  // Start on the size you last had of this drink (or of anything), until you pick one.
-  // With nothing remembered on this phone, start on the size of the visit's last drink.
-  const visitLast = (current?.drinks ?? []).at(-1)?.ml;
-  useEffect(() => { if (!touched) setMl(String(lastMl(drinkId ?? "_") || visitLast || "")); }, [drinkId, touched, visitLast]);
+  // Start on the size you last had of this drink or, once we know it, of its kind, until you pick one.
+  const kind = drink ? kindOf(drink) : null;
+  const visitLast = (current?.drinks ?? []).filter((d: any) => Number(d.drink_id) === Number(drinkId)).at(-1)?.ml;
+  useEffect(() => { if (!touched) setMl(kind ? String(visitLast || lastMl(drinkId, kind)) : ""); }, [drinkId, touched, visitLast, kind]);
+  const [changing, setChanging] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const abv = Number(drink?.alcohol_percentage ?? 0);
@@ -76,7 +84,7 @@ export default function AddDrink() {
   const submit = () => {
     if (!current?.id || !current.location?.id || !drinkId) return;
     if (Number(ml) < 10 || Number(ml) > 3000) return setError(t("Enter a size between 10 and 3000 ml."));
-    rememberMl(drinkId, ml);
+    if (kind) rememberMl(drinkId, kind, ml);
     log(current, { id: drinkId, name: drink?.name ?? selected?.name }, ml, { onLogged: () => { queryClient.setQueryData(["selected", "size"], null); router.replace("/"); } });
   };
 
@@ -89,11 +97,16 @@ export default function AddDrink() {
     );
   }
 
-  const pick = () => router.push("/searchDrinks");
-  if (!drinkId) {
+  // Another drink has its own size.
+  const pick = (d: { id: any; name: string }) => {
+    queryClient.setQueryData(["selected", "drink"], d);
+    setChanging(false);
+    if (Number(d.id) !== Number(drinkId)) { setTouched(false); setMl(""); setError(null); }
+  };
+  if (!drinkId || changing) {
     return (
-      <Step title={getString("home.actions.drink.title")} steps={<Steps at={2} />} cancel>
-        <BigButton onClick={pick}>{getString("home.actions.drink.drink_placeholder")}</BigButton>
+      <Step title={getString("home.actions.drink.title")} steps={<Steps at={2} />} cancel list>
+        <DrinkPicker inStep location={current?.location} onPick={pick} />
         <p className="step-note">{getString("home.actions.drink.not_in_the_list")} <Link href="/drinks/new">{getString("home.actions.drink.add_it")}</Link></p>
       </Step>
     );
@@ -107,11 +120,11 @@ export default function AddDrink() {
       foot={<BigButton loading={isPending} disabled={!(Number(ml) > 0)} onClick={submit}>{getString("home.actions.drink.submit")}</BigButton>}
     >
       <p className="today-amount" aria-live="polite">{Number(ml) > 0 ? <>{fmtSize(Number(ml))} <span aria-hidden="true">•</span> <span className="muted">{nf(units)} {t("units")}</span></> : <span className="muted">{t("How much?")}</span>}</p>
-      <BigButton tone="tint" onClick={pick} sub={abv ? `${nf(abv)} % · ${t("change")}` : t("change")}>{drink?.name ?? selected?.name}</BigButton>
+      <BigButton tone="tint" onClick={() => setChanging(true)} sub={abv ? `${nf(abv)} % · ${t("change")}` : t("change")}>{drink?.name ?? selected?.name}</BigButton>
 
       <fieldset className="pours">
         <legend className="sr-only">{getString("home.actions.drink.size_label")}</legend>
-        {SIZES[kindOf(drink)].map((s) => (
+        {(kind ? SIZES[kind] : []).map((s) => (
           <button key={s.ml} type="button" className="big pour" data-tone="paper" aria-pressed={Number(ml) === s.ml} onClick={() => { haptic(); setSize(String(s.ml)); }}>
             <img src={s.icon} alt="" width={36} height={36} style={s.scale ? { transform: `scale(${s.scale})` } : undefined} />
             <span>{t(s.label)}</span>

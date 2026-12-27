@@ -1,5 +1,5 @@
 /** Pieces shared by the drink, place and profile pages. */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { formatDistance } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useAttributeByIds } from "@/api/attributes/attributes";
@@ -31,27 +31,13 @@ function useParallax() {
   return layer;
 }
 
-/** True once the page has scrolled past `px` (the hero buttons drop their words then). */
-function useScrolled(px: number) {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const update = () => setScrolled(scrollY > px);
-    addEventListener("scroll", update, { passive: true });
-    update();
-    return () => removeEventListener("scroll", update);
-  }, [px]);
-  return scrolled;
-}
-
 /** The picture at the top of a drink or place page; `media` replaces the image (the place map). */
 export function Hero({ src, media, actions, children }: { src?: string; media?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
   const layer = useParallax();
-  const scrolled = useScrolled(24);
   return (
     <>
-      {/* Sticky and zero-height: the buttons ride over the hero, then stay at the top as the page scrolls.
-          Scrolled, the pills ("J'aime", "Pas pour moi") fold to their icons. */}
-      <div className="hero-bar" data-scrolled={scrolled ? "true" : undefined}>
+      {/* Sticky and zero-height: the buttons ride over the hero, then stay at the top as the page scrolls. */}
+      <div className="hero-bar">
         <div className="hero-bar-inner">
           <button type="button" className="icon-btn icon-btn--dark" aria-label={t("Back")} onClick={router.back}><Icon name="arrow-left" /></button>
           <div className="row" style={{ gap: 8 }}>{actions}</div>
@@ -65,29 +51,44 @@ export function Hero({ src, media, actions, children }: { src?: string; media?: 
   );
 }
 
-/** A round dark button for the hero bar (favourite, dislike, edit). */
-/** A hero button. With `text`, it shows a short visible word next to the icon ("J'aime"). */
-export function HeroAction({ icon, label, text, onClick, pressed, tone, disabled }: { icon: string; label: string; text?: string; onClick: () => void; pressed?: boolean; tone?: "red" | "tint" | "green"; disabled?: boolean }) {
+/** A round button for the hero bar (been here, edit). */
+export function HeroAction({ icon, label, onClick, pressed, tone, disabled }: { icon: string; label: string; onClick: () => void; pressed?: boolean; tone?: "red" | "tint" | "green"; disabled?: boolean }) {
   return (
-    <button type="button" className={`icon-btn icon-btn--dark ${text ? "hero-pill" : ""}`} data-tone={pressed ? tone : undefined} aria-label={label} aria-pressed={pressed} title={label} onClick={onClick} disabled={disabled}>
-      <Icon name={icon} size={18} />{text ? <span aria-hidden="true">{text}</span> : null}
+    <button type="button" className="icon-btn icon-btn--dark" data-tone={pressed ? tone : undefined} aria-label={label} aria-pressed={pressed} title={label} onClick={onClick} disabled={disabled}>
+      <Icon name={icon} size={18} />
     </button>
   );
 }
 
 /**
- * A card. `legend`: outlined, with the title sitting on the top border and the icon at
- * its right end ("— Opening hours ———— 🕑 —"), as on the place page.
+ * The top of a drink or place page, as on Me: a picture (map, colour) cut on a slant, a ringed circle on the line and
+ * a button either side of it. Back and `actions` stay in the corners as the page scrolls.
  */
-export function Card({ title, icon, children, className = "", legend }: { title?: ReactNode; icon?: ReactNode; children: ReactNode; className?: string; legend?: boolean }) {
-  if (legend) {
-    return (
-      <section className={`card card--legend stack-sm ${className}`}>
-        {title ? <h2 className="legend-title"><span>{title}</span>{icon ? <span className="legend-icon" aria-hidden="true">{icon}</span> : null}</h2> : null}
-        {children}
-      </section>
-    );
-  }
+export function DetailTop({ media, medal, left, right, actions, kind }: { media?: ReactNode; medal?: ReactNode; left?: ReactNode; right?: ReactNode; actions?: ReactNode; kind?: string }) {
+  return (
+    <>
+      <div className="hero-bar hero-bar--light">
+        <div className="hero-bar-inner">
+          <button type="button" className="icon-btn icon-btn--dark" aria-label={t("Back")} onClick={router.back}><Icon name="arrow-left" size={18} /></button>
+          <div className="row" style={{ gap: 8 }}>{actions}</div>
+        </div>
+      </div>
+      <div className="dt-hero"><div className="dt-media" data-kind={kind}>{media}</div></div>
+      <div className="dt-row">{left ?? <span className="dt-act" />}<div className="dt-medal">{medal}</div>{right ?? <span className="dt-act" />}</div>
+    </>
+  );
+}
+
+/** Like / Not for me: a round button with its word underneath. */
+export function RoundAction({ icon, text, label, onClick, pressed, tone, disabled }: { icon: string; text: string; label: string; onClick: () => void; pressed?: boolean; tone: "red" | "tint"; disabled?: boolean }) {
+  return (
+    <button type="button" className="dt-act" data-tone={tone} aria-label={label} aria-pressed={!!pressed} onClick={onClick} disabled={disabled}>
+      <span className="me-round"><Icon name={icon} size={22} /></span><span className="dt-word" aria-hidden="true">{text}</span>
+    </button>
+  );
+}
+
+export function Card({ title, icon, children, className = "" }: { title?: ReactNode; icon?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={`card stack-sm ${className}`}>
       {title ? <h2 className="card-title">{icon}{title}</h2> : null}

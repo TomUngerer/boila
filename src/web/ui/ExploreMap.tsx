@@ -5,14 +5,12 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import { formatDistanceToNow } from "date-fns";
-import { fr } from "date-fns/locale";
 import { Link } from "../router";
-import Avatar from "./Avatar";
 import Icon from "./Icon";
+import { placeIcon } from "./placeIcon";
 import { currentLang, t } from "./i18n";
 import { haptic } from "./haptics";
-import type { PlaceActivity } from "@/api/visits";
+import { useLastPersonByPlace, type PlacePerson } from "@/api/visits";
 
 type Place = { id: number; name: string; latitude?: number | null; longitude?: number | null; address?: string | null; type?: { name?: string } | null; distance?: number };
 
@@ -24,21 +22,6 @@ const PIN = (on: boolean) =>
     iconAnchor: [14, 38],
   });
 const ME = L.divIcon({ className: "map-me-wrap", html: '<span class="map-me"></span>', iconSize: [18, 18], iconAnchor: [9, 9] });
-
-/** "une pinte" / "un demi": how a bar says the size; anything else in ml. */
-function serving(ml: number) {
-  const isFr = currentLang() === "fr";
-  if (ml === 500) return isFr ? "une pinte" : "a pint";
-  if (ml === 250) return isFr ? "un demi" : "a half";
-  if (ml === 330) return isFr ? "une bouteille" : "a bottle";
-  if (ml === 125) return isFr ? "un galopin" : "a small glass";
-  return `${Math.round(ml)}\u00a0ml`;
-}
-function drank(a: PlaceActivity) {
-  const name = a.drink.name + (a.drink.brewery && a.drink.brewery.toLowerCase() !== a.drink.name.toLowerCase() ? ` (${a.drink.brewery})` : "");
-  if (currentLang() === "fr") return { verb: "a bu", amount: serving(a.ml), of: /^[aeiouyhéè]/i.test(name) ? "d'" : "de ", name };
-  return { verb: "drank", amount: serving(a.ml), of: "of ", name };
-}
 
 /**
  * The row over the map (and above the list): the switch to the other view, then All and
@@ -62,7 +45,7 @@ export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, 
   );
 }
 
-export default function ExploreMap({ places, activity, me, onList, type, onType }: { places: Place[]; activity: PlaceActivity[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
+export default function ExploreMap({ places, me, onList, type, onType }: { places: Place[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const mapEl = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLUListElement>(null);
@@ -71,18 +54,23 @@ export default function ExploreMap({ places, activity, me, onList, type, onType 
   const [height, setHeight] = useState(480);
   const [selected, setSelected] = useState<number | null>(null);
   const fromPin = useRef(false);
+  /** Has a card or pin been touched yet? */
+  const chosen = useRef(false);
 
   const located = useMemo(() => places.filter((p) => p.latitude != null && p.longitude != null), [places]);
   const types = useMemo(() => [...new Set(located.map((p) => p.type?.name).filter(Boolean) as string[])].sort(), [located]);
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const p of located) if (p.type?.name) c[p.type.name] = (c[p.type.name] ?? 0) + 1; return c; }, [located]);
   const shown = useMemo(() => located.filter((p) => !type || p.type?.name === type), [located, type]);
-  const lastAt = useMemo(() => new Map(activity.map((a) => [a.location_id, a])), [activity]);
+  const { data: people } = useLastPersonByPlace();
+  const personAt = useMemo(() => new Map((people ?? []).map((x) => [x.location_id, x])), [people]);
   // Cards: places with something recent first (newest first), then the nearest of the rest.
   const cards = useMemo(() => {
-    const withNews = shown.filter((p) => lastAt.has(p.id)).sort((a, b) => +new Date(lastAt.get(b.id)!.timestamp) - +new Date(lastAt.get(a.id)!.timestamp));
-    const rest = shown.filter((p) => !lastAt.has(p.id)).sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+    // Where people are now, then where they were last, then the nearest.
+    const at = (p: Place) => { const x = personAt.get(p.id); return x ? +new Date(x.since) + (x.here ? 1e13 : 0) : 0; };
+    const withNews = shown.filter((p) => personAt.has(p.id)).sort((a, b) => at(b) - at(a));
+    const rest = shown.filter((p) => !personAt.has(p.id)).sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
     return [...withNews, ...rest];
-  }, [shown, lastAt]);
+  }, [shown, personAt]);
 
   // Fill the screen down to the search bar (phones) or the bottom.
   useLayoutEffect(() => {
@@ -116,8 +104,8 @@ export default function ExploreMap({ places, activity, me, onList, type, onType 
     markers.current.forEach((mk) => mk.remove());
     markers.current.clear();
     for (const p of shown) {
-      const mk = L.marker([Number(p.latitude), Number(p.longitude)], { icon: PIN(p.id === selected), title: p.name, keyboard: true, riseOnHover: true }).addTo(m);
-      mk.on("click", () => { fromPin.current = true; haptic("tick"); setSelected(p.id); });
+      const mk = L.marker([Number(p.latitude), Number(p.longitude)], { icon: PIN(p.id === selected), title: p.name, zIndexOffset: p.id === selected ? 10000 : 0, keyboard: true, riseOnHover: true }).addTo(m);
+      mk.on("click", () => { chosen.current = true; fromPin.current = true; haptic("tick"); setSelected(p.id); });
       markers.current.set(p.id, mk);
     }
     if (shown.length) {
@@ -135,9 +123,9 @@ export default function ExploreMap({ places, activity, me, onList, type, onType 
     return () => { mk.remove(); };
   }, [me?.latitude, me?.longitude]);
 
-  // The selected pin turns orange and the map follows; a pin tap scrolls its card into view.
+  // The selected pin turns orange, comes in front of the others, and the map follows; a pin tap scrolls its card into view.
   useEffect(() => {
-    markers.current.forEach((mk, id) => mk.setIcon(PIN(id === selected)));
+    markers.current.forEach((mk, id) => { mk.setIcon(PIN(id === selected)); mk.setZIndexOffset(id === selected ? 10000 : 0); });
     const p = cards.find((c) => c.id === selected);
     if (!p || !map.current) return;
     map.current.panTo([Number(p.latitude), Number(p.longitude)], { animate: true, duration: 0.35 });
@@ -170,17 +158,22 @@ export default function ExploreMap({ places, activity, me, onList, type, onType 
     return () => { el.removeEventListener("scroll", onScroll); clearTimeout(timer); };
   }, [selected, cards]);
 
-  useEffect(() => { if (selected == null && cards[0]) setSelected(cards[0].id); }, [cards]);
+  // Start on the first card, also when who's there arrives a moment later and reorders them; not once you've chosen one.
+  useEffect(() => {
+    if (!cards[0] || (selected != null && chosen.current)) return;
+    setSelected(cards[0].id);
+    if (strip.current) strip.current.scrollLeft = 0;
+  }, [cards]);
 
   return (
     <div className="explore-map" ref={box} style={{ height }}>
       <div ref={mapEl} className="explore-map-canvas" role="application" aria-label={t("Map of places")} />
       <PlaceChips floating types={types} counts={counts} type={type} onType={(ty) => { onType(ty); setSelected(null); }} switchTo="list" onSwitch={onList} />
-      <ul className="map-cards" ref={strip} aria-label={t("Places on the map")}>
+      <ul className="map-cards" ref={strip} onPointerDown={() => { chosen.current = true; }} onWheel={() => { chosen.current = true; }} onKeyDown={() => { chosen.current = true; }} aria-label={t("Places on the map")}>
         {cards.map((p) => {
           return (
             <li key={p.id} data-place={p.id} className="map-card-li">
-              <PlaceCard place={p} activity={lastAt.get(p.id)} on={p.id === selected} />
+              <PlaceCard place={p} person={personAt.get(p.id)} on={p.id === selected} />
             </li>
           );
         })}
@@ -189,30 +182,34 @@ export default function ExploreMap({ places, activity, me, onList, type, onType 
   );
 }
 
-/**
- * A place as a card: the latest drink there ("x a bu une pinte de 1664"), or
- * the place itself when nothing's been logged. Used on the Explore map and
- * for nearby places on a place's page.
- */
-export function PlaceCard({ place: p, activity: a, on }: { place: Place; activity?: PlaceActivity; on?: boolean }) {
-  const s = a ? drank(a) : null;
-  const locale = currentLang() === "fr" ? fr : undefined;
+/** "2h ago", "il y a 2 h": short enough to sit next to a name on a card. */
+function ago(at: string | number) {
+  const french = currentLang() === "fr";
+  const mins = Math.max(0, Math.round((Date.now() - new Date(at).getTime()) / 60000));
+  const say = new Intl.RelativeTimeFormat(french ? "fr" : "en", { style: french ? "short" : "narrow" });
+  if (mins < 1) return new Intl.RelativeTimeFormat(french ? "fr" : "en", { numeric: "auto" }).format(0, "second");
+  if (mins < 60) return say.format(-mins, "minute");
+  if (mins < 24 * 60) return say.format(-Math.round(mins / 60), "hour");
+  const days = Math.round(mins / 1440);
+  return days < 30 ? say.format(-days, "day") : days < 365 ? say.format(-Math.round(days / 30), "month") : say.format(-Math.round(days / 365), "year");
+}
+
+/** A place as a card, laid out like the list rows: its icon, its name over its type and who was there last, the distance. */
+export function PlaceCard({ place: p, person, on }: { place: Place; person?: PlacePerson; on?: boolean }) {
   const far = p.distance != null ? (p.distance >= 1000 ? `${(p.distance / 1000).toLocaleString(currentLang() === "fr" ? "fr-FR" : "en-GB", { maximumFractionDigits: 1 })}\u00a0km` : `${Math.round(p.distance)}\u00a0m`) : null;
   return (
     <Link href={`/locations/${p.id}`} className="map-card" data-on={on || undefined}>
-      {a?.user ? <Avatar userId={a.user.user_id} size={44} /> : <span className="map-card-icon"><Icon name="location-dot" /></span>}
+      <span className="map-card-icon"><Icon name={placeIcon(p.type?.name)} size={18} /></span>
       <span className="map-card-body">
-        {a && s ? (
-          <span className="map-card-text"><b>{a.user?.username}</b> {s.verb} <b>{s.amount}</b> {s.of}<b>{s.name}</b></span>
-        ) : (
-          <span className="map-card-text"><b>{p.name}</b></span>
-        )}
+        <span className="map-card-text">{p.name}</span>
         <span className="map-card-meta">
-          {a
-            ? <>{p.name}{far ? ` · ${far}` : ""} · {formatDistanceToNow(new Date(a.timestamp), { addSuffix: true, locale })}</>
-            : <>{p.type?.name ?? t("Bar")}{far ? ` · ${far}` : p.address ? ` · ${p.address}` : ""}</>}
+          {p.type?.name ?? t("Bar")}{p.address ? ` · ${p.address}` : ""}
         </span>
+        {person ? (
+          <span className="map-card-who" data-here={person.here || undefined}><span className="sr-only">{t(person.here ? "There now:" : "Was there:")} </span>{person.username} · {ago(person.since)}</span>
+        ) : null}
       </span>
+      {far ? <span className="map-card-far">{far}</span> : null}
     </Link>
   );
 }

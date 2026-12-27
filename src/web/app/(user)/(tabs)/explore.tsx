@@ -21,7 +21,7 @@ import { fr } from "date-fns/locale";
 import Icon from "../../../ui/Icon";
 import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
-import { useUserVisitCurrent, useRecentActivityByPlace } from "@/api/visits";
+import { useUserVisitCurrent } from "@/api/visits";
 import ExploreMap, { PlaceChips } from "../../../ui/ExploreMap";
 import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
 import { useCoordinates } from "@/api/geolocalisation/coords";
@@ -50,24 +50,41 @@ function loadRecent(): Recent {
 }
 
 /**
- * On phones the search box sits at the bottom, above the tab bar. An iPhone's keyboard covers the page instead of
- * shrinking it, so the box is moved up by what is covered. Only while typing in it, and for more than 200px: Chrome on
- * Android's own two bars cover 136px as they slide back in, and the box must not move for those.
+ * On phones the search box sits at the bottom, above the tab bar. While the keyboard is open the tab bar goes
+ * (html[data-keyboard]) and the box sits on the keyboard. Android shrinks the page for its keyboard; an iPhone covers
+ * the page instead, so there the box is moved up by what is covered. A keyboard is more than 200px: Chrome on
+ * Android's own two bars take 136px as they slide, and nothing must move for those.
  */
 function useAboveKeyboard() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const vv = window.visualViewport;
+    const root = document.documentElement;
     if (!vv) return;
+    let up = false;
+    let width = 0;
+    let tallest = 0;
     const update = () => {
-      const covered = vv.scale > 1.01 ? 0 : Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
       const box = ref.current;
-      if (box) box.style.bottom = covered > 200 && box.contains(document.activeElement) && matchMedia("(max-width: 699px)").matches ? `${covered}px` : "";
+      if (!box) return;
+      tallest = innerWidth === width ? Math.max(tallest, innerHeight) : innerHeight;
+      width = innerWidth;
+      const covered = vv.scale > 1.01 ? 0 : Math.round(innerHeight - vv.height - vv.offsetTop);
+      // Opens while typing; then stays until the keyboard has gone, so nothing flashes on the way down.
+      up = (covered > 200 || tallest - innerHeight > 200) && (up || box.contains(document.activeElement)) && matchMedia("(max-width: 699px)").matches;
+      box.style.bottom = up && covered > 200 ? `${covered}px` : "";
+      root.toggleAttribute("data-keyboard", up);
     };
     update();
+    addEventListener("resize", update);
     vv.addEventListener("resize", update);
     vv.addEventListener("scroll", update);
-    return () => { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); };
+    return () => {
+      removeEventListener("resize", update);
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      root.removeAttribute("data-keyboard");
+    };
   }, []);
   return ref;
 }
@@ -103,7 +120,7 @@ export default function Explore() {
       <div className="page page--wide explore picker slab" data-over-map={tab === "locations" && !query.trim() && view !== "list" ? "true" : undefined}>
         <div className="explore-bar">
           <div className="explore-search" ref={searchBox}>
-            <SearchInput big value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
+            <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
           </div>
           <Segmented<Tab>
             label={t("What to explore")}
@@ -216,12 +233,11 @@ function Locations(p: PaneProps) {
     router.replace({ pathname: "/explore", params: next });
   };
   const onType = (ty: string | null) => go({ type: ty });
-  const { data: activity = [] } = useRecentActivityByPlace();
   const me = coords && (coords as any).accuracy > 0 ? { latitude: Number((coords as any).latitude), longitude: Number((coords as any).longitude) } : null;
   if (!p.query.trim() && view !== "list") {
     if (isPending) return <SkeletonList rows={4} />;
     if (error) return <ErrorNotice error={error} />;
-    return <ExploreMap places={places} activity={activity} me={me} type={type} onType={onType} onList={() => go({ view: "list" })} />;
+    return <ExploreMap places={places} me={me} type={type} onType={onType} onList={() => go({ view: "list" })} />;
   }
   const rank = near ? (list: any[]) => [...list].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity)) : undefined;
   return (

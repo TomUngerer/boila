@@ -102,16 +102,18 @@ export default function History() {
 function Visit({ visit }: { visit: any }) {
   const queryClient = useQueryClient();
   const drinks = [...(visit.drinks ?? [])].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-  const edit = () => {
-    queryClient.setQueryData(["selected", "drink"], null);
+  /** Opens the visit to edit it; with a drink, on that drink (Back then shows the visit, to save it). */
+  const edit = (one?: any) => {
+    queryClient.setQueryData(["selected", "drink"], one ? { id: one.drink_id, name: one.name } : null);
     queryClient.setQueryData(["selected", "location"], visit.location);
     queryClient.setQueryData(["selected", "date"], visit.timestamp ? new Date(visit.timestamp) : new Date());
     queryClient.setQueryData(["selected", "users"], visit.attendees || []);
     queryClient.setQueryData(["selected", "visit_drinks"], (visit.drinks ?? []).map((d: any) => ({ id: d.id, drink: { id: d.drink_id, name: d.name }, date: d.timestamp, amount: d.ml })));
     router.push({ pathname: "/visits/edit", params: { id: visit.id } });
+    if (one) router.push({ pathname: "/visits/drink", params: { edit: one.id } });
   };
   const name = visit.location?.name ?? t("Somewhere");
-  // The same drink and size in a row reads as one line: "Guinness • 500 ml × 4".
+  // The same drink and size in a row is one row: "Guinness, 500 ml x4". Its pencil opens the run into single drinks.
   const [expanded, setExpanded] = useState(false);
   const runs = drinks.reduce((acc: any[][], d: any) => {
     const prev = acc[acc.length - 1];
@@ -122,11 +124,8 @@ function Visit({ visit }: { visit: any }) {
   return (
     <article className="visit">
       <header className="visit-head">
-        <h3 className="visit-name">
-          {visit.location ? <Link href={`/locations/${visit.location.id}`}>{name}</Link> : name}
-          <span className="visit-sep" aria-hidden="true"> · </span>
-          <time>{format(new Date(visit.timestamp), currentLang() === "fr" ? "H' h 'mm" : "HH:mm")}</time>
-        </h3>
+        <time className="visit-time">{format(new Date(visit.timestamp), currentLang() === "fr" ? "H' h 'mm" : "HH:mm")}</time>
+        <h3 className="visit-name">{visit.location ? <Link href={`/locations/${visit.location.id}`}>{name}</Link> : name}</h3>
         {visit.is_private ? <span className="visit-private" title={t("Private visit")} aria-label={t("Private visit")}><Icon name="user-secret" size={14} /></span> : null}
       </header>
       {visit.attendees?.length ? <div className="visit-with"><span className="muted small">{t("with")}</span><AvatarGroup userIds={visit.attendees} size={32} max={5} /></div> : null}
@@ -136,15 +135,16 @@ function Visit({ visit }: { visit: any }) {
             {(expanded ? drinks.map((d: any) => [d]) : runs).map((run: any[]) => {
               const d = run[0];
               const ts = run.map((x: any) => new Date(x.timestamp).getTime());
-              const first = { timestamp: Math.min(...ts) };
-              const last = { timestamp: Math.max(...ts) };
-              const hhmm = (x: any) => format(new Date(x.timestamp), "HH:mm");
+              // First and last time, one above the other; a drink with no time has none.
+              const times = d.timestamp ? [...new Set([Math.min(...ts), Math.max(...ts)].map((x) => format(new Date(x), "HH:mm")))] : [];
               return (
-                <li key={d.id}>
-                  {d.timestamp ? <><time>{hhmm(first)}{run.length > 1 && hhmm(last) !== hhmm(first) ? `–${hhmm(last)}` : ""}</time><span className="mid" aria-hidden="true"> • </span></> : null}
-                  <Link href={`/drinks/${d.drink_id}`} className="bold">{d.name}</Link>
-                  <span className="mid" aria-hidden="true"> • </span>{ml(d.ml)}{run.length > 1 ? <b className="visit-times"> × {run.length}</b> : null}
-                  <span className="mid" aria-hidden="true"> • </span>{units(run.reduce((n: number, x: any) => n + (x.units ?? 0), 0))}
+                <li key={d.id} className="visit-row">
+                  <span className="visit-row-time">{times.map((x) => <time key={x}>{x}</time>)}</span>
+                  <Link href={`/drinks/${d.drink_id}`} className="visit-row-body">
+                    <span className="visit-row-name">{d.name}</span>
+                    <span className="visit-row-sub">{ml(d.ml)}{run.length > 1 ? <b> x{run.length}</b> : null} • {units(run.reduce((n: number, x: any) => n + (x.units ?? 0), 0))}</span>
+                  </Link>
+                  <button type="button" className="visit-row-edit" onClick={() => (run.length > 1 ? setExpanded(true) : edit(d))} aria-label={t(run.length > 1 ? "Show each %{drink}, to edit one" : "Edit %{drink}", { drink: d.name })}><Icon name="pen" size={17} /></button>
                 </li>
               );
             })}
@@ -156,7 +156,7 @@ function Visit({ visit }: { visit: any }) {
           ) : null}
         </>
       ) : <p className="muted small">{t("No drinks logged.")}</p>}
-      <button type="button" className="visit-edit" onClick={edit} aria-label={t("Edit the visit to %{place} at %{time}", { place: name, time: format(new Date(visit.timestamp), "HH:mm") })}>{t("edit")} <Icon name="pen" size={12} /></button>
+      <button type="button" className="visit-edit" onClick={() => edit()} aria-label={t("Edit the visit to %{place} at %{time}", { place: name, time: format(new Date(visit.timestamp), "HH:mm") })}>{t("edit")} <Icon name="pen" size={12} /></button>
     </article>
   );
 }

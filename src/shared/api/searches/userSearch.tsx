@@ -11,10 +11,11 @@ interface User {
 	isFriends: boolean
 }
 
-const useUserSearch = (userId: string) => {
+/** `initial`: who starts picked, instead of what another screen left selected. */
+const useUserSearch = (userId: string, initial?: string[]) => {
 	const { data } = useSelectedUsersQuery()
 
-	const [selectedUserIds, setSelectedUserIds] = useState<string[]>(data || [])
+	const [selectedUserIds, setSelectedUserIds] = useState<string[]>(initial ?? data ?? [])
 	const [query, setQuery] = useState("")
 
 	const {
@@ -72,6 +73,7 @@ const useUserSearch = (userId: string) => {
 		query,
 		setQuery,
 		selectedUserIds,
+		setSelectedUserIds,
 		handleAddUserId,
 		handleRemoveUserId,
 		searchResults,

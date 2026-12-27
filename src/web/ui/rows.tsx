@@ -13,6 +13,7 @@ import Icon from "./Icon";
 import Button from "./Button";
 import PressButton from "./PressButton";
 import { drinkIcon } from "./drinkIcon";
+import { placeIcon } from "./placeIcon";
 
 /** `press`: the row sinks and springs back before acting (the pickers). */
 type Act = { href?: string; onClick?: () => void; end?: ReactNode; selected?: boolean; press?: boolean };
@@ -48,19 +49,6 @@ export function Row({ media, title, sub, extra, meta, href, onClick, end, select
 const round = (icon: ReactNode) => <span className="item-media item-media--round">{icon}</span>;
 /** A rounded tile for a kind of thing (a drink, a type of place), quieter than the round black disc. */
 const tile = (icon: ReactNode) => <span className="item-media item-media--tile">{icon}</span>;
-
-/** One glyph per type of place (English or French names). */
-function placeIcon(type: string | undefined) {
-  const s = String(type ?? "").toLowerCase();
-  if (/wine|vin|cave/.test(s)) return "wine-glass-full";
-  if (/brew|brasserie artisanale|microbrasserie/.test(s)) return "keg";
-  if (/craft|artisan/.test(s)) return "beer-glass";
-  if (/pub/.test(s)) return "beer-glass-full";
-  if (/club/.test(s)) return "music";
-  if (/caf/.test(s)) return "mug-hot";
-  if (/restau/.test(s)) return "utensils";
-  return "martini-glass-citrus";
-}
 
 function distance(m: number) {
   return m <= 500 ? `${Math.round(m)} m` : `${nf(m / 1000)} km`;

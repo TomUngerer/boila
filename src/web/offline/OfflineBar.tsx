@@ -15,7 +15,7 @@ function useOnScreen(watch: boolean) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const read = () => {
       timer = undefined;
-      const shown = cache.findAll({ type: "active" }).filter((q) => q.queryKey[0] !== "selected" && q.queryKey[0] !== "draft" && q.queryKey[0] !== "friends_out");
+      const shown = cache.findAll({ type: "active" }).filter((q) => q.queryKey[0] !== "selected" && q.queryKey[0] !== "draft" && q.queryKey[0] !== "friends_out" && q.queryKey[0] !== "last_person_by_place");
       const times = shown.map((q) => q.state.dataUpdatedAt).filter(Boolean);
       const next = { at: times.length ? Math.min(...times) : undefined, missing: shown.some((q) => q.state.status === "pending") };
       setState((prev) => (prev.at === next.at && prev.missing === next.missing ? prev : next));

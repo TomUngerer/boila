@@ -11,6 +11,7 @@ import useStrings from "@/constants/strings";
 import { Link, router, Screen } from "../../../router";
 import BigButton from "../../../ui/BigButton";
 import { BeerGlass } from "../../../ui/drink/BeerAmount";
+import { useSharedCircle } from "../../../ui/sharedCircle";
 import { CountUp } from "../../../ui/motion";
 import { usePendingDrinks } from "../../../ui/pendingDrinks";
 import Icon from "../../../ui/Icon";
@@ -30,7 +31,7 @@ export default function Today() {
   const { data: me } = useMe();
   const { data: visit, isPending, isError, error, refetch } = useUserVisitCurrent(userId);
   const { data: today } = useUserVisitStatsByPeriod(userId, new Date(), "day");
-  const { data: nearby } = useNearbyLocations(2);
+  const { data: nearby, isDefault } = useNearbyLocations(2);
 
   const header = <Screen options={{ title: getString("app_name"), headerTitle: () => <h1><Wordmark height={26} /></h1>, headerTitleAlign: "center", headerStyle: { backgroundColor: "var(--bg)" }, headerShadowVisible: false, headerRight: () => <Bell /> }} />;
   if (isPending) return <>{header}<Loading /></>;
@@ -54,16 +55,16 @@ export default function Today() {
     router.push({ pathname: "/add-users", params: { direct: "true" } });
   };
   const moveOn = (place?: any) => {
-    if (visit) select("location", visit.location);
-    else {
-      select("location", place ?? null);
+    // Moving on: the step opens on its list, not on the bar being left.
+    select("location", place ?? null);
+    if (!visit) {
       select("users", []);
       select("drinks", []);
     }
     router.push("/add-location");
   };
   // Not out yet: the nearest bar, as a one-tap start (the check-in screen opens with it picked).
-  const nearest: any = !visit ? ((nearby as any[] | undefined) ?? [])[0] : null;
+  const nearest: any = !visit && !isDefault ? ((nearby as any[] | undefined) ?? [])[0] : null;
   const q = currentLang() === "fr" ? "\u202f?" : "?";
 
   const unit = (key: string) => { const s = getString(key); return s.charAt(0).toUpperCase() + s.slice(1); };
@@ -91,7 +92,8 @@ export default function Today() {
               // Between two bars, or after the last one: what today adds up to.
               : <p className="today-place">{today ? amountOf(today.totalMl ?? 0) || getString("home.latest_visit.nothing") : "\u00a0"}</p>}
           </div>
-          <BeerGlass ml={ml} size={94} bg />
+          {visit?.is_private ? <p className="today-private"><Icon name="user-secret" size={14} /> {t("Private visit")}</p> : null}
+          <TodayGlass ml={ml} />
           {ml > 0 ? (
             <p className="today-amount">
               <b>{amountOf(ml)}</b> <span aria-hidden="true">•</span> <span className="muted"><CountUp value={visit?.totalUnits ?? 0} pop /> {t("units")}</span>
@@ -124,6 +126,11 @@ export default function Today() {
       </div>
     </>
   );
+}
+
+/** The mug, on the circle the check-in steps carry on with. */
+function TodayGlass({ ml }: { ml: number }) {
+  return <BeerGlass ref={useSharedCircle<HTMLSpanElement>("today")} ml={ml} size={94} bg />;
 }
 
 /** Drinks logged without signal, still waiting to be sent. */
@@ -166,7 +173,7 @@ function SameAgain({ visit }: { visit: any }) {
   const what = last ? `${last.name ?? ""} · ${fmtMl(last.ml)}` : "";
   return (
     <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={t("again")}>
-      <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 360}deg)` }} />
+      <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 180}deg)` }} />
     </BigButton>
   );
 }

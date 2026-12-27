@@ -60,7 +60,7 @@ const { title, path } = Astro.props;
         kept for offline: Squada One stands in. Loaded as "print" first, so it never holds up the page. */}
     <link rel="preconnect" href="https://use.typekit.net" crossorigin />
     <link rel="stylesheet" href="https://use.typekit.net/hrm0pld.css" media="print" onload="this.media='all'" />
-    <link rel="preload" href="/fonts/Sen-Bold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/SquadaOne-Regular.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body>
     {path ? <div class="pre-skel" aria-hidden="true"><Skeleton path={path} part="app" /></div> : null}

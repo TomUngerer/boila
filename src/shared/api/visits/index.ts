@@ -1,4 +1,4 @@
-import { api, m, q } from "@/lib/convex"
+import { api, mNow, q } from "@/lib/convex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
 	endOfDay,
@@ -95,8 +95,9 @@ const visitFields = (visit: any) => ({
 export const useInsertUserVisit = () => {
 	const invalidate = useInvalidateVisits()
 	return useMutation({
+		networkMode: "always",
 		async mutationFn(visit: any) {
-			return await m(api.visits.insertVisit, visitFields(visit))
+			return await mNow(api.visits.insertVisit, visitFields(visit))
 		},
 		onSuccess: invalidate,
 	})
@@ -105,8 +106,9 @@ export const useInsertUserVisit = () => {
 export const useUpdateUserVisit = () => {
 	const invalidate = useInvalidateVisits()
 	return useMutation({
+		networkMode: "always",
 		async mutationFn(visit: any) {
-			return await m(api.visits.updateVisit, { id: visit.id, ...visitFields(visit) })
+			return await mNow(api.visits.updateVisit, { id: visit.id, ...visitFields(visit) })
 		},
 		onSuccess: invalidate,
 	})
@@ -115,8 +117,9 @@ export const useUpdateUserVisit = () => {
 export const useDeleteUserVisit = () => {
 	const invalidate = useInvalidateVisits()
 	return useMutation({
+		networkMode: "always",
 		async mutationFn(id: string) {
-			await m(api.visits.deleteVisit, { id: id as any })
+			await mNow(api.visits.deleteVisit, { id: id as any })
 		},
 		onSuccess: invalidate,
 	})
@@ -135,19 +138,12 @@ export const useFriendsOut = (userId: string | null) => {
 	})
 }
 
-export type PlaceActivity = {
-	id: string
-	timestamp: string
-	ml: number
-	location_id: number
-	user: { user_id: string; username: string } | null
-	drink: { id: number; name: string; brewery: string | null }
-}
+export type PlacePerson = { location_id: number; username: string; here: boolean; since: string }
 
-/** The latest drink at each place, for the Explore map's cards. */
-export const useRecentActivityByPlace = () =>
+/** Who is at each place, or was there last, for the Explore map's cards. */
+export const useLastPersonByPlace = () =>
 	useQuery({
-		queryKey: ["recent_activity_by_place"],
-		queryFn: () => q(api.visits.recentActivityByPlace, {}) as Promise<PlaceActivity[]>,
+		queryKey: ["last_person_by_place"],
+		queryFn: () => q(api.visits.lastPersonByPlace, { now: Math.floor(Date.now() / 60_000) * 60_000 }) as Promise<PlacePerson[]>,
 		refetchInterval: 60_000,
 	})

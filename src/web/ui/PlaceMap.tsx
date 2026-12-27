@@ -16,8 +16,8 @@ export default function PlaceMap({ lat, lng, label }: { lat: number; lng: number
     map.attributionControl.setPrefix(false);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(map);
     L.marker([lat, lng], { icon: marker, keyboard: false, interactive: false }).addTo(map);
-    // The pin sits in the visible part of the hero (the page sheet covers its bottom edge).
-    map.panBy([0, -24], { animate: false });
+    // The pin sits in the visible part of the hero (the round picture covers its bottom edge).
+    map.panBy([0, -10], { animate: false });
     return () => { map.remove(); };
   }, [lat, lng]);
   return <div ref={el} className="hero-map" role="img" aria-label={`Map of ${label}`} />;

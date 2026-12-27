@@ -6,6 +6,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { router } from "../router";
 import { DrinkArt, PeopleArt, PinArt } from "./StepArt";
 import { haptic } from "./haptics";
+import { useSharedCircle } from "./sharedCircle";
 import { t } from "./i18n";
 
 /** Circle sizes: the current step, its neighbour, the one after. */
@@ -25,6 +26,7 @@ export default function Steps({ at, ml = 500, friends, onNext }: { at: 0 | 1 | 2
   const { data: visit } = useUserVisitCurrent(userId);
   useFriendGroupsByUser(userId); // asked for from the first step, so the People step opens complete
   const queryClient = useQueryClient();
+  const circle = useSharedCircle<HTMLButtonElement>("step");
   const [big, setBig] = useState(last ?? at);
   const [moved] = useState(last !== null && last !== at); // from another step: the pin grows from its small self, not from nothing
   useEffect(() => { if (at === 2) lastMl = ml; }, [at, ml]);
@@ -49,7 +51,7 @@ export default function Steps({ at, ml = 500, friends, onNext }: { at: 0 | 1 | 2
           const next = i === at + 1 ? onNext : undefined;
           return (
             <li key={s.href}>
-              <button type="button" className="steps-item" aria-label={s.done ? `${s.label}, ${t("done")}` : s.label} aria-current={i === at ? "step" : undefined}
+              <button ref={i === at ? circle : undefined} type="button" className="steps-item" aria-label={s.done ? `${s.label}, ${t("done")}` : s.label} aria-current={i === at ? "step" : undefined}
                 data-on={i === big || undefined} disabled={i !== at && !visit && !next} style={{ width: size, height: size }}
                 onClick={() => { if (i === at) return; haptic(); if (next) return next(); s.prepare?.(); router.replace(s.href as any); }}>
                 <span className="steps-art" style={{ transform: `scale(${size / 100})` }}>{s.art}</span>

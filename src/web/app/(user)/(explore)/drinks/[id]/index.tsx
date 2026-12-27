@@ -14,11 +14,13 @@ import Avatar from "../../../../../ui/Avatar";
 import BeerAmount from "../../../../../ui/drink/BeerAmount";
 import { BeerGlass } from "../../../../../ui/drink/BeerAmount";
 import Icon from "../../../../../ui/Icon";
-import { Activity, Amenities, Card, Hero, HeroAction, Stats } from "../../../../../ui/detail";
-import { Empty, Loading } from "../../../../../ui/State";
+import { Activity, Amenities, Card, DetailTop, HeroAction, RoundAction, Stats } from "../../../../../ui/detail";
+import { Empty, Loading, Section } from "../../../../../ui/State";
 import { t, abv, ml, units as fmtUnits } from "../../../../../ui/i18n";
 import { useUserVisitCurrent } from "@/api/visits";
-import Button from "../../../../../ui/Button";
+import BigButton from "../../../../../ui/BigButton";
+import { drinkIcon } from "../../../../../ui/drinkIcon";
+import { LocationRow } from "../../../../../ui/rows";
 import { useLogDrink } from "../../../../../ui/useLogDrink";
 
 /** The size last logged for this drink on this phone (add-drink remembers it). */
@@ -56,6 +58,7 @@ export default function DrinkPage() {
 
   if (isError) return <><Screen options={{ title: "Drink" }} /><div className="page"><Empty title={t("This drink doesn't exist any more.")} action={<Link href="/explore" className="btn btn--small">{t("Explore drinks")}</Link>} /></div></>;
   const wine = String(drink?.type?.name ?? "").toLowerCase() === "wine";
+  const beer = /beer|bière/i.test(String(drink?.type?.name ?? ""));
   const edit = () => {
     queryClient.setQueryData(["selected", "country"], drink?.country || null);
     queryClient.setQueryData(["selected", "drink_type"], drink?.type || null);
@@ -81,37 +84,30 @@ export default function DrinkPage() {
   return (
     <>
       <Screen options={{ headerShown: false, title: drink?.name ?? t("Drink") }} />
-      <Hero
-        media={
-          <div className="hero-drawn" data-kind={wine ? "wine" : "beer"}>
-            {wine ? <Icon name="wine-glass-full" size={80} /> : <BeerGlass ml={500} size={80} />}
-          </div>
-        }
-        actions={drink ? (
-          <>
-            {!isDisliked ? <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" disabled={favBusy || fav.isPending} onClick={() => fav.mutate({ drinkId: num, isFavourite: isFavourited })} /> : null}
-            {!isFavourited ? <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" disabled={disBusy || dis.isPending} onClick={() => dis.mutate({ drinkId: num, isDisliked })} /> : null}
-            {isAdmin ? <HeroAction icon="pen" label={t("Edit drink")} onClick={edit} /> : null}
-          </>
-        ) : null}
+      <DetailTop
+        kind={wine ? "wine" : "drink"}
+        medal={!drink ? null : beer ? <BeerGlass ml={500} size={64} /> : <Icon name={drinkIcon(drink)} size={46} />}
+        left={drink ? <RoundAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" disabled={isDisliked || favBusy || fav.isPending} onClick={() => fav.mutate({ drinkId: num, isFavourite: isFavourited })} /> : null}
+        right={drink ? <RoundAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" disabled={isFavourited || disBusy || dis.isPending} onClick={() => dis.mutate({ drinkId: num, isDisliked })} /> : null}
+        actions={drink && isAdmin ? <HeroAction icon="pen" label={t("Edit drink")} onClick={edit} /> : null}
       />
       {isPending || !drink ? <Loading /> : (
-        <div className="page page--wide detail">
-          <header className="detail-head detail-head--center">
-            <h1 className="detail-title">{drink.name}</h1>
-            {drink.brewery && drink.brewery.toLowerCase() !== String(drink.name).toLowerCase() ? <p className="detail-sub">{getString("drink.by")} {drink.brewery}</p> : null}
-            <ul className="row-wrap detail-facts">
-              {drink.country?.name ? <li className="badge">{drink.country.name}</li> : null}
-              {!wine && (drink.subtype?.name || drink.type?.name) ? <li className="badge">{[drink.subtype?.name, drink.type?.name].filter(Boolean).join(" · ")}</li> : null}
-              {drink.alcohol_percentage ? <li className="badge badge--tint">{wine ? "~" : ""}{abv(drink.alcohol_percentage)}</li> : null}
-            </ul>
+        <div className="page page--wide place picker slab">
+          <header className="place-head">
+            <h1 className="me-name">{drink.name}</h1>
+            {drink.brewery && drink.brewery.toLowerCase() !== String(drink.name).toLowerCase() ? <p className="me-user">{getString("drink.by")} {drink.brewery}</p> : null}
+            <p className="me-facts">
+              {drink.alcohol_percentage ? <span>{wine ? "~" : ""}{abv(drink.alcohol_percentage)}</span> : null}
+              {drink.subtype?.name || drink.type?.name ? <span>{drink.subtype?.name || drink.type?.name}</span> : null}
+              {drink.country?.name ? <span>{drink.country.name}</span> : null}
+            </p>
           </header>
           {current?.id && current.location?.name ? (() => {
             const size = Number(rememberedMl(num)) || (current.drinks ?? []).at(-1)?.ml || (wine ? 120 : 500);
             return (
-              <Button block loading={logging} aria-label={t("Have one at %{bar}", { bar: current.location.name }) + ", " + ml(size)} onClick={() => log(current, { id: num, name: drink.name }, size)}>
-                {t("Have one here")} · {ml(size)}
-              </Button>
+              <BigButton className="place-go" loading={logging} sub={ml(size)} label={t("Have one at %{bar}", { bar: current.location.name }) + ", " + ml(size)} onClick={() => log(current, { id: num, name: drink.name }, size)}>
+                {t("Have one here")}
+              </BigButton>
             );
           })() : null}
 
@@ -128,21 +124,19 @@ export default function DrinkPage() {
               {drink.alcohol_percentage ? <Units abv={drink.alcohol_percentage} wine={wine} /> : null}
               {!wine && totalMl > 0 ? (
                 <div className="grid grid--2">
-                  <Card legend title={getString("drink.total_amount_consumed")} icon={<Icon name="beer-glass-full" />}><BeerAmount ml={totalMl} size={50} /></Card>
-                  {myMl > 0 && myMl !== totalMl ? <Card legend title={getString("drink.total_amount_consumed_by_you")} icon={<Icon name="user" />}><BeerAmount ml={myMl} size={50} /></Card> : null}
+                  <Card title={getString("drink.total_amount_consumed")}><BeerAmount ml={totalMl} size={50} /></Card>
+                  {myMl > 0 && myMl !== totalMl ? <Card title={getString("drink.total_amount_consumed_by_you")}><BeerAmount ml={myMl} size={50} /></Card> : null}
                 </div>
               ) : null}
-              <Card legend title={getString("drink.recent_activities.title")} icon={<Icon name="clock-rotate-left" />}>
+              <Card title={getString("drink.recent_activities.title")}>
                 {recent.length ? <ul className="list list--divided">{recent.map((l: any) => <Activity key={l.id} log={l} wine={wine} />)}</ul> : <p className="muted">{getString("drink.recent_activities.empty")}</p>}
               </Card>
             </div>
             {!wine && places.length ? (
               <aside>
-                <Card legend title={getString("drink.found_at")} icon={<Icon name="location-dot" />}>
-                  <ol className="found-at" data-single={places.length === 1 ? "" : undefined}>
-                    {places.map((p) => <li key={p.id}><Link href={`/locations/${p.id}`} className="bold">{p.name}</Link></li>)}
-                  </ol>
-                </Card>
+                <Section title={getString("drink.found_at")}>
+                  <ul className="list list--cards">{places.map((p) => <li key={p.id}><LocationRow location={p} press onClick={() => router.push(`/locations/${p.id}`)} /></li>)}</ul>
+                </Section>
               </aside>
             ) : null}
           </div>
@@ -158,7 +152,7 @@ function Units({ abv: drinkAbv, wine }: { abv: number; wine: boolean }) {
   const [sizeMl, setSizeMl] = useState(sizes[0].ml);
   const units = calculateUnits(sizeMl, drinkAbv);
   return (
-    <Card legend icon={<Icon name="calculator" />} title={<span className="spread grow">{getString("drink.units_calculator")}<span className="units-out" aria-live="polite">{fmtUnits(units)}</span></span>}>
+    <Card title={<span className="spread grow">{getString("drink.units_calculator")}<span className="units-out" aria-live="polite">{fmtUnits(units)}</span></span>}>
       <div className="sizes-grid" style={{ gridTemplateColumns: `repeat(${sizes.length}, minmax(0, 1fr))` }}>
         {sizes.map((s) => (
           <button key={s.ml} type="button" className="size" aria-pressed={sizeMl === s.ml} onClick={() => setSizeMl(s.ml)}>

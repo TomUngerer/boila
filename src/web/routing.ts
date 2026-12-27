@@ -208,14 +208,6 @@ export const router = {
   back: () => (store.current.idx > 0 ? history.back() : go("/", "replace")),
   /** Out of a flow, to Today: a real step back when that's where it was opened from. */
   home: () => ((history.state as { from?: string } | null)?.from === "/" && store.current.idx > 0 ? history.back() : go("/", "replace")),
-  /** From a list opened by a step: past that step too, to the next one or (`null`) to Today. Neither stays in the history. */
-  finishStep: (next: Href | null) => {
-    if (!next && store.current.idx > 1) return history.go(-2);
-    if (!store.current.idx) return go(next ?? "/", "replace");
-    // Same turn as the router's own listener, so the step in between is never drawn.
-    window.addEventListener("popstate", () => go(next ?? "/", "replace"), { once: true });
-    history.back();
-  },
   canGoBack: () => store.current.idx > 0,
   dismiss: () => router.back(),
   dismissAll: () => go("/", "replace"),

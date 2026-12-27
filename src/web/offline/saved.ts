@@ -12,7 +12,7 @@ const PREFIX = "boila-saved:";
 const MAX_AGE = 30 * 86_400_000;
 
 /** Never saved: form state, everyone's emails and usernames, and where buddies are right now. */
-const SKIP = new Set(["selected", "draft", "all-emails", "all-usernames", "friends_out", "geolocalisation"]);
+const SKIP = new Set(["selected", "draft", "all-emails", "all-usernames", "friends_out", "last_person_by_place", "geolocalisation"]);
 
 export type SavedSession = { userId: string; username: string | null };
 type Copy = { k: readonly unknown[]; at: number; v: unknown };

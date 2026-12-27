@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDeleteUserVisit } from "@/api/visits";
 import { router } from "../router";
@@ -26,10 +26,18 @@ function Cancel() {
   return <button type="button" className="step-cancel" onClick={cancel} disabled={remove.isPending}>{t("cancel")}</button>;
 }
 
-/** One step of a check-in: a question, the three steps, then the buttons. The last ones stay in reach of the thumb. */
-export default function Step({ title, steps, children, foot, cancel }: { title: string; steps: ReactNode; children?: ReactNode; foot?: ReactNode; cancel?: boolean }) {
+/**
+ * One step of a check-in: a question, the three steps, then the buttons. The last ones stay in reach of the thumb.
+ * `list`: the step shows its list, over the whole width. Searching it hides the question and the circles, to leave
+ * the results room above the keyboard; they stay hidden until something's picked, so no row moves under a tap.
+ */
+export default function Step({ title, steps, children, foot, cancel, list }: { title: string; steps: ReactNode; children?: ReactNode; foot?: ReactNode; cancel?: boolean; list?: boolean }) {
+  const [searching, setSearching] = useState(false);
+  useEffect(() => { setSearching(false); scrollTo(0, 0); }, [list]);
+  useEffect(() => { if (searching) scrollTo(0, 0); }, [searching]);
   return (
-    <div className="page flow step">
+    <div className={`page flow step${list ? " step--list picker" : ""}`} data-searching={searching || undefined}
+      onFocus={(e) => { if (list && (e.target as HTMLElement).matches("input[type=search]")) setSearching(true); }}>
       <h1 className="step-title">{title}</h1>
       {steps}
       <div className="step-body">{children}</div>
