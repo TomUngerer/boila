@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 /*
  * The drawings of the check-in steps, from the designer's SVGs (their shapes, in one colour that follows the theme).
@@ -26,6 +26,31 @@ export const PinArt = () => (
 export const PeopleArt = ({ friends }: { friends: boolean }) => (
   <Art>{friends ? draw([...DANCER_LEFT, ...DANCER_RIGHT]) : draw([WALKING])}</Art>
 );
+
+/** The same glass as a small icon. It fills from empty when it appears, then rises and drains with `ml`. */
+export const Glass = ({ ml }: { ml: number }) => {
+  const [level, setLevel] = useState(0);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setLevel(ml > 0 ? Math.max(0.15, Math.min(ml / 500, 1) * 0.85) : 0)); // a sip still shows
+    return () => cancelAnimationFrame(id);
+  }, [ml]);
+  return (
+    <svg height="17" width={(17 * 40) / 55} fill="currentColor" aria-hidden="true" viewBox="33.5 28 40 55">
+      <rect className="step-liquid stat-liquid" data-empty={!level || undefined} x="37" y="33" width="26" height="45" style={{ transform: `scaleY(${level})` }} />
+      {draw(MUG)}
+    </svg>
+  );
+};
+
+/** The same dancers as a small icon: one, or two when there are several people. */
+export const Dancers = ({ n }: { n: number }) => {
+  const box = n > 1 ? [13.5, 74.5] : [13.5, 43.5]; // left edge and width of what's drawn
+  return (
+    <svg height="20" width={(20 * box[1]) / 62.5} fill="currentColor" aria-hidden="true" viewBox={`${box[0]} 22 ${box[1]} 62.5`}>
+      {draw(n > 1 ? [...DANCER_LEFT, ...DANCER_RIGHT] : DANCER_LEFT)}
+    </svg>
+  );
+};
 
 /** The glass, filled up to `ml`: a pint or more reaches 85% of it. */
 export const DrinkArt = ({ ml }: { ml: number }) => (

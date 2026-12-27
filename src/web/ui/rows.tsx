@@ -1,4 +1,4 @@
-import { nf, abv } from "./i18n";
+import { nf, abv, t } from "./i18n";
 /** The app's list rows: drinks, places, people. Pass `href` or `onClick` to make one tappable. */
 import type { ReactNode } from "react";
 import { format } from "date-fns";
@@ -8,6 +8,7 @@ import { useFriendRelationship } from "@/api/friends";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link } from "../router";
+import { ago } from "./ago";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
 import Button from "./Button";
@@ -66,6 +67,27 @@ export function LocationRow({ location, ...act }: Act & { location: any }) {
       title={location.name}
       sub={[location.type?.name, location.address].filter(Boolean).join(" · ") || undefined}
       meta={location.distance ? distance(location.distance) : undefined}
+    />
+  );
+}
+
+/**
+ * Someone's visit to a place: who, what they drank, and how long ago. `logs` are that visit's drinks, newest first; the
+ * same drink several times is said once, with how many. Opens the person, or the drink when they can't be shown.
+ */
+export function ActivityRow({ logs, ...act }: Act & { logs: any[] }) {
+  const [last] = logs;
+  const u = last.visit?.user;
+  const count = new Map<string, number>();
+  for (const l of logs) if (l.drink?.name) count.set(l.drink.name, (count.get(l.drink.name) ?? 0) + 1);
+  const drinks = [...count].map(([name, n]) => (n > 1 ? `${name} x${n}` : name));
+  return (
+    <Row
+      {...act}
+      media={tile(<Avatar userId={u?.user_id} size={36} />)}
+      title={u?.username ?? t("Someone")}
+      sub={logs.length === 1 ? [...drinks, `${nf(last.ml)} ml`].join(" · ") : drinks.join(" · ")}
+      meta={ago(last.timestamp)}
     />
   );
 }

@@ -22,6 +22,8 @@ export default function AddLocation() {
   const [error, setError] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
   const { data: current, isPending: loadingVisit } = useUserVisitCurrent(userId);
+  // Who's coming along while the check-in saves: the new visit starts empty, and the People circle would show one person for a moment.
+  const [along, setAlong] = useState<number>();
   // Kept outside the screen, so nothing on the way unticks it. A hidden night stays hidden from bar to bar until you untick it.
   const { data: hide } = useQuery<boolean | null>({ queryKey: ["selected", "private"], queryFn: () => null, enabled: false });
   const isPrivate = hide ?? !!current?.is_private;
@@ -49,7 +51,8 @@ export default function AddLocation() {
       queryClient.setQueryData(["selected", "private"], null);
       router.replace(to as any);
     };
-    const fail = (e: Error) => setError(friendlyError(e, t("Couldn't check you in. Try again.")));
+    const fail = (e: Error) => { setAlong(undefined); setError(friendlyError(e, t("Couldn't check you in. Try again."))); };
+    setAlong(company.length);
     // Same bar again: update tonight's visit; a new bar: a new visit.
     if (same) update.mutate({ ...fields, id: current.id }, { onSuccess: next, onError: fail });
     else insert.mutate({ ...fields, user_id: userId, ...(to === "/add-users" ? {} : { attendee_ids: company }) }, {
@@ -68,7 +71,7 @@ export default function AddLocation() {
   return (
     <Step
       title={getString(current ? "home.actions.location.new_title" : "home.actions.location.title")}
-      steps={<Steps at={0} onConfirm={unsaved ? (to) => checkIn(Number(picked!.id), to) : undefined} />}
+      steps={<Steps at={0} friends={along} onConfirm={unsaved ? (to) => checkIn(Number(picked!.id), to) : undefined} />}
       cancel
       list={!picked}
       foot={picked ? <BigButton loading={loading} disabled={loadingVisit} onClick={() => checkIn(Number(picked.id))}>{getString("home.actions.location.button")}</BigButton> : null}

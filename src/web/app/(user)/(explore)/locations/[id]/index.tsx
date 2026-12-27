@@ -18,10 +18,11 @@ import { Link, router, Screen, useLocalSearchParams } from "../../../../../route
 import Avatar from "../../../../../ui/Avatar";
 import BigButton from "../../../../../ui/BigButton";
 import Icon from "../../../../../ui/Icon";
-import { Activity, Amenities, Card, DetailTop, HeroAction, RoundAction, Stats } from "../../../../../ui/detail";
+import { Amenities, Card, DetailTop, HeroAction, RoundAction, Stats } from "../../../../../ui/detail";
 import { openNow } from "../../../../../ui/openNow";
 import { placeIcon } from "../../../../../ui/placeIcon";
-import { DrinkRow, LocationRow } from "../../../../../ui/rows";
+import { mapsUrl } from "../../../../../ui/mapsUrl";
+import { DrinkRow, ActivityRow, LocationRow } from "../../../../../ui/rows";
 import { Empty, Loading, Section } from "../../../../../ui/State";
 import { toast } from "../../../../../ui/toast";
 import { t } from "../../../../../ui/i18n";
@@ -103,7 +104,7 @@ export default function LocationPage() {
           {hereNow ? <BigButton className="place-go" onClick={() => router.push("/add-drink")}>{t("Add a drink")}</BigButton> : <BigButton className="place-go" onClick={checkIn}>{getString("location.check_in")}</BigButton>}
           {location.website || (location as any).phone || location.instagram || location.wifi || (lat && lng) ? (
             <div className="btn-row place-links">
-              {lat && lng ? <a className="btn btn--light btn--small" href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={14} /> {t("Map")}</a> : null}
+              {lat && lng ? <a className="btn btn--light btn--small" href={mapsUrl(location.name, lat, lng)} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={14} /> {t("Map")}</a> : null}
               {(location as any).phone ? <a className="btn btn--light btn--small" href={`tel:${(location as any).phone}`} aria-label={t("Call %{n}", { n: (location as any).phone })}><Icon name="phone" size={14} /> {t("Call")}</a> : null}
               {location.website ? <a className="btn btn--light btn--small" href={location.website} target="_blank" rel="noreferrer"><Icon name="globe" size={14} /> {t("Website")}</a> : null}
               {location.instagram ? <a className="btn btn--light btn--small" href={`https://instagram.com/${location.instagram}`} target="_blank" rel="noreferrer"><Icon name="instagram" brand size={14} /> Instagram</a> : null}
@@ -167,7 +168,7 @@ function Drinks({ locationId }: { locationId: number }) {
   if (!data.length) return null;
   return (
     <Section title={getString("location.beers_logged")}>
-      <ul className="list list--cards">{data.map((d: any) => <li key={d.id}><DrinkRow drink={d} press onClick={() => router.push(`/drinks/${d.id}`)} /></li>)}</ul>
+      <ul className="list list--stack">{data.map((d: any) => <li key={d.id}><DrinkRow drink={d} press onClick={() => router.push(`/drinks/${d.id}`)} /></li>)}</ul>
     </Section>
   );
 }
@@ -179,17 +180,31 @@ function Nearby({ locationId }: { locationId: number }) {
   return (
     <Section title={getString("location.nearby_places")}>
       {/* Replace, not push: hopping bar to bar, Back still goes straight to where you came from. */}
-      <ul className="list list--cards">{(data as any[]).map((l) => <li key={l.id}><LocationRow location={l} press onClick={() => router.replace(`/locations/${l.id}`)} /></li>)}</ul>
+      <ul className="list list--stack">{(data as any[]).map((l) => <li key={l.id}><LocationRow location={l} press onClick={() => router.replace(`/locations/${l.id}`)} /></li>)}</ul>
     </Section>
   );
 }
 
 function Recent({ visits }: { visits: any[] }) {
   const { getString } = useStrings();
-  const recent = visits.slice(0, 8);
+  // One row a person: their latest visit here, with everything they drank on it (`visits` has a line per drink, newest first).
+  const people = new Map<string, any[]>();
+  for (const v of visits) {
+    const who = String(v.visit?.user?.user_id ?? v.visit?.id);
+    const logs = people.get(who);
+    if (!logs) people.set(who, [v]);
+    else if (logs[0].visit?.id === v.visit?.id) logs.push(v);
+  }
+  const recent = [...people.values()].slice(0, 8);
   return (
-    <Card title={getString("location.recent_activities.title")}>
-      {recent.length ? <ul className="list list--divided">{recent.map((v) => <Activity key={v.id} log={{ ...v, visit: { ...v.visit, location: null } }} showDrink />)}</ul> : <p className="muted">{getString("location.recent_activities.empty")}</p>}
-    </Card>
+    <Section title={getString("location.recent_activities.title")}>
+      {recent.length ? (
+        <ul className="list list--stack">{recent.map((logs) => {
+          const [v] = logs;
+          const to = v.visit?.user ? `/users/${v.visit.user.username}` : v.drink ? `/drinks/${v.drink.id}` : null;
+          return <li key={v.id}><ActivityRow logs={logs} press onClick={to ? () => router.push(to) : undefined} /></li>;
+        })}</ul>
+      ) : <p className="muted">{getString("location.recent_activities.empty")}</p>}
+    </Section>
   );
 }

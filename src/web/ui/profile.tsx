@@ -16,6 +16,7 @@ import useStrings from "@/constants/strings";
 import { Link } from "../router";
 import Avatar from "./Avatar";
 import BeerAmount from "./drink/BeerAmount";
+import { Dancers, Glass } from "./StepArt";
 import Icon from "./Icon";
 import { Card, Stats } from "./detail";
 import { Segmented } from "./Field";
@@ -183,6 +184,10 @@ export function PeriodStats({ userId }: { userId: string }) {
   const venues = s?.totalUniqueLocations ?? 0;
   const unitTotal = s?.totalUnits ?? 0;
   const met = s?.totalAttendees ?? 0;
+  // What the two drawings show: they wait for the next period's figures, so the glass doesn't drain and refill in between.
+  const [drawn, setDrawn] = useState({ ml: 0, met: 0 });
+  const ml = Math.round(s?.totalMl ?? 0);
+  if (!loading && (drawn.ml !== ml || drawn.met !== met)) setDrawn({ ml, met });
 
   return (
     <section className="card stack period-card" aria-label={t("Your drinking by period")}>
@@ -201,12 +206,12 @@ export function PeriodStats({ userId }: { userId: string }) {
           the place / units / mates row stays put and its numbers count to the new values. */}
       <div className="swipe-zone" {...swipe.handlers} data-dragging={swipe.dragging || undefined}>
       <div className="swipe-move" style={{ transform: swipe.dx ? `translateX(${swipe.dx}px) rotate(${swipe.dx / 60}deg)` : undefined, opacity: swipe.dx ? 1 - Math.min(Math.abs(swipe.dx) / 400, 0.4) : undefined }}>
-        {loading ? <div className="skeleton" style={{ height: 150 }} /> : <div className="amount-swap" key={`${period}-${label}`} data-dir={dir.current}><BeerAmount ml={Math.round(s?.totalMl ?? 0)} size={70} /></div>}
+        {loading ? <div className="skeleton" style={{ height: 150 }} /> : <div className="amount-swap" key={`${period}-${label}`} data-dir={dir.current}><BeerAmount ml={ml} size={70} /></div>}
       </div>
       <Stats tight items={[
         { icon: <Icon name="location-dot" />, label: getString(venues === 1 ? "me.stat_place" : "me.stat_places"), value: <CountUp value={venues} /> },
-        { icon: <Icon name="beer-glass-full" />, label: getString(unitTotal === 1 ? "me.stat_unit" : "me.stat_units"), value: <CountUp value={unitTotal} /> },
-        { icon: <Icon name="users" />, label: getString(met === 1 ? "me.stat_mate" : "me.stat_mates"), value: <CountUp value={met} /> },
+        { icon: <Glass ml={drawn.ml} />, label: getString(unitTotal === 1 ? "me.stat_unit" : "me.stat_units"), value: <CountUp value={unitTotal} /> },
+        { icon: <Dancers n={drawn.met} />, label: getString(met === 1 ? "me.stat_mate" : "me.stat_mates"), value: <CountUp value={met} /> },
       ]} />
       </div>
     </section>

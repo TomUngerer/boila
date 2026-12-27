@@ -8,7 +8,7 @@
  *   npx convex run seed:drinks       # the drinks catalogue
  */
 import { v } from "convex/values";
-import { env, internalMutation } from "./_generated/server";
+import { env, internalMutation, type MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { COUNTRIES } from "./lib/countries";
 import { nextNum } from "./lib/ids";
@@ -20,7 +20,7 @@ const FR: Record<string, string> = {
   Lager: "Blonde (lager)", "Pale ale": "Pale ale", IPA: "IPA", Stout: "Stout", Wheat: "Blanche", Sour: "Sour",
   Red: "Rouge", White: "Blanc", "Rosé": "Rosé", Sparkling: "Pétillant", Dry: "Brut", Sweet: "Doux",
   Pastis: "Pastis", Whisky: "Whisky", Gin: "Gin", Rum: "Rhum",
-  Bar: "Bar", Pub: "Pub", "Craft beer bar": "Bar à bières", "Wine bar": "Bar à vin", Brewery: "Brasserie artisanale",
+  Bar: "Bar", Pub: "Pub", "Irish pub": "Pub irlandais", "Craft beer bar": "Bar à bières", "Wine bar": "Bar à vin", Brewery: "Brasserie artisanale",
   Restaurant: "Restaurant", Club: "Boîte de nuit", Café: "Café", "Wine shop": "Cave",
 };
 
@@ -31,7 +31,7 @@ const DRINK_TYPES: Record<string, string[]> = {
   Spirits: ["Pastis", "Whisky", "Gin", "Rum"],
 };
 
-const LOCATION_TYPES = ["Bar", "Pub", "Craft beer bar", "Wine bar", "Brewery", "Restaurant", "Club", "Café", "Wine shop"];
+const LOCATION_TYPES = ["Bar", "Pub", "Irish pub", "Craft beer bar", "Wine bar", "Brewery", "Restaurant", "Club", "Café", "Wine shop"];
 
 /** Font Awesome 5 names, as the app's attribute icons. */
 const ATTRIBUTES: { type: "location" | "drink"; name: string; icon: string; description: string }[] = [
@@ -109,6 +109,33 @@ export const all = internalMutation({
   },
 });
 
+/** The "Irish pub" place type, added to databases seeded before it existed. */
+async function irishPubType(ctx: MutationCtx) {
+  const old = (await ctx.db.query("locationTypes").take(100)).find((ty) => ty.name === "Irish pub");
+  return old?._id ?? await ctx.db.insert("locationTypes", { num: await nextNum(ctx, "locationTypes"), name: "Irish pub", nameFr: FR["Irish pub"] });
+}
+
+/**
+ * Gives Marseille's Irish pubs their own type and touches nothing else about them (seed:marseille would rewrite every bar).
+ *
+ *   npx convex run seed:irishPubs
+ */
+export const irishPubs = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const typeId = await irishPubType(ctx);
+    const done: string[] = [];
+    for (const b of marseilleData.bars) {
+      if (b.type !== "Irish pub") continue;
+      const place = await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", b.osmId)).unique();
+      if (!place) continue;
+      await ctx.db.patch("locations", place._id, { typeId });
+      done.push(place.name);
+    }
+    return `Irish pubs: ${done.join(", ") || "none found"}.`;
+  },
+});
+
 /**
  * Real bars and pubs in Marseille (© OpenStreetMap contributors, ODbL), from
  * convex/data/marseille-bars.json (refresh it with `node scripts/osm-marseille.mjs`).
@@ -127,6 +154,7 @@ export const marseille = internalMutation({
     const types = new Map((await ctx.db.query("locationTypes").take(100)).map((t) => [t.name, t._id]));
     const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
     if (!types.size) throw new Error("No place types yet: run seed:all first.");
+    types.set("Irish pub", await irishPubType(ctx));
     let added = 0, updated = 0, hours = 0;
     for (const b of marseilleData.bars) {
       const fields = {

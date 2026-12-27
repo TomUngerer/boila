@@ -1506,7 +1506,7 @@
    "postcode": "13008",
    "lat": 43.238729,
    "lng": 5.365045,
-   "type": "Pub",
+   "type": "Irish pub",
    "attrs": [
     "Terrace",
     "Food",
@@ -4090,7 +4090,7 @@
    "name": "Little Temple Bar",
    "lat": 43.293395,
    "lng": 5.37243,
-   "type": "Pub",
+   "type": "Irish pub",
    "attrs": [],
    "hours": []
   },
@@ -4278,7 +4278,7 @@
    "address": "378 Avenue de Mazargues",
    "lat": 43.258801,
    "lng": 5.394096,
-   "type": "Pub",
+   "type": "Irish pub",
    "attrs": [],
    "hours": []
   },
@@ -4287,7 +4287,7 @@
    "name": "O'Malley's",
    "lat": 43.293456,
    "lng": 5.372121,
-   "type": "Pub",
+   "type": "Irish pub",
    "attrs": [
     "Wi-Fi"
    ],
@@ -4868,7 +4868,7 @@
    "name": "The Shamrock",
    "lat": 43.292966,
    "lng": 5.370513,
-   "type": "Pub",
+   "type": "Irish pub",
    "attrs": [],
    "website": "https://www.pub-shamrock.com",
    "phone": "+33491331101",

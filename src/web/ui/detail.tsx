@@ -133,7 +133,7 @@ const sizeWord = (ml: number, getString: (k: string) => string, wine?: boolean) 
   wine ? getString("units.a_glass") : ml === 500 ? getString("units.a_pint") : ml === 425 ? getString("units.a_schooner") : ml === 330 ? getString("units.a_bottle") : ml === 250 ? getString("units.a_half") : `${ml} ml`;
 
 /** "@sam drank a pint at Bar du Port · 2 hours ago". */
-export function Activity({ log, wine, showDrink }: { log: any; wine?: boolean; showDrink?: boolean }) {
+export function Activity({ log, wine }: { log: any; wine?: boolean }) {
   const { getString, language } = useStrings();
   const u = log.visit?.user;
   const loc = log.visit?.location;
@@ -143,7 +143,6 @@ export function Activity({ log, wine, showDrink }: { log: any; wine?: boolean; s
       <p>
         {u ? <Link href={`/users/${u.username}`} className="bold">{u.username}</Link> : t("Someone")} {getString("drink.recent_activities.drank")}{" "}
         <b>{sizeWord(log.ml, getString, wine)}</b>
-        {showDrink && log.drink ? <> {/^[aeiouyhéè]/i.test(log.drink.name) && language === "fr" ? "d'" : getString("location.recent_activities.of") + " "}<Link href={`/drinks/${log.drink.id}`} className="bold">{log.drink.name}</Link></> : null}
         {loc ? <> {getString("drink.recent_activities.at")} <Link href={`/locations/${loc.id}`} className="bold">{loc.name}</Link></> : null}
         <span className="activity-time"> · {formatDistance(new Date(log.timestamp), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
       </p>

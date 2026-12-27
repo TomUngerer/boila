@@ -117,7 +117,7 @@ export default function Explore() {
   return (
     <>
       {/* Over the map, the bar fades out into it (from the middle of the tabs down). */}
-      <div className="page page--wide explore picker slab" data-over-map={tab === "locations" && !query.trim() && view !== "list" ? "true" : undefined}>
+      <div className="page page--wide explore picker slab" data-tab={tab} data-over-map={tab === "locations" && !query.trim() && view !== "list" ? "true" : undefined}>
         <div className="explore-bar">
           <div className="explore-search" ref={searchBox}>
             <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
