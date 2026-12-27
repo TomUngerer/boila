@@ -19,7 +19,7 @@ Plain React and CSS in one client-only Astro page; no React Native.
 
 ## Run
 
-    npx convex dev          # backend
+    npm run dev:convex      # backend
     npx astro dev --port 4341   # app; email links point at 4341 (the backend's SITE_URL)
 
 Smoke test (backend and app running): `npm run smoke` drives headless Chrome through every screen
