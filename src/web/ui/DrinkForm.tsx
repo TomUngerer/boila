@@ -1,5 +1,5 @@
 /** Add or correct a drink in the catalogue. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSelectedCountryQuery, useSelectedDrinkSubTypeQuery, useSelectedDrinkTypeQuery } from "@/api/selected";
 import { router } from "../router";
@@ -13,19 +13,20 @@ export type DrinkInput = { name: string; brewery: string; alcohol_percentage: nu
 
 export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, onSubmit }: { draftKey: string; drink?: any; title: string; submitLabel: string; busy: boolean; onSubmit: (d: DrinkInput) => Promise<void> }) {
   const queryClient = useQueryClient();
-  const [d, set, clear] = useDraft(draftKey, () => ({ name: "", brewery: "", abv: "" }));
+  const [d, set, clear] = useDraft(draftKey, () => ({ name: "", brewery: "", abv: "", loaded: false }));
   const { data: country } = useSelectedCountryQuery();
   const { data: type } = useSelectedDrinkTypeQuery();
   const { data: sub } = useSelectedDrinkSubTypeQuery();
   const [error, setError] = useState("");
-  const loaded = useRef(false);
+  const isNew = draftKey === "drink-new";
   useEffect(() => {
-    if (!drink || loaded.current) return;
-    loaded.current = true;
-    if (!d.name) set({ name: drink.name ?? "", brewery: drink.brewery ?? "", abv: drink.alcohol_percentage != null ? String(drink.alcohol_percentage) : "" });
-    if (!country) queryClient.setQueryData(["selected", "country"], drink.country ?? null);
-    if (!type) queryClient.setQueryData(["selected", "drink_type"], drink.type ?? null);
-    if (!sub) queryClient.setQueryData(["selected", "drink_sub_type"], drink.subtype ?? null);
+    // Once per form, not per page: coming back from a picker keeps what was typed and picked. A new
+    // drink starts empty, whatever another form picked before it.
+    if (d.loaded || (!drink && !isNew)) return;
+    set({ name: drink?.name ?? "", brewery: drink?.brewery ?? "", abv: drink?.alcohol_percentage != null ? String(drink.alcohol_percentage) : "", loaded: true });
+    queryClient.setQueryData(["selected", "country"], drink?.country ?? null);
+    queryClient.setQueryData(["selected", "drink_type"], drink?.type ?? null);
+    queryClient.setQueryData(["selected", "drink_sub_type"], drink?.subtype ?? null);
   }, [drink]);
   const c: any = country, dt: any = type, s: any = sub; // not `t`: that's the translator
   const subOk = s && (!dt || !s.type?.id || s.type.id === dt.id);

@@ -5,12 +5,24 @@
  * dismiss. A new message replaces the current one with a small bump.
  * With `action` (e.g. "Annuler") it shows a button and stays at least 5 s.
  */
+import { leaveToast, type CarriedToast } from "../carry";
+
 type Kind = "info" | "success" | "error" | "drink";
-type Action = { label: string; run: () => void };
-type Opts = number | { ms?: number; label?: string; action?: Action };
+/** `undoDrink`: the logged drink this takes back, so the button still works if the next page shows the message. */
+type Action = { label: string; run: () => void; undoDrink?: string };
+/** `carried`: shown for exactly `ms`, the time it had left on the page before. */
+type Opts = number | { ms?: number; label?: string; action?: Action; carried?: boolean };
 
 let host: HTMLDivElement | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
+/** What's on screen and until when: leaving the page hands it to the next one (ui/CarriedToast.tsx). */
+let shown: (CarriedToast & { until: number }) | null = null;
+if (typeof window !== "undefined") {
+  addEventListener("pagehide", () => {
+    const left = shown ? shown.until - Date.now() : 0;
+    if (shown && host?.dataset.show === "true" && !leaving && left > 500) leaveToast({ ...shown, ms: left });
+  });
+}
 
 const TICK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="toast-tick" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const BANG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 6v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="18.5" r="1.8" fill="currentColor"/></svg>';
@@ -64,7 +76,7 @@ export function toast(message: string, kind: Kind = "info", opts: Opts = {}) {
   if (typeof document === "undefined") return;
   const o = typeof opts === "number" ? { ms: opts } : opts;
   const action = o.action;
-  const ms = Math.max(o.ms ?? (kind === "error" ? 4000 : 2800), action ? 5000 : 0);
+  const ms = Math.max(o.ms ?? (kind === "error" ? 4000 : 2800), action && !o.carried ? 5000 : 0);
   const label = o.label;
   if (!host) {
     host = document.createElement("div");
@@ -89,6 +101,8 @@ export function toast(message: string, kind: Kind = "info", opts: Opts = {}) {
       hide();
     });
   }
+  // A button that only this page can answer isn't handed on.
+  shown = action && !action.undoDrink ? null : { message, kind, label, ms, undoDrink: action?.undoDrink, until: Date.now() + ms };
   host.dataset.kind = kind;
   // Restart the entrance (or the bump, when a toast is already showing).
   host.dataset.show = "false";

@@ -26,11 +26,19 @@ Smoke test (backend and app running): `npm run smoke` drives headless Chrome thr
 and fails on a crash, a blank or not-found screen, or a browser error. Install its driver once:
 `npm install --prefix .claude/skills/run-boila`.
 
-Pages, as in LMAB: Today, Explore, Calendar, Me and Settings are each an Astro page (`src/pages`).
-Moving between them loads the page; inside one, the app's router switches screens in place. Addresses
-outside every section (check-in flow, pickers, sign-in) open in whichever page is showing. The map of
-addresses to pages is `src/web/sections.mjs`; the router, the dev server and the build all read it, and
-the build writes `dist/_redirects` from it for Cloudflare Pages.
+Pages, as in LMAB: every screen is its own Astro page in `src/pages`, and moving between screens loads
+the page. Each one is a frame (`src/layouts/AppPage.astro`) around the app, which draws the screen of the
+same address from `src/web/app`. An address with a part that varies (`/drinks/12`) is served by one built
+page (`src/pages/drinks/[id]`). `src/web/pages.mjs` lists them for the dev server, the service worker and
+`dist/_redirects` (Cloudflare Pages). What a flow keeps from page to page (the place picked, a form half
+filled, the back arrow, an Undo) is in `src/web/carry.ts`.
+
+## Offline
+
+The app opens with no signal: a service worker (`public/sw.js`, filled in by `astro.config.mjs`) keeps its pages, code and
+fonts on the phone, and every screen shows the last data it loaded, with a line saying how old it is. Drinks logged
+offline are sent once there's signal. A place or drink never opened on the phone says it isn't saved. Signing out clears
+it all. Rules for new code are in `AGENTS.md`.
 
 ## Email
 

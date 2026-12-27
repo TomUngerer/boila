@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Loading } from "../router";
 import { t } from "./i18n";
+import { SkRows } from "./Skeleton";
 
 export { Loading };
 
@@ -26,13 +27,9 @@ export function ErrorNotice({ error, retry }: { error: unknown; retry?: () => vo
   );
 }
 
-/** Grey placeholder rows while a list loads. */
-export function SkeletonList({ rows = 4, height = 64 }: { rows?: number; height?: number }) {
-  return (
-    <div className="stack-sm" aria-hidden="true">
-      {Array.from({ length: rows }, (_, i) => <div key={i} className="skeleton" style={{ height }} />)}
-    </div>
-  );
+/** Placeholder rows while a list loads, under a page already drawn. */
+export function SkeletonList({ rows = 4 }: { rows?: number; height?: number }) {
+  return <div className="skel" aria-hidden="true"><SkRows rows={rows} /></div>;
 }
 
 export function Section({ title, link, children, id }: { title: ReactNode; link?: ReactNode; children: ReactNode; id?: string }) {

@@ -8,11 +8,15 @@ import Button from "../../../../ui/Button";
 import Icon from "../../../../ui/Icon";
 import Sheet from "../../../../ui/Sheet";
 import { t } from "../../../../ui/i18n";
+import { usePendingDrinks } from "../../../../ui/pendingDrinks";
+import { useOnline } from "../../../../offline/online";
 
 export default function Settings() {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const { data: me } = useMe();
+  const online = useOnline();
+  const waiting = usePendingDrinks().length;
   // What Preferences holds, at a glance: "System · English".
   const theme = getTheme();
   const lang = LANGUAGES.find((l) => l.value === ((me as any)?.language || "en"))?.label;
@@ -43,9 +47,11 @@ export default function Settings() {
       <p className="center small muted">Boilà · Marseille</p>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={t("Sign out?")}>
         <p>{t("You'll need your email and password to get back in.")}</p>
+        {waiting ? <p className="bold">{t("Drinks not sent yet: %{n}. Signing out deletes them.", { n: waiting })}</p> : null}
+        {!online ? <p className="bold">{t("You need a connection to sign out.")}</p> : null}
         <div className="btn-row">
           <Button variant="light" onClick={() => setConfirm(false)}>{t("Cancel")}</Button>
-          <Button loading={busy} onClick={signOut}>{t("Sign out")}</Button>
+          <Button loading={busy} disabled={!online} onClick={signOut}>{t("Sign out")}</Button>
         </div>
       </Sheet>
     </div>

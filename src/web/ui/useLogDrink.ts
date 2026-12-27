@@ -9,6 +9,21 @@ import { enqueue, isOfflineError } from "./pendingDrinks";
 
 const REPEAT_MS = 60_000;
 
+/** Take back a drink that was just logged. */
+export function useUndoDrink() {
+  const { userId } = useAuth();
+  const queryClient = useQueryClient();
+  const remove = useDeleteVisitDrink();
+  return (id: string) =>
+    remove.mutate(id as any, {
+      onSuccess() {
+        queryClient.invalidateQueries({ queryKey: ["user_visits", userId] });
+        toast(t("Drink removed"), "success");
+      },
+      onError: () => toast(t("Couldn't remove it."), "error"),
+    });
+}
+
 /**
  * Log a drink into the current visit, then confirm it with a toast that can
  * undo it. If the same drink was already logged in the last minute (a double
@@ -18,7 +33,7 @@ export function useLogDrink() {
   const { userId } = useAuth();
   const queryClient = useQueryClient();
   const insert = useInsertUserVisitDrink();
-  const remove = useDeleteVisitDrink();
+  const undo = useUndoDrink();
 
   const log = (
     visit: { id: string; location?: { id: any }; drinks?: any[] },
@@ -32,7 +47,7 @@ export function useLogDrink() {
     );
     // No signal: keep it on the phone with its real time, and send it when the connection is back.
     const queue = () => {
-      enqueue({ user_visit_id: visit.id, drink_id: Number(drink.id), ml: Number(ml), timestamp: new Date(now).toISOString(), name: drink.name });
+      enqueue({ user_visit_id: visit.id, drink_id: Number(drink.id), ml: Number(ml), timestamp: new Date(now).toISOString(), name: drink.name, userId: userId ?? undefined });
       setTimeout(() => haptic("tick"), 120);
       toast(drink.name ?? t("Your drink"), "drink", { label: t("Saved on your phone: it'll be sent when you're back online"), ms: 5000 });
       opts.onLogged?.();
@@ -50,14 +65,8 @@ export function useLogDrink() {
             action: res?.id
               ? {
                   label: t("Undo"),
-                  run: () =>
-                    remove.mutate(res.id, {
-                      onSuccess() {
-                        queryClient.invalidateQueries({ queryKey: ["user_visits", userId] });
-                        toast(t("Drink removed"), "success");
-                      },
-                      onError: () => toast(t("Couldn't remove it."), "error"),
-                    }),
+                  run: () => undo(res.id),
+                  undoDrink: res.id,
                 }
               : undefined,
           });

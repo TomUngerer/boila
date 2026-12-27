@@ -6,6 +6,7 @@
 import { ConvexError } from "convex/values";
 import type { FunctionReference } from "convex/server";
 import { convex } from "../../lib/convex";
+import { callsAllowed } from "./gate";
 export { api } from "../../../convex/_generated/api";
 export type { Id } from "../../../convex/_generated/dataModel";
 export { convex };
@@ -37,21 +38,31 @@ export function clean(x: any): any {
 
 export async function q<F extends FunctionReference<"query">>(fn: F, args: F["_args"]): Promise<F["_returnType"]> {
   try {
+    await callsAllowed();
     return await convex.query(fn, clean(args));
   } catch (e) {
     throw readable(e);
   }
 }
+/** Changes on their way: the page head asks before leaving while there are any (src/layouts/AppPage.astro). */
+let sending = 0;
+if (typeof window !== "undefined") (window as any).__boilaPending = () => sending > 0;
+async function track<T>(send: () => Promise<T>): Promise<T> {
+  await callsAllowed();
+  sending++;
+  try { return await send(); } finally { sending--; }
+}
+
 export async function m<F extends FunctionReference<"mutation">>(fn: F, args: F["_args"]): Promise<F["_returnType"]> {
   try {
-    return await convex.mutation(fn, clean(args));
+    return await track(() => convex.mutation(fn, clean(args)));
   } catch (e) {
     throw readable(e);
   }
 }
 export async function a<F extends FunctionReference<"action">>(fn: F, args: F["_args"]): Promise<F["_returnType"]> {
   try {
-    return await convex.action(fn, clean(args));
+    return await track(() => convex.action(fn, clean(args)));
   } catch (e) {
     throw readable(e);
   }

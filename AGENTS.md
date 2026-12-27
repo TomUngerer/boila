@@ -21,6 +21,29 @@ Consult these guides before working on related tasks:
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
 
+## Offline and loading
+
+Boilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
+
+- **Routes:** every screen is its own Astro page. A new one needs two files at the same address: the screen in
+  `src/web/app` and its page in `src/pages` (copy a neighbour; `[id]` pages need their `getStaticPaths`). Nothing else
+  lists them.
+- **Between screens the page reloads,** so nothing in memory survives. What the next screen needs goes in the address,
+  or in react-query under `["selected", …]` or `useDraft`, which `src/web/carry.ts` keeps for the flow (its `FLOW`
+  pattern says which pages belong to one). Values must survive JSON. Navigate with `router` or `<Link>`, never
+  `location.href`: they wait for changes still being sent.
+- **Data:** go through `q`, `m` and `a` in `src/shared/lib/convex.ts` with react-query, never `convex.query` directly.
+  They wait for the session, and every answer is saved on the phone (`src/web/offline/saved.ts`), so the screen opens
+  offline with nothing to add. Answers must survive JSON (no `Date`, `Map` or `Set`). Something that must not stay on a
+  phone goes in `SKIP`.
+- **Personal data on the phone** is cleared on sign-out (`clearSaved`): a new localStorage key holding any goes there too.
+- **Loading:** return `<Loading />` (or `<SkeletonList />` inside a page already drawn), never a bare spinner. A new
+  screen that isn't a plain list gets its shape in `kindOf` in `src/web/ui/Skeleton.tsx`. That file is also drawn at
+  build time: no hooks, words or browser APIs in it.
+- **Changes made with no signal:** only logged drinks wait on the phone (`src/web/ui/pendingDrinks.ts`). Others need a
+  connection.
+- **The service worker** (`public/sw.js`) runs on the built site only, never on `localhost`.
+
 <!-- BEGIN:convex-agent-rules -->
 
 ## This is NOT the Convex you know

@@ -18,7 +18,10 @@ export default function VisitsLayout() {
 				name="edit"
 				options={{ title: getString("edit_visit.title") }}
 			/>
-			<Stack.Screen name="(drinks)" options={{ headerShown: false }} />
+			<Stack.Screen
+				name="drink"
+				options={{ title: getString("edit_drink.title") }}
+			/>
 		</Stack>
 	)
 }

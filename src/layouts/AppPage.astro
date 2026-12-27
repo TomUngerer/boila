@@ -3,10 +3,15 @@ import "@fortawesome/fontawesome-free/css/all.min.css";
 import "leaflet/dist/leaflet.css";
 import "../web/styles/app.css";
 import App from "../components/App";
+import Skeleton from "../web/ui/Skeleton";
+import startCheck from "./startCheck.js?raw";
 
-/** One of the app's section pages (see src/web/sections.mjs): the same app, its own address and title. */
-interface Props { title: string }
-const { title } = Astro.props;
+/**
+ * The frame of every page in src/pages: one page per screen. `path` is the screen's address, for its placeholder; left
+ * out on the pages for someone signed out.
+ */
+interface Props { title: string; path?: string }
+const { title, path } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -27,6 +32,22 @@ const { title } = Astro.props;
         }
       } catch (e) {}
     </script>
+    <script is:inline define:vars={{ signedIn: !!path }}>
+      // Before the first paint: the language this phone last used, and whether to show this page's placeholder
+      // (a page for someone signed in, and someone is).
+      try {
+        if (localStorage.getItem("boila-lang") === "fr") document.documentElement.lang = "fr";
+        if (signedIn && localStorage.getItem("boila-session")) document.documentElement.dataset.pre = "";
+      } catch (e) {}
+    </script>
+    <script is:inline>
+      // The one "Leave site?" prompt, registered before any library so it stops theirs: Convex asks whenever anything is
+      // in flight, a routine session refresh included, and each screen is a page load. Ask only for a real change.
+      addEventListener("beforeunload", function (e) {
+        if (typeof window.__boilaPending === "function" && window.__boilaPending()) { e.preventDefault(); e.returnValue = ""; }
+        e.stopImmediatePropagation();
+      });
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/app-icons/icon-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -38,6 +59,20 @@ const { title } = Astro.props;
     <link rel="preload" href="/fonts/Sen-Bold.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body>
+    {path ? <div class="pre-skel" aria-hidden="true"><Skeleton path={path} part="app" /></div> : null}
+    <div id="not-started" role="alert" hidden>
+      <div class="page page--center empty">
+        <h1 class="section-title" data-fr="L'app ne s'ouvre pas">The app won't open</h1>
+        <p data-online data-fr="Le réseau est peut-être trop lent, ou il y a un problème de notre côté.">The network may be too slow, or something went wrong on our side.</p>
+        <p data-offline hidden data-fr="Tu n'as pas de réseau. Recharge la page quand il sera revenu.">You have no signal. Reload the page once it's back.</p>
+        <button type="button" class="btn" data-reload data-fr="Recharger">Reload</button>
+      </div>
+    </div>
     <div id="root"><App client:only="react" /></div>
+    <script is:inline set:html={startCheck} />
+    {/* Built site only: in dev it would keep serving old code. Not on localhost either, which a preview shares with dev. */}
+    {import.meta.env.PROD ? <script is:inline>
+      if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js");
+    </script> : null}
   </body>
 </html>

@@ -11,3 +11,6 @@ dist
 
 # Wrangler (Cloudflare Pages emulator) local state
 .wrangler/
+
+# macOS
+.DS_Store

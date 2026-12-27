@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from "react";
 import { api, m } from "@/lib/convex";
 
-export type PendingDrink = { key: string; user_visit_id: string; drink_id: number; ml: number; timestamp: string; name?: string };
+export type PendingDrink = { key: string; user_visit_id: string; drink_id: number; ml: number; timestamp: string; name?: string; userId?: string };
 
 const KEY = "boila:pending-drinks";
 const listeners = new Set<() => void>();
@@ -27,13 +27,17 @@ export function enqueue(d: Omit<PendingDrink, "key">) {
   write([...read(), { ...d, key: crypto.randomUUID() }]);
 }
 
+/** Signing out drops them (after asking, in Settings). */
+export const clearPending = () => write([]);
+
 let flushing = false;
 /** Send waiting drinks, oldest first; stop at the first failure and try again later. */
-export async function flush(onSent?: () => void) {
+export async function flush(userId: string, onSent?: () => void) {
   if (flushing || !read().length || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
   flushing = true;
   try {
-    for (const d of [...read()]) {
+    // Only ever sent as the person who logged them.
+    for (const d of read().filter((x) => !x.userId || x.userId === userId)) {
       try {
         await m(api.visits.insertVisitDrink, { user_visit_id: d.user_visit_id as any, drink_id: d.drink_id, ml: d.ml, timestamp: d.timestamp });
       } catch (e: any) {

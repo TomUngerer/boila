@@ -1,7 +1,7 @@
 import { api, m } from "@/lib/convex";
 
-/** Crop a picture to a centred square JPEG and upload it to Convex storage; returns the storage id. */
-export async function uploadSquareImage(src: string, size = 640): Promise<string> {
+/** Crop a picture to a centred square, on a canvas. */
+async function square(src: string, size: number) {
   const img = new Image();
   img.src = src;
   await img.decode();
@@ -9,6 +9,18 @@ export async function uploadSquareImage(src: string, size = 640): Promise<string
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   canvas.getContext("2d")!.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+  return canvas;
+}
+
+/** A picked photo, cropped, as text: a form's draft keeps it from page to page. */
+export async function squarePreview(file: File, size = 640): Promise<string> {
+  const src = URL.createObjectURL(file);
+  try { return (await square(src, size)).toDataURL("image/jpeg", 0.82); } finally { URL.revokeObjectURL(src); }
+}
+
+/** Crop a picture to a centred square JPEG and upload it to Convex storage; returns the storage id. */
+export async function uploadSquareImage(src: string, size = 640): Promise<string> {
+  const canvas = await square(src, size);
   const blob: Blob = await new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("Couldn't read that picture"))), "image/jpeg", 0.82));
   const url = await m(api.people.generateUploadUrl, {});
   const res = await fetch(url as string, { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob });

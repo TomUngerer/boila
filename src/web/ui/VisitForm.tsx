@@ -38,7 +38,7 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
   const openDrink = (editId?: string) => {
     queryClient.setQueryData(["selected", "date"], date.toString());
     queryClient.setQueryData(["selected", "drink"], editId ? drinks.find((d) => d.id === editId)?.drink ?? null : null);
-    router.push(editId ? { pathname: "/visits/(drinks)/new", params: { edit: editId } } : "/visits/(drinks)/new");
+    router.push(editId ? { pathname: "/visits/drink", params: { edit: editId } } : "/visits/drink");
   };
   const now = toLocalInput(new Date());
   const local = toLocalInput(date);

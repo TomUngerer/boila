@@ -12,6 +12,7 @@ import {
   Suspense,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -21,13 +22,18 @@ import {
   type ReactNode,
 } from "react";
 import { t } from "./ui/i18n";
+import Skeleton from "./ui/Skeleton";
+import { useLate, useOnline } from "./offline/online";
+import { savedSession } from "./offline/saved";
 import {
   ChildContext,
   OptionsContext,
   ParamsContext,
+  ShellContext,
   matchPath,
   resolveHref,
   router,
+  useCleanPath,
   useLocationState,
   type ChildRoute,
   type Href,
@@ -112,11 +118,29 @@ function useScreenOptions(resetKey: string) {
 }
 
 function ScreenSlot({ child }: { child: ChildRoute }) {
-  return <Suspense fallback={<Loading />}>{child.render()}</Suspense>;
+  return <Suspense fallback={<Loading whole />}>{child.render()}</Suspense>;
 }
 
-export function Loading({ label = "Loading" }: { label?: string }) {
-  return <div className="spinner" role="status" aria-label={label} />;
+/**
+ * What a screen shows while it loads: a skeleton in the shape of the current address (ui/Skeleton.tsx), with
+ * whatever isn't drawn around it yet (its header, the menu). `whole`: the screen's own code is still loading.
+ * Opened with no signal and never saved on this phone, it says so instead of waiting in silence.
+ */
+export function Loading({ whole }: { whole?: boolean }) {
+  const path = useCleanPath();
+  const inShell = useContext(ShellContext);
+  const inScreen = useContext(OptionsContext) !== null;
+  const stuck = useLate(!useOnline(), 1500);
+  if (!inShell && !savedSession()) return <div className="spinner" role="status" aria-label={t("Loading")} />;
+  if (stuck && inShell) {
+    return (
+      <div className="page page--center empty" role="status">
+        <p className="empty-title">{t("This page isn't saved on your phone.")}</p>
+        <p>{t("It'll open by itself when you're back online.")}</p>
+      </div>
+    );
+  }
+  return <Skeleton path={path} part={!inShell ? "app" : inScreen ? "body" : "screen"} whole={whole} label={t("Loading")} />;
 }
 
 /** A Stack layout: the header for the current screen, then the screen. */
@@ -124,9 +148,13 @@ function StackNav({ children, screenOptions, noBack }: { children?: ReactNode; s
   const child = useContext(ChildContext);
   const loc = useLocationState();
   const [own, sink] = useScreenOptions(loc.pathname);
+  const opts: ScreenOptions = { ...(screenOptions ?? {}), ...(child ? optionsFor(screensOf(children).map, child.name) : {}), ...own };
+  // The page's title in its HTML is in English; here it's in the language in use, with the drink's or place's name.
+  const title = opts.pageTitle ?? (typeof opts.headerTitle === "string" ? opts.headerTitle : opts.title);
+  useEffect(() => {
+    if (title) document.title = title === "Boilà" ? title : `${t(title)} · Boilà`;
+  }, [title]);
   if (!child) return null;
-  const { map } = screensOf(children);
-  const opts: ScreenOptions = { ...(screenOptions ?? {}), ...optionsFor(map, child.name), ...own };
   return (
     <OptionsContext.Provider value={sink}>
       <div className="screen" data-route={child.name}>

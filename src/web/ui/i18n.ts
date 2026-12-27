@@ -82,6 +82,7 @@ const FR: Record<string, string> = {
   "Explore": "Explorer",
   "Calendar": "Calendrier",
   "Me": "Moi",
+  "Couldn't read that picture": "Impossible de lire cette photo",
   "Crawls": "Tournées",
   "Notifications": "Notifications",
   "Settings": "Réglages",
@@ -487,6 +488,17 @@ const FR: Record<string, string> = {
   "Create group": "Créer le groupe",
   "Group created": "Groupe créé",
   "Thursday crew": "La bande du jeudi",
+  // offline and loading
+  "yesterday at %{time}": "hier à %{time}",
+  "%{day} at %{time}": "%{day} à %{time}",
+  "Slow connection: this is what your phone had saved.": "Réseau lent : voici ce que ton téléphone avait gardé.",
+  "Offline. Part of this page isn't saved on your phone.": "Hors ligne. Une partie de cette page n'est pas sur ton téléphone.",
+  "Offline. Last updated: %{when}.": "Hors ligne. Dernière mise à jour : %{when}.",
+  "You're offline.": "Tu es hors ligne.",
+  "This page isn't saved on your phone.": "Cette page n'est pas sur ton téléphone.",
+  "It'll open by itself when you're back online.": "Elle s'ouvrira toute seule quand le réseau reviendra.",
+  "Drinks not sent yet: %{n}. Signing out deletes them.": "Verres pas encore envoyés : %{n}. Te déconnecter les efface.",
+  "You need a connection to sign out.": "Il faut du réseau pour te déconnecter.",
 };
 
 /** The dictionary's English keys, for the rewrite check. */

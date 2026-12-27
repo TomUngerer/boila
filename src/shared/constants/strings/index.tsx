@@ -28,11 +28,12 @@ const createStringGetter = (strings: any) => {
 
 const useStrings = () => {
 	const { userId } = useAuth()
-	const [currentStrings, setCurrentStrings] = useState<any>(strings_en)
-	const [language, setLanguage] = useState<LanguageValues>("en")
 	const { data: selectedLanguage } = useSelectedLanguageQuery()
 
 	const { data: userData, error: userError, isLoading: userLoading } = useMe()
+	// Known on the first frame when this phone has it saved, so a French screen doesn't start in English.
+	const [language, setLanguage] = useState<LanguageValues>(() => ((userId ? userData?.language : selectedLanguage) === "fr" ? "fr" : "en"))
+	const [currentStrings, setCurrentStrings] = useState<any>(() => (language === "fr" ? strings_fr : strings_en))
 
 	useEffect(() => {
 		if (!userId) {

@@ -1,6 +1,4 @@
 ---
 import AppPage from "../layouts/AppPage.astro";
-import { SECTIONS } from "../web/sections.mjs";
-const section = SECTIONS.find((s) => s.name === "me")!;
 ---
-<AppPage title={section.title} />
+<AppPage title="Me · Boilà" path="/me" />

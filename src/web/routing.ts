@@ -6,7 +6,7 @@
  * Import everything from "./router".
  */
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
-import { sectionOf } from "./sections.mjs";
+import { handOver, keepScroll, takeOver } from "./carry";
 
 // ------------------------------------------------------------ the route tree
 
@@ -107,26 +107,29 @@ function readLoc(): Loc {
  */
 type Shared = {
   current: Loc;
-  /** The section whose page is open (src/web/sections.mjs); null for an address outside them all. */
-  section: string | null;
   listeners: Set<() => void>;
   ParamsContext: ReturnType<typeof createContext<Record<string, string>>>;
   ChildContext: ReturnType<typeof createContext<ChildRoute | null>>;
   OptionsContext: ReturnType<typeof createContext<((o: ScreenOptions) => void) | null>>;
+  /** True inside the signed-in shell (its menu is on screen). */
+  ShellContext: ReturnType<typeof createContext<boolean>>;
 };
 const g = globalThis as typeof globalThis & { __boilaRouter?: Shared };
 const store: Shared = (g.__boilaRouter ??= (() => {
+  if (typeof window !== "undefined" && (history.state as { idx?: number } | null)?.idx === undefined) history.replaceState({ idx: takeOver() }, "");
   const s: Shared = {
     current: readLoc(),
-    section: typeof window === "undefined" ? "today" : sectionOf(location.pathname),
     listeners: new Set(),
     ParamsContext: createContext<Record<string, string>>({}),
     ChildContext: createContext<ChildRoute | null>(null),
     OptionsContext: createContext<((o: ScreenOptions) => void) | null>(null),
+    ShellContext: createContext(false),
   };
   if (typeof window !== "undefined") {
-    if ((history.state as { idx?: number } | null)?.idx === undefined) history.replaceState({ idx: 0 }, "");
     window.addEventListener("popstate", () => emitTo(s));
+    keepScroll(() => s.current.idx);
+    // Brought back as it was left (the browser's back/forward cache): what the pages since then changed isn't in it.
+    window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
   }
   return s;
 })());
@@ -182,12 +185,13 @@ function sameLeaf(a: Match | null, b: Match | null) {
 function go(href: Href, mode: "push" | "replace") {
   const url = resolveHref(href);
   if (url === store.current.pathname + store.current.search) return;
-  // Another section is another page (as in LMAB): load it. Addresses outside every
-  // section (the check-in flow, pickers) open in place, keeping what was picked.
-  const target = sectionOf(url);
-  if (target !== null && target !== store.section) {
-    if (mode === "push") location.assign(url);
-    else location.replace(url);
+  // Every screen is its own page (as in LMAB): load it. Only the same one with other parameters changes in place.
+  if (url.split("?")[0] !== store.current.pathname) {
+    void leave(() => {
+      handOver(url, store.current.idx + (mode === "push" ? 1 : 0));
+      if (mode === "push") location.assign(url);
+      else location.replace(url);
+    });
     return;
   }
   if (mode === "push") history.pushState({ idx: store.current.idx + 1 }, "", url);
@@ -196,11 +200,27 @@ function go(href: Href, mode: "push" | "replace") {
   emit();
 }
 
+let next: (() => void) | null = null;
+/**
+ * Leaves the page once the changes on their way have arrived (a like, just before a tap on the menu): unloading would
+ * cut them off. Not for long, and not with no signal: then the page head asks first (AppPage.astro).
+ */
+async function leave(to: () => void) {
+  const waiting = next !== null;
+  next = to; // the last tap wins
+  if (waiting) return;
+  const sending = () => !!(window as { __boilaPending?: () => boolean }).__boilaPending?.();
+  for (let i = 0; i < 80 && sending() && navigator.onLine; i++) await new Promise((r) => setTimeout(r, 50));
+  const run: () => void = next;
+  next = null;
+  run();
+}
+
 export const router = {
   push: (href: Href) => go(href, "push"),
   navigate: (href: Href) => go(href, "push"),
   replace: (href: Href) => go(href, "replace"),
-  back: () => (store.current.idx > 0 ? history.back() : go("/", "replace")),
+  back: () => (store.current.idx > 0 ? void leave(() => history.back()) : go("/", "replace")),
   canGoBack: () => store.current.idx > 0,
   dismiss: () => router.back(),
   dismissAll: () => go("/", "replace"),
@@ -270,6 +290,8 @@ export type ScreenOptions = {
   headerBackVisible?: boolean;
   /** No bar: just the side buttons in the corners, scrolling away with the page (no title, background or shadow). */
   headerBare?: boolean;
+  /** The browser tab's title, when the header doesn't show one. */
+  pageTitle?: string;
   href?: string | null;
   tabBarIcon?: (p: { focused: boolean; color: string; size: number }) => ReactNode;
   tabBarStyle?: any;
@@ -281,6 +303,7 @@ export type ScreenOptions = {
 export type ChildRoute = { name: string; base: string; render: () => ReactNode };
 export const ChildContext = store.ChildContext;
 export const OptionsContext = store.OptionsContext;
+export const ShellContext = store.ShellContext;
 
 /** The current address without group segments: "/(user)/(tabs)/me" → "/me". */
 export function useCleanPath() {

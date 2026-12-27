@@ -23,6 +23,9 @@ import { api } from "@/lib/convex"
 import Splash from "../../web/ui/Splash"
 import CompleteProfile from "../../web/ui/CompleteProfile"
 import { authFns, clearPendingProfile, loadPendingProfile } from "@/lib/supabase"
+import { releaseCalls } from "@/lib/gate"
+import { clearSaved, rememberSession, savedSession } from "../../web/offline/saved"
+import { clearPending } from "../../web/ui/pendingDrinks"
 import { AuthContext, type AuthContextValue as ContextProps } from "./authContext"
 
 export default function AuthProvider({ children }: PropsWithChildren) {
@@ -43,6 +46,8 @@ export default function AuthProvider({ children }: PropsWithChildren) {
 	authFns.sendMagicLink = sendMagicLink
 	authFns.signOut = async () => {
 		await signOut()
+		clearSaved()
+		clearPending()
 		queryClient.removeQueries()
 		router.replace("/sign-in")
 	}
@@ -67,23 +72,41 @@ export default function AuthProvider({ children }: PropsWithChildren) {
 		if (isAuthenticated) wasIn.current = true
 		else if (wasIn.current && !isLoading) {
 			wasIn.current = false
+			clearSaved()
 			queryClient.removeQueries()
 		}
 	}, [isAuthenticated, isLoading])
 
 	const loading = isLoading || (isAuthenticated && me === undefined)
 	const ready = isAuthenticated && !!me && !me.needsProfile
+	// Until the server answers (or for as long as there's no signal), the session this phone remembers.
+	const saved = loading ? savedSession() : null
+
+	// The server has answered: calls held since the page opened can go. Someone else's copies, or a session
+	// that ended meanwhile, are dropped first.
+	const liveId = ready ? me!.user_id : null
+	const liveName = ready ? me!.username : null
+	useEffect(() => {
+		if (loading) return
+		const before = savedSession()
+		if (!isAuthenticated || (liveId && before && before.userId !== liveId)) {
+			clearSaved()
+			queryClient.removeQueries({ predicate: (query) => !["selected", "draft"].includes(String(query.queryKey[0])) })
+		}
+		if (liveId) rememberSession({ userId: liveId, username: liveName ?? null })
+		releaseCalls()
+	}, [loading, isAuthenticated, liveId, liveName])
 	const contextValue: ContextProps = {
-		loading,
-		session: ready ? { user: { id: me!.user_id } } : null,
-		userId: ready ? me!.user_id : null,
-		username: ready ? me!.username : null,
+		loading: loading && !saved,
+		session: ready ? { user: { id: me!.user_id } } : saved ? { user: { id: saved.userId } } : null,
+		userId: ready ? me!.user_id : (saved?.userId ?? null),
+		username: ready ? me!.username : (saved?.username ?? null),
 	}
 	// Wait for the session before showing any screen, so a refresh on a deep
 	// link doesn't bounce through sign-in.
 	return (
 		<AuthContext.Provider value={contextValue}>
-			{loading || (isAuthenticated && me?.needsProfile && loadPendingProfile()) ? (
+			{(loading && !saved) || (isAuthenticated && me?.needsProfile && loadPendingProfile()) ? (
 				<Splash />
 			) : isAuthenticated && me?.needsProfile ? (
 				<CompleteProfile />

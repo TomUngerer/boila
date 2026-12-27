@@ -10,6 +10,7 @@ function LanguageSync({ children }: { children: ReactNode }) {
   const { language } = useStrings();
   setLang(language);
   if (typeof document !== "undefined") document.documentElement.lang = language;
+  try { localStorage.setItem("boila-lang", language); } catch { /* blocked storage */ }
   return <Fragment key={language}>{children}</Fragment>;
 }
 

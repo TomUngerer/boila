@@ -7,7 +7,7 @@ import { router } from "../router";
 import Button from "./Button";
 import { Checkbox, TextArea, TextField } from "./Field";
 import Icon from "./Icon";
-import { MAX_IMAGE_BYTES, uploadSquareImage } from "./upload";
+import { MAX_IMAGE_BYTES, squarePreview, uploadSquareImage } from "./upload";
 import { t } from "./i18n";
 import type { CrawlDraft } from "./crawlDraft";
 
@@ -39,10 +39,10 @@ export default function CrawlForm({ draft, set, submitLabel, busy, onSubmit, onC
     stops.splice(i + by, 0, s);
     return { ...d, stops };
   });
-  const pickPhoto = (f?: File) => {
+  const pickPhoto = async (f?: File) => {
     if (!f) return;
     if (f.size > MAX_IMAGE_BYTES) return setError("That picture is over 20 MB. Pick a smaller one.");
-    set({ preview: URL.createObjectURL(f), image: null });
+    try { set({ preview: await squarePreview(f), image: null }); } catch { setError(t("Couldn't read that picture")); }
   };
   const submit = async () => {
     setError("");

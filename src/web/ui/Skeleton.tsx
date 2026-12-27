@@ -1,0 +1,131 @@
+/**
+ * Loading placeholders, one shape per kind of screen (as in LMAB). They use the real screens' classes,
+ * so the content replaces them without a jump. No words, no data and no browser needed: the same ones
+ * are written into each page's HTML at build time (src/layouts/AppPage.astro) for the first paint.
+ */
+import type { ReactNode } from "react";
+
+type Kind = "today" | "explore" | "calendar" | "profile" | "menu" | "detail" | "form" | "list";
+
+/** Which shape an address loads as. Add a line here when a new screen isn't a plain list. */
+function kindOf(pathname: string): Kind {
+  const s = pathname.split("/").filter((x) => x && !x.startsWith("("));
+  const last = s.at(-1) ?? "";
+  if (!s.length) return "today";
+  if (last === "new" || last === "edit" || last.startsWith("edit-") || last.startsWith("new-") || ["add-location", "add-drink", "update-password"].includes(last) || pathname === "/settings/profile") return "form";
+  if (s[0] === "explore") return "explore";
+  if (s[0] === "history") return "calendar";
+  if (s[0] === "me" || s[0] === "invite" || (s[0] === "users" && s.length === 2)) return "profile";
+  if (s[0] === "settings" || pathname === "/stats") return "menu";
+  if (["drinks", "locations", "attributes", "crawls"].includes(s[0]) && s.length === 2) return "detail";
+  return "list";
+}
+const TABS = ["/", "/explore", "/history", "/me"];
+
+/** A grey bar standing in for a line of text; `w` is its width in %. */
+const Bar = ({ w, strong }: { w: number; strong?: boolean }) => <span className={`sk sk-bar${strong ? " sk-strong" : ""}`} style={{ width: `${w}%` }} />;
+const Box = ({ h, w = "100%", round }: { h: number; w?: number | string; round?: boolean }) => <span className="sk sk-box" style={{ height: h, width: w, borderRadius: round ? "50%" : undefined }} />;
+// Widths vary per row so the list reads as text, not as a grid of identical blocks.
+const W = [62, 48, 74, 55, 68, 44, 58];
+const times = (n: number, draw: (i: number) => ReactNode) => Array.from({ length: n }, (_, i) => draw(i));
+
+export const SkRows = ({ rows }: { rows: number }) => (
+  <ul className="list list--cards list--panel">
+    {times(rows, (i) => (
+      <li key={i}><div className="item"><Box h={44} w={44} /><span className="item-body sk-lines"><Bar w={W[i % W.length]} strong /><Bar w={W[(i + 3) % W.length] - 15} /></span></div></li>
+    ))}
+  </ul>
+);
+const Lines = ({ n = 3 }: { n?: number }) => <div className="card sk-lines">{times(n, (i) => <Bar key={i} w={W[i % W.length] + (i ? 10 : -20)} strong={!i} />)}</div>;
+
+const BODY: Record<Kind, () => ReactNode> = {
+  today: () => (
+    <div className="page today page--center">
+      <section className="today-summary">
+        <div className="sk-lines sk-mid"><Bar w={40} /><Bar w={60} strong /></div>
+        <div className="sk-lines sk-mid"><Box h={110} w={80} /><Bar w={30} /></div>
+      </section>
+      <div className="today-actions"><Box h={76} /><Box h={76} /></div>
+    </div>
+  ),
+  explore: () => (
+    <div className="page page--wide explore">
+      <div className="explore-bar"><Box h={48} /><Box h={44} /></div>
+      <SkRows rows={7} />
+    </div>
+  ),
+  calendar: () => (
+    <>
+      <div className="cal-head">
+        <div className="cal-bar"><div className="cal-nav page page--wide sk-mid"><Bar w={35} strong /></div></div>
+        <div className="page page--wide"><div className="sk-week">{times(7, (i) => <Box key={i} h={56} />)}</div></div>
+      </div>
+      <div className="page page--wide"><div className="split"><div className="stack"><Lines /><Lines /></div><aside className="stack"><div className="grid grid--2"><Box h={90} /><Box h={90} /></div></aside></div></div>
+    </>
+  ),
+  profile: () => (
+    <div className="page page--wide">
+      <div className="split split--profile">
+        <aside className="stack"><div className="sk-lines sk-mid"><Box h={96} w={96} round /><Bar w={45} strong /><Bar w={28} /></div><Box h={52} /></aside>
+        <div className="stack"><Box h={320} /><Lines /></div>
+      </div>
+    </div>
+  ),
+  menu: () => (
+    <div className="page stack menu-page">
+      {times(3, (g) => (
+        <section key={g} className="menu-group">
+          <ul className="menu">{times(3 - (g % 2), (i) => <li key={i}><div className="menu-row"><Box h={32} w={32} /><span className="menu-text"><Bar w={W[(i + g) % W.length]} /></span></div></li>)}</ul>
+        </section>
+      ))}
+    </div>
+  ),
+  detail: () => (
+    <div className="page page--wide detail">
+      <header className="detail-head detail-head--center"><div className="sk-lines sk-mid"><Bar w={55} strong /><Bar w={35} /><Bar w={48} /></div></header>
+      <div className="stack"><Box h={96} /><Lines /><Lines n={4} /></div>
+    </div>
+  ),
+  form: () => (
+    <div className="page stack">
+      {times(4, (i) => <div key={i} className="sk-lines"><Bar w={22} /><Box h={52} /></div>)}
+      <Box h={52} />
+    </div>
+  ),
+  list: () => <div className="page page--wide"><SkRows rows={6} /></div>,
+};
+
+/** `whole`: the picture on top of a drink or place page too (the screen itself hasn't loaded yet). */
+function Body({ path, whole }: { path: string; whole?: boolean }) {
+  const kind = kindOf(path);
+  return <>{whole && kind === "detail" ? <div className="hero"><div className="hero-layer sk" /></div> : null}{BODY[kind]()}</>;
+}
+
+/** The screen's own top bar, for the ones that have one. */
+function Top({ path }: { path: string }) {
+  if (["explore", "calendar", "profile", "detail"].includes(kindOf(path))) return null;
+  return <header className="topbar" data-align="center" data-shadow="false"><div className="topbar-side" /><div className="topbar-title sk-mid"><Bar w={45} strong /></div><div className="topbar-side" /></header>;
+}
+
+/**
+ * `part`: "body" under a header already drawn, "screen" with its header, "app" with the menu too.
+ */
+export default function Skeleton({ path, part = "body", whole, label = "Loading" }: { path: string; part?: "body" | "screen" | "app"; whole?: boolean; label?: string }) {
+  const inner = (
+    <div className="skel" aria-busy="true">
+      <span className="sr-only" role="status">{label}</span>
+      <div aria-hidden="true">{part === "body" ? null : <Top path={path} />}<Body path={path} whole={whole || part !== "body"} /></div>
+    </div>
+  );
+  if (part !== "app") return inner;
+  const onTab = TABS.includes(path);
+  return (
+    <div className="shell">
+      <div className="nav" data-hidden={!onTab} aria-hidden="true">
+        <span className="nav-brand" />
+        <ul className="nav-list">{TABS.map((p) => <li key={p}><span className="nav-item"><span className="nav-icon"><Box h={24} w={24} round /></span></span></li>)}</ul>
+      </div>
+      <div className={`shell-main ${onTab ? "has-bottombar" : ""}`}>{inner}</div>
+    </div>
+  );
+}

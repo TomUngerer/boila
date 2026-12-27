@@ -1,6 +1,10 @@
+import CarriedToast from "../../ui/CarriedToast";
 import { useAuth } from "@/providers/AuthProvider";
 import { useMe } from "@/api/me";
 import { Link, Redirect, Slot, useCleanPath } from "../../router";
+import { ShellContext } from "../../routing";
+import OfflineBar from "../../offline/OfflineBar";
+import { api, q } from "@/lib/convex";
 import Avatar from "../../ui/Avatar";
 import Icon from "../../ui/Icon";
 import { t } from "../../ui/i18n";
@@ -10,18 +14,20 @@ import { useQueryClient } from "@tanstack/react-query";
 import { flush } from "../../ui/pendingDrinks";
 
 /** Send drinks logged offline: on open, when the connection comes back, and every 30 s. */
-function PendingSync() {
+function PendingSync({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
   useEffect(() => {
-    const run = () => flush(() => {
+    const run = () => flush(userId, () => {
       queryClient.invalidateQueries({ queryKey: ["user_visits"] });
       queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] });
+      // Today may not be the page on screen: its saved copy must have the drink too.
+      queryClient.query({ queryKey: ["user_visits", userId, "current"], queryFn: () => q(api.visits.currentVisit, { userId: userId as any, now: Date.now() }) }).catch(() => {});
     });
     run();
     window.addEventListener("online", run);
     const timer = setInterval(run, 30_000);
     return () => { window.removeEventListener("online", run); clearInterval(timer); };
-  }, [queryClient]);
+  }, [queryClient, userId]);
   return null;
 }
 
@@ -40,13 +46,17 @@ export default function UserLayout() {
   if (!FEATURES.crawls && (path === "/crawls" || path.startsWith("/crawls/"))) return <Redirect href="/" />;
   const onTab = TAB_PATHS.includes(path);
   return (
+    <ShellContext.Provider value={true}>
     <div className="shell">
-      <PendingSync />
+      <PendingSync userId={userId} />
+      <CarriedToast />
       <AppNav path={path} hiddenOnPhone={!onTab} userId={userId} />
       <main className={`shell-main ${onTab ? "has-bottombar" : ""}`} id="main">
+        <OfflineBar />
         <Slot />
       </main>
     </div>
+    </ShellContext.Provider>
   );
 }
 

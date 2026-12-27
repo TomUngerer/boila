@@ -70,6 +70,8 @@ page.on("console", async (m) => {
     const shown = args.filter((a) => a && !/^%[osdifcO]/.test(a) && a.trim()).join(" ").trim();
     if (shown) text = shown;
   }
+  // Which file or service failed: the message alone doesn't say.
+  if (text.startsWith("Failed to load resource")) text += ` ${m.location().url}`;
   errors.push(text.split("\n")[0]);
 });
 page.on("pageerror", (e) => errors.push(String(e)));
@@ -82,7 +84,7 @@ const url = (p) => (/^https?:/.test(p) ? p : BASE + (p.startsWith("/") ? p : "/"
  */
 const ready = () => {
   const island = document.querySelector("#root astro-island");
-  return !!island?.children.length && !document.querySelector(".splash, .spinner:not(.spinner--sm)");
+  return !!island?.children.length && !document.querySelector(".splash, .spinner:not(.spinner--sm), astro-island .skel");
 };
 async function rendered() {
   for (let i = 0; i < 2; i++) {
