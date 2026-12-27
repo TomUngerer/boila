@@ -536,7 +536,7 @@ export const visitsByLocation = query({
         id: r._id,
         timestamp: iso(r.timestamp),
         ml: r.ml,
-        visit: { user: await userMini(ctx, vis.userId) },
+        visit: { id: vis._id, user: await userMini(ctx, vis.userId) },
         drink: { id: d?.num ?? 0, name: d?.name ?? "", brewery: d?.brewery ?? null },
       });
     }

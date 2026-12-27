@@ -79,6 +79,8 @@ function useInvalidateVisits() {
 		await queryClient.invalidateQueries({ queryKey: ["user_visits"] })
 		await queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] })
 		await queryClient.invalidateQueries({ queryKey: ["wellbeing"] })
+		// A check-in makes the place "been".
+		await queryClient.invalidateQueries({ queryKey: ["been_locations"] })
 	}
 }
 

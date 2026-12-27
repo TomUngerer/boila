@@ -318,7 +318,7 @@ export const removeTestUsers = internalMutation({
     const count: Record<string, number> = {};
     const del = async (table: any, id: any) => { await ctx.db.delete(table, id); count[table] = (count[table] ?? 0) + 1; };
     for (const u of people) {
-      for (const table of ["favouriteDrinks", "dislikedDrinks", "favouriteLocations", "dislikedLocations", "favouriteCrawls", "userCrawls", "friendGroups"] as const) {
+      for (const table of ["favouriteDrinks", "dislikedDrinks", "favouriteLocations", "dislikedLocations", "beenLocations", "favouriteCrawls", "userCrawls", "friendGroups"] as const) {
         for (const row of await ctx.db.query(table).withIndex("by_user", (q: any) => q.eq("userId", u._id)).take(1000)) await del(table, row._id);
       }
       for (const row of await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("friends", row._id);

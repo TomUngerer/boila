@@ -1830,6 +1830,12 @@ a.today-place:hover {
 	flex-direction: column;
 	gap: var(--s4);
 }
+/* Not out yet: checking in is the main thing to do, so it's the strongest button on the screen. */
+.today-checkin {
+	min-height: 56px;
+	font-size: 17px;
+	gap: var(--s2);
+}
 .today-drink-row {
 	display: flex;
 	gap: var(--s2);
@@ -2194,6 +2200,11 @@ button.item[aria-pressed="true"],
 .icon-btn--dark[data-tone="tint"] {
 	background: var(--tint);
 	color: var(--ink);
+}
+/* "Been here": a green tick. */
+.icon-btn--dark[data-tone="green"] {
+	background: var(--green);
+	color: #10240f; /* 7.6:1 on the green */
 }
 @media (min-width: 700px) {
 	.hero {
@@ -2737,7 +2748,8 @@ button.item[aria-pressed="true"],
 	background: none;
 	padding: 0;
 	min-height: 60px;
-	color: #585858; /* the original's grey, darkened to 4.9:1 on the weekday band */
+	/* Past days are where the check-ins are: full ink. Days ahead fade (:disabled below). */
+	color: var(--ink);
 }
 .day-name {
 	height: 34px;
@@ -2791,6 +2803,24 @@ button.item[aria-pressed="true"],
 .day:disabled {
 	color: #c4c4c4;
 	cursor: default;
+}
+/* A day with check-ins: a dot under the date. */
+.day-num {
+	position: relative;
+}
+.day[data-logged] .day-num::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	bottom: 3px;
+	width: 6px;
+	height: 6px;
+	margin-left: -3px;
+	border-radius: 50%;
+	background: var(--tint);
+}
+.day[aria-current][data-logged] .day-num::after {
+	background: var(--ink);
 }
 
 /* Visits: a tinted bar with the place and time, then everything centred under it. */
@@ -2926,19 +2956,29 @@ button.item[aria-pressed="true"],
 	background: var(--tint);
 	color: var(--ink); /* white on the orange is 1.95:1 */
 }
+/* Number over label, like the Me stats ("0 / units"), side by side. */
 .total dl {
 	margin: 0;
 	padding: var(--s3) var(--s4);
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--s2);
 }
 .total dl div {
 	display: flex;
+	flex-direction: column-reverse;
+	align-items: center;
+	gap: 0;
+}
+.total dt {
+	display: flex;
+	align-items: center;
 	gap: 4px;
+	font-size: 13px;
 }
 .total dd {
 	margin: 0;
+	font-size: 22px;
 	font-weight: 800;
 }
 

@@ -67,7 +67,7 @@ export function Hero({ src, media, actions, children }: { src?: string; media?: 
 
 /** A round dark button for the hero bar (favourite, dislike, edit). */
 /** A hero button. With `text`, it shows a short visible word next to the icon ("J'aime"). */
-export function HeroAction({ icon, label, text, onClick, pressed, tone, disabled }: { icon: string; label: string; text?: string; onClick: () => void; pressed?: boolean; tone?: "red" | "tint"; disabled?: boolean }) {
+export function HeroAction({ icon, label, text, onClick, pressed, tone, disabled }: { icon: string; label: string; text?: string; onClick: () => void; pressed?: boolean; tone?: "red" | "tint" | "green"; disabled?: boolean }) {
   return (
     <button type="button" className={`icon-btn icon-btn--dark ${text ? "hero-pill" : ""}`} data-tone={pressed ? tone : undefined} aria-label={label} aria-pressed={pressed} title={label} onClick={onClick} disabled={disabled}>
       <Icon name={icon} size={18} />{text ? <span aria-hidden="true">{text}</span> : null}

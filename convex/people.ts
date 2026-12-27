@@ -5,7 +5,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import { mutation, query, type QueryCtx } from "./_generated/server";
+import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { getMember, requireMember } from "./lib/auth";
 import { byNum, iso, mustNum, nextNum } from "./lib/ids";
 import { gender, language } from "./schema";
@@ -79,6 +79,7 @@ export const updateMe = mutation({
       if (taken && taken._id !== id) throw new ConvexError({ code: "USERNAME_TAKEN", message: "That username is taken." });
       patch.username = username;
       if (u.userNumber === undefined) patch.userNumber = await nextUserNumber(ctx);
+      if (u.username === undefined) await buddyWithFounder(ctx, id, username);
     }
     if (a.f_name !== undefined) patch.firstName = a.f_name.trim();
     if (a.l_name !== undefined) patch.lastName = a.l_name.trim();
@@ -118,6 +119,49 @@ export const reportPosition = mutation({
     if (was && was.lat === pos.lat && was.lng === pos.lng && pos.at - was.at < 5 * 60_000) return null;
     await ctx.db.patch("users", self._id, { lastPos: pos });
     return null;
+  },
+});
+
+/**
+ * Like Tom on MySpace: everyone who signs up starts out buddies with the founder,
+ * both ways.
+ */
+const FOUNDER = "boilatom";
+async function buddyWithFounder(ctx: MutationCtx, id: Id<"users">, username: string) {
+  if (username === FOUNDER) return;
+  const founder = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", FOUNDER)).first();
+  if (!founder) return;
+  for (const [a, b] of [[id, founder._id], [founder._id, id]] as const) {
+    const has = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", a).eq("friendId", b)).first();
+    if (!has) await ctx.db.insert("friends", { userId: a, friendId: b });
+  }
+  await ctx.db.insert("notifications", { userId: founder._id, body: `@${username} just joined and you're buddies.`, kind: "follow", actor: username });
+}
+
+/**
+ * Staff changes to an account, from the CLI only: admin on/off (edit drinks, places,
+ * featured crawls), a new username, a new name.
+ * `npx convex run people:setAccount '{"username":"…","isAdmin":true,"newUsername":"…","f_name":"…","l_name":"…"}'`
+ */
+export const setAccount = internalMutation({
+  args: { username: v.string(), isAdmin: v.optional(v.boolean()), newUsername: v.optional(v.string()), f_name: v.optional(v.string()), l_name: v.optional(v.string()) },
+  handler: async (ctx, a) => {
+    const u = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", a.username.trim().toLowerCase())).first();
+    if (!u) throw new ConvexError({ code: "NOT_FOUND", message: `No user @${a.username}.` });
+    const patch: Partial<Doc<"users">> = {};
+    if (a.isAdmin !== undefined) patch.isAdmin = a.isAdmin;
+    if (a.newUsername !== undefined) {
+      const name = a.newUsername.trim().toLowerCase();
+      if (!USERNAME.test(name)) throw new ConvexError({ code: "USERNAME", message: "Usernames are 3–20 letters, numbers, dots or underscores." });
+      const taken = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", name)).first();
+      if (taken && taken._id !== u._id) throw new ConvexError({ code: "USERNAME_TAKEN", message: "That username is taken." });
+      patch.username = name;
+    }
+    if (a.f_name !== undefined) patch.firstName = a.f_name.trim();
+    if (a.l_name !== undefined) patch.lastName = a.l_name.trim();
+    await ctx.db.patch("users", u._id, patch);
+    const out = (await ctx.db.get("users", u._id))!;
+    return { username: out.username, f_name: out.firstName, l_name: out.lastName, isAdmin: !!out.isAdmin };
   },
 });
 

@@ -128,17 +128,17 @@ export default function DrinkPage() {
               {drink.alcohol_percentage ? <Units abv={drink.alcohol_percentage} wine={wine} /> : null}
               {!wine && totalMl > 0 ? (
                 <div className="grid grid--2">
-                  <Card title={getString("drink.total_amount_consumed")}><BeerAmount ml={totalMl} size={50} /></Card>
-                  {myMl > 0 && myMl !== totalMl ? <Card title={getString("drink.total_amount_consumed_by_you")}><BeerAmount ml={myMl} size={50} /></Card> : null}
+                  <Card legend title={getString("drink.total_amount_consumed")} icon={<Icon name="beer-glass-full" />}><BeerAmount ml={totalMl} size={50} /></Card>
+                  {myMl > 0 && myMl !== totalMl ? <Card legend title={getString("drink.total_amount_consumed_by_you")} icon={<Icon name="user" />}><BeerAmount ml={myMl} size={50} /></Card> : null}
                 </div>
               ) : null}
-              <Card title={getString("drink.recent_activities.title")}>
+              <Card legend title={getString("drink.recent_activities.title")} icon={<Icon name="clock-rotate-left" />}>
                 {recent.length ? <ul className="list list--divided">{recent.map((l: any) => <Activity key={l.id} log={l} wine={wine} />)}</ul> : <p className="muted">{getString("drink.recent_activities.empty")}</p>}
               </Card>
             </div>
             {!wine && places.length ? (
               <aside>
-                <Card title={getString("drink.found_at")} icon={<Icon name="location-dot" />}>
+                <Card legend title={getString("drink.found_at")} icon={<Icon name="location-dot" />}>
                   <ol className="found-at" data-single={places.length === 1 ? "" : undefined}>
                     {places.map((p) => <li key={p.id}><Link href={`/locations/${p.id}`} className="bold">{p.name}</Link></li>)}
                   </ol>
@@ -158,7 +158,7 @@ function Units({ abv: drinkAbv, wine }: { abv: number; wine: boolean }) {
   const [sizeMl, setSizeMl] = useState(sizes[0].ml);
   const units = calculateUnits(sizeMl, drinkAbv);
   return (
-    <Card title={<span className="spread grow">{getString("drink.units_calculator")}<span className="units-out" aria-live="polite">{fmtUnits(units)}</span></span>}>
+    <Card legend icon={<Icon name="calculator" />} title={<span className="spread grow">{getString("drink.units_calculator")}<span className="units-out" aria-live="polite">{fmtUnits(units)}</span></span>}>
       <div className="sizes-grid" style={{ gridTemplateColumns: `repeat(${sizes.length}, minmax(0, 1fr))` }}>
         {sizes.map((s) => (
           <button key={s.ml} type="button" className="size" aria-pressed={sizeMl === s.ml} onClick={() => setSizeMl(s.ml)}>

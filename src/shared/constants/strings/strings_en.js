@@ -113,7 +113,7 @@ const strings_en = {
 			total_units_today: "Total units today:",
 			same_again: "Same again",
 		},
-		start_a_session: "Ready to start drinking? Tap below!",
+		start_a_session: "Out for a drink? Check in where you are.",
 		action_buttons: {
 			first: {
 				title: "Starting a session?",

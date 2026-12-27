@@ -9,6 +9,7 @@ import { useVisitListByLocation } from "@/api/visits/visits_by_location";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useIsLocationFavourited, useToggleUserFavouriteLocation } from "@/api/favourites/locations";
 import { useIsLocationDisliked, useToggleUserDislikedLocation } from "@/api/dislikes/locations";
+import { useIsLocationBeen, useToggleUserBeenLocation } from "@/api/been/locations";
 import { useIsAdmin } from "@/api/me";
 import { convertMetersToKilometers } from "@/helpers/convertMetersToKilometers";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
@@ -41,6 +42,8 @@ export default function LocationPage() {
   const hereNow = current?.location && String(current.location.id) === String(num);
   const fav = useToggleUserFavouriteLocation();
   const dis = useToggleUserDislikedLocation();
+  const { isBeen, hasVisited, isLoading: beenBusy } = useIsLocationBeen(num);
+  const been = useToggleUserBeenLocation();
 
   if (isError) return <><Screen options={{ title: t("Place") }} /><div className="page"><Empty title={t("This place doesn't exist any more.")} action={<Link href="/explore?tab=locations" className="btn btn--small">{t("Explore places")}</Link>} /></div></>;
 
@@ -64,7 +67,8 @@ export default function LocationPage() {
     }
   };
   const people = new Set(visits.map((v: any) => v.visit?.user?.user_id)).size;
-  const mine = visits.filter((v: any) => v.visit?.user?.user_id === userId).length;
+  // Visits, not drinks: four pints in one evening is one visit.
+  const mine = new Set(visits.filter((v: any) => v.visit?.user?.user_id === userId).map((v: any) => v.visit?.id)).size;
   const lat = Number(location?.latitude);
   const lng = Number(location?.longitude);
 
@@ -78,6 +82,10 @@ export default function LocationPage() {
           <>
             {!isDisliked ? <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" disabled={favBusy || fav.isPending} onClick={() => fav.mutate({ locationId: num, isFavourite: isFavourited } as any)} /> : null}
             {!isFavourited ? <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" disabled={disBusy || dis.isPending} onClick={() => dis.mutate({ locationId: num, isDisliked })} /> : null}
+            {/* Been here: on by itself once you've checked in; tick it for places from before the app. */}
+            <HeroAction icon="check" label={t(hasVisited ? "You've checked in here" : isBeen ? "Untick: not been here" : "Tick: I've been here")} pressed={hasVisited || isBeen} tone="green"
+              disabled={beenBusy || been.isPending}
+              onClick={() => (hasVisited ? toast(t("You've checked in here, so it counts as been.")) : been.mutate({ locationId: num, isBeen }))} />
             {isAdmin ? <HeroAction icon="pen" label={t("Edit place")} onClick={edit} /> : null}
           </>
         ) : null}
@@ -113,7 +121,7 @@ export default function LocationPage() {
             <div className="stack">
               {visits.length ? (
                 <Stats items={[
-                  { icon: <Icon name="calendar-check" />, label: getString("location.total_visits"), value: visits.length },
+                  { icon: <Icon name="calendar-check" />, label: getString("location.total_visits"), value: new Set(visits.map((v: any) => v.visit?.id)).size },
                   { icon: <Icon name="users" />, label: getString("location.unique_visitors"), value: people },
                   { icon: userId ? <Avatar userId={userId} size={36} /> : null, label: getString("location.your_visits"), value: mine },
                 ]} />

@@ -73,7 +73,7 @@ const steps = [
   "# log a drink: check in at a place (the picker, not the nearby suggestion, which",
   "# depends on location), skip company, pick a drink and a size. Clicks stay in the",
   "# app: the picked place and drink live in memory, so a goto here would lose them.",
-  "click Add your location",
+  "click .today-checkin",
   "check",
   "click Select your location",
   "fill Search locations = Coquetel",

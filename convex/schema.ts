@@ -217,6 +217,9 @@ export default defineSchema({
   favouriteDrinks: defineTable({ userId: v.id("users"), drinkId: v.id("drinks") })
     .index("by_user", ["userId", "drinkId"])
     .index("by_drink", ["drinkId"]),
+  /** Places you've been, ticked by hand (checking in counts on its own). */
+  beenLocations: defineTable({ userId: v.id("users"), locationId: v.id("locations") })
+    .index("by_user", ["userId", "locationId"]),
   dislikedDrinks: defineTable({ userId: v.id("users"), drinkId: v.id("drinks") })
     .index("by_user", ["userId", "drinkId"]),
   favouriteLocations: defineTable({ userId: v.id("users"), locationId: v.id("locations") })

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { addDays, addWeeks, format, isFuture, isSameDay, isThisYear, isToday, startOfDay, startOfWeek, subDays, subWeeks, setHours, setMinutes } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
@@ -16,7 +16,6 @@ import Icon from "../../../ui/Icon";
 import { Empty, SkeletonList } from "../../../ui/State";
 import { t, units, ml, nf, currentLang } from "../../../ui/i18n";
 
-const colon = () => (currentLang() === "fr" ? "\u202f:" : ":");
 import { toast } from "../../../ui/toast";
 
 /** Calendar: one day at a time, with its visits, totals and how you felt. */
@@ -32,6 +31,10 @@ export default function History() {
   });
   const { data, isPending } = useUserVisitListByPeriod(userId, date, "day");
   const visits: any[] = data?.visits ?? [];
+  // Which days in the wheel have check-ins (a dot under the date): the months on either side of it.
+  const { data: monthBefore } = useUserVisitListByPeriod(userId, subDays(date, 9), "month");
+  const { data: monthAfter } = useUserVisitListByPeriod(userId, addDays(date, 9), "month");
+  const logged = useMemo(() => new Set([...(monthBefore?.visits ?? []), ...(monthAfter?.visits ?? [])].map((v: any) => format(new Date(v.timestamp), "yyyy-MM-dd"))), [monthBefore, monthAfter]);
   const go = (d: Date) => setDate(startOfDay(isFuture(d) ? new Date() : d));
   // "How did you feel after?" makes sense once the night is over: at the top for past days,
   // at the bottom for today once nothing is open, and not at all mid-visit.
@@ -67,7 +70,7 @@ export default function History() {
           </div>
         </div>
         <div className="page page--wide">
-          <DayWheel date={date} onChange={go} locale={locale} />
+          <DayWheel date={date} onChange={go} locale={locale} logged={logged} />
         </div>
       </div>
 
@@ -189,8 +192,8 @@ function Totals({ userId, date, type }: { userId: string; date: Date; type: "day
     <section className={`total total--${type}`}>
       <h2>{title}</h2>
       <dl>
-        <div><dt>{getString("history.units")}{type === "day" ? <UnitsInfo /> : null}{colon()}</dt><dd>{isPending ? "–" : nf(data?.totalUnits ?? 0)}</dd></div>
-        <div><dt>{getString("history.amount")}{colon()}</dt><dd>{isPending ? "–" : `${nf(litres, 2)}\u00a0L`}</dd></div>
+        <div><dt>{getString("history.units").replace(/\s*:\s*$/, "")}{type === "day" ? <UnitsInfo /> : null}</dt><dd>{isPending ? "–" : nf(data?.totalUnits ?? 0)}</dd></div>
+        <div><dt>{getString("history.amount").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? "–" : `${nf(litres, 2)}\u00a0L`}</dd></div>
       </dl>
     </section>
   );

@@ -12,7 +12,8 @@ import { t } from "./i18n";
 const SPAN = 9; // days drawn on each side of the selected one (7 visible on phones, up to 15 on wide screens)
 const GAP = 4;
 
-export default function DayWheel({ date, onChange, locale }: { date: Date; onChange: (d: Date) => void; locale?: Locale }) {
+/** `logged`: days (yyyy-MM-dd) with a check-in, marked with a dot. */
+export default function DayWheel({ date, onChange, locale, logged }: { date: Date; onChange: (d: Date) => void; locale?: Locale; logged?: Set<string> }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [offset, setOffset] = useState(0); // px; negative = moved toward later days
@@ -156,10 +157,10 @@ export default function DayWheel({ date, onChange, locale }: { date: Date; onCha
         transform: `translateX(${width / 2 - cellW / 2 + x}px) perspective(400px) rotateY(${Math.max(-4.5, Math.min(4.5, dist)) * -4}deg) scale(${1 - a * 0.02})`,
         opacity: 1 - Math.max(0, a - side) * 0.6,
       }}>
-        <button type="button" className="day" aria-current={active ? "date" : undefined} data-today={isToday(d) || undefined} disabled={future}
+        <button type="button" className="day" aria-current={active ? "date" : undefined} data-today={isToday(d) || undefined} data-logged={logged?.has(format(d, "yyyy-MM-dd")) || undefined} disabled={future}
           tabIndex={Math.abs(i) <= side ? 0 : -1}
           onClick={(e) => { if (justDragged.current) { e.preventDefault(); return; } if (i) onChange(d); else e.currentTarget.blur(); }}
-          aria-label={format(d, "EEEE d MMMM", { locale })}>
+          aria-label={format(d, "EEEE d MMMM", { locale }) + (logged?.has(format(d, "yyyy-MM-dd")) ? ", " + t("visits logged") : "")}>
           <span className="day-name">{format(d, "EEE", { locale }).replace(".", "")}</span>
           <span className="day-num">{format(d, "d")}</span>
         </button>

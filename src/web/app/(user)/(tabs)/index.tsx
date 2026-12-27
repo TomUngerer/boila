@@ -15,10 +15,12 @@ import { usePendingDrinks } from "../../../ui/pendingDrinks";
 import Icon from "../../../ui/Icon";
 import Weather from "../../../ui/Weather";
 import { useUnreadCount } from "@/api/notifications";
+import { useNearbyLocations } from "@/api/locations/nearby_locations";
+import Button from "../../../ui/Button";
 import { Loading, ErrorNotice } from "../../../ui/State";
 import { toast } from "../../../ui/toast";
 import { haptic } from "../../../ui/haptics";
-import { t, ml as fmtMl } from "../../../ui/i18n";
+import { currentLang, t, ml as fmtMl } from "../../../ui/i18n";
 import { useLogDrink } from "../../../ui/useLogDrink";
 
 function greeting(getString: (k: string) => string) {
@@ -36,6 +38,7 @@ export default function Today() {
   const { data: me } = useMe();
   const { data: visit, isPending, isError, error, refetch } = useUserVisitCurrent(userId);
   const { data: today } = useUserVisitStatsByPeriod(userId, new Date(), "day");
+  const { data: nearby } = useNearbyLocations(2);
 
   const header = <Screen options={{ title: getString("app_name"), headerTitleAlign: "center", headerLeft: () => <Weather />, headerRight: () => <Bell /> }} />;
   if (isPending) return <>{header}<Loading /></>;
@@ -58,15 +61,18 @@ export default function Today() {
     select("location", visit!.location);
     router.push({ pathname: "/add-users", params: { direct: "true" } });
   };
-  const moveOn = () => {
+  const moveOn = (place?: any) => {
     if (visit) select("location", visit.location);
     else {
-      select("location", null);
+      select("location", place ?? null);
       select("users", []);
       select("drinks", []);
     }
     router.push("/add-location");
   };
+  // Not out yet: the nearest bar, as a one-tap start (the check-in screen opens with it picked).
+  const nearest: any = !visit ? ((nearby as any[] | undefined) ?? [])[0] : null;
+  const q = currentLang() === "fr" ? "\u202f?" : "?";
 
   return (
     <>
@@ -121,12 +127,28 @@ export default function Today() {
               />
             </>
           ) : null}
-          <ActionCard
-            icon={<Icon name={visit ? "location-dot" : "hand-point-right"} size={24} />}
-            title={getString(visit ? "home.action_buttons.location.title" : "home.action_buttons.first.title")}
-            sub={getString(visit ? "home.action_buttons.location.subtitle" : "home.action_buttons.first.subtitle")}
-            onClick={moveOn}
-          />
+          {visit ? (
+            <ActionCard
+              icon={<Icon name="location-dot" size={24} />}
+              title={getString("home.action_buttons.location.title")}
+              sub={getString("home.action_buttons.location.subtitle")}
+              onClick={() => moveOn()}
+            />
+          ) : (
+            <>
+              {/* The app's main action: the strongest thing on the first screen. */}
+              {nearest ? (
+                <button type="button" className="suggest" onClick={() => { haptic(); moveOn(nearest); }}>
+                  <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
+                  <span>{getString("home.actions.location.geo_button")} <b>{nearest.name}</b>{q}</span>
+                  <b className="suggest-yes">{getString("home.actions.location.geo_button_yes")}</b>
+                </button>
+              ) : null}
+              <Button block className="today-checkin" onClick={() => { haptic(); moveOn(); }}>
+                <Icon name="location-dot" size={18} /> {t("Check in")}
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </>
