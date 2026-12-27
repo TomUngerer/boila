@@ -1,4 +1,5 @@
 /** Signed in, but no profile yet (signed up by link, or in another browser). */
+import { Wordmark } from "./Logo";
 import { useState } from "react";
 import { useMutation } from "convex/react";
 import { api, q } from "@/lib/convex";
@@ -30,7 +31,7 @@ export default function CompleteProfile() {
   };
   return (
     <div className="auth-shell">
-      <header className="auth-top"><span className="auth-brand">Boilà</span></header>
+      <header className="auth-top"><span className="auth-brand"><Wordmark height={26} /></span></header>
       <main>
         <AuthCard title={t("One last step")} sub="Tell us who you are so your friends can find you.">
           <form className="stack" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>

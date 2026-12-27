@@ -1751,15 +1751,21 @@ button.item:hover {
 	flex: 1;
 	min-height: 100dvh;
 	display: grid;
-	place-items: center;
+	place-content: center;
+	justify-items: center;
+	gap: 14px;
 }
+.logo { display: block; flex: none; object-fit: contain; }
+/* The accent sits above the letters: lift the word so the letters themselves look centred. */
+.wordmark { display: block; flex: none; margin-top: -4px; }
+.topbar-title h1 { display: grid; justify-items: center; }
+.topbar-title .wordmark { margin-top: 0; } /* the bar cuts off what sticks out */
 .splash-word {
 	display: flex;
 	font-size: 40px;
 	font-weight: 800;
 }
-.splash-word span {
-	display: inline-block;
+.splash-word path {
 	animation: splash-wave 1.6s ease-in-out infinite;
 }
 /* Loading: a slow wave of light across the letters, no jumping */
@@ -4143,6 +4149,8 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	   title, labels and fields go back to the light ink; the brand and the unselected
 	   language on the orange keep the dark ink (they were picking up the light one). */
 	.auth-shell .auth-card { color: var(--ink); }
+	/* The logo's dark outline needs light behind it. */
+	.logo { padding: 6%; border-radius: 50%; background: #f3f3f3; }
 	.auth-brand, .lang-switch button:not([aria-pressed="true"]) { color: #222222; }
 	/* Dropdown arrow: the light ink on dark fields (the light theme's arrow is #222). */
 	.select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ececee' stroke-width='2'/%3E%3C/svg%3E"); }

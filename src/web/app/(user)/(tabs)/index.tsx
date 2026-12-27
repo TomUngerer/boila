@@ -1,3 +1,4 @@
+import { Wordmark } from "../../../ui/Logo";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -40,7 +41,7 @@ export default function Today() {
   const { data: today } = useUserVisitStatsByPeriod(userId, new Date(), "day");
   const { data: nearby } = useNearbyLocations(2);
 
-  const header = <Screen options={{ title: getString("app_name"), headerTitleAlign: "center", headerLeft: () => <Weather />, headerRight: () => <Bell /> }} />;
+  const header = <Screen options={{ title: getString("app_name"), headerTitle: () => <h1><Wordmark height={26} /></h1>, headerTitleAlign: "center", headerLeft: () => <Weather />, headerRight: () => <Bell /> }} />;
   if (isPending) return <>{header}<Loading /></>;
   if (isError) return <>{header}<div className="page"><ErrorNotice error={error} retry={refetch} /></div></>;
 

@@ -5,14 +5,14 @@ import { LANGUAGES } from "@/constants/Data";
 import { router } from "../router";
 import Button from "./Button";
 import { TextField } from "./Field";
-import { BeerGlass } from "./drink/BeerAmount";
+import Logo from "./Logo";
 import { t } from "./i18n";
 
 export function AuthCard({ title, sub, children, hero }: { title: string; sub?: ReactNode; children: ReactNode; hero?: boolean }) {
   return (
     <div className="auth">
       <div className="auth-card">
-        {hero ? <span className="auth-hero" aria-hidden="true"><BeerGlass ml={500} size={72} /></span> : null}
+        {hero ? <span className="auth-hero"><Logo size={104} /></span> : null}
         <h1 className="auth-title">{title}</h1>
         {sub ? <p className="auth-sub">{sub}</p> : null}
         {children}

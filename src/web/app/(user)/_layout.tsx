@@ -7,6 +7,7 @@ import OfflineBar from "../../offline/OfflineBar";
 import { api, q } from "@/lib/convex";
 import Avatar from "../../ui/Avatar";
 import Icon from "../../ui/Icon";
+import Logo, { Wordmark } from "../../ui/Logo";
 import { t } from "../../ui/i18n";
 import { FEATURES } from "../../ui/features";
 import { useEffect } from "react";
@@ -72,8 +73,8 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
   return (
     <nav className="nav" aria-label={t("Main")} data-hidden={hiddenOnPhone}>
       <Link href="/" className="nav-brand" aria-label={t("Boilà, Today")}>
-        <Icon name="beer-glass-full" size={26} />
-        <span className="nav-brand-name">Boilà</span>
+        <Logo size={44} />
+        <span className="nav-brand-name"><Wordmark height={26} /></span>
       </Link>
       <ul className="nav-list">
         {items.map((it) => (
