@@ -12,6 +12,7 @@ import { SearchInput, Segmented } from "../../../ui/Field";
 import { DrinkRow, LocationRow, UserRow } from "../../../ui/rows";
 import { Empty, ErrorNotice, Section, SkeletonList } from "../../../ui/State";
 import Avatar from "../../../ui/Avatar";
+import BigButton from "../../../ui/BigButton";
 import { useFriendsOut } from "@/api/visits";
 import { nearMiss } from "@/api/searches/drinkSearch";
 import { abvRange } from "../../../ui/abvQuery";
@@ -75,7 +76,7 @@ export default function Explore() {
   return (
     <>
       {/* Over the map, the bar fades out into it (from the middle of the tabs down). */}
-      <div className="page page--wide explore" data-over-map={tab === "locations" && !query.trim() && view !== "list" ? "true" : undefined}>
+      <div className="page page--wide explore picker" data-over-map={tab === "locations" && !query.trim() && view !== "list" ? "true" : undefined}>
         <div className="explore-bar">
           <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
           <Segmented<Tab>
@@ -128,7 +129,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   if (isPending) return <SkeletonList rows={6} />;
   if (query.trim()) {
     return results.length ? <Section title={getString("explore.search_results")}>{grid(results)}</Section> : (
-      <Empty title={getString("explore.no_results")} action={newHref ? <button type="button" className="btn btn--small" onClick={() => router.push(newHref)}>{t("Add “%{q}”", { q: query.trim() })}</button> : undefined} />
+      <Empty title={getString("explore.no_results")} action={newHref ? <BigButton onClick={() => router.push(newHref)}>{t("Add “%{q}”", { q: query.trim() })}</BigButton> : undefined} />
     );
   }
   return (
@@ -159,7 +160,7 @@ function Drinks(p: PaneProps) {
         return [d.name, d.brewery, d.type?.name, d.subtype?.name].some((s) => normalizeString(s ?? "").includes(q)) || (q.length >= 4 && nearMiss(normalizeString(d.name), q));
       }}
       order={(found, q) => (abvRange(q) ? [...found].sort((a, b) => (a.alcohol_percentage ?? 0) - (b.alcohol_percentage ?? 0)) : found)}
-      row={(d) => <DrinkRow drink={d} onClick={() => p.open(d)} />} />
+      row={(d) => <DrinkRow drink={d} press onClick={() => p.open(d)} />} />
   );
 }
 
@@ -203,7 +204,7 @@ function Locations(p: PaneProps) {
     <Pane {...p} recent={p.recent.filter(real)} all={!p.query.trim() && type ? places.filter((l: any) => l.type?.name === type) : places} isPending={isPending} error={error} newHref="/locations/new" rank={rank}
       recentTitle={getString("explore.recent_locations")} suggestedTitle={near ? t("Near you") : t("All places")}
       matches={(l, q) => [l.name, l.address, l.type?.name].some((s) => normalizeString(s ?? "").includes(q))}
-      row={(l) => <LocationRow location={l} onClick={() => p.open(l)} />} />
+      row={(l) => <LocationRow location={l} press onClick={() => p.open(l)} />} />
     </>
   );
 }

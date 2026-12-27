@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
@@ -108,7 +109,7 @@ export default function Today() {
                 {drinks.length ? <SameAgain visit={visit} /> : null}
               </div>
               {/* Black while it's the next thing to do: just arrived, nobody added yet. */}
-              <BigButton tone={attendees.length || drinks.length ? "grey" : "ink"} onClick={addPeople}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
+              <BigButton tone={attendees.length || drinks.length ? "grey" : "ink"} onClick={addPeople} sub={attendees.length ? say("users.subtitle") : undefined}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
               <BigButton tone="grey" onClick={() => moveOn()}>{say("location.title")}</BigButton>
             </>
           ) : (
@@ -155,14 +156,17 @@ function SameAgain({ visit }: { visit: any }) {
   const { getString } = useStrings();
   const { log, isPending } = useLogDrink();
   const last = [...(visit.drinks ?? [])].sort((a: any, b: any) => (a.timestamp > b.timestamp ? 1 : -1)).at(-1);
+  // The icon turns once per tap.
+  const [turns, setTurns] = useState(0);
   const again = () => {
     if (!last || isPending) return;
+    setTurns((n) => n + 1);
     log(visit, { id: last.drink_id, name: last.name }, last.ml, { label: t("Another one logged") });
   };
   const what = last ? `${last.name ?? ""} · ${fmtMl(last.ml)}` : "";
   return (
     <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={t("again")}>
-      {isPending ? <span className="spinner spinner--sm" aria-hidden="true" /> : <Icon name="repeat" size={20} />}
+      <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 360}deg)` }} />
     </BigButton>
   );
 }

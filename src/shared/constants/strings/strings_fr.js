@@ -130,7 +130,7 @@ const strings_fr = {
 			users: {
 				title: "T'es avec 1 pote",
 				title_plural: "T'es avec %{count} potes",
-				subtitle: "D'autres t'ont rejoints ?",
+				subtitle: "Quelqu'un d'autre est arrivé ?",
 			},
 			drinks: {
 				title: "Un autre ?",

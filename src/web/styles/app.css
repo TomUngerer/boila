@@ -4548,6 +4548,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .big b { font-weight: 400; color: var(--tint); }
 .big[data-small] { flex: 0 0 72px; padding: 6px; }
 .big[data-tone="grey"] { --face: #737577; --edge-c: #4a4c4e; }
+.big[data-tone="grey"] small { color: #ffffff; }
 .big[data-tone="tint"] { --face: var(--tint); --edge-c: #b8742a; color: #222222; }
 .big[data-tone="tint"] small { color: #222222; }
 .big[data-tone="paper"] { --face: #ffffff; --edge-c: #cdd4d6; color: #222222; }
@@ -4665,3 +4666,35 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 	.picker .item-media--tile { background: rgba(255, 255, 255, 0.08); }
 }
 @media (prefers-reduced-motion: reduce) { .picker .item, .picker .tile { transition: none; } }
+
+/* ------------------------------------------------ Explore, in the pickers' look */
+.same-again-icon { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.explore .segmented { gap: 10px; padding: 0 0 4px; border-radius: 0; background: none; }
+.explore .segmented-thumb { display: none; }
+.explore .segmented button, .explore .map-chip, .explore .btn, .explore .section-link, .explore .out-now-title, .explore .map-card-text { font: 400 16px/1.15 "liquor-store", "Squada One", "Sen", sans-serif; letter-spacing: 0; }
+.explore .map-card-text b { font-weight: 400; }
+.explore .out-now-title { font-size: 15px; }
+/* Same depth as the rows; the chosen one stays sunk. */
+.explore .segmented button, .explore .map-chip, .explore .map-card, .explore .out-now-item, .explore .btn { --lip: 4px; --face: var(--surface); --edge-c: #cdd4d6; border: 0; border-radius: 5px; background: var(--face); color: var(--ink); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.explore .segmented button:active, .explore .segmented button[aria-pressed="true"], .explore .map-chip:active, .explore .map-chip[aria-pressed="true"], .explore .map-card:active, .explore .out-now-item:active, .explore .btn:active { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
+.explore .segmented button[aria-pressed="true"] { --face: #2b2b2b; color: #ffffff; }
+.explore .map-chip { min-height: 40px; padding: 0 14px; }
+.explore .map-chip[aria-pressed="true"] { --face: var(--tint); color: #222222; }
+.explore .map-chip-n { font-weight: 400; font-size: 14px; }
+.explore .map-chips { gap: 10px; padding-bottom: 6px; }
+.explore .map-cards { padding-bottom: 6px; bottom: 10px; }
+.explore .map-card[data-on] { --edge-c: var(--tint); }
+.explore .btn { --face: #2b2b2b; --edge-c: #000000; min-height: 40px; padding: 0 14px; color: #ffffff; }
+.explore .btn[aria-pressed="true"] { --face: #737577; --edge-c: #4a4c4e; }
+/* Rows stand apart instead of sharing one panel. */
+.explore .list--panel { gap: 14px; padding-bottom: 6px; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.explore .list--panel > li + li { border-top: 0; }
+.explore .list--panel .item { border-radius: 5px; background: var(--face); }
+.explore .item--split:has(.item-main:active) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
+@media (prefers-color-scheme: dark) {
+	.explore .segmented button:not([aria-pressed="true"]), .explore .map-chip:not([aria-pressed="true"]), .explore .map-card, .explore .out-now-item { --face: #34363b; --edge-c: #1f2023; }
+	.explore .map-card[data-on] { --edge-c: var(--tint); }
+	.explore .segmented button[aria-pressed="true"] { --face: #ececee; color: #222222; }
+	.explore .btn { --face: #4a4d55; --edge-c: #2a2c31; color: #ececee; }
+}
+@media (prefers-reduced-motion: reduce) { .same-again-icon, .explore .segmented button, .explore .map-chip, .explore .map-card, .explore .out-now-item, .explore .btn { transition: none; } }
