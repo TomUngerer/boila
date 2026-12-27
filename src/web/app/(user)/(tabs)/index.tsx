@@ -11,7 +11,7 @@ import useStrings from "@/constants/strings";
 import { Link, router, Screen } from "../../../router";
 import BigButton from "../../../ui/BigButton";
 import { BeerGlass } from "../../../ui/drink/BeerAmount";
-import { useSharedCircle } from "../../../ui/sharedCircle";
+import { rollAway, useCircle } from "../../../ui/circle";
 import { CountUp } from "../../../ui/motion";
 import { usePendingDrinks } from "../../../ui/pendingDrinks";
 import Icon from "../../../ui/Icon";
@@ -47,12 +47,12 @@ export default function Today() {
     const last = drinks.at(-1);
     select("drink", last ? { id: last.drink_id, name: last.name } : null);
     select("location", visit!.location);
-    router.push("/add-drink");
+    rollAway(() => router.push("/add-drink"));
   };
   const addPeople = () => {
     select("users", attendees);
     select("location", visit!.location);
-    router.push({ pathname: "/add-users", params: { direct: "true" } });
+    rollAway(() => router.push({ pathname: "/add-users", params: { direct: "true" } }));
   };
   const moveOn = (place?: any) => {
     // Moving on: the step opens on its list, not on the bar being left.
@@ -61,7 +61,7 @@ export default function Today() {
       select("users", []);
       select("drinks", []);
     }
-    router.push("/add-location");
+    rollAway(() => router.push("/add-location"));
   };
   // Not out yet: the nearest bar, as a one-tap start (the check-in screen opens with it picked).
   const nearest: any = !visit && !isDefault ? ((nearby as any[] | undefined) ?? [])[0] : null;
@@ -107,7 +107,8 @@ export default function Today() {
           {visit ? (
             <>
               <div className="today-row">
-                <BigButton className="today-log" onClick={logDrink}>{say(drinks.length ? "drinks.title" : "no_drinks.title")}</BigButton>
+                {/* Orange for the first one; after that, orange is "again". */}
+                <BigButton tone={drinks.length ? "ink" : "tint"} className="today-log" onClick={logDrink}>{say(drinks.length ? "drinks.title" : "no_drinks.title")}</BigButton>
                 {drinks.length ? <SameAgain visit={visit} /> : null}
               </div>
               {/* Black while it's the next thing to do: just arrived, nobody added yet. */}
@@ -128,9 +129,9 @@ export default function Today() {
   );
 }
 
-/** The mug, on the circle the check-in steps carry on with. */
+/** The mug, on a circle that gives way to the check-in steps'. */
 function TodayGlass({ ml }: { ml: number }) {
-  return <BeerGlass ref={useSharedCircle<HTMLSpanElement>("today")} ml={ml} size={94} bg />;
+  return <BeerGlass ref={useCircle<HTMLSpanElement>("today")} ml={ml} size={94} bg />;
 }
 
 /** Drinks logged without signal, still waiting to be sent. */

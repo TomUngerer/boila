@@ -10,6 +10,7 @@ import { Link, router } from "../../../router";
 import BigButton from "../../../ui/BigButton";
 import Step from "../../../ui/Step";
 import Steps from "../../../ui/Steps";
+import { rollAway } from "../../../ui/circle";
 import { haptic } from "../../../ui/haptics";
 import { t, nf } from "../../../ui/i18n";
 import { drinkIcon } from "../../../ui/drinkIcon";
@@ -85,7 +86,7 @@ export default function AddDrink() {
     if (!current?.id || !current.location?.id || !drinkId) return;
     if (Number(ml) < 10 || Number(ml) > 3000) return setError(t("Enter a size between 10 and 3000 ml."));
     if (kind) rememberMl(drinkId, kind, ml);
-    log(current, { id: drinkId, name: drink?.name ?? selected?.name }, ml, { onLogged: () => { queryClient.setQueryData(["selected", "size"], null); router.replace("/"); } });
+    log(current, { id: drinkId, name: drink?.name ?? selected?.name }, ml, { onLogged: () => { queryClient.setQueryData(["selected", "size"], null); rollAway(() => router.replace("/")); } });
   };
 
   if (!loadingVisit && !current?.id) {

@@ -10,7 +10,6 @@ import { reducedMotion } from "./motionPrefs";
 import { t } from "./i18n";
 
 const SPAN = 9; // days drawn on each side of the selected one (7 visible on phones, up to 15 on wide screens)
-const GAP = 4;
 
 /** `logged`: days (yyyy-MM-dd) with a check-in, marked with a dot. */
 export default function DayWheel({ date, onChange, locale, logged }: { date: Date; onChange: (d: Date) => void; locale?: Locale; logged?: Set<string> }) {
@@ -25,8 +24,7 @@ export default function DayWheel({ date, onChange, locale, logged }: { date: Dat
   // Phones show a week; wider windows show more days, keeping cells about phone-sized.
   const visible = width >= 900 ? 15 : width >= 620 ? 11 : 7;
   const side = (visible - 1) / 2;
-  const step = width ? (width + GAP) / visible : 0;
-  const cellW = step - GAP;
+  const step = width ? width / visible : 0;
   const today = startOfDay(new Date());
   const ahead = differenceInCalendarDays(today, date); // days we may still move forward
 
@@ -153,8 +151,8 @@ export default function DayWheel({ date, onChange, locale, logged }: { date: Dat
     const active = i === centre;
     cells.push(
       <li key={d.toDateString()} style={{
-        width: cellW,
-        transform: `translateX(${width / 2 - cellW / 2 + x}px) perspective(400px) rotateY(${Math.max(-4.5, Math.min(4.5, dist)) * -4}deg) scale(${1 - a * 0.02})`,
+        width: step,
+        transform: `translateX(${width / 2 - step / 2 + x}px)`,
         opacity: 1 - Math.max(0, a - side) * 0.6,
       }}>
         <button type="button" className="day" aria-current={active ? "date" : undefined} data-today={isToday(d) || undefined} data-logged={logged?.has(format(d, "yyyy-MM-dd")) || undefined} disabled={future}

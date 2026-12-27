@@ -8,10 +8,11 @@
  *   npx convex run seed:drinks       # the drinks catalogue
  */
 import { v } from "convex/values";
-import { internalMutation } from "./_generated/server";
+import { env, internalMutation } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { COUNTRIES } from "./lib/countries";
 import { nextNum } from "./lib/ids";
+import { expiresAfter } from "./visits";
 import marseilleData from "./data/marseille-bars.json";
 
 const FR: Record<string, string> = {
@@ -308,11 +309,12 @@ export const removeTestData = internalMutation({
  * test passes its own at the end). Local backend only: the accounts' sign-in records
  * stay in the auth component, which has no delete; nobody signs in with them again.
  *   npx convex run seed:removeTestUsers
+ *   npx convex run seed:removeTestUsers '{"fake":true}'    # the people from seed:fakeUsers
  */
 export const removeTestUsers = internalMutation({
-  args: { only: v.optional(v.string()) },
-  handler: async (ctx, { only }) => {
-    const isTest = (u?: string) => (only ? u === only : /^(smoke|drv)\d+$/.test(u ?? ""));
+  args: { only: v.optional(v.string()), fake: v.optional(v.boolean()) },
+  handler: async (ctx, { only, fake }) => {
+    const isTest = (u?: string) => (fake ? FAKE_USERS.some((f) => f.username === u) : only ? u === only : /^(smoke|drv)\d+$/.test(u ?? ""));
     const people = (await ctx.db.query("users").take(5000)).filter((u) => isTest(u.username));
     const gone = new Set<string>(people.map((u) => u._id));
     const count: Record<string, number> = {};
@@ -349,5 +351,74 @@ export const removeTestUsers = internalMutation({
     for (const u of people) await ctx.db.delete("users", u._id);
     const rows = Object.entries(count).map(([k, n]) => `${n} ${k}`).join(", ");
     return `Removed ${people.length} test accounts${rows ? ` (${rows})` : ""}.`;
+  },
+});
+
+const FAKE_USERS = [
+  { username: "lea.mrs", firstName: "Léa", lastName: "Martin", dob: "1994-03-12", likes: ["Côtes de Provence rosé", "Cassis blanc", "Prosecco"], ml: 120 },
+  { username: "karim13", firstName: "Karim", lastName: "Benali", dob: "1990-11-02", likes: ["1664", "Heineken", "Pelforth Blonde"], ml: 250 },
+  { username: "jo_pastaga", firstName: "Joseph", lastName: "Rossi", dob: "1985-07-21", likes: ["Ricard", "Pastis 51", "Pastis Henri Bardouin"], ml: 20 },
+  { username: "ines.hops", firstName: "Inès", lastName: "Garcia", dob: "1997-01-30", likes: ["Punk IPA", "La Chouffe", "Goose IPA"], ml: 500 },
+  { username: "sam_stout", firstName: "Sam", lastName: "Walker", dob: "1992-09-08", likes: ["Guinness Draught", "Leffe Blonde", "Jameson"], ml: 500 },
+];
+
+/**
+ * Five made-up people with a month of visits to bars around the Vieux-Port, for trying the app: two are out right now,
+ * the others were earlier today or last night. Dev backends only. `buddyOf` makes them buddies with that username, both
+ * ways. No notifications are sent. To bring them up to now, remove them (see removeTestUsers) and run it again.
+ *   npx convex run seed:fakeUsers '{"buddyOf":"…"}'
+ */
+export const fakeUsers = internalMutation({
+  args: { buddyOf: v.optional(v.string()) },
+  handler: async (ctx, { buddyOf }) => {
+    if (env.DEV_EMAIL_INBOX !== "1") throw new Error("Made-up people are for dev backends only.");
+    const byName = (username: string) => ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", username)).first();
+    for (const f of FAKE_USERS) if (await byName(f.username)) return `@${f.username} is already there.`;
+    const buddy = buddyOf ? await byName(buddyOf) : null;
+    if (buddyOf && !buddy) throw new Error(`No user @${buddyOf}.`);
+
+    const far = (l: { latitude?: number; longitude?: number }) => Math.hypot(l.latitude! - 43.2951, (l.longitude! - 5.3743) * 0.73);
+    const bars = (await ctx.db.query("locations").take(5000)).filter((l) => l.osmId && l.latitude !== undefined && l.longitude !== undefined).sort((a, b) => far(a) - far(b)).slice(0, 16);
+    const drinkOf = new Map((await ctx.db.query("drinks").take(5000)).map((d) => [d.name, d]));
+    if (!bars.length) throw new Error("No bars yet: run seed:marseille first.");
+
+    const MIN = 60_000, HOUR = 60 * MIN, now = Date.now();
+    const num = Math.max(0, ...(await ctx.db.query("users").take(5000)).map((u) => u.userNumber ?? 0));
+    const ids: Id<"users">[] = [];
+    for (const [i, { likes: _l, ml: _m, ...who }] of FAKE_USERS.entries()) ids.push(await ctx.db.insert("users", { ...who, language: "fr", city: "mrs", userNumber: num + i + 1 }));
+    for (const id of ids) {
+      for (const other of [...ids, ...(buddy ? [buddy._id] : [])]) {
+        if (other === id) continue;
+        await ctx.db.insert("friends", { userId: id, friendId: other });
+        if (buddy && other === buddy._id) await ctx.db.insert("friends", { userId: other, friendId: id });
+      }
+    }
+
+    let visits = 0, logged = 0;
+    const visit = async (i: number, bar: number, start: number, rounds: number, open: boolean, withWho?: number) => {
+      const { likes, ml } = FAKE_USERS[i];
+      const place = bars[bar % bars.length];
+      const attendeeIds = withWho === undefined ? [] : [ids[withWho]];
+      const visitId = await ctx.db.insert("visits", { userId: ids[i], locationId: place._id, timestamp: start, expires: open ? expiresAfter(start) : Math.min(expiresAfter(start), start + 3 * HOUR), isPrivate: false, attendeeIds });
+      for (const userId of attendeeIds) await ctx.db.insert("visitAttendees", { visitId, userId });
+      visits++;
+      for (let n = 0; n < rounds; n++) {
+        const drink = drinkOf.get(likes[(n + bar) % likes.length]);
+        if (!drink) continue;
+        await ctx.db.insert("visitDrinks", { visitId, userId: ids[i], locationId: place._id, drinkId: drink._id, ml: drink.name === "Jameson" ? 40 : ml, abv: drink.abv ?? 0, timestamp: Math.min(now, start + (5 + n * 40) * MIN) });
+        logged++;
+      }
+    };
+    const evening = (daysAgo: number, minutes: number) => { const d = new Date(now - daysAgo * 24 * HOUR); d.setUTCHours(17, minutes, 0, 0); return d.getTime(); };
+    for (let i = 0; i < ids.length; i++) {
+      // Two evenings a week for four weeks, each on their own days, now and then with someone.
+      for (let n = 0; n < 8; n++) await visit(i, i * 3 + n * 2, evening(2 + i % 3 + Math.floor(n * 3.5), (i * 25 + n * 17) % 120), 1 + ((i + n) % 4), false, n % 3 === 0 ? (i + 1) % ids.length : undefined);
+    }
+    await visit(0, 0, now - 50 * MIN, 1, true);
+    await visit(3, 1, now - 95 * MIN, 2, true, 4);
+    await visit(1, 2, now - 5 * HOUR, 2, false);
+    await visit(2, 3, now - 7 * HOUR, 1, false);
+    await visit(4, 4, evening(1, 90), 3, false, 1);
+    return `${ids.length} people, ${visits} visits, ${logged} drinks${buddy ? `, buddies with @${buddy.username}` : ""}. Out now: @${FAKE_USERS[0].username} at ${bars[0].name}, @${FAKE_USERS[3].username} at ${bars[1].name}.`;
   },
 });

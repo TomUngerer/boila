@@ -26,6 +26,33 @@ export function useUndoDrink() {
   };
 }
 
+/** Remove a drink from a past or current visit, with a message that can put it back as it was. Answers false when it's still there. */
+export function useRemoveDrink() {
+  const { userId } = useAuth();
+  const queryClient = useQueryClient();
+  const remove = useDeleteVisitDrink();
+  const insert = useInsertUserVisitDrink();
+  const putBack = async (visitId: string, d: any) => {
+    try {
+      await insert.mutateAsync({ drink: { user_visit_id: visitId, drink_id: d.drink_id, ml: d.ml, timestamp: d.timestamp, alcohol_percentage: d.alcohol_percentage } });
+      queryClient.invalidateQueries({ queryKey: ["user_visits", userId] });
+    } catch (e) {
+      toast(friendlyError(e as Error, t("Couldn't put it back. Try again.")), "error");
+    }
+  };
+  return async (visitId: string, d: any) => {
+    if (remove.isPending) return false;
+    try {
+      await remove.mutateAsync(d.id);
+      toast(d.name ?? t("Your drink"), "success", { label: t("Drink removed"), ms: 6000, action: { label: t("Undo"), run: () => putBack(visitId, d) } });
+      return true;
+    } catch (e) {
+      toast(friendlyError(e as Error, t("Couldn't remove it.")), "error");
+      return false;
+    }
+  };
+}
+
 /**
  * Log a drink into the current visit, then confirm it with a toast that can
  * undo it. If the same drink was already logged in the last minute (a double

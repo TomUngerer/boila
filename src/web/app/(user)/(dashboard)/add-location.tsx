@@ -32,22 +32,27 @@ export default function AddLocation() {
   const update = useUpdateUserVisit();
   const loading = insert.isPending || update.isPending;
 
-  function checkIn(locationId: number | null) {
+  /** `to`: the step tapped instead of the button. */
+  function checkIn(locationId: number | null, to = "/add-users") {
     setError(null);
     if (loading || loadingVisit) return; // not before we know whether tonight is hidden
     if (!locationId) return setError(t("Choose a place first."));
     const now = new Date();
     const fields = { timestamp: now, location_id: locationId, expires: calculateExpireTime(now), is_private_session: isPrivate };
+    const same = !!current?.id && Number(current.location?.id) === locationId;
+    // Moving on: whoever was with you probably still is. They're picked on the next step, to untick whoever left;
+    // skipping that step takes them along.
+    const company: string[] = current?.attendees ?? [];
     const next = () => {
-      queryClient.setQueryData(["selected", "users"], []);
+      queryClient.setQueryData(["selected", "users"], same ? null : company); // same bar: whoever is already on the visit stays
       queryClient.setQueryData(["selected", "drink"], null);
       queryClient.setQueryData(["selected", "private"], null);
-      router.replace("/add-users");
+      router.replace(to as any);
     };
     const fail = (e: Error) => setError(friendlyError(e, t("Couldn't check you in. Try again.")));
     // Same bar again: update tonight's visit; a new bar: a new visit.
-    if (current?.id && Number(current.location?.id) === locationId) update.mutate({ ...fields, id: current.id }, { onSuccess: next, onError: fail });
-    else insert.mutate({ ...fields, user_id: userId }, {
+    if (same) update.mutate({ ...fields, id: current.id }, { onSuccess: next, onError: fail });
+    else insert.mutate({ ...fields, user_id: userId, ...(to === "/add-users" ? {} : { attendee_ids: company }) }, {
       onSuccess: ({ id }) => {
         // What "cancel" undoes (ui/Step.tsx), until the check-in is over.
         queryClient.setQueryData<string[]>(["selected", "started"], (ids) => [...(ids ?? []), id]);
@@ -59,10 +64,11 @@ export default function AddLocation() {
 
   const q = currentLang() === "fr" ? "\u202f?" : "?";
   const picked = selected && !changing ? selected : null;
+  const unsaved = !!picked && (Number(picked.id) !== Number(here?.id) || isPrivate !== !!current?.is_private);
   return (
     <Step
       title={getString(current ? "home.actions.location.new_title" : "home.actions.location.title")}
-      steps={<Steps at={0} onNext={picked && Number(picked.id) !== Number(here?.id) ? () => checkIn(Number(picked.id)) : undefined} />}
+      steps={<Steps at={0} onConfirm={unsaved ? (to) => checkIn(Number(picked!.id), to) : undefined} />}
       cancel
       list={!picked}
       foot={picked ? <BigButton loading={loading} disabled={loadingVisit} onClick={() => checkIn(Number(picked.id))}>{getString("home.actions.location.button")}</BigButton> : null}

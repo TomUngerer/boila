@@ -12,6 +12,7 @@ import { Link, router, useLocalSearchParams } from "../../../router";
 import BigButton from "../../../ui/BigButton";
 import Step from "../../../ui/Step";
 import Steps from "../../../ui/Steps";
+import { rollAway } from "../../../ui/circle";
 import { haptic } from "../../../ui/haptics";
 import AvatarGroup from "../../../ui/AvatarGroup";
 import { UserPicker } from "../../../ui/pickers";
@@ -41,12 +42,19 @@ function People({ visit, start }: { visit: any; start: string[] }) {
   const ids = search.selectedUserIds;
   // A refresh keeps who's picked.
   useEffect(() => { queryClient.setQueryData(["selected", "users"], ids); }, [ids, queryClient]);
-  const save = () => {
-    if (!visit?.id) return;
+  const saved = idsOf(visit?.attendees);
+  const changed = ids.length !== saved.length || ids.some((id) => !saved.includes(id));
+  /** `to`: the step tapped instead of the button. */
+  const save = (to?: string) => {
+    if (!visit?.id || update.isPending) return;
     update.mutate(
       { visitId: visit.id, newAttendeeIds: ids },
       {
-        onSuccess: () => (direct ? router.home() : router.replace("/add-drink")),
+        onSuccess: () => {
+          if (!to && direct) return rollAway(router.home);
+          if (to === "/add-location") queryClient.setQueryData(["selected", "location"], visit.location ?? null);
+          router.replace((to ?? "/add-drink") as any);
+        },
         onError: (e: any) => toast(friendlyError(e, t("Couldn't save. Try again.")), "error"),
       },
     );
@@ -54,10 +62,10 @@ function People({ visit, start }: { visit: any; start: string[] }) {
   return (
     <Step
       title={getString("home.actions.users.title")}
-      steps={<Steps at={1} friends={ids.length} />}
+      steps={<Steps at={1} friends={ids.length} onConfirm={visit?.id && changed ? save : undefined} />}
       cancel
       list
-      foot={<BigButton tone={ids.length ? "ink" : "grey"} loading={update.isPending} onClick={save}>{getString(ids.length || visit?.attendees?.length ? "home.actions.users.button" : "home.actions.users.button_empty")}</BigButton>}
+      foot={<BigButton tone={ids.length ? "ink" : "grey"} loading={update.isPending} onClick={() => save()}>{getString(ids.length || visit?.attendees?.length ? "home.actions.users.button" : "home.actions.users.button_empty")}</BigButton>}
     >
       <UserPicker search={search} inStep>
         <Groups ids={ids} setIds={search.setSelectedUserIds} />

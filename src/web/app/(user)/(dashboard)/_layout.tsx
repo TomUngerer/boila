@@ -1,5 +1,6 @@
 import { router, Stack, useCleanPath } from "../../../router";
 import { t } from "../../../ui/i18n";
+import { rollAway } from "../../../ui/circle";
 import { Wordmark } from "../../../ui/Logo";
 
 const STEPS = ["/add-location", "/add-users", "/add-drink"];
@@ -11,7 +12,7 @@ const STEPS = ["/add-location", "/add-users", "/add-drink"];
 export default function DashboardLayout() {
   const step = STEPS.includes(useCleanPath());
   const headerLeft = step
-    ? () => <button type="button" className="icon-btn" aria-label={t("Back")} onClick={router.home}><i className="fa-solid fa-arrow-left" aria-hidden="true" /></button>
+    ? () => <button type="button" className="icon-btn" aria-label={t("Back")} onClick={() => rollAway(router.home, true)}><i className="fa-solid fa-arrow-left" aria-hidden="true" /></button>
     : undefined;
   return <Stack screenOptions={{ title: "", headerLeft, headerTitle: () => <Wordmark height={26} />, headerTitleAlign: "center", headerShadowVisible: false, headerStyle: { backgroundColor: "var(--bg)" } }} />;
 }

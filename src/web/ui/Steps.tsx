@@ -6,7 +6,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { router } from "../router";
 import { DrinkArt, PeopleArt, PinArt } from "./StepArt";
 import { haptic } from "./haptics";
-import { useSharedCircle } from "./sharedCircle";
+import { useCircle } from "./circle";
 import { t } from "./i18n";
 
 /** Circle sizes: the current step, its neighbour, the one after. */
@@ -18,15 +18,16 @@ let lastMl = 500;
 
 /**
  * The check-in's three steps, the current one large and dark, the others grey. Once you're checked in you can jump between them;
- * before that the place comes first, and `onNext` (a place is picked) lets the next circle confirm it.
+ * before that the place comes first. `onConfirm`: something on this screen isn't saved yet, so a tap on another circle
+ * saves it, as the button does, then goes to that step.
  * `friends` and `ml` are what's picked on this screen, not saved yet.
  */
-export default function Steps({ at, ml = 500, friends, onNext }: { at: 0 | 1 | 2; ml?: number; friends?: number; onNext?: () => void }) {
+export default function Steps({ at, ml = 500, friends, onConfirm }: { at: 0 | 1 | 2; ml?: number; friends?: number; onConfirm?: (href: string) => void }) {
   const { userId } = useAuth();
   const { data: visit } = useUserVisitCurrent(userId);
   useFriendGroupsByUser(userId); // asked for from the first step, so the People step opens complete
   const queryClient = useQueryClient();
-  const circle = useSharedCircle<HTMLButtonElement>("step");
+  const circle = useCircle<HTMLButtonElement>("step");
   const [big, setBig] = useState(last ?? at);
   const [moved] = useState(last !== null && last !== at); // from another step: the pin grows from its small self, not from nothing
   useEffect(() => { if (at === 2) lastMl = ml; }, [at, ml]);
@@ -48,12 +49,11 @@ export default function Steps({ at, ml = 500, friends, onNext }: { at: 0 | 1 | 2
       <ol className="steps" data-pin={at === 0 || undefined} data-moved={moved || undefined}>
         {steps.map((s, i) => {
           const size = SIZE[Math.abs(i - big)];
-          const next = i === at + 1 ? onNext : undefined;
           return (
             <li key={s.href}>
               <button ref={i === at ? circle : undefined} type="button" className="steps-item" aria-label={s.done ? `${s.label}, ${t("done")}` : s.label} aria-current={i === at ? "step" : undefined}
-                data-on={i === big || undefined} disabled={i !== at && !visit && !next} style={{ width: size, height: size }}
-                onClick={() => { if (i === at) return; haptic(); if (next) return next(); s.prepare?.(); router.replace(s.href as any); }}>
+                data-on={i === big || undefined} disabled={i !== at && !visit && !(onConfirm && i === at + 1)} style={{ width: size, height: size }}
+                onClick={() => { if (i === at) return; haptic(); if (onConfirm) return onConfirm(s.href); s.prepare?.(); router.replace(s.href as any); }}>
                 <span className="steps-art" style={{ transform: `scale(${size / 100})` }}>{s.art}</span>
               </button>
             </li>

@@ -1,4 +1,4 @@
-import { api, m } from "@/lib/convex"
+import { api, m, mNow } from "@/lib/convex"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 export type UserVisitDrink = {
@@ -62,8 +62,9 @@ export const useDeleteDrinkByUserVisit = () => {
 export const useDeleteVisitDrink = () => {
 	const queryClient = useQueryClient()
 	return useMutation({
+		networkMode: "always",
 		async mutationFn(id: string) {
-			await m(api.visits.deleteVisitDrink, { id: id as any })
+			await mNow(api.visits.deleteVisitDrink, { id: id as any })
 		},
 		async onSuccess() {
 			await queryClient.invalidateQueries({ queryKey: ["user_visits"] })

@@ -12,6 +12,8 @@ import { Link, router, Screen, useLocalSearchParams } from "../../../router";
 import AvatarGroup from "../../../ui/AvatarGroup";
 import BigButton from "../../../ui/BigButton";
 import DayWheel from "../../../ui/DayWheel";
+import SwipeRow from "../../../ui/SwipeRow";
+import { useRemoveDrink } from "../../../ui/useLogDrink";
 import UnitsInfo from "../../../ui/UnitsInfo";
 import Icon from "../../../ui/Icon";
 import { Empty, SkeletonList } from "../../../ui/State";
@@ -112,8 +114,9 @@ function Visit({ visit }: { visit: any }) {
     router.push({ pathname: "/visits/edit", params: { id: visit.id } });
     if (one) router.push({ pathname: "/visits/drink", params: { edit: one.id } });
   };
+  const remove = useRemoveDrink();
   const name = visit.location?.name ?? t("Somewhere");
-  // The same drink and size in a row is one row: "Guinness, 500 ml x4". Its pencil opens the run into single drinks.
+  // The same drink and size in a row is one row: "Guinness, 500 ml x4". Its arrow opens the run into single drinks.
   const [expanded, setExpanded] = useState(false);
   const runs = drinks.reduce((acc: any[][], d: any) => {
     const prev = acc[acc.length - 1];
@@ -137,15 +140,22 @@ function Visit({ visit }: { visit: any }) {
               const ts = run.map((x: any) => new Date(x.timestamp).getTime());
               // First and last time, one above the other; a drink with no time has none.
               const times = d.timestamp ? [...new Set([Math.min(...ts), Math.max(...ts)].map((x) => format(new Date(x), "HH:mm")))] : [];
+              const several = run.length > 1;
+              const change = () => (several ? setExpanded(true) : edit(d));
               return (
-                <li key={d.id} className="visit-row">
-                  <span className="visit-row-time">{times.map((x) => <time key={x}>{x}</time>)}</span>
-                  <Link href={`/drinks/${d.drink_id}`} className="visit-row-body">
-                    <span className="visit-row-name">{d.name}</span>
-                    <span className="visit-row-sub">{ml(d.ml)}{run.length > 1 ? <b> x{run.length}</b> : null} • {units(run.reduce((n: number, x: any) => n + (x.units ?? 0), 0))}</span>
-                  </Link>
-                  <button type="button" className="visit-row-edit" onClick={() => (run.length > 1 ? setExpanded(true) : edit(d))} aria-label={t(run.length > 1 ? "Show each %{drink}, to edit one" : "Edit %{drink}", { drink: d.name })}><Icon name="pen" size={17} /></button>
-                </li>
+                <SwipeRow key={d.id}
+                  edit={{ label: t(several ? "Show" : "Edit"), name: t(several ? "Show each %{drink}, to edit one" : "Edit %{drink}", { drink: d.name }), icon: several ? "chevron-down" : "pen", run: change }}
+                  // Several in one row: one at a time, the last one first.
+                  remove={{ label: t(several ? "Remove 1" : "Delete"), name: t(several ? "Remove one %{drink}" : "Delete %{drink}", { drink: d.name }), icon: "trash", run: () => remove(visit.id, d) }}>
+                  <div className="visit-row">
+                    <span className="visit-row-time">{times.map((x) => <time key={x}>{x}</time>)}</span>
+                    <Link href={`/drinks/${d.drink_id}`} className="visit-row-body">
+                      <span className="visit-row-name">{d.name}</span>
+                      <span className="visit-row-sub">{ml(d.ml)}{run.length > 1 ? <b> x{run.length}</b> : null} • {units(run.reduce((n: number, x: any) => n + (x.units ?? 0), 0))}</span>
+                    </Link>
+                    {several ? <button type="button" className="visit-row-edit" onClick={change} aria-label={t("Show each %{drink}, to edit one", { drink: d.name })}><Icon name="chevron-down" size={17} /></button> : null}
+                  </div>
+                </SwipeRow>
               );
             })}
           </ul>
