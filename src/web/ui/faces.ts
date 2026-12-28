@@ -10,5 +10,5 @@ export const FACES: Record<number, string> = {
 /** The inside of the grin of "great", so its teeth can be white. */
 export const TEETH = "M24.25,57.11c4.9,1.06,7.96.62,18.45.62,9.82,0,16.94-.85,21.87-1.83.45-.09.83.32.72.76-.5,1.91-1.28,3.98-2.52,5.91-3.55,5.53-9.89,8.33-18.85,8.33s-15.3-2.12-19.38-6.29c-2.13-2.18-3.39-4.71-4.12-7.09-.24-.78.48-1.51,1.26-1.25L24.25,57.11Z";
 
-/** A face as text, for the messages (ui/toast.ts), which aren't React. */
-export const faceSvg = (id: number) => `<svg viewBox="0 0 86.35 86.35" width="100%" height="100%" fill="currentColor" aria-hidden="true"><circle cx="43.17" cy="43.17" r="40.2" fill="none" stroke="currentColor" stroke-width="4.6"/><path d="${FACES[id]}"/></svg>`;
+/** A face as text, for the messages (ui/toast.ts), which aren't React: the same drawing as Face.tsx. */
+export const faceSvg = (id: number) => `<svg class="face face--${id}" viewBox="0 0 86.35 86.35" width="100%" height="100%" fill="currentColor" aria-hidden="true"><circle class="face-skin" cx="43.17" cy="43.17" r="40"/>${id === 1 ? `<path class="face-teeth" d="${TEETH}"/>` : ""}<circle cx="43.17" cy="43.17" r="40.2" fill="none" stroke="currentColor" stroke-width="4.6"/><path d="${FACES[id]}"/></svg>`;

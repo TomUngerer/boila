@@ -9,7 +9,7 @@ export default function AvatarGroup({ userIds, size = 40, max = 6 }: { userIds: 
   return (
     <span className="avatar-stack" aria-label={userIds.length === 1 ? t("1 person") : t("%{n} people", { n: userIds.length })} role="img">
       {shown.map((id) => <Avatar key={id} userId={id} size={size} />)}
-      {more > 0 ? <span className="avatar" style={{ width: size, height: size, fontSize: size / 3, background: "var(--line)", color: "var(--ink)" }}>+{more}</span> : null}
+      {more > 0 ? <span className="avatar" style={{ width: size, height: size, fontSize: Math.round(size / 2.4), background: "var(--line)", color: "var(--ink)" }}>+{more}</span> : null}
     </span>
   );
 }

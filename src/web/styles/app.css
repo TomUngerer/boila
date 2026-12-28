@@ -462,7 +462,7 @@ button {
 		height: 38px !important;
 		margin: 2px;
 		box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--nav-off);
-		font-size: 15px;
+		font-size: 19px !important;
 	}
 	.nav-item--me[aria-current] .avatar {
 		box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--ink);
@@ -572,7 +572,7 @@ button {
 	.nav-item--me .avatar {
 		width: 28px !important;
 		height: 28px !important;
-		font-size: 13px !important;
+		font-size: 14px !important;
 	}
 }
 
@@ -1260,7 +1260,7 @@ button.item:hover {
 	display: flex;
 }
 .avatar-stack .avatar + .avatar {
-	margin-left: -10px;
+	margin-left: -0.1em; /* barely: the initials stay whole, "MM" too */
 	box-shadow: 0 0 0 2px var(--bg);
 }
 
@@ -1406,6 +1406,7 @@ button.item:hover {
 	transform: scale(0.4);
 	opacity: 0;
 }
+.toast-icon:has(.face) { background: none; }
 .toast[data-show="true"] .toast-icon {
 	animation: toast-pop 0.45s cubic-bezier(0.3, 1.7, 0.5, 1) 0.08s forwards;
 }
@@ -1652,7 +1653,7 @@ button.item:hover {
 	.nav-item--me .avatar {
 		width: 32px !important;
 		height: 32px !important;
-		font-size: 13px !important;
+		font-size: 16px !important;
 	}
 }
 
@@ -4043,7 +4044,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 :is(.cal, .morning-card) .feel-emoji { width: min(54px, 100%); height: auto; aspect-ratio: 1; padding: 8px; border: 0; background: var(--line); color: var(--ink); }
 :is(.cal, .morning-card) .feel-btn[aria-checked="true"] .feel-emoji { background: var(--tint); }
 /* The faces drain from orange (great) to grey (awful). */
-:is(.feel-emoji, .felt, .limit-face) .face { --skin: color-mix(in srgb, var(--tint) var(--cheer), #a3a7a9); --teeth: #fff; color: #1f1f1f; }
+:is(.feel-emoji, .felt, .limit-face, .toast-icon) .face { --skin: color-mix(in srgb, var(--tint) var(--cheer), #a3a7a9); --teeth: #fff; color: #1f1f1f; }
 .face--1 { --cheer: 100%; }
 .face--2 { --cheer: 75%; }
 .face--3 { --cheer: 50%; }
@@ -4301,7 +4302,6 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 /* As round and as big as a face; the ring around it can be tapped too. */
 .visit-form .slot--round { position: relative; flex: none; width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%; box-shadow: inset 0 2px 0 var(--wall); }
 .visit-form .slot--round::after { content: ""; position: absolute; inset: -5px; }
-.vf-who .avatar-stack .avatar + .avatar { margin-left: -4px; } /* the initials stay whole */
 /* A visit's drink: the same form, with the check-in's sizes. */
 .vf-size { display: flex; flex-direction: column; gap: 20px; padding: 20px; }
 .vf-units { margin: -8px 0 0; text-align: center; color: var(--muted); }
@@ -4320,7 +4320,6 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 @media (prefers-color-scheme: dark) { .vf-name input { --floor: #1d1e21; --wall: #000000; --rim: #34363b; } .vf-name input:focus { --wall: var(--tint); } .vf-name input::placeholder { color: #9a9ca0; } }
 .visit-form .vf-who[data-big] { gap: 14px 12px; padding: 18px 20px 22px; }
 .vf-who[data-big] .slot--round { width: 56px; height: 56px; box-shadow: inset 0 3px 0 var(--wall); }
-.vf-who[data-big] .avatar-stack .avatar + .avatar { margin-left: -9px; }
 /* Saved groups: the Calendar's blocks, with the faces; "New group" is the next one's empty place. */
 .groups { gap: var(--s4); font-family: var(--font); }
 .groups > p { margin: 0; text-align: center; text-wrap: balance; }
@@ -4329,7 +4328,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 .group-row { width: 100%; margin-bottom: 4px; padding: 0; border: 0; text-align: left; cursor: pointer; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .group-row:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 .group-row .avatar-stack { flex: none; margin-right: 12px; }
-.group-row .avatar-stack .avatar + .avatar { margin-left: -6px; box-shadow: 0 0 0 2px var(--face); }
+.group-row .avatar-stack .avatar + .avatar { box-shadow: 0 0 0 2px var(--face); }
 .group-row .visit-row-edit { width: 46px; }
 .group-row .visit-row-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
 @media (prefers-color-scheme: dark) { .group-row .avatar { background: #17181a; } }
@@ -4628,7 +4627,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { bottom: calc(var(--bo
 .today .out-now .visit-row-name { font-size: 17px; }
 .today .out-now .visit-row-sub { margin-top: 2px; font-size: 14px; }
 .today .out-now .recent-units { min-width: 0; font-size: 14px; }
-.today .out-now .avatar { width: 28px !important; height: 28px !important; font-size: 11px !important; }
+.today .out-now .avatar { width: 28px !important; height: 28px !important; font-size: 14px !important; }
 
 /* Joining a mate, asking them out, getting home. */
 .out-now-go { display: flex; align-items: center; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
