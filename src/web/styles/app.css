@@ -4039,8 +4039,9 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 :is(.cal, .morning-card) .feel-btn { flex: 0 1 62px; grid-template-columns: 100%; min-width: 0; align-content: start; }
 .face { display: block; flex: none; }
 .face-skin { fill: var(--skin, none); }
+.face-teeth { fill: var(--teeth, none); }
 :is(.cal, .morning-card) .feel-emoji { --skin: var(--surface); width: min(54px, 100%); height: auto; aspect-ratio: 1; border: 0; background: none; color: var(--ink); }
-:is(.cal, .morning-card) .feel-btn[aria-checked="true"] .feel-emoji { --skin: var(--tint); background: none; color: #1f1f1f; }
+:is(.cal, .morning-card) .feel-btn[aria-checked="true"] .feel-emoji { --skin: #1f1f1f; --teeth: #fff; background: none; color: var(--tint); }
 .felt { position: relative; padding-left: 32px; }
 .felt .face { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
 
