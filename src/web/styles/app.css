@@ -4040,8 +4040,8 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 .face { display: block; flex: none; }
 .face-skin { fill: var(--skin, none); }
 .face-teeth { fill: var(--teeth, none); }
-:is(.cal, .morning-card) .feel-emoji { --skin: var(--surface); width: min(54px, 100%); height: auto; aspect-ratio: 1; border: 0; background: none; color: var(--ink); }
-:is(.cal, .morning-card) .feel-btn[aria-checked="true"] .feel-emoji { --skin: #1f1f1f; --teeth: #fff; background: none; color: var(--tint); }
+:is(.cal, .morning-card) .feel-emoji { --skin: var(--surface); width: min(54px, 100%); height: auto; aspect-ratio: 1; padding: 8px; border: 0; background: var(--line); color: var(--ink); }
+:is(.cal, .morning-card) .feel-btn[aria-checked="true"] .feel-emoji { --skin: #1f1f1f; --teeth: #fff; background: color-mix(in srgb, var(--tint) 35%, transparent); color: var(--tint); }
 .felt { position: relative; padding-left: 32px; }
 .felt .face { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
 
