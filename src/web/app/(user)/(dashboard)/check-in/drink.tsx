@@ -14,6 +14,7 @@ import { rollAway } from "../../../../ui/circle";
 import { t, nf } from "../../../../ui/i18n";
 import { fmtSize, kindOf, lastMl, rememberMl } from "../../../../ui/drinkSizes";
 import { DrinkPicker } from "../../../../ui/pickers";
+import NightLimit from "../../../../ui/NightLimit";
 import SizeButtons from "../../../../ui/SizeButtons";
 
 import { useLogDrink } from "../../../../ui/useLogDrink";
@@ -96,6 +97,7 @@ export default function AddDrink() {
           name="ml" maxLength={4} onChange={(e) => setSize(e.target.value.replace(/[^0-9]/g, ""))} />
         <span>ml</span>
       </label>
+      <NightLimit next={units} picked />
       {error ? <p className="field-error" role="alert">{error}</p> : null}
     </Step>
   );

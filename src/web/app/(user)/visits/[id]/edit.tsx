@@ -1,3 +1,4 @@
+import { dayOf } from "@/helpers/night";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSelectedDateQuery } from "@/api/selected";
@@ -33,7 +34,7 @@ export default function EditVisit() {
   const remove = useDeleteUserVisit();
   const deleteWellbeing = useDeleteWellbeing();
   // Deleting the day's only visit also removes that day's mood check-in; editing never does.
-  const { data: sameDay } = useUserVisitListByPeriod(userId, initial, "day");
+  const { data: sameDay } = useUserVisitListByPeriod(userId, dayOf(initial), "day");
   const lastOfDay = (((sameDay as any)?.visits as any[]) ?? []).filter((v: any) => v.id !== id).length === 0;
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);

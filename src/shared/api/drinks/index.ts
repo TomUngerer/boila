@@ -57,18 +57,6 @@ export const useInsertDrink = () => {
 	})
 }
 
-export const useUpdateDrink = (id: number) => {
-	const queryClient = useQueryClient()
-	return useMutation({
-		async mutationFn(data: any) {
-			await m(api.catalog.updateDrink, { ...data, id: Number(id) })
-		},
-		async onSuccess() {
-			await queryClient.invalidateQueries({ queryKey: ["drinks", id] })
-		},
-	})
-}
-
 /** Kept for screens that format lists themselves: Convex already returns this shape. */
 export function formatDrinks(drinks: any[]) {
 	return drinks ?? []

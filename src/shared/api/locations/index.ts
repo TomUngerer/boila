@@ -60,29 +60,14 @@ export const useInsertLocation = () => {
 	const { language } = useStrings()
 	const queryClient = useQueryClient()
 	const setSelectedLocation = useSetSelectedLocation()
-	return useMutation<Location, Error, Location>({
-		async mutationFn(data: Location) {
-			return (await m(api.places.insertLocation, { data, language })) as unknown as Location
+	return useMutation<Location, Error, { data: Location; opening: any[]; happy: any[] }>({
+		async mutationFn({ data, opening, happy }) {
+			return (await m(api.places.insertLocation, { data, opening, happy, language })) as unknown as Location
 		},
 		async onSuccess(newLocation) {
 			await queryClient.invalidateQueries({ queryKey: ["locations"] })
 			queryClient.setQueryData(["locations", newLocation.id], newLocation)
 			setSelectedLocation({ id: newLocation.id, name: newLocation.name })
-		},
-	})
-}
-
-export const useUpdateLocation = (id: number | null) => {
-	const { language } = useStrings()
-	const queryClient = useQueryClient()
-	return useMutation({
-		async mutationFn(data: Partial<Location>) {
-			if (!id) throw new Error("No id provided for update")
-			return (await m(api.places.updateLocation, { id: Number(id), data, language })) as unknown as Location
-		},
-		async onSuccess(updatedLocation) {
-			await queryClient.invalidateQueries({ queryKey: ["locations", id] })
-			queryClient.setQueryData(["locations", id], updatedLocation)
 		},
 	})
 }

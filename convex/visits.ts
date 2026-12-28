@@ -2,10 +2,12 @@
  * Visits (check-ins), the drinks logged on them and their attendees:
  * api/visits, api/visit_drinks and api/visits/visit_stats in the app.
  */
+import { arrived } from "./outings";
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { getMember, requireMember } from "./lib/auth";
+import { notify } from "./lib/notify";
 import { byNum, iso, mustNum, parseTime } from "./lib/ids";
 import { calculateUnits, round } from "./lib/units";
 
@@ -143,13 +145,16 @@ async function setAttendees(ctx: MutationCtx, visitId: Id<"visits">, ids: Id<"us
   for (const u of ids) await ctx.db.insert("visitAttendees", { visitId, userId: u });
   // Tell the people newly added that they're on this visit (not for private visits).
   const visitRow = await ctx.db.get("visits", visitId);
-  if (!visitRow || visitRow.isPrivate) return;
+  if (!visitRow) return;
+  // Added while you're there: they're no longer on the way.
+  if (visitRow.expires > Date.now()) for (const u of ids) await arrived(ctx, u, visitRow.locationId);
+  if (visitRow.isPrivate) return;
   const me = await ctx.db.get("users", visitRow.userId);
   const place = await ctx.db.get("locations", visitRow.locationId);
   const before = new Set(old.map((o) => o.userId));
   for (const u of ids) {
     if (before.has(u) || u === visitRow.userId) continue;
-    await ctx.db.insert("notifications", {
+    await notify(ctx, {
       userId: u,
       body: `@${me?.username ?? "someone"} checked in with you at ${place?.name ?? "a bar"}.`,
       kind: "with",
@@ -206,7 +211,7 @@ async function notifyNearbyBuddies(ctx: MutationCtx, visitRow: Doc<"visits">, dr
     const recent = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", them._id)).order("desc").take(50);
     if (recent.some((n) => n.kind === "nearby" && n.visitId === visitRow._id)) continue;
     const rounded = metres < 100 ? 100 : Math.round(metres / 100) * 100;
-    await ctx.db.insert("notifications", {
+    await notify(ctx, {
       userId: them._id,
       body: `@${drinker.username ?? "someone"} is having a ${drinkName} at ${place.name}, ${rounded} m from you.`,
       kind: "nearby",
@@ -244,6 +249,7 @@ export const insertVisit = mutation({
       attendeeIds: args.attendee_ids ?? [],
     });
     await setAttendees(ctx, id, args.attendee_ids ?? []);
+    if (timestamp > Date.now() - 60 * 60_000) await arrived(ctx, me._id, location._id);
     return { id, location_id: location.num, timestamp: iso(timestamp) };
   },
 });

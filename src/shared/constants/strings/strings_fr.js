@@ -183,7 +183,7 @@ const strings_fr = {
 	explore: {
 		drinks: "Boissons",
 		locations: "Lieux",
-		users: "Potes",
+		users: "Gens",
 		search_results: "Recherches",
 		suggested_drinks: "Suggestions",
 		suggested_locations: "Suggestions",
@@ -191,7 +191,7 @@ const strings_fr = {
 		no_results: "Aucun résultat...",
 		recent_drinks: "Boissons récentes",
 		recent_locations: "Lieux récents",
-		recent_users: "Potes récents",
+		recent_users: "Vus récemment",
 	},
 	search: {
 		search_results: "Recherches",

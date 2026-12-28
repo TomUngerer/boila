@@ -1,8 +1,9 @@
 /** Profile parts shared by Me and other people's pages. */
+import { thisDay } from "@/helpers/night";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CountUp } from "./motion";
 import { useSwipe } from "./swipe";
-import { addDays, addMonths, addWeeks, differenceInHours, differenceInYears, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, isToday, isYesterday } from "date-fns";
+import { addDays, addMonths, addWeeks, differenceInHours, differenceInYears, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, subDays } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useUserRelationships } from "@/api/friends";
 import { useUserVisitLatest } from "@/api/visits";
@@ -176,7 +177,7 @@ type Period = "day" | "week" | "month" | "total";
 export function PeriodStats({ userId }: { userId: string }) {
   const { getString, language } = useStrings();
   const [period, setPeriod] = useState<Period>("day");
-  const [date, setDate] = useState(() => new Date());
+  const [date, setDate] = useState(thisDay);
   const locale = language === "fr" ? fr : undefined;
   const byPeriod = useUserVisitStatsByPeriod(userId, date, period === "total" ? "day" : period);
   const total = useUserVisitStats(userId);
@@ -185,10 +186,10 @@ export function PeriodStats({ userId }: { userId: string }) {
 
   const dir = useRef<"prev" | "next" | "none">("none");
   const step = (n: number) => (dir.current = n < 0 ? "prev" : "next", setDate((d) => (period === "day" ? addDays(d, n) : period === "week" ? addWeeks(d, n) : addMonths(d, n))));
-  const now = new Date();
+  const now = thisDay();
   const atNow = period === "day" ? isSameDay(date, now) : period === "week" ? isSameWeek(date, now, { weekStartsOn: 1 }) : isSameMonth(date, now);
   const label = useMemo(() => {
-    if (period === "day") return isToday(date) ? getString("me.today") : isYesterday(date) ? getString("me.yesterday") : format(date, "EEEE d MMMM", { locale });
+    if (period === "day") return isSameDay(date, now) ? getString("me.today") : isSameDay(date, subDays(now, 1)) ? getString("me.yesterday") : format(date, "EEEE d MMMM", { locale });
     if (period === "week") return atNow ? getString("me.this_week") : `Week of ${format(date, "d MMM", { locale })}`;
     if (period === "month") return atNow ? getString("me.this_month") : format(date, "MMMM yyyy", { locale });
     return getString("me.total");
@@ -207,7 +208,7 @@ export function PeriodStats({ userId }: { userId: string }) {
       <Segmented<Period>
         label={t("Period")}
         value={period}
-        onChange={(p) => { dir.current = "none"; setPeriod(p); setDate(new Date()); }}
+        onChange={(p) => { dir.current = "none"; setPeriod(p); setDate(thisDay()); }}
         options={(["day", "week", "month", "total"] as Period[]).map((p) => ({ value: p, label: getString(`me.${p}`) }))}
       />
       <div className="period-nav">

@@ -7,6 +7,7 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { getMember, requireMember } from "./lib/auth";
+import { notify } from "./lib/notify";
 import { byNum, iso, mustNum, nextNum } from "./lib/ids";
 import { gender, language } from "./schema";
 
@@ -135,7 +136,7 @@ async function buddyWithFounder(ctx: MutationCtx, id: Id<"users">, username: str
     const has = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", a).eq("friendId", b)).first();
     if (!has) await ctx.db.insert("friends", { userId: a, friendId: b });
   }
-  await ctx.db.insert("notifications", { userId: founder._id, body: `@${username} just joined and you're buddies.`, kind: "follow", actor: username });
+  await notify(ctx, { userId: founder._id, body: `@${username} just joined and you're buddies.`, kind: "follow", actor: username });
 }
 
 /**
@@ -256,7 +257,7 @@ export const follow = mutation({
     const existing = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", self._id).eq("friendId", args.friendId)).first();
     if (!existing) {
       await ctx.db.insert("friends", { userId: self._id, friendId: args.friendId });
-      await ctx.db.insert("notifications", { userId: args.friendId, body: `@${self.username} buddied up with you.`, kind: "follow", actor: self.username });
+      await notify(ctx, { userId: args.friendId, body: `@${self.username} buddied up with you.`, kind: "follow", actor: self.username });
     }
     return null;
   },
@@ -345,7 +346,7 @@ export const notifications = query({
     const self = await getMember(ctx);
     if (!self) return [];
     const rows = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", self._id)).order("desc").take(100);
-    return rows.filter((n) => n.deletedAt === undefined).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined }));
+    return rows.filter((n) => n.deletedAt === undefined).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, drink_id: n.drinkNum ?? null, reason: n.reason ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined }));
   },
 });
 

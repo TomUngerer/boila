@@ -3,7 +3,7 @@
  * rounded panel of rows split by hairlines. A row is a link (chevron), a button,
  * a value to read, or a control on the right (a select, a switch, a segmented pick).
  */
-import type { ReactNode, SelectHTMLAttributes } from "react";
+import type { ReactNode } from "react";
 import { Link } from "../router";
 import Icon from "./Icon";
 import PressButton from "./PressButton";
@@ -51,21 +51,6 @@ export function MenuRow({ icon, label, value, sub, href, onClick, control, tone 
       {href ? <Link href={href} className={cls}>{body}</Link>
         : onClick ? <PressButton className={cls} onClick={onClick}>{body}</PressButton>
           : <div className={cls}>{body}</div>}
-    </li>
-  );
-}
-
-/** A row whose value is picked from a list: the native select sits over the whole row, see-through. */
-export function MenuSelect({ icon, label, display, ...select }: { icon?: string; label: string; display: ReactNode } & SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <li>
-      <label className="menu-row menu-row--select">
-        {icon ? <span className="menu-icon" aria-hidden="true"><Icon name={icon} size={16} /></span> : null}
-        <span className="menu-text"><span className="menu-label">{label}</span></span>
-        <span className="menu-value" aria-hidden="true">{display}</span>
-        <Icon name="chevron-down" className="menu-chevron" />
-        <select className="menu-select" aria-label={label} {...select} />
-      </label>
     </li>
   );
 }

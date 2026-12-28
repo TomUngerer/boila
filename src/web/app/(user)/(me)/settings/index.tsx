@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { useMe } from "@/api/me";
+import { useIsAdmin, useMe } from "@/api/me";
+import { useToReviewCount } from "@/api/edits";
 import { LANGUAGES } from "@/constants/Data";
 import { MenuGroup, MenuRow } from "../../../../ui/Menu";
 import { getTheme } from "../../../../ui/theme";
@@ -15,6 +16,8 @@ export default function Settings() {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const { data: me } = useMe();
+  const { data: isAdmin } = useIsAdmin();
+  const { data: toReview } = useToReviewCount();
   const online = useOnline();
   const waiting = usePendingDrinks().length;
   // What Preferences holds, at a glance: "System · English".
@@ -38,6 +41,11 @@ export default function Settings() {
         <MenuRow href="/notifications" icon="bell" label={t("Notifications")} />
         <MenuRow href="/groups" icon="users" label={t("Friend groups")} />
       </MenuGroup>
+      {isAdmin ? (
+        <MenuGroup title={t("Admin")}>
+          <MenuRow href="/settings/review" icon="pen" label={t("To review")} value={toReview || undefined} />
+        </MenuGroup>
+      ) : null}
       <MenuGroup title={t("About")}>
         <MenuRow href="/settings/privacy-policy" icon="shield-halved" label={t("Privacy policy")} />
         <MenuRow href="/settings/terms-and-conditions" icon="file-lines" label={t("Terms and conditions")} />

@@ -81,3 +81,25 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+// Notifications from the server (convex/pushSend.ts). iPhones stop allowing them if one arrives and nothing is shown.
+self.addEventListener('push', (event) => {
+  let n = {};
+  try { n = event.data.json(); } catch { /* shown without its words */ }
+  event.waitUntil(Promise.all([
+    self.registration.showNotification('Boilà', { body: n.body || '', tag: n.tag, icon: '/app-icons/icon-192.png', badge: '/app-icons/badge.png', data: { url: n.url || '/notifications' } }),
+    self.clients.matchAll({ type: 'window' }).then((all) => all.forEach((c) => c.postMessage({ boila: 'news' }))),
+  ]));
+});
+
+// A tap: the app already open goes to the screen, or it opens there.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url || '/notifications';
+  event.waitUntil(self.clients.matchAll({ type: 'window' }).then(async (all) => {
+    const app = all.find((c) => c.focused) ?? all[0];
+    if (!app) return self.clients.openWindow(url);
+    app.postMessage({ boila: 'open', url });
+    return app.focus();
+  }));
+});

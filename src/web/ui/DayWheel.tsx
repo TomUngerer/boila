@@ -3,8 +3,9 @@
  * spin a few days, and it settles on the day in the middle. Buttons and taps
  * roll it too. Days after today can't be reached.
  */
+import { thisDay } from "@/helpers/night";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { addDays, differenceInCalendarDays, format, isToday, startOfDay, type Locale } from "date-fns";
+import { addDays, differenceInCalendarDays, format, isSameDay, type Locale } from "date-fns";
 import { haptic } from "./haptics";
 import { reducedMotion } from "./motionPrefs";
 import { t } from "./i18n";
@@ -25,7 +26,7 @@ export default function DayWheel({ date, onChange, locale, logged }: { date: Dat
   const visible = width >= 900 ? 15 : width >= 620 ? 11 : 7;
   const side = (visible - 1) / 2;
   const step = width ? width / visible : 0;
-  const today = startOfDay(new Date());
+  const today = thisDay();
   const ahead = differenceInCalendarDays(today, date); // days we may still move forward
 
   useLayoutEffect(() => {
@@ -155,7 +156,7 @@ export default function DayWheel({ date, onChange, locale, logged }: { date: Dat
         transform: `translateX(${width / 2 - step / 2 + x}px)`,
         opacity: 1 - Math.max(0, a - side) * 0.6,
       }}>
-        <button type="button" className="day" aria-current={active ? "date" : undefined} data-today={isToday(d) || undefined} data-logged={logged?.has(format(d, "yyyy-MM-dd")) || undefined} disabled={future}
+        <button type="button" className="day" aria-current={active ? "date" : undefined} data-today={isSameDay(d, today) || undefined} data-logged={logged?.has(format(d, "yyyy-MM-dd")) || undefined} disabled={future}
           tabIndex={Math.abs(i) <= side ? 0 : -1}
           onClick={(e) => { if (justDragged.current) { e.preventDefault(); return; } if (i) onChange(d); else e.currentTarget.blur(); }}
           aria-label={format(d, "EEEE d MMMM", { locale }) + (logged?.has(format(d, "yyyy-MM-dd")) ? ", " + t("visits logged") : "")}>

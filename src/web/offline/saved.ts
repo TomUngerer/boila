@@ -5,6 +5,7 @@
  * Storage can be full or blocked (private mode): every access is wrapped, and the app works without it.
  */
 import type { QueryClient } from "@tanstack/react-query";
+import { dropAlerts } from "../ui/pushOn";
 import { clearCarried, keepForms, markStale, staleCopies } from "../carry";
 
 const SESSION_KEY = "boila-session";
@@ -43,6 +44,7 @@ export function rememberSession(s: SavedSession) {
 /** Forget the session and every copy (signing out, so the next person on this phone sees nothing). */
 export function clearSaved() {
   clearCarried();
+  dropAlerts();
   try {
     for (const k of [SESSION_KEY, "@recent_items", ...keysWith(PREFIX)]) localStorage.removeItem(k);
   } catch { /* blocked storage: nothing was saved */ }

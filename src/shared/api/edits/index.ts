@@ -1,0 +1,73 @@
+import useStrings from "@/constants/strings"
+import { api, m, q } from "@/lib/convex"
+import { useAuth } from "@/providers/AuthProvider"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+
+export type EditKind = "place" | "drink"
+type Hours = { days: number[]; open_time: string; close_time: string }[]
+export type EditValue = null | string | number | Hours
+export type ToReview = {
+	id: string
+	/** The version read: approving sends it back. */
+	at: number
+	kind: EditKind
+	num: number
+	/** Something new, already live, rather than a change. */
+	added: boolean
+	name: string | null
+	username: string | null
+	created_at: string
+	changes: { field: string; from: EditValue; to: EditValue; now?: { value: EditValue } }[]
+}
+
+/** What you suggested for this place or drink and is still waiting (null: nothing), in the shape its page uses. */
+export const useMyEdit = (kind: EditKind, num: number | null) => {
+	const { userId } = useAuth()
+	const { language } = useStrings()
+	return useQuery({
+		queryKey: ["edits", "mine", kind, num, language],
+		queryFn: () => q(api.edits.mine, { kind, num: Number(num), language }) as Promise<Record<string, any> | null>,
+		enabled: !!num && !!userId,
+	})
+}
+
+/** After an edit went live: the page, the lists it's in and its hours. */
+const useRefresh = () => {
+	const queryClient = useQueryClient()
+	return () =>
+		Promise.all(["locations", "drinks", "opening_hours", "happy_hours", "edits"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
+}
+
+/** Sends a form. It's live at once for an admin ("applied"); anyone else's waits for one ("waiting"). */
+export const useSubmitEdit = (kind: EditKind, num: number | null) => {
+	const refresh = useRefresh()
+	return useMutation({
+		mutationFn: (data: Record<string, EditValue>) => m(api.edits.submit, { kind, num: Number(num), data }),
+		onSuccess: refresh,
+	})
+}
+
+/** Admins: how many are waiting. */
+export const useToReviewCount = () => {
+	const { userId } = useAuth()
+	return useQuery({ queryKey: ["edits", "count"], queryFn: () => q(api.edits.toReviewCount, {}), enabled: !!userId })
+}
+
+export const useToReview = () => {
+	const { language } = useStrings()
+	return useQuery({ queryKey: ["edits", "review", language], queryFn: () => q(api.edits.toReview, { language }) as Promise<ToReview[]> })
+}
+
+export const useReview = () => {
+	const refresh = useRefresh()
+	return useMutation({
+		async mutationFn(x: { id: string; act: "approve"; at: number } | { id: string; act: "refuse"; reason?: string } | { id: string; act: "remove" }) {
+			const id = x.id as any
+			if (x.act === "approve") await m(api.edits.approve, { id, at: x.at })
+			else if (x.act === "refuse") await m(api.edits.refuse, { id, reason: x.reason })
+			else await m(api.edits.removeAdded, { id })
+		},
+		// Also when it failed: someone else may have dealt with it.
+		onSettled: refresh,
+	})
+}

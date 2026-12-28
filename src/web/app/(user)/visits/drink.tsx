@@ -9,6 +9,7 @@ import { router, useLocalSearchParams } from "../../../router";
 import BigButton from "../../../ui/BigButton";
 import { kindOf, lastMl, type Kind } from "../../../ui/drinkSizes";
 import Icon from "../../../ui/Icon";
+import { TimePick } from "../../../ui/Picks";
 import { fromLocalInput, toLocalInput } from "../../../ui/dates";
 import { t } from "../../../ui/i18n";
 import SizeButtons from "../../../ui/SizeButtons";
@@ -100,10 +101,7 @@ export default function NewVisitDrink() {
         <span className="vf-pick" aria-disabled="true">
           <span>{format(date, "dd/MM/yyyy")}</span><Icon name="chevron-down" size={14} />
         </span>
-        <label className="vf-pick">
-          <span>{format(date, "HH:mm")}</span><Icon name="chevron-down" size={14} />
-          <input type="time" name="drink-time" aria-label={t("Time")} value={toLocalInput(date).slice(11)} onChange={(e) => onTime(e.target.value)} required />
-        </label>
+        <TimePick value={toLocalInput(date).slice(11)} onChange={onTime} />
       </div>
 
       <section className="vf-size">

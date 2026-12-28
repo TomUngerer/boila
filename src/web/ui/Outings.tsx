@@ -1,0 +1,65 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useInsertUserVisit } from "@/api/visits";
+import { useJoin, useLeaveOuting, useOutings, type Plan } from "@/api/outings";
+import { calculateExpireTime } from "@/helpers/calculateExpireTime";
+import { useAuth } from "@/providers/AuthProvider";
+import { Link, router } from "../router";
+import BigButton from "./BigButton";
+import Icon from "./Icon";
+import { friendlyError } from "./errors";
+import { mapsUrl } from "./mapsUrl";
+import { t } from "./i18n";
+import { toast } from "./toast";
+
+const MAX = 3;
+
+/** On Today: where you're going, and who wants you out. `visit`: the one you're on. */
+export default function Outings({ visit }: { visit: any }) {
+  const { data } = useOutings();
+  const plans = (data?.plans ?? []).filter((p) => p.place.id !== Number(visit?.location?.id)).slice(0, MAX);
+  if (!plans.length) return null;
+  return <>{plans.map((p) => <Card key={p.host_id} p={p} visit={visit} />)}</>;
+}
+
+function Card({ p, visit }: { p: Plan; visit: any }) {
+  const { userId } = useAuth();
+  const queryClient = useQueryClient();
+  const join = useJoin(), leave = useLeaveOuting(), insert = useInsertUserVisit();
+  const busy = join.isPending || leave.isPending || insert.isPending;
+  const attempt = async (run: () => Promise<unknown>) => {
+    try { await run(); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); }
+  };
+  // Checked in with them, and with whoever was with you at the last bar.
+  const arrive = () => attempt(async () => {
+    const now = new Date();
+    const along = [...new Set([p.host_id, ...((visit?.attendees ?? []) as string[])])];
+    const { id } = await insert.mutateAsync({ timestamp: now, location_id: p.place.id, expires: calculateExpireTime(now), is_private_session: !!visit?.is_private, attendee_ids: along, user_id: userId });
+    // What "cancel check-in" undoes (ui/Step.tsx).
+    queryClient.setQueryData<string[]>(["selected", "started"], (ids) => [...(ids ?? []), id]);
+    router.push("/check-in/drink");
+  });
+  const { latitude: lat, longitude: lng } = p.place;
+  return (
+    <section className="outing" aria-label={p.place.name}>
+      <p>
+        {p.going ? t("On the way to") : <><Link href={`/@${p.host}`}>@{p.host}</Link> {t("wants you at")}</>}
+        <Link href={`/places/${p.place.id}`} className="outing-place">{p.place.name}</Link>
+        {p.going ? <small>{t("with @%{name}", { name: p.host })}{p.moved ? ` · ${t("they moved here")}` : ""}</small> : null}
+      </p>
+      <div className="today-row">
+        {p.going ? <BigButton tone="tint" loading={insert.isPending} disabled={busy} onClick={arrive}>{t("I'm there")}</BigButton>
+          : <BigButton tone="tint" loading={join.isPending} disabled={busy} onClick={() => attempt(() => join.mutateAsync(p.host_id))}>{t("I'm coming")}</BigButton>}
+        {lat != null && lng != null ? <a className="outing-map" href={mapsUrl(p.place.name, lat, lng)} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={20} /></a> : null}
+      </div>
+      <button type="button" className="step-cancel" disabled={busy} onClick={() => attempt(() => leave.mutateAsync(p.host_id))}>{t(p.going ? "not going" : "not tonight")}</button>
+    </section>
+  );
+}
+
+/** Who said they're coming to you. */
+export function Coming() {
+  const { data } = useOutings();
+  const names = data?.coming ?? [];
+  if (!names.length) return null;
+  return <p className="coming" role="status"><Icon name="person-walking" size={14} /> {t("On the way:")} {names.map((n) => `@${n}`).join(", ")}</p>;
+}

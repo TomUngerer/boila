@@ -1,0 +1,136 @@
+/**
+ * Joining a mate who's out, and asking mates to come out. One row per person and host: "invited" until they say yes,
+ * then "going", until they check in there, say no, or it's 8 in the morning.
+ */
+import { ConvexError, v } from "convex/values";
+import type { Doc, Id } from "./_generated/dataModel";
+import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { getMember, requireMember } from "./lib/auth";
+import { notify } from "./lib/notify";
+import { iso, mustNum } from "./lib/ids";
+import { expiresAfter } from "./visits";
+
+const MAX_INVITED = 20;
+
+const follows = async (ctx: QueryCtx, who: Id<"users">, whom: Id<"users">) =>
+  !!(await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", who).eq("friendId", whom)).first());
+
+/** Where they're checked in right now, for everyone to see. Hidden visits stay hidden. */
+async function openVisit(ctx: QueryCtx, userId: Id<"users">, now: number) {
+  const row = await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", userId)).order("desc").first();
+  return row && !row.isPrivate && row.expires > now ? row : null;
+}
+
+/** Where to go: the bar agreed on or, if the host has checked in somewhere since, that one. */
+export async function destination(ctx: QueryCtx, o: Doc<"outings">, now: number): Promise<Id<"locations">> {
+  const visit = await openVisit(ctx, o.hostId, now);
+  if (!visit || visit.timestamp <= o.at) return o.locationId;
+  const place = await ctx.db.get("locations", visit.locationId);
+  return place && !place.special ? place._id : o.locationId;
+}
+
+const between = (ctx: QueryCtx, userId: Id<"users">, hostId: Id<"users">) =>
+  ctx.db.query("outings").withIndex("by_user", (q) => q.eq("userId", userId).eq("hostId", hostId)).first();
+const allOf = (ctx: QueryCtx, userId: Id<"users">) =>
+  ctx.db.query("outings").withIndex("by_user", (q) => q.eq("userId", userId)).take(100);
+
+async function go(ctx: MutationCtx, me: Doc<"users">, hostId: Id<"users">, place: Doc<"locations">, expires: number, had: Doc<"outings"> | null) {
+  // Already on the way there: the host has been told.
+  if (had?.status === "going" && had.locationId === place._id && had.expires > Date.now()) return;
+  // On the way to one place at a time; invitations from others stay.
+  for (const o of await allOf(ctx, me._id)) if (o.status === "going" || o.hostId === hostId || o.expires <= Date.now()) await ctx.db.delete("outings", o._id);
+  await ctx.db.insert("outings", { userId: me._id, hostId, locationId: place._id, status: "going", at: Date.now(), expires });
+  await notify(ctx, { userId: hostId, body: `@${me.username} is on the way to ${place.name}.`, kind: "join", actor: me.username, place: place.name });
+}
+
+/** "I'm coming": to a mate who's out, or yes to an invitation. */
+export const join = mutation({
+  args: { hostId: v.id("users") },
+  returns: v.null(),
+  handler: async (ctx, { hostId }) => {
+    const me = await requireMember(ctx);
+    const now = Date.now();
+    const had = await between(ctx, me._id, hostId);
+    if (had && had.expires > now) {
+      const place = await ctx.db.get("locations", await destination(ctx, had, now));
+      if (place) await go(ctx, me, hostId, place, had.expires, had);
+      return null;
+    }
+    const visit = hostId !== me._id && (await follows(ctx, me._id, hostId)) ? await openVisit(ctx, hostId, now) : null;
+    const place = visit ? await ctx.db.get("locations", visit.locationId) : null;
+    if (!visit || !place || place.special) throw new ConvexError({ code: "GONE_HOME", message: "They're not out any more." });
+    await go(ctx, me, hostId, place, visit.expires, null);
+    return null;
+  },
+});
+
+/** Not coming, after all or at all. The host isn't told. */
+export const leave = mutation({
+  args: { hostId: v.id("users") },
+  returns: v.null(),
+  handler: async (ctx, { hostId }) => {
+    const me = await requireMember(ctx);
+    const had = await between(ctx, me._id, hostId);
+    if (had) await ctx.db.delete("outings", had._id);
+    return null;
+  },
+});
+
+/** Ask people to come to a bar. Only those who made you a buddy, so nobody hears from strangers. Answers how many were asked. */
+export const invite = mutation({
+  args: { place: v.number(), userIds: v.array(v.id("users")) },
+  returns: v.number(),
+  handler: async (ctx, { place: num, userIds }) => {
+    const me = await requireMember(ctx);
+    const place = await mustNum(ctx, "locations", num);
+    if (place.special) throw new ConvexError({ code: "NO_PLACE", message: "Choose a bar." });
+    if (userIds.length > MAX_INVITED) throw new ConvexError({ code: "TOO_MANY", message: "Too many people at once." });
+    const now = Date.now();
+    let asked = 0;
+    for (const userId of new Set(userIds)) {
+      if (userId === me._id || !(await follows(ctx, userId, me._id))) continue;
+      const had = await between(ctx, userId, me._id);
+      // Asked already, or coming: not twice for the same bar.
+      if (had && had.expires > now && had.locationId === place._id) { asked++; continue; }
+      if (had) await ctx.db.delete("outings", had._id);
+      await ctx.db.insert("outings", { userId, hostId: me._id, locationId: place._id, status: "invited", at: now, expires: expiresAfter(now) });
+      await notify(ctx, { userId, body: `@${me.username} wants you at ${place.name}.`, kind: "invite", actor: me.username, place: place.name });
+      asked++;
+    }
+    return asked;
+  },
+});
+
+/** For Today: where you're going, who asked you out, and who's on the way to you. */
+export const mine = query({
+  args: { now: v.number() },
+  handler: async (ctx, { now }) => {
+    const me = await getMember(ctx);
+    if (!me) return { plans: [], coming: [] };
+    const plans = [];
+    for (const o of await allOf(ctx, me._id)) {
+      if (o.expires <= now) continue;
+      const [host, place] = [await ctx.db.get("users", o.hostId), await ctx.db.get("locations", await destination(ctx, o, now))];
+      if (!host?.username || !place) continue;
+      plans.push({
+        host_id: host._id, host: host.username, going: o.status === "going", moved: place._id !== o.locationId, at: iso(o.at),
+        place: { id: place.num, name: place.name, latitude: place.latitude ?? null, longitude: place.longitude ?? null },
+      });
+    }
+    const coming: string[] = [];
+    for (const o of await ctx.db.query("outings").withIndex("by_host", (q) => q.eq("hostId", me._id)).take(100)) {
+      if (o.status !== "going" || o.expires <= now) continue;
+      const user = await ctx.db.get("users", o.userId);
+      if (user?.username) coming.push(user.username);
+    }
+    // Where you're going first, then the latest invitation.
+    return { plans: plans.sort((a, b) => Number(b.going) - Number(a.going) || (a.at < b.at ? 1 : -1)), coming };
+  },
+});
+
+/** Checked in: whoever you were joining there, you've arrived (visits.ts). */
+export async function arrived(ctx: MutationCtx, userId: Id<"users">, locationId: Id<"locations">) {
+  for (const o of await allOf(ctx, userId)) {
+    if (o.locationId === locationId || (await destination(ctx, o, Date.now())) === locationId) await ctx.db.delete("outings", o._id);
+  }
+}

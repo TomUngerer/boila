@@ -17,6 +17,10 @@ export const gender = v.union(
 export const language = v.union(v.literal("en"), v.literal("fr"));
 export const attributeType = v.union(v.literal("drink"), v.literal("location"));
 
+export const editKind = v.union(v.literal("place"), v.literal("drink"));
+/** A form's value: a text, a number (or the number of a type or country), or rows of hours. */
+export const editValue = v.union(v.null(), v.string(), v.number(), v.array(v.object({ days: v.array(v.number()), open_time: v.string(), close_time: v.string() })));
+
 export default defineSchema({
   /** Auth emails caught on a local dev backend (DEV_EMAIL_INBOX=1). */
   devEmails: defineTable({ to: v.array(v.string()), subject: v.optional(v.string()), text: v.optional(v.string()), html: v.optional(v.string()) }),
@@ -50,6 +54,7 @@ export default defineSchema({
   })
     .index("by_username", ["username"])
     .index("by_email", ["email"])
+    .index("by_admin", ["isAdmin"])
     .searchIndex("search_username", { searchField: "username" }),
 
   avatarTypes: defineTable({
@@ -74,12 +79,15 @@ export default defineSchema({
     body: v.string(),
     readAt: v.optional(v.number()),
     // What happened, so the app can phrase it in the reader's language.
-    kind: v.optional(v.union(v.literal("follow"), v.literal("with"), v.literal("nearby"))),
+    kind: v.optional(v.union(v.literal("follow"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"))),
     actor: v.optional(v.string()),
     place: v.optional(v.string()),
     // "nearby": the place's number, the drink, how far it was, and the visit (one alert per visit).
     placeNum: v.optional(v.number()),
     drink: v.optional(v.string()),
+    // "edit_ok", "edit_no": the drink it was about (or placeNum), and why not.
+    drinkNum: v.optional(v.number()),
+    reason: v.optional(v.string()),
     metres: v.optional(v.number()),
     visitId: v.optional(v.id("visits")),
     // Deleted by its reader, but kept so the same visit doesn't alert them again.
@@ -162,6 +170,22 @@ export default defineSchema({
     favouriteCount: v.number(),
   }).searchIndex("search_name", { searchField: "name" }).index("by_num", ["num"]),
 
+  /** Members' corrections waiting for an admin, and what they added, to look over (edits.ts). */
+  edits: defineTable({
+    kind: editKind,
+    num: v.number(), // the place's or drink's number
+    added: v.boolean(), // a new place or drink, already live; otherwise a change that isn't
+    userId: v.id("users"),
+    status: v.union(v.literal("waiting"), v.literal("approved"), v.literal("refused")),
+    changes: v.array(v.object({ field: v.string(), from: editValue, to: editValue })),
+    at: v.number(), // when it was last sent
+    reviewedBy: v.optional(v.id("users")),
+    reason: v.optional(v.string()),
+  })
+    .index("by_status", ["status", "at"])
+    .index("by_user", ["userId", "status", "added"])
+    .index("by_target", ["kind", "num"]),
+
   /** location_drinks: which drinks a place serves (from what people logged there). */
   locationDrinks: defineTable({
     locationId: v.id("locations"),
@@ -205,6 +229,28 @@ export default defineSchema({
     .index("by_drink_time", ["drinkId", "timestamp"])
     .index("by_location_time", ["locationId", "timestamp"]),
 
+  /** Phones that get notifications with the app closed (push.ts). */
+  pushDevices: defineTable({
+    userId: v.id("users"),
+    endpoint: v.string(),
+    p256dh: v.string(),
+    auth: v.string(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_endpoint", ["endpoint"]),
+
+  /** Who's on the way to whom, and who was asked out (outings.ts). */
+  outings: defineTable({
+    userId: v.id("users"),
+    hostId: v.id("users"),
+    locationId: v.id("locations"),
+    status: v.union(v.literal("invited"), v.literal("going")),
+    at: v.number(),
+    expires: v.number(),
+  })
+    .index("by_user", ["userId", "hostId"])
+    .index("by_host", ["hostId"]),
+
   /** wellbeing: how you felt the day after. state: 1 Great … 5 Awful. */
   wellbeing: defineTable({
     num: v.number(), // the app's numeric id
@@ -221,13 +267,16 @@ export default defineSchema({
     .index("by_drink", ["drinkId"]),
   /** Places you've been, ticked by hand (checking in counts on its own). */
   beenLocations: defineTable({ userId: v.id("users"), locationId: v.id("locations") })
+    .index("by_location", ["locationId"])
     .index("by_user", ["userId", "locationId"]),
   dislikedDrinks: defineTable({ userId: v.id("users"), drinkId: v.id("drinks") })
+    .index("by_drink", ["drinkId"])
     .index("by_user", ["userId", "drinkId"]),
   favouriteLocations: defineTable({ userId: v.id("users"), locationId: v.id("locations") })
     .index("by_user", ["userId", "locationId"])
     .index("by_location", ["locationId"]),
   dislikedLocations: defineTable({ userId: v.id("users"), locationId: v.id("locations") })
+    .index("by_location", ["locationId"])
     .index("by_user", ["userId", "locationId"]),
   favouriteCrawls: defineTable({ userId: v.id("users"), crawlId: v.id("crawls") })
     .index("by_user", ["userId", "crawlId"])

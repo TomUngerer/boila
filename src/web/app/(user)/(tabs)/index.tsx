@@ -1,3 +1,4 @@
+import { thisDay } from "@/helpers/night";
 import { useState } from "react";
 import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
@@ -15,6 +16,10 @@ import { rollAway, useCircle } from "../../../ui/circle";
 import { CountUp } from "../../../ui/motion";
 import { usePendingDrinks } from "../../../ui/pendingDrinks";
 import Icon from "../../../ui/Icon";
+import FriendsOut from "../../../ui/FriendsOut";
+import GetHome from "../../../ui/GetHome";
+import Outings, { Coming } from "../../../ui/Outings";
+import NightLimit from "../../../ui/NightLimit";
 import Mood from "../../../ui/Mood";
 import { useUnreadCount } from "@/api/notifications";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
@@ -31,7 +36,7 @@ export default function Today() {
   const queryClient = useQueryClient();
   const { data: me } = useMe();
   const { data: visit, isPending, isError, error, refetch } = useUserVisitCurrent(userId);
-  const { data: today } = useUserVisitStatsByPeriod(userId, new Date(), "day");
+  const { data: today } = useUserVisitStatsByPeriod(userId, thisDay(), "day");
   const { data: nearby, isDefault } = useNearbyLocations(2);
 
   const header = <Screen options={{ title: getString("app_name"), headerTitle: () => <h1><Wordmark height={26} /></h1>, headerTitleAlign: "center", headerStyle: { backgroundColor: "var(--bg)" }, headerShadowVisible: false, headerRight: () => <Bell /> }} />;
@@ -41,6 +46,8 @@ export default function Today() {
   const drinks: any[] = visit?.drinks ?? [];
   const attendees: any[] = visit?.attendees ?? [];
   const ml = visit?.totalMl ?? 0;
+  // "One more" is judged on another of the last one.
+  const lastUnits = [...drinks].sort((a, b) => (a.timestamp > b.timestamp ? 1 : -1)).at(-1)?.units ?? 0;
   const severalBars = (today?.totalLocations ?? 0) > 1;
 
   const select = (key: string, value: unknown) => queryClient.setQueryData(["selected", key], value);
@@ -85,6 +92,7 @@ export default function Today() {
       {header}
       <div className="page today">
         {!visit ? <MorningAfter /> : null}
+        <Outings visit={visit} />
         <section className="today-glass" aria-label={getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}>
           {!visit && me?.f_name ? <p className="today-hi">{t("Hi %{name}!", { name: me.f_name })}</p> : null}
           <div className="today-where">
@@ -102,6 +110,9 @@ export default function Today() {
             </p>
           ) : visit ? <p className="today-amount muted">{getString("home.latest_visit.nothing")}</p> : <p className="today-amount today-ready">{say("first.title")}</p>}
           <PendingNote />
+          <NightLimit next={lastUnits} />
+          {(today?.totalUnits ?? 0) > 0 || ml > 0 ? <GetHome /> : null}
+          <Coming />
         </section>
 
         <div className="today-go">
@@ -125,6 +136,8 @@ export default function Today() {
             </button>
           ) : null}
         </div>
+        <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite mates out")}</Link>
+        <FriendsOut except={attendees.map(String)} at={visit?.location?.id} />
       </div>
     </>
   );
@@ -142,14 +155,14 @@ function PendingNote() {
   return <p className="pending-note" role="status"><i className="fa-solid fa-cloud-arrow-up" aria-hidden="true" /> {t("%{n} waiting to send", { n: pending.length })}</p>;
 }
 
-/** In the morning, after a night out: one tap to say how it went. */
+/** The day after a night out (until the evening, for late risers), and not once you're out again: one tap to say how it went. */
 function MorningAfter() {
   const { userId } = useAuth();
   const hour = new Date().getHours();
   const yesterday = subDays(startOfDay(new Date()), 1);
   const { data } = useUserVisitListByPeriod(userId, yesterday, "day");
   const { data: mood } = useWellbeing(format(yesterday, "dd/MM/yyyy"));
-  const morning = hour >= 6 && hour < 15;
+  const morning = hour >= 6 && hour < 20;
   // null: we know there's none yet. Undefined is still loading.
   if (!morning || !(data as any)?.visits?.length || mood !== null) return null;
   return <Mood date={yesterday} title={t("How are you feeling after last night?")} className="morning-card" once />;

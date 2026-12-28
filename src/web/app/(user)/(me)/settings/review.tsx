@@ -1,0 +1,107 @@
+import { useState } from "react";
+import { formatDistance } from "date-fns";
+import { fr } from "date-fns/locale";
+import { useReview, useToReview, type EditValue, type ToReview } from "@/api/edits";
+import { useIsAdmin } from "@/api/me";
+import useStrings from "@/constants/strings";
+import formatOpeningDays from "@/helpers/formatOpeningDays";
+import { Link } from "../../../../router";
+import Button from "../../../../ui/Button";
+import { TextField } from "../../../../ui/Field";
+import Icon from "../../../../ui/Icon";
+import Sheet from "../../../../ui/Sheet";
+import { Empty, ErrorNotice, SkeletonList } from "../../../../ui/State";
+import { friendlyError } from "../../../../ui/errors";
+import { mapsUrl } from "../../../../ui/mapsUrl";
+import { nf, t } from "../../../../ui/i18n";
+import { toast } from "../../../../ui/toast";
+
+/** Admins: what members suggested, and what they added, to approve or not. */
+export default function Review() {
+  const { data: isAdmin, isPending: asking } = useIsAdmin();
+  const { data = [], isPending, error, refetch } = useToReview();
+  if (asking || isPending) return <div className="page"><SkeletonList /></div>;
+  if (error) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
+  if (!isAdmin) return <div className="page"><Empty title={t("Only admins can see this.")} /></div>;
+  if (!data.length) return <div className="page"><Empty icon={<Icon name="check" size={28} />} title={t("Nothing to review")}>{t("Changes people suggest, and places and drinks they add, show up here.")}</Empty></div>;
+  return <div className="page slab reviews">{data.map((e) => <Card key={e.id} e={e} />)}</div>;
+}
+
+function Card({ e }: { e: ToReview }) {
+  const { language } = useStrings();
+  const review = useReview();
+  const [asking, setAsking] = useState<"refuse" | "remove" | null>(null);
+  const [reason, setReason] = useState("");
+  const page = `/${e.kind === "place" ? "places" : "drinks"}/${e.num}`;
+  const run = async (x: Parameters<typeof review.mutateAsync>[0], done: string) => {
+    try {
+      await review.mutateAsync(x);
+      toast(done);
+    } catch (err) {
+      toast(friendlyError(err, t("Couldn't save. Try again.")), "error");
+    }
+    setAsking(null);
+  };
+  // Shown as one line: where the address now puts it on the map.
+  const to = Object.fromEntries(e.changes.map((c) => [c.field, c.to]));
+  const moved = typeof to.latitude === "number" || typeof to.longitude === "number";
+  const changes = e.changes.filter((c) => c.field !== "latitude" && c.field !== "longitude");
+  return (
+    <article className="review">
+      <header>
+        <h2>{e.name ? <Link href={page}>{e.name}</Link> : t("This was deleted")}</h2>
+        <p className="muted">
+          {t(e.added ? (e.kind === "place" ? "New place" : "New drink") : e.kind === "place" ? "Place" : "Drink")}
+          {e.username ? <> · <Link href={`/@${e.username}`}>@{e.username}</Link></> : null}
+          {" · "}{formatDistance(new Date(e.created_at), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}
+        </p>
+      </header>
+      {changes.length || moved ? (
+        <dl>
+          {changes.map((c) => (
+            <div key={c.field}>
+              <dt>{t(LABEL[c.field] ?? c.field)}</dt>
+              <dd>
+                <del><Shown field={c.field} x={c.from} /></del>
+                <ins><Shown field={c.field} x={c.to} /></ins>
+                {c.now ? <p className="review-now">{t("Changed since. Now:")} <Shown field={c.field} x={c.now.value} /></p> : null}
+              </dd>
+            </div>
+          ))}
+          {moved ? <div><dt>{t("Position")}</dt><dd>{typeof to.latitude === "number" && typeof to.longitude === "number" ? <a className="link" href={mapsUrl(e.name ?? "", to.latitude, to.longitude)} target="_blank" rel="noreferrer">{t("Open in a map")}</a> : t("Moved on the map")}</dd></div> : null}
+        </dl>
+      ) : null}
+      <div className="btn-row">
+        <Button variant="light" disabled={review.isPending} onClick={() => setAsking(e.added ? "remove" : "refuse")}>{t(e.added ? "Remove" : "Refuse")}</Button>
+        <Button loading={review.isPending && !asking} onClick={() => run({ id: e.id, act: "approve", at: e.at }, t(e.added ? "Kept" : "Change is live"))}>{t(e.added ? "Keep" : "Approve")}</Button>
+      </div>
+      <Sheet open={asking === "refuse"} onClose={() => setAsking(null)} title={t("Refuse this change?")}>
+        <TextField label={t("Why?")} hint={t("Optional")} value={reason} maxLength={200} onChange={(x) => setReason(x.target.value)} autoComplete="off" />
+        <p className="muted small">{t("They'll get a notification with your reason.")}</p>
+        <div className="btn-row">
+          <Button variant="light" onClick={() => setAsking(null)}>{t("Cancel")}</Button>
+          <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "refuse", reason }, t("Change refused"))}>{t("Refuse")}</Button>
+        </div>
+      </Sheet>
+      <Sheet open={asking === "remove"} onClose={() => setAsking(null)} title={t("Remove %{name}?", { name: e.name ?? "" })}>
+        <p>{t("It disappears for everyone. This can't be undone.")}</p>
+        <div className="btn-row">
+          <Button variant="light" onClick={() => setAsking(null)}>{t("Cancel")}</Button>
+          <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "remove" }, t("Removed"))}>{t("Remove")}</Button>
+        </div>
+      </Sheet>
+    </article>
+  );
+}
+
+const LABEL: Record<string, string> = {
+  name: "Name", type: "Type", address: "Street address", postcode: "Postcode", city: "City", wifi: "Wifi password", website: "Website", instagram: "Instagram",
+  opening: "Opening hours", happy: "Happy hours", brewery: "Brewery or producer", country: "Country", alcohol_percentage: "Alcohol",
+};
+
+function Shown({ field, x }: { field: string; x: EditValue }) {
+  const { getString } = useStrings();
+  if (x === null || (Array.isArray(x) && !x.length)) return <span className="muted">{t("empty")}</span>;
+  if (Array.isArray(x)) return <>{x.map((h, i) => <span key={i} className="review-hours">{formatOpeningDays(h.days, getString)} {h.open_time.slice(0, 5)} – {h.close_time.slice(0, 5)}</span>)}</>;
+  return <>{field === "alcohol_percentage" ? `${nf(Number(x), 2)} %` : x}</>;
+}

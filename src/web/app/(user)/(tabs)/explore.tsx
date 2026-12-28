@@ -7,14 +7,13 @@ import { useUserList } from "@/api/users";
 import { normalizeString } from "@/helpers/normalizeString";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
-import { Link, router, useLocalSearchParams } from "../../../router";
+import { router, useLocalSearchParams } from "../../../router";
 import { SearchInput, Segmented } from "../../../ui/Field";
 import { DrinkRow, LocationRow, UserRow } from "../../../ui/rows";
 import { Empty, ErrorNotice, Section, SkeletonList } from "../../../ui/State";
-import Avatar from "../../../ui/Avatar";
+import FriendsOut from "../../../ui/FriendsOut";
 import BigButton from "../../../ui/BigButton";
 import { useAboveKeyboard } from "../../../ui/aboveKeyboard";
-import { useFriendsOut } from "@/api/visits";
 import { nearMiss } from "@/api/searches/drinkSearch";
 import { abvRange } from "../../../ui/abvQuery";
 import { formatDistanceStrict } from "date-fns";
@@ -229,40 +228,4 @@ function Users(p: PaneProps) {
       matches={(u, q) => [u.username, u.f_name, u.l_name, `${u.f_name} ${u.l_name}`].some((s) => normalizeString(s ?? "").includes(q))}
       row={(u) => <UserRow user={u} press="main" onClick={() => p.open(u)} />} />
   );
-}
-
-/** Who you follow is out right now, and where: one tap to their bar. */
-function FriendsOut() {
-  const { userId } = useAuth();
-  const { data = [] } = useFriendsOut(userId);
-  const [all, setAll] = useState(false);
-  if (!data.length) return null;
-  // Three at most, so the drinks and people below stay in sight.
-  const shown = all || data.length <= OUT_MAX + 1 ? data : data.slice(0, OUT_MAX);
-  return (
-    <section className="recent out-now" aria-labelledby="out-now-title">
-      <h2 id="out-now-title"><span className="out-now-dot" aria-hidden="true" /> {t("Mates out now")}</h2>
-      <ul>
-        {shown.map((f) => (
-          <li key={f.user_id}>
-            <Link href={`/places/${f.location.id}`} className="visit-row">
-              <span className="visit-row-time"><Avatar userId={f.user_id} size={36} /></span>
-              <span className="visit-row-body">
-                <span className="visit-row-name">{f.location.name}</span>
-                <span className="visit-row-sub">@{f.username}</span>
-              </span>
-              <span className="visit-row-time recent-units">{since(f.since)}</span>
-            </Link>
-          </li>
-        ))}
-        {shown.length < data.length ? <li><button type="button" className="visit-row out-now-more" onClick={() => setAll(true)}>{t("Show all %{n}", { n: data.length })}</button></li> : null}
-      </ul>
-    </section>
-  );
-}
-const OUT_MAX = 3;
-/** "35 min", "2 h": how long they've been there. */
-function since(at: any) {
-  const min = Math.max(1, Math.round((Date.now() - new Date(at).getTime()) / 60_000));
-  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h`;
 }

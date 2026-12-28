@@ -24,6 +24,7 @@ import Splash from "../../web/ui/Splash"
 import CompleteProfile from "../../web/ui/CompleteProfile"
 import { authFns, clearPendingProfile, loadPendingProfile } from "@/lib/supabase"
 import { releaseCalls } from "@/lib/gate"
+import { leaveAlerts } from "../../web/ui/pushOn"
 import { clearSaved, rememberSession, savedSession } from "../../web/offline/saved"
 import { clearPending } from "../../web/ui/pendingDrinks"
 import { AuthContext, type AuthContextValue as ContextProps } from "./authContext"
@@ -45,6 +46,7 @@ export default function AuthProvider({ children }: PropsWithChildren) {
 	authFns.startPasswordRecovery = startPasswordRecovery
 	authFns.sendMagicLink = sendMagicLink
 	authFns.signOut = async () => {
+		await leaveAlerts()
 		await signOut()
 		clearSaved()
 		clearPending()

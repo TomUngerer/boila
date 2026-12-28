@@ -2,8 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
-import { useInsertLocation, useLocation, useUpdateLocation } from "@/api/locations";
-import { useLocationHappyHours, useLocationOpeningHours, useUpdateLocationHappyHours, useUpdateLocationOpeningHours } from "@/api/locations/location_hours";
+import { useInsertLocation, useLocation } from "@/api/locations";
+import { useMyEdit, useSubmitEdit } from "@/api/edits";
+import { useIsAdmin } from "@/api/me";
+import { useLocationHappyHours, useLocationOpeningHours } from "@/api/locations/location_hours";
 import { useSelectedHappyHoursQuery, useSelectedLocationTypeQuery, useSelectedOpeningHoursQuery } from "@/api/selected";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
 import useStrings from "@/constants/strings";
@@ -13,8 +15,10 @@ import FormFoot from "./FormFoot";
 import PressButton from "./PressButton";
 import { PickerField, TextField } from "./Field";
 import Icon from "./Icon";
+import { TimeField } from "./Picks";
 import { Loading } from "./State";
 import { useDraft } from "./draft";
+import { editSent } from "./editSent";
 import { toast } from "./toast";
 import { t } from "./i18n";
 import { friendlyError } from "./errors";
@@ -29,16 +33,18 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
   const { getString } = useStrings();
   const key = `location-${locationId ?? "new"}`;
   const [d, set, clear] = useDraft<Info>(key, () => EMPTY);
-  const { data: loc, isPending } = useLocation(locationId as any);
+  const { data: live, isPending } = useLocation(locationId as any);
+  const { data: isAdmin } = useIsAdmin();
+  // What you suggested already and is still waiting: the form carries on from there.
+  const { data: mine } = useMyEdit("place", locationId);
+  const loc: any = live ? { ...live, ...mine } : live;
   const { data: oh } = useLocationOpeningHours(locationId as any);
   const { data: hh } = useLocationHappyHours(locationId as any);
   const { data: type } = useSelectedLocationTypeQuery();
   const { data: opening = [] } = useSelectedOpeningHoursQuery();
   const { data: happy = [] } = useSelectedHappyHoursQuery();
   const insert = useInsertLocation();
-  const update = useUpdateLocation(locationId);
-  const saveOpening = useUpdateLocationOpeningHours();
-  const saveHappy = useUpdateLocationHappyHours();
+  const send = useSubmitEdit("place", locationId);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const init = useRef(false);
@@ -52,17 +58,17 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
       queryClient.setQueryData(["selected", "opening", "hours"], []);
       queryClient.setQueryData(["selected", "happy", "hours"], []);
       queryClient.setQueryData(["selected", "location_type"], null);
-    } else if (loc && oh && hh) {
+    } else if (loc && oh && hh && mine !== undefined) {
       init.current = true;
       const l: any = loc;
       set({ name: l.name ?? "", address: l.address ?? "", postcode: l.postcode ?? "", city: l.city ?? "", wifi: l.wifi ?? "", website: l.website ?? "", instagram: l.instagram ?? "", loaded: true });
-      queryClient.setQueryData(["selected", "opening", "hours"], oh);
-      queryClient.setQueryData(["selected", "happy", "hours"], hh);
-      if (!type) queryClient.setQueryData(["selected", "location_type"], l.type ?? null);
+      queryClient.setQueryData(["selected", "opening", "hours"], mine?.opening ?? oh);
+      queryClient.setQueryData(["selected", "happy", "hours"], mine?.happy ?? hh);
+      queryClient.setQueryData(["selected", "location_type"], l.type ?? null);
     }
-  }, [loc, oh, hh]);
+  }, [live, oh, hh, mine]);
 
-  if (!isNew && isPending) return <Loading />;
+  if (!isNew && (isPending || mine === undefined)) return <Loading />;
   const ty: any = type;
   const f = (k: keyof Info) => (e: { target: { value: string } }) => { set({ [k]: e.target.value } as any); setError(""); };
   const finish = () => {
@@ -91,16 +97,15 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
         if (!hits?.length) throw new Error(t("We couldn't find that address on the map. Check the street and postcode."));
         coords = { latitude: Number(hits[0].lat), longitude: Number(hits[0].lon) };
       }
-      const data: any = { name: d.name.trim(), type: ty.id, address: d.address.trim(), postcode: d.postcode.trim(), city: d.city.trim(), wifi: d.wifi.trim(), website: d.website.trim(), instagram: d.instagram.trim().replace(/^@/, ""), ...coords };
+      const data: any = { name: d.name.trim(), type: ty.id, address: d.address.trim(), postcode: d.postcode.trim(), city: d.city.trim(), wifi: d.wifi.trim(), website: d.website.trim(), instagram: d.instagram.trim().replace(/^@/, ""), ...(coords.latitude != null && coords.longitude != null ? coords : {}) };
       const hours = (xs: any[]) => xs.map((x) => ({ open_time: x.open_time, close_time: x.close_time, days: x.days }));
       let id = locationId;
-      if (isNew) id = ((await insert.mutateAsync(data)) as any)?.id;
-      else await update.mutateAsync(data);
+      if (isNew) id = ((await insert.mutateAsync({ data, opening: hours(opening as any[]), happy: hours(happy as any[]) })) as any)?.id;
+      else editSent(await send.mutateAsync({ ...data, opening: hours(opening as any[]), happy: hours(happy as any[]) }), t("Place updated"));
       if (!id) throw new Error(t("Couldn't save the place."));
-      await Promise.all([saveOpening.mutateAsync({ id, data: hours(opening as any[]) }), saveHappy.mutateAsync({ id, data: hours(happy as any[]) })]);
       await queryClient.invalidateQueries({ queryKey: ["locations"] });
       finish();
-      toast(isNew ? t("Place added") : t("Place updated"));
+      if (isNew) toast(t("Place added"));
       if (isNew && from === "explore") return router.replace(`/places/${id}`);
       // Added on the way through a check-in or a visit: back there, with it picked.
       if (isNew) queryClient.setQueryData(["selected", "location"], { id, name: data.name });
@@ -134,7 +139,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
 
   return (
     <form className="page page--wide form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <Screen options={{ title: isNew ? t("New place") : t("Edit place"), headerTitleAlign: "center" }} />
+      <Screen options={{ title: isNew ? t("New place") : t(isAdmin ? "Edit place" : "Suggest a change"), headerTitleAlign: "center" }} />
       <div className="split">
         <div className="stack">
           <TextField label={t("Name")} value={d.name} onChange={f("name")} placeholder={t("Place name")} autoComplete="off" required />
@@ -153,7 +158,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
           <Hours kind="happy" title={t("Happy hours")} rows={happy as any[]} />
         </div>
       </div>
-      <FormFoot error={error} label={isNew ? t("Add place") : t("Save changes")} busy={busy} onCancel={() => { finish(); router.back(); }} />
+      <FormFoot error={error} label={isNew ? t("Add place") : t(isAdmin ? "Save changes" : "Suggest this change")} busy={busy} onCancel={() => { finish(); router.back(); }} />
     </form>
   );
 }
@@ -180,8 +185,8 @@ export function HoursEditor({ kind }: { kind: "opening" | "happy" }) {
   return (
     <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <div className="grid grid--2">
-        <label className="field"><span className="field-label">{kind === "opening" ? t("Opens") : t("Starts")}</span><input className="input" type="time" value={open} onChange={(e) => setOpen(e.target.value)} required /></label>
-        <label className="field"><span className="field-label">{kind === "opening" ? t("Closes") : t("Ends")}</span><input className="input" type="time" value={close} onChange={(e) => setClose(e.target.value)} required /></label>
+        <TimeField label={kind === "opening" ? t("Opens") : t("Starts")} value={open} onChange={setOpen} />
+        <TimeField label={kind === "opening" ? t("Closes") : t("Ends")} value={close} onChange={setClose} />
       </div>
       <fieldset className="field">
         <legend className="field-label">{t("On these days")}</legend>

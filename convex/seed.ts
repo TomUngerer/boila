@@ -324,6 +324,9 @@ export const removeTestData = internalMutation({
       if (completedIds.length !== uc.completedIds.length || skippedIds.length !== uc.skippedIds.length) { await ctx.db.patch("userCrawls", uc._id, { completedIds, skippedIds }); n.other++; }
     }
 
+    for (const [kind, rows] of [["place", places], ["drink", drinkRows]] as const) {
+      for (const r of rows) for (const e of await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", kind).eq("num", r.num)).take(500)) { await ctx.db.delete("edits", e._id); n.other++; }
+    }
     for (const l of places) await ctx.db.delete("locations", l._id);
     for (const d of drinkRows) await ctx.db.delete("drinks", d._id);
     return `Removed ${n.places} places, ${n.drinks} drinks, ${n.visits} visits, ${n.drinksLogged} logged drinks, ${n.other} other rows.`;
@@ -354,6 +357,10 @@ export const removeTestUsers = internalMutation({
       for (const row of await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("friends", row._id);
       for (const row of await ctx.db.query("friends").withIndex("by_friend", (q) => q.eq("friendId", u._id)).take(1000)) await del("friends", row._id);
       for (const row of await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("notifications", row._id);
+      for (const row of await ctx.db.query("pushDevices").withIndex("by_user", (q) => q.eq("userId", u._id)).take(100)) await del("pushDevices", row._id);
+      for (const row of await ctx.db.query("outings").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("outings", row._id);
+      for (const row of await ctx.db.query("outings").withIndex("by_host", (q) => q.eq("hostId", u._id)).take(1000)) await del("outings", row._id);
+      for (const row of await ctx.db.query("edits").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("edits", row._id);
       for (const row of await ctx.db.query("wellbeing").withIndex("by_user_date", (q) => q.eq("userId", u._id)).take(1000)) await del("wellbeing", row._id);
       for (const row of await ctx.db.query("visitAttendees").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("visitAttendees", row._id);
       for (const visit of await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", u._id)).take(1000)) {

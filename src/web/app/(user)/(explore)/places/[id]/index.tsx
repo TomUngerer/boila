@@ -15,6 +15,8 @@ import formatOpeningDays from "@/helpers/formatOpeningDays";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../../../router";
+import EditWaiting from "../../../../../ui/EditWaiting";
+import StackList from "../../../../../ui/StackList";
 import Avatar from "../../../../../ui/Avatar";
 import BigButton from "../../../../../ui/BigButton";
 import Icon from "../../../../../ui/Icon";
@@ -57,7 +59,6 @@ export default function LocationPage() {
     router.push("/check-in/place");
   };
   const edit = () => {
-    queryClient.setQueryData(["selected", "location_type"], location?.type || null);
     router.push(`/places/${id}/edit`);
   };
   const copyWifi = async () => {
@@ -88,7 +89,7 @@ export default function LocationPage() {
             <HeroAction icon="check" label={t(hasVisited ? "You've checked in here" : isBeen ? "Untick: not been here" : "Tick: I've been here")} pressed={hasVisited || isBeen} tone="green"
               disabled={beenBusy || been.isPending}
               onClick={() => (hasVisited ? toast(t("You've checked in here, so it counts as been.")) : been.mutate({ locationId: num, isBeen }))} />
-            {isAdmin ? <HeroAction icon="pen" label={t("Edit place")} onClick={edit} /> : null}
+            <HeroAction icon="pen" label={t(isAdmin ? "Edit place" : "Suggest a change")} onClick={edit} />
           </>
         ) : null}
       />
@@ -99,6 +100,7 @@ export default function LocationPage() {
             <p className="me-facts">{location.type?.name ? <span>{location.type.name}</span> : null}<OpenNow locationId={num} /></p>
             {hereNow ? <p className="here-now" id="here-now"><Icon name="location-dot" size={14} /> {t("You're here")}</p> : null}
             {location.address ? <p className="me-user">{[location.address, [location.postcode, location.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</p> : null}
+            <EditWaiting kind="place" num={num} />
           </header>
           {hereNow ? <BigButton className="place-go" onClick={() => router.push("/check-in/drink")}>{t("Add a drink")}</BigButton> : <BigButton className="place-go" onClick={checkIn}>{getString("location.check_in")}</BigButton>}
           {location.website || (location as any).phone || location.instagram || location.wifi || (lat && lng) ? (
@@ -167,7 +169,7 @@ function Drinks({ locationId }: { locationId: number }) {
   if (!data.length) return null;
   return (
     <Section title={getString("location.beers_logged")}>
-      <ul className="list list--stack">{data.map((d: any) => <li key={d.id}><DrinkRow drink={d} press onClick={() => router.push(`/drinks/${d.id}`)} /></li>)}</ul>
+      <StackList items={data as any[]} row={(d) => <DrinkRow drink={d} press onClick={() => router.push(`/drinks/${d.id}`)} />} />
     </Section>
   );
 }

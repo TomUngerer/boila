@@ -1,0 +1,86 @@
+/** The phones that get notifications, and what each one says there. The sending itself: pushSend.ts. */
+import { ConvexError, v } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
+import { env, internalMutation, internalQuery, mutation, query } from "./_generated/server";
+import { requireMember } from "./lib/auth";
+
+const MAX_PHONES = 10;
+/** The browsers' own notification services. The server posts to the address a phone gives, so nothing else is taken. */
+const SERVICES = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
+
+/** The public half of the server's key, which a phone needs to register. Null: not set up on this server. */
+export const key = query({ args: {}, returns: v.union(v.string(), v.null()), handler: async () => env.VAPID_PUBLIC_KEY ?? null });
+
+export const register = mutation({
+  args: { endpoint: v.string(), p256dh: v.string(), auth: v.string() },
+  returns: v.null(),
+  handler: async (ctx, a) => {
+    const me = await requireMember(ctx);
+    if (!SERVICES.test(a.endpoint) || a.endpoint.length > 1000 || a.p256dh.length > 200 || a.auth.length > 100) throw new ConvexError({ code: "PHONE", message: "This browser can't get notifications." });
+    const had = await ctx.db.query("pushDevices").withIndex("by_endpoint", (q) => q.eq("endpoint", a.endpoint)).first();
+    if (had && had.userId === me._id && had.p256dh === a.p256dh && had.auth === a.auth) return null;
+    if (had) await ctx.db.delete("pushDevices", had._id); // someone else used this phone before
+    const mine = await ctx.db.query("pushDevices").withIndex("by_user", (q) => q.eq("userId", me._id)).take(50);
+    for (const old of mine.slice(0, Math.max(0, mine.length - MAX_PHONES + 1))) await ctx.db.delete("pushDevices", old._id);
+    await ctx.db.insert("pushDevices", { userId: me._id, ...a });
+    return null;
+  },
+});
+
+export const unregister = mutation({
+  args: { endpoint: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { endpoint }) => {
+    const me = await requireMember(ctx);
+    const had = await ctx.db.query("pushDevices").withIndex("by_endpoint", (q) => q.eq("endpoint", endpoint)).first();
+    if (had?.userId === me._id) await ctx.db.delete("pushDevices", had._id);
+    return null;
+  },
+});
+
+/** In the reader's language. The app's list says the same (settings of src/web/app/(user)/(me)/notifications.tsx). */
+function words(n: Doc<"notifications">, fr: boolean) {
+  const who = `@${n.actor}`, at = n.place ?? "";
+  switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" ? n.kind : undefined) {
+    case "follow": return fr ? `${who} veut trinquer avec toi.` : `${who} buddied up with you.`;
+    case "with": return fr ? `${who} s'est enregistré avec toi à ${at}.` : `${who} checked in with you at ${at}.`;
+    case "join": return fr ? `${who} est en route vers ${at}` : `${who} is on the way to ${at}`;
+    case "invite": return fr ? `${who} veut te voir à ${at}` : `${who} wants you at ${at}`;
+    case "nearby": return fr ? `${who} boit un verre de ${n.drink} à ${at}, à ${n.metres} m de toi.` : `${who} is having a ${n.drink} at ${at}, ${n.metres} m from you.`;
+    case "review": return fr ? `${who} propose une modif pour ${at}` : `${who} suggested a change to ${at}`;
+    case "edit_ok": return fr ? `Ta modif est en ligne, merci : ${at}` : `Your change is live, thanks: ${at}`;
+    case "edit_no": return (fr ? `Ta modif n'a pas été gardée : ${at}` : `Your change wasn't kept: ${at}`) + (n.reason ? `. ${n.reason}` : "");
+    default: return n.body;
+  }
+}
+
+/** What it opens. */
+const opens = (n: Doc<"notifications">) =>
+  n.kind === "invite" || n.kind === "join" ? "/" : n.kind === "review" ? "/settings/review" : n.drinkNum ? `/drinks/${n.drinkNum}` : n.kind !== "follow" && n.placeNum ? `/places/${n.placeNum}` : "/notifications";
+
+export const toSend = internalQuery({
+  args: { id: v.id("notifications") },
+  handler: async (ctx, { id }) => {
+    const n = await ctx.db.get("notifications", id);
+    const user = n && !n.deletedAt && !n.readAt ? await ctx.db.get("users", n.userId) : null;
+    if (!n || !user) return null;
+    const phones = await ctx.db.query("pushDevices").withIndex("by_user", (q) => q.eq("userId", user._id)).take(MAX_PHONES);
+    // About tonight: no use tomorrow.
+    const tonight = n.kind === "invite" || n.kind === "join" || n.kind === "nearby" || n.kind === "with";
+    return {
+      phones: phones.map((p) => ({ id: p._id, endpoint: p.endpoint, keys: { p256dh: p.p256dh, auth: p.auth } })),
+      tonight,
+      payload: JSON.stringify({ body: words(n, user.language === "fr"), url: opens(n), tag: String(n._id) }),
+    };
+  },
+});
+
+/** Phones that turned notifications off, or whose app is gone. */
+export const forget = internalMutation({
+  args: { ids: v.array(v.id("pushDevices")) },
+  returns: v.null(),
+  handler: async (ctx, { ids }) => {
+    for (const id of ids) if (await ctx.db.get("pushDevices", id)) await ctx.db.delete("pushDevices", id);
+    return null;
+  },
+});

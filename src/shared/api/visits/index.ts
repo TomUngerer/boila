@@ -1,6 +1,10 @@
+import { DAY_STARTS } from "@/helpers/night"
 import { api, mNow, q } from "@/lib/convex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
+	addDays,
+	setHours,
+	subMilliseconds,
 	endOfDay,
 	endOfMonth,
 	endOfWeek,
@@ -27,10 +31,13 @@ export const useUserVisit = (id: string) => {
 }
 
 export function periodBounds(date: Date, period: "day" | "week" | "month" | "year") {
-	if (period === "day") return { start: startOfDay(date), end: endOfDay(date) }
-	if (period === "week") return { start: startOfWeek(date, { weekStartsOn: 1 }), end: endOfWeek(date, { weekStartsOn: 1 }) }
-	if (period === "month") return { start: startOfMonth(date), end: endOfMonth(date) }
-	return { start: startOfYear(date), end: endOfYear(date) }
+	const [start, end] =
+		period === "day" ? [startOfDay(date), endOfDay(date)]
+		: period === "week" ? [startOfWeek(date, { weekStartsOn: 1 }), endOfWeek(date, { weekStartsOn: 1 })]
+		: period === "month" ? [startOfMonth(date), endOfMonth(date)]
+		: [startOfYear(date), endOfYear(date)]
+	// Each day runs until 8 the next morning. For "today", pass thisDay(), not the time it is.
+	return { start: setHours(start, DAY_STARTS), end: subMilliseconds(setHours(startOfDay(addDays(end, 1)), DAY_STARTS), 1) }
 }
 
 export const useUserVisitListByPeriod = (

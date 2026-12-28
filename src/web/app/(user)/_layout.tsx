@@ -1,7 +1,8 @@
+import { thisDay } from "@/helpers/night";
 import CarriedToast from "../../ui/CarriedToast";
 import { useAuth } from "@/providers/AuthProvider";
 import { useMe } from "@/api/me";
-import { Link, Redirect, Slot, useCleanPath } from "../../router";
+import { Link, Redirect, router, Slot, useCleanPath } from "../../router";
 import { ShellContext } from "../../routing";
 import OfflineBar from "../../offline/OfflineBar";
 import { api, q } from "@/lib/convex";
@@ -13,6 +14,7 @@ import { FEATURES } from "../../ui/features";
 import { menuOn } from "../../ui/menuOn";
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { refreshAlerts } from "../../ui/pushOn";
 import { flush } from "../../ui/pendingDrinks";
 import { useStickMan } from "../../ui/stickMan";
 
@@ -34,6 +36,22 @@ function PendingSync({ userId }: { userId: string }) {
   return null;
 }
 
+/** Notifications on this phone: a tap on one opens its screen here, and one arriving updates the bell. */
+function Alerts() {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    refreshAlerts();
+    if (!("serviceWorker" in navigator)) return;
+    const heard = ({ data }: MessageEvent) => {
+      if (data?.boila === "open" && typeof data.url === "string" && data.url.startsWith("/")) router.push(data.url);
+      if (data?.boila) for (const k of ["notifications", "outings"]) queryClient.invalidateQueries({ queryKey: [k] });
+    };
+    navigator.serviceWorker.addEventListener("message", heard);
+    return () => navigator.serviceWorker.removeEventListener("message", heard);
+  }, [queryClient]);
+  return null;
+}
+
 /**
  * The signed-in app: the menu (bottom bar on phones, rail or sidebar on
  * wider screens, where it stays on every screen) and the current screen.
@@ -49,6 +67,7 @@ export default function UserLayout() {
     <ShellContext.Provider value={true}>
     <div className="shell">
       <PendingSync userId={userId} />
+      <Alerts />
       <CarriedToast />
       <AppNav path={path} hiddenOnPhone={!withMenu} userId={userId} />
       <main className={`shell-main ${withMenu ? "has-bottombar" : ""}`} id="main">
@@ -62,7 +81,7 @@ export default function UserLayout() {
 
 function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: boolean; userId: string }) {
   const { data: me } = useMe();
-  const day = new Date().getDate();
+  const day = thisDay().getDate();
   const man = useStickMan(userId);
   const is = (p: string) => (p === "/" ? path === "/" : path === p || path.startsWith(p + "/"));
   // The section a page belongs to stays lit in the menu.

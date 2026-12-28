@@ -11,6 +11,8 @@ import { calculateUnits } from "@/helpers/calculateUnits";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../../../router";
+import EditWaiting from "../../../../../ui/EditWaiting";
+import StackList from "../../../../../ui/StackList";
 import Avatar from "../../../../../ui/Avatar";
 import BeerAmount from "../../../../../ui/drink/BeerAmount";
 import Icon from "../../../../../ui/Icon";
@@ -87,7 +89,7 @@ export default function DrinkPage() {
           <>
             {!isDisliked ? <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" disabled={favBusy || fav.isPending} onClick={() => fav.mutate({ drinkId: num, isFavourite: isFavourited })} /> : null}
             {!isFavourited ? <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" disabled={disBusy || dis.isPending} onClick={() => dis.mutate({ drinkId: num, isDisliked })} /> : null}
-            {isAdmin ? <HeroAction icon="pen" label={t("Edit drink")} onClick={edit} /> : null}
+            <HeroAction icon="pen" label={t(isAdmin ? "Edit drink" : "Suggest a change")} onClick={edit} />
           </>
         ) : null}
       />
@@ -101,6 +103,7 @@ export default function DrinkPage() {
               {drink.subtype?.name || drink.type?.name ? <span>{drink.subtype?.name || drink.type?.name}</span> : null}
               {drink.country?.name ? <span>{drink.country.name}</span> : null}
             </p>
+            <EditWaiting kind="drink" num={num} />
           </header>
           {current?.id && current.location?.name ? (() => {
             const size = Number(rememberedMl(num)) || (current.drinks ?? []).at(-1)?.ml || (wine ? 120 : 500);
@@ -140,13 +143,10 @@ export default function DrinkPage() {
   );
 }
 
-const FOUND_MAX = 5;
-
 /** The places it's been logged at, nearest first with how far they are; in the order they were logged when the phone doesn't say where it is. */
 function FoundAt({ places }: { places: any[] }) {
   const { getString } = useStrings();
   const { data: near, isDefault } = useNearbyLocations(Infinity);
-  const [all, setAll] = useState(false);
   const list = useMemo(() => {
     const byId = new Map((near as any[]).map((l) => [l.id, l]));
     // `near` has each place's type and address too.
@@ -154,14 +154,9 @@ function FoundAt({ places }: { places: any[] }) {
       .map((p) => { const l = byId.get(p.id); return l ? { ...l, distance: isDefault ? undefined : l.distance } : p; })
       .sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || 0);
   }, [places, near, isDefault]);
-  // One more than the limit is shown rather than hidden behind a button of the same size.
-  const shown = all || list.length <= FOUND_MAX + 1 ? list : list.slice(0, FOUND_MAX);
   return (
     <Section title={getString("drink.found_at")}>
-      <ul className="list list--stack">
-        {shown.map((p) => <li key={p.id}><LocationRow location={p} press onClick={() => router.push(`/places/${p.id}`)} /></li>)}
-        {shown.length < list.length ? <li><button type="button" className="item item--more" onClick={() => setAll(true)}>{t("Show all %{n}", { n: list.length })}</button></li> : null}
-      </ul>
+      <StackList items={list} row={(p) => <LocationRow location={p} press onClick={() => router.push(`/places/${p.id}`)} />} />
     </Section>
   );
 }

@@ -1,23 +1,8 @@
-import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, useRef } from "react";
+import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, useRef } from "react";
+import { describedBy } from "./describedBy";
+import { Frame, type Wrap } from "./Frame";
 import PressButton from "./PressButton";
 import { t } from "./i18n";
-
-type Wrap = { label?: ReactNode; hint?: ReactNode; error?: ReactNode | null; className?: string };
-
-function Frame({ id, label, hint, error, className = "", children }: Wrap & { id: string; children: ReactNode }) {
-  return (
-    <div className={`field ${className}`}>
-      {label ? <label className="field-label" htmlFor={id}>{label}</label> : null}
-      {children}
-      {hint ? <p className="field-hint" id={`${id}-hint`}>{hint}</p> : null}
-      {error ? <p className="field-error" id={`${id}-error`} role="alert">{error}</p> : null}
-    </div>
-  );
-}
-
-function describedBy(id: string, hint?: ReactNode, error?: ReactNode | null) {
-  return [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined;
-}
 
 /** A labelled text input. `suffix` sits inside on the right ("ml", "%"). */
 export function TextField({ label, hint, error, className, suffix, action, ...input }: Wrap & { suffix?: ReactNode; action?: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
@@ -43,18 +28,6 @@ export function TextArea({ label, hint, error, className, ...input }: Wrap & Tex
   return (
     <Frame id={id} label={label} hint={hint} error={error} className={className}>
       <textarea id={id} className="textarea" aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint, error)} {...input} />
-    </Frame>
-  );
-}
-
-export function SelectField({ label, hint, error, className, children, ...input }: Wrap & SelectHTMLAttributes<HTMLSelectElement>) {
-  const auto = useId();
-  const id = input.id ?? auto;
-  return (
-    <Frame id={id} label={label} hint={hint} error={error} className={className}>
-      <select id={id} className="select" aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint, error)} {...input}>
-        {children}
-      </select>
     </Frame>
   );
 }

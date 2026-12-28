@@ -1,0 +1,75 @@
+import { useState } from "react";
+import { useUserRelationships } from "@/api/friends";
+import { useLocation } from "@/api/locations";
+import { useInviteOut } from "@/api/outings";
+import { useUserVisitCurrent } from "@/api/visits";
+import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
+import { useAuth } from "@/providers/AuthProvider";
+import { ButtonLink } from "../../../ui/Button";
+import BigButton from "../../../ui/BigButton";
+import { Link, router, useLocalSearchParams } from "../../../router";
+import Icon from "../../../ui/Icon";
+import Step from "../../../ui/Step";
+import { LocationPicker } from "../../../ui/pickers";
+import { UserRow } from "../../../ui/rows";
+import { Empty, Loading, Section, SkeletonList } from "../../../ui/State";
+import { friendlyError } from "../../../ui/errors";
+import { t } from "../../../ui/i18n";
+import { toast } from "../../../ui/toast";
+
+/** Ask mates out: the bar (the one you're at, or ?place=), then who. */
+export default function InviteOut() {
+  const { userId } = useAuth();
+  const { place } = useLocalSearchParams<{ place?: string }>();
+  const { data: visit, isPending } = useUserVisitCurrent(userId);
+  const at = visit?.location && ![LOCATION_HOME_ID, LOCATION_AWAY_ID].includes(Number(visit.location.id)) ? Number(visit.location.id) : null;
+  if (isPending) return <Loading />;
+  const id = place === "choose" ? null : place ? Number(place) : at;
+  const choose = (to: string) => router.replace({ pathname: "/invite-out", params: { place: to } });
+  if (!id) return (
+    <Step title={t("Where to?")} steps={null} back={() => router.home()} list>
+      <LocationPicker inStep home={false} onPick={(l) => choose(String(l.id))} />
+    </Step>
+  );
+  return <Who key={id} id={id} hidden={!!visit?.is_private && id === at} onChange={() => choose("choose")} />;
+}
+
+function Who({ id, hidden, onChange }: { id: number; hidden: boolean; onChange: () => void }) {
+  const { userId } = useAuth();
+  const { data: place } = useLocation(id);
+  // Those who made you a buddy: the server asks nobody else.
+  const { data, isPending } = useUserRelationships(userId, "followers");
+  const [picked, setPicked] = useState<string[]>([]);
+  const invite = useInviteOut();
+  const people = ((data as any[]) ?? []).map((r) => r.user).filter((u) => u?.username);
+  const toggle = (u: string) => setPicked((all) => (all.includes(u) ? all.filter((x) => x !== u) : [...all, u]));
+  const send = async () => {
+    try {
+      const n = await invite.mutateAsync({ place: id, userIds: picked });
+      toast(n === 1 ? t("1 mate invited") : t("%{n} mates invited", { n }), "success");
+      router.home();
+    } catch (e) {
+      toast(friendlyError(e, t("Couldn't send. Try again.")), "error");
+    }
+  };
+  const rows = (title: string, list: any[], on: boolean) => list.length ? (
+    <Section title={title}>
+      <ul className={`list list--cards${on ? " list--picked" : ""}`}>
+        {list.map((u) => <li key={u.user_id}><UserRow user={u} follow={false} press onClick={() => toggle(u.user_id)} end={on ? <span className="icon-btn" role="img" aria-label={t("Remove %{name}", { name: u.username })}><Icon name="xmark" /></span> : undefined} /></li>)}
+      </ul>
+    </Section>
+  ) : null;
+  return (
+    <Step title={t("Who's coming?")} steps={null} back={() => router.home()} list
+      foot={people.length ? <BigButton disabled={!picked.length} loading={invite.isPending} onClick={send}>{picked.length ? t("Invite (%{n})", { n: picked.length }) : t("Invite")}</BigButton> : null}>
+      <BigButton tone="tint" className="invite-place" sub={t("change")} onClick={onChange}>{place?.name ?? "…"}</BigButton>
+      {hidden ? <p className="step-note">{t("Your visit is hidden, but the people you invite will see this bar.")}</p> : null}
+      {isPending ? <SkeletonList /> : people.length ? (
+        <>
+          {rows(t("Invited"), people.filter((u) => picked.includes(u.user_id)), true)}
+          {rows(t("Your buddies"), people.filter((u) => !picked.includes(u.user_id)), false)}
+        </>
+      ) : <Empty title={t("No one to invite yet")} action={<ButtonLink href="/invite" size="small">{t("Invite friends")}</ButtonLink>}>{t("You can invite people who have you as a buddy.")} <Link href="/explore?tab=people">{t("Find people")}</Link></Empty>}
+    </Step>
+  );
+}

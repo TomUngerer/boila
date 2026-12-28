@@ -21,3 +21,10 @@ export async function requireMember(ctx: QueryCtx): Promise<Member> {
   }
   return user as Member;
 }
+
+/** Changing what everyone shares (a drink, a place, its hours): admins only. Anyone signed in can add to it. */
+export async function requireAdmin(ctx: QueryCtx): Promise<Member> {
+  const me = await requireMember(ctx);
+  if (!me.isAdmin) throw new ConvexError({ code: "NOT_ADMIN", message: "Only admins can change this." });
+  return me;
+}

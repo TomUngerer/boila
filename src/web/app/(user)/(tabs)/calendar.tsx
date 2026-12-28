@@ -1,5 +1,6 @@
+import { dayOf, thisDay } from "@/helpers/night";
 import { useEffect, useState, useMemo, type PointerEvent } from "react";
-import { addDays, addWeeks, format, isFuture, isSameDay, isThisYear, isToday, startOfDay, startOfWeek, subDays, subWeeks, setHours, setMinutes } from "date-fns";
+import { addDays, addWeeks, format, isSameDay, isThisYear, startOfDay, startOfWeek, subDays, subWeeks, setHours, setMinutes } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
@@ -28,39 +29,39 @@ export default function History() {
   // /calendar?day=2026-12-25 opens on that day.
   const { day } = useLocalSearchParams<{ day?: string }>();
   const [date, setDate] = useState(() => {
-    const d = day ? new Date(`${day}T12:00:00`) : new Date();
-    return startOfDay(isNaN(d.getTime()) || isFuture(d) ? new Date() : d);
+    const d = day ? new Date(`${day}T00:00:00`) : thisDay();
+    return isNaN(d.getTime()) || d > thisDay() ? thisDay() : d;
   });
   const { data, isPending } = useUserVisitListByPeriod(userId, date, "day");
   const visits: any[] = data?.visits ?? [];
   // Which days in the wheel have check-ins (a dot under the date): the months on either side of it.
   const { data: monthBefore } = useUserVisitListByPeriod(userId, subDays(date, 9), "month");
   const { data: monthAfter } = useUserVisitListByPeriod(userId, addDays(date, 9), "month");
-  const logged = useMemo(() => new Set([...(monthBefore?.visits ?? []), ...(monthAfter?.visits ?? [])].map((v: any) => format(new Date(v.timestamp), "yyyy-MM-dd"))), [monthBefore, monthAfter]);
+  const logged = useMemo(() => new Set([...(monthBefore?.visits ?? []), ...(monthAfter?.visits ?? [])].map((v: any) => format(dayOf(v.timestamp), "yyyy-MM-dd"))), [monthBefore, monthAfter]);
   // Which side the new day comes in from.
   const [dir, setDir] = useState<"prev" | "next" | "none">("none");
   const go = (d: Date) => {
-    const to = startOfDay(isFuture(d) ? new Date() : d);
+    const to = startOfDay(d > thisDay() ? thisDay() : d);
     if (isSameDay(to, date)) return;
     setDir(to < date ? "prev" : "next");
     setDate(to);
   };
   // Swiping the day under the wheel turns one day, the wheel's way: right for the day before, left for the day after.
-  const swipe = useSwipe({ onPrev: () => go(subDays(date, 1)), onNext: () => go(addDays(date, 1)), canNext: !isToday(date) });
+  const swipe = useSwipe({ onPrev: () => go(subDays(date, 1)), onNext: () => go(addDays(date, 1)), canNext: !isSameDay(date, thisDay()) });
   // A drink has its own swipe (edit, delete).
   const onPointerDown = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest(".swipe-row")) swipe.handlers.onPointerDown(e); };
   // "How did you feel after?" makes sense once the night is over: at the top for past days,
   // at the bottom for today once nothing is open, and not at all mid-visit.
   const { data: open } = useUserVisitCurrent(userId);
-  const askFirst = visits.length > 0 && !isToday(date);
-  const askLater = visits.length > 0 && isToday(date) && !open?.id;
+  const askFirst = visits.length > 0 && !isSameDay(date, thisDay());
+  const askLater = visits.length > 0 && isSameDay(date, thisDay()) && !open?.id;
 
   // Arrow keys move a day, like flipping pages.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest("input, textarea, select")) return;
       if (e.key === "ArrowLeft") go(subDays(date, 1));
-      if (e.key === "ArrowRight" && !isToday(date)) go(addDays(date, 1));
+      if (e.key === "ArrowRight" && !isSameDay(date, thisDay())) go(addDays(date, 1));
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
@@ -80,13 +81,13 @@ export default function History() {
               ? <button type="button" className="icon-btn" aria-label={t("Back")} onClick={router.back}><Icon name="arrow-left" /></button>
               : <button type="button" className="icon-btn" aria-label={t("Previous week")} onClick={() => go(subWeeks(date, 1))}><Icon name="angles-left" /></button>}
             {opened ? <span /> : dayBefore}
-            <button type="button" className="cal-month" onClick={() => go(new Date())} disabled={isToday(date)} title={t("Back to today")}>
+            <button type="button" className="cal-month" onClick={() => go(thisDay())} disabled={isSameDay(date, thisDay())} title={t("Back to today")}>
               <h1>{format(date, isThisYear(date) ? "MMMM" : "MMM y", { locale })}</h1>
-              {!isToday(date) ? <span className="cal-today-pill">{t("Back to today")}</span> : null}
+              {!isSameDay(date, thisDay()) ? <span className="cal-today-pill">{t("Back to today")}</span> : null}
             </button>
             {opened ? dayBefore : null}
-            <button type="button" className="icon-btn" aria-label={t("Next day")} onClick={() => go(addDays(date, 1))} disabled={isToday(date)}><Icon name="angle-right" /></button>
-            {opened ? null : <button type="button" className="icon-btn" aria-label={t("Next week")} onClick={() => go(addWeeks(date, 1))} disabled={isToday(date)}><Icon name="angles-right" /></button>}
+            <button type="button" className="icon-btn" aria-label={t("Next day")} onClick={() => go(addDays(date, 1))} disabled={isSameDay(date, thisDay())}><Icon name="angle-right" /></button>
+            {opened ? null : <button type="button" className="icon-btn" aria-label={t("Next week")} onClick={() => go(addWeeks(date, 1))} disabled={isSameDay(date, thisDay())}><Icon name="angles-right" /></button>}
           </div>
         </div>
         <div className="page page--wide">
@@ -198,7 +199,7 @@ function AddVisit({ date }: { date: Date }) {
     queryClient.setQueryData(["selected", "drink"], null);
     queryClient.setQueryData(["selected", "visit_drinks"], []);
     // A likely start, not midnight: now for today, 20:00 for a past day.
-    const start = isSameDay(date, new Date()) ? new Date() : setMinutes(setHours(startOfDay(date), 20), 0);
+    const start = isSameDay(date, thisDay()) ? new Date() : setMinutes(setHours(startOfDay(date), 20), 0);
     queryClient.setQueryData(["selected", "date"], start.toString());
     router.push("/visits/new");
   };
@@ -211,8 +212,8 @@ function Totals({ userId, date, type }: { userId: string; date: Date; type: "day
   // "Aujourd'hui" / "Cette semaine" only when that's true; otherwise name the day or week.
   const title =
     type === "day"
-      ? isToday(date) ? getString("history.today") : format(date, "EEEE d", { locale })
-      : isSameDay(startOfWeek(date, { weekStartsOn: 1 }), startOfWeek(new Date(), { weekStartsOn: 1 }))
+      ? isSameDay(date, thisDay()) ? getString("history.today") : format(date, "EEEE d", { locale })
+      : isSameDay(startOfWeek(date, { weekStartsOn: 1 }), startOfWeek(thisDay(), { weekStartsOn: 1 }))
         ? getString("history.this_week")
         : t("Week of %{d}", { d: format(startOfWeek(date, { weekStartsOn: 1 }), "d MMM", { locale }) });
   const { data, isPending } = useUserVisitStatsByPeriod(userId, date, type);

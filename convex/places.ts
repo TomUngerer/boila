@@ -2,9 +2,9 @@
  * Locations and their opening and happy hours (api/locations in the app).
  */
 import { ConvexError, v } from "convex/values";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { requireMember } from "./lib/auth";
+import { requireAdmin, requireMember } from "./lib/auth";
 import { byNum, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
 
 const lang = v.optional(v.string());
@@ -73,7 +73,7 @@ const num = (x: unknown) => {
   return Number.isFinite(n) ? n : undefined;
 };
 
-async function locationFields(ctx: QueryCtx, a: Record<string, unknown>) {
+export async function locationFields(ctx: QueryCtx, a: Record<string, unknown>) {
   const out: Partial<Doc<"locations">> = {};
   if ("name" in a) {
     const name = str(a.name);
@@ -95,22 +95,37 @@ async function locationFields(ctx: QueryCtx, a: Record<string, unknown>) {
   return out;
 }
 
+const hoursInput = v.array(
+  v.object({
+    open_time: v.string(),
+    close_time: v.string(),
+    days: v.array(v.number()),
+    id: v.optional(v.any()),
+    location_id: v.optional(v.any()),
+  }),
+);
+
 export const insertLocation = mutation({
-  args: { data: v.any(), language: lang },
+  args: { data: v.any(), opening: v.optional(hoursInput), happy: v.optional(hoursInput), language: lang },
   handler: async (ctx, args) => {
-    await requireMember(ctx);
+    const me = await requireMember(ctx);
     const f = await locationFields(ctx, args.data ?? {});
     if (!f.name) throw new ConvexError({ code: "NAME", message: "A place needs a name." });
     const n = await nextNum(ctx, "locations");
     const id = await ctx.db.insert("locations", { attributeIds: [], favouriteCount: 0, ...f, name: f.name, num: n });
+    // Live at once (they may be standing in it); an admin looks it over afterwards (edits.ts).
+    if (!me.isAdmin) await ctx.db.insert("edits", { kind: "place", num: n, added: true, userId: me._id, status: "waiting", changes: [], at: Date.now() });
+    await addHours(ctx, "openingHours", id, args.opening ?? []);
+    await addHours(ctx, "happyHours", id, args.happy ?? []);
     return await locationShape(ctx, (await ctx.db.get("locations", id))!, args.language);
   },
 });
 
+/** This and the hours below: only copies of the app from before edits.submit still call them. */
 export const updateLocation = mutation({
   args: { id: v.number(), data: v.any(), language: lang },
   handler: async (ctx, args) => {
-    await requireMember(ctx);
+    await requireAdmin(ctx);
     const l = await mustNum(ctx, "locations", args.id);
     const { id: _ignore, ...rest } = (args.data ?? {}) as Record<string, unknown>;
     await ctx.db.patch("locations", l._id, await locationFields(ctx, rest));
@@ -148,31 +163,27 @@ export const happyHours = query({
   },
 });
 
-const hoursInput = v.array(
-  v.object({
-    open_time: v.string(),
-    close_time: v.string(),
-    days: v.array(v.number()),
-    id: v.optional(v.any()),
-    location_id: v.optional(v.any()),
-  }),
-);
+type Hours = { open_time: string; close_time: string; days: number[] }[];
 
-async function replaceHours(ctx: MutationCtx, table: "openingHours" | "happyHours", locationNum: number, data: { open_time: string; close_time: string; days: number[] }[]) {
-  await requireMember(ctx);
+async function replaceHours(ctx: MutationCtx, table: "openingHours" | "happyHours", locationNum: number, data: Hours) {
+  await requireAdmin(ctx);
   const l = await mustNum(ctx, "locations", locationNum);
   const old = await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", l._id)).take(100);
   for (const o of old) await ctx.db.delete(table, o._id);
+  await addHours(ctx, table, l._id, data);
+  return locationNum;
+}
+
+export async function addHours(ctx: MutationCtx, table: "openingHours" | "happyHours", locationId: Id<"locations">, data: Hours) {
   for (const h of data) {
     await ctx.db.insert(table, {
       num: await nextNum(ctx, table),
-      locationId: l._id,
+      locationId,
       days: h.days,
       openTime: h.open_time,
       closeTime: h.close_time,
     });
   }
-  return locationNum;
 }
 
 export const updateOpeningHours = mutation({

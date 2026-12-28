@@ -5,6 +5,7 @@ import useStrings from "@/constants/strings";
 import { router } from "../router";
 import BigButton from "./BigButton";
 import { Checkbox } from "./Field";
+import { DayPick, TimePick } from "./Picks";
 import PressButton from "./PressButton";
 import Icon from "./Icon";
 import PeopleRow from "./PeopleRow";
@@ -67,14 +68,8 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
       </div>
 
       <div className="vf-row vf-when">
-        <label className="vf-pick">
-          <span>{format(date, "dd/MM/yyyy")}</span><Icon name="chevron-down" size={14} />
-          <input type="date" name="visit-day" aria-label={t("Day")} value={local.slice(0, 10)} max={now.slice(0, 10)} onChange={(e) => setDay(e.target.value)} required />
-        </label>
-        <label className="vf-pick">
-          <span>{format(date, "HH:mm")}</span><Icon name="chevron-down" size={14} />
-          <input type="time" name="visit-time" aria-label={t("Time")} value={local.slice(11)} onChange={(e) => setTime(e.target.value)} required />
-        </label>
+        <DayPick value={local.slice(0, 10)} max={now.slice(0, 10)} onChange={setDay} />
+        <TimePick value={local.slice(11)} onChange={setTime} />
       </div>
 
       <PeopleRow userIds={attendeeIds} changeLabel={t("Change who was there")} />

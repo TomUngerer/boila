@@ -7,7 +7,8 @@ import useStrings from "@/constants/strings";
 import { router } from "../../../../router";
 import Avatar from "../../../../ui/Avatar";
 import FormFoot from "../../../../ui/FormFoot";
-import { SelectField, TextField } from "../../../../ui/Field";
+import { TextField } from "../../../../ui/Field";
+import { SelectField } from "../../../../ui/Picks";
 import Icon from "../../../../ui/Icon";
 import { Loading } from "../../../../ui/State";
 import { toast } from "../../../../ui/toast";
@@ -67,10 +68,8 @@ export default function Profile() {
         <TextField label={getString("settings.first_name_label")} value={f.first} onChange={set("first")} autoComplete="given-name" required />
         <TextField label={getString("settings.last_name_label")} value={f.last} onChange={set("last")} autoComplete="family-name" required />
       </div>
-      <SelectField label={t("Gender")} value={f.gender} onChange={set("gender")}>
-        <option value="">{t("Not set")}</option>
-        {GENDERS.map((g) => <option key={g.value} value={g.value}>{t(g.label)}</option>)}
-      </SelectField>
+      <SelectField label={t("Gender")} value={f.gender} onChange={(gender) => { setF((x) => ({ ...x, gender })); setError(""); }}
+        options={[{ value: "", label: t("Not set") }, ...GENDERS.map((g) => ({ value: g.value, label: t(g.label) }))]} />
       <fieldset className="field">
         <legend className="field-label spread grow">{t("Height")} <button type="button" className="link small" onClick={() => setUnits((u) => ({ ...u, height: u.height === "cm" ? "ft" : "cm" }))}>{t(units.height === "cm" ? "Use feet and inches" : "Use centimetres")}</button></legend>
         {units.height === "cm" ? (

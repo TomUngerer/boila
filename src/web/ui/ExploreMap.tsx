@@ -1,6 +1,6 @@
 /**
  * Explore → Places as a map: every bar as a pin, filter chips on top, and a
- * swipeable row of cards at the bottom (where people are now, then the nearest).
+ * swipeable row of cards at the bottom, nearest first. It opens on the streets around you.
  * Swiping the cards moves the map to that place; tapping a pin brings up its card.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -22,6 +22,8 @@ const PIN = (on: boolean) =>
     iconSize: [28, 38],
     iconAnchor: [14, 38],
   });
+/** How many places the map frames around you. */
+const NEAREST = 8;
 const ME = L.divIcon({ className: "map-me-wrap", html: '<span class="map-me"></span>', iconSize: [18, 18], iconAnchor: [9, 9] });
 
 /**
@@ -55,6 +57,8 @@ export default function ExploreMap({ places, me, onList, type, onType }: { place
   const [height, setHeight] = useState(480);
   const [selected, setSelected] = useState<number | null>(null);
   const fromPin = useRef(false);
+  /** What the map was last framed for. */
+  const framed = useRef("");
   /** Has a card or pin been touched yet? */
   const chosen = useRef(false);
 
@@ -64,12 +68,12 @@ export default function ExploreMap({ places, me, onList, type, onType }: { place
   const shown = useMemo(() => located.filter((p) => !type || p.type?.name === type), [located, type]);
   const { data: people } = useLastPersonByPlace();
   const personAt = useMemo(() => new Map((people ?? []).map((x) => [x.location_id, x])), [people]);
-  // Cards: places where someone is right now (latest check-in first), then all the others, nearest first.
+  // Cards: nearest first (they say who is there); with no distances, where someone is right now comes first.
   const cards = useMemo(() => {
     const since = (p: Place) => +new Date(personAt.get(p.id)?.since ?? 0) || 0;
     const far = (p: Place) => p.distance ?? Number.MAX_VALUE; // not Infinity: two of them subtract to NaN
-    const busy = (p: Place) => !!personAt.get(p.id)?.here;
-    return [...shown.filter(busy).sort((a, b) => since(b) - since(a)), ...shown.filter((p) => !busy(p)).sort((a, b) => far(a) - far(b))];
+    const here = (p: Place) => (personAt.get(p.id)?.here ? since(p) : 0);
+    return [...shown].sort((a, b) => far(a) - far(b) || here(b) - here(a));
   }, [shown, personAt]);
 
   // Fill the screen down to the search bar (phones) or the bottom.
@@ -94,10 +98,10 @@ export default function ExploreMap({ places, me, onList, type, onType }: { place
     m.attributionControl.setPrefix(false);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(m);
     map.current = m;
-    return () => { m.remove(); map.current = null; markers.current.clear(); };
+    return () => { m.remove(); map.current = null; markers.current.clear(); framed.current = ""; };
   }, []);
 
-  // Pins for the places shown; frame them the first time and when the filter changes.
+  // Pins for the places shown; frame the nearest when it opens, when we learn where you are, and when the filter changes.
   useEffect(() => {
     const m = map.current;
     if (!m) return;
@@ -108,9 +112,13 @@ export default function ExploreMap({ places, me, onList, type, onType }: { place
       mk.on("click", () => { chosen.current = true; fromPin.current = true; haptic("tick"); setSelected(p.id); });
       markers.current.set(p.id, mk);
     }
-    if (shown.length) {
-      const pts = shown.map((p) => [Number(p.latitude), Number(p.longitude)] as [number, number]);
-      if (me) pts.push([me.latitude, me.longitude]);
+    const frame = `${type ?? ""}|${!!me}`;
+    if (shown.length && framed.current !== frame) {
+      framed.current = frame;
+      const near = [...shown].sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0)).slice(0, NEAREST);
+      const pts = near.map((p) => [Number(p.latitude), Number(p.longitude)] as [number, number]);
+      // Far from all of them (another town), showing you too would zoom out to the whole region.
+      if (me && (near[0].distance ?? 0) < 5000) pts.push([me.latitude, me.longitude]);
       m.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 80], paddingBottomRight: [40, 150], maxZoom: 16, animate: false });
     }
   }, [shown, me?.latitude, me?.longitude]);

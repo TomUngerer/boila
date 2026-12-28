@@ -8,6 +8,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="account" options={{ title: "My account" }} />
       <Stack.Screen name="password" options={{ title: "Change password" }} />
       <Stack.Screen name="preferences" options={{ title: "Preferences" }} />
+      <Stack.Screen name="review" options={{ title: "To review" }} />
       <Stack.Screen name="privacy-policy" options={{ title: "Privacy policy" }} />
       <Stack.Screen name="terms-and-conditions" options={{ title: "Terms and conditions" }} />
     </Stack>

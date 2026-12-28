@@ -1,4 +1,5 @@
 /** The lists a check-in step shows, and the search screens (a past visit, a group, a crawl) with them. */
+import StackList from "./StackList";
 import useDrinkSearch from "@/api/searches/drinkSearch";
 import useLocationSearch from "@/api/searches/locationSearch";
 import type useUserSearch from "@/api/searches/userSearch";
@@ -87,7 +88,9 @@ export function DrinkPicker({ location, onPick, inStep }: InStep & { location?: 
       ) : (
         <>
           {tonight.length ? <Section title={t("Tonight here")}>{list(tonight)}</Section> : null}
-          {notTonight(local).length ? <Section title={getString("search.drinks.beers_logged_at") + (location?.name ?? "")}>{list(notTonight(local))}</Section> : null}
+          {notTonight(local).length ? <Section title={t("Poured at %{bar}", { bar: location?.name ?? "" })}>
+            <StackList items={[...new Map(notTonight(local).map((d) => [d.id, d])).values()]} max={3} row={(d) => <DrinkRow drink={d} press onClick={() => onPick({ id: d.id, name: d.name })} />} />
+          </Section> : null}
           {others.length ? <Section title={getString("search.drinks.suggested_drinks")}>{list(others)}</Section> : tonight.length || local.length ? null : <Empty title={getString("search.drinks.no_drinks_available")} />}
         </>
       )}

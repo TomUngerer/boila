@@ -1,3 +1,4 @@
+import { thisDay } from "@/helpers/night";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
 
@@ -16,8 +17,7 @@ export const stickManFor = (units: number) => STATES.find((s) => units >= s.pint
 
 /** The menu's stick man: the more you've had today, the worse off he is. */
 export function useStickMan(userId: string) {
-  const { data: today } = useUserVisitStatsByPeriod(userId, new Date(), "day");
+  const { data: today } = useUserVisitStatsByPeriod(userId, thisDay(), "day");
   const { data: visit } = useUserVisitCurrent(userId);
-  // The visit too: past midnight, a night that started yesterday still counts.
   return stickManFor(Math.max(today?.totalUnits ?? 0, visit?.totalUnits ?? 0));
 }

@@ -3,7 +3,7 @@ import { t } from "../../../ui/i18n";
 import { rollAway } from "../../../ui/circle";
 import { Wordmark } from "../../../ui/Logo";
 
-const STEPS = ["/check-in/place", "/check-in/people", "/check-in/drink"];
+const STEPS = ["/check-in/place", "/check-in/people", "/check-in/drink", "/invite-out"];
 
 /**
  * The check-in steps: on the page colour, a back arrow and the BOILÀ word, as on Today. Back leaves the check-in

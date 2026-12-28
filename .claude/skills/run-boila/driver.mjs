@@ -132,7 +132,12 @@ async function run(line) {
       await field("First name").fill("Test");
       await field("Last name").fill("Driver");
       await field("Username").fill(username);
-      await field("birth").fill("1990-01-01");
+      // The app's own date wheels: tapping an option turns its column to it. Stops at whatever day is in the middle.
+      await field("birth").click();
+      await page.getByRole("option", { name: "1990", exact: true }).click();
+      await page.waitForTimeout(700);
+      await page.locator(".sheet .big").click();
+      await page.locator("dialog[open]").waitFor({ state: "detached" });
       await field("Email").fill(email);
       await page.locator("input[autocomplete=new-password]").fill(password);
       await page.locator("form button[type=submit]").click();

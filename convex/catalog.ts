@@ -7,7 +7,7 @@
 import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
-import { getMember, requireMember } from "./lib/auth";
+import { getMember, requireAdmin, requireMember } from "./lib/auth";
 import { byNum, iso, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
 
 const lang = v.optional(v.string());
@@ -96,7 +96,7 @@ const drinkInput = {
   attributes: v.optional(v.union(v.array(v.number()), v.null())),
 };
 
-async function drinkFields(ctx: QueryCtx, a: Record<string, unknown>) {
+export async function drinkFields(ctx: QueryCtx, a: Record<string, unknown>) {
   const out: Partial<Doc<"drinks">> = {};
   if (a.name !== undefined) {
     const name = String(a.name).trim();
@@ -120,19 +120,22 @@ async function drinkFields(ctx: QueryCtx, a: Record<string, unknown>) {
 export const insertDrink = mutation({
   args: drinkInput,
   handler: async (ctx, args) => {
-    await requireMember(ctx);
+    const me = await requireMember(ctx);
     const f = await drinkFields(ctx, args);
     if (!f.name) throw new ConvexError({ code: "NAME", message: "A drink needs a name." });
     const num = await nextNum(ctx, "drinks");
     await ctx.db.insert("drinks", { attributeIds: [], favouriteCount: 0, ...f, name: f.name, num });
+    // Live at once; an admin looks it over afterwards (edits.ts).
+    if (!me.isAdmin) await ctx.db.insert("edits", { kind: "drink", num, added: true, userId: me._id, status: "waiting", changes: [], at: Date.now() });
     return { id: num, name: f.name };
   },
 });
 
+/** Only copies of the app from before edits.submit still call this. */
 export const updateDrink = mutation({
   args: { id: v.number(), ...drinkInput },
   handler: async (ctx, { id, ...rest }) => {
-    await requireMember(ctx);
+    await requireAdmin(ctx);
     const d = await mustNum(ctx, "drinks", id);
     await ctx.db.patch("drinks", d._id, await drinkFields(ctx, rest));
     return null;
@@ -199,7 +202,7 @@ export const locationTypeList = query({
 export const insertLocationType = mutation({
   args: { name: v.string(), name_fr: nul(v.string()), language: lang },
   handler: async (ctx, args) => {
-    await requireMember(ctx);
+    await requireAdmin(ctx);
     const num = await nextNum(ctx, "locationTypes");
     const doc = { num, name: args.name.trim(), nameFr: args.name_fr?.trim() || undefined };
     await ctx.db.insert("locationTypes", doc);

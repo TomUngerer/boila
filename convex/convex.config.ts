@@ -19,6 +19,10 @@ const app = defineApp({
     SENDER_NAME: v.optional(v.string()),
     // Origin of the Astro site; the emailed links open it.
     SITE_URL: v.optional(v.string()),
+    // Notifications on phones: a key pair from `npx web-push generate-vapid-keys`, one per deployment. Changing it
+    // unregisters every phone. Without it, notifications only show in the app.
+    VAPID_PUBLIC_KEY: v.optional(v.string()),
+    VAPID_PRIVATE_KEY: v.optional(v.string()),
     // "1" on a local dev backend only: auth emails go to the devEmails
     // table instead of Resend (read them with `npx convex run devEmail:latest`).
     DEV_EMAIL_INBOX: v.optional(v.string()),

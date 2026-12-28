@@ -3,7 +3,9 @@ import { useMe, useUpdateMe } from "@/api/me";
 import { LANGUAGES } from "@/constants/Data";
 import useStrings from "@/constants/strings";
 import { Segmented } from "../../../../ui/Field";
-import { MenuGroup, MenuRow, MenuSelect, MenuSwitch } from "../../../../ui/Menu";
+import { MenuSelect } from "../../../../ui/Picks";
+import { MenuGroup, MenuRow, MenuSwitch } from "../../../../ui/Menu";
+import { AlertsSetting } from "../../../../ui/PhoneAlerts";
 import { Loading } from "../../../../ui/State";
 import { toast } from "../../../../ui/toast";
 import { t } from "../../../../ui/i18n";
@@ -33,10 +35,9 @@ export default function Preferences() {
         } />
       </MenuGroup>
       <MenuGroup title={t("Language")}>
-        <MenuSelect icon="language" label={t("Preferred language")} display={lang?.label} value={m.language || "en"} onChange={(e) => save({ language: e.target.value })}>
-          {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.flag} {l.label}</option>)}
-        </MenuSelect>
+        <MenuSelect icon="language" label={t("Preferred language")} value={m.language || "en"} onChange={(language) => save({ language })} options={LANGUAGES.map((l) => ({ value: l.value, label: `${l.flag} ${l.label}` }))} />
       </MenuGroup>
+      <AlertsSetting />
       <MenuGroup title={t("Notifications")} note={t("A notification when a buddy logs a drink within 1.5 km of you. Uses your location while the app is open.")}>
         <MenuSwitch icon="location-dot" label={t("Buddies drinking near me")} checked={m.nearbyAlerts !== false} onChange={(on) => save({ nearby_alerts: on })} />
       </MenuGroup>

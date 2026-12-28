@@ -1,0 +1,43 @@
+import BigButton from "./BigButton";
+import { MenuGroup, MenuSwitch } from "./Menu";
+import { friendlyError } from "./errors";
+import { t } from "./i18n";
+import { usePhoneAlerts, type AlertState } from "./pushOn";
+import { toast } from "./toast";
+
+const why = (s: AlertState | null) =>
+  s === "install" ? t("On iPhone, add Boilà to your home screen first: tap Share, then Add to Home Screen, and open it from there.")
+  : s === "blocked" ? t("Notifications are blocked for Boilà. Allow them in your browser's or phone's settings.")
+  : s === "none" ? t("This browser can't get notifications.")
+  : t("Invites, mates on the way and drinks near you, even when Boilà is closed.");
+
+function useAlertSwitch() {
+  const alerts = usePhoneAlerts();
+  const set = async (on: boolean) => {
+    if (alerts.state !== "on" && alerts.state !== "off") return toast(why(alerts.state), "error");
+    try { await alerts.set(on); } catch (e) { toast(friendlyError(e as Error, t("Couldn't turn that on. Try again.")), "error"); }
+  };
+  return { ...alerts, set };
+}
+
+/** In Settings. */
+export function AlertsSetting() {
+  const { state, busy, set } = useAlertSwitch();
+  return (
+    <MenuGroup title={t("On this phone")} note={why(state)}>
+      <MenuSwitch icon="bell" label={t("Phone notifications")} checked={state === "on" !== busy} onChange={(on) => { if (!busy) set(on); }} />
+    </MenuGroup>
+  );
+}
+
+/** Above the list of notifications, until they're on. */
+export function AlertsOffer() {
+  const { state, busy, set } = useAlertSwitch();
+  if (state !== "off" && state !== "install") return null;
+  return (
+    <section className="outing alerts-offer">
+      <p>{state === "off" ? <span className="outing-place">{t("Get them on your phone?")}</span> : null}{why(state)}</p>
+      {state === "off" ? <BigButton tone="tint" loading={busy} onClick={() => set(true)}>{t("Turn on")}</BigButton> : null}
+    </section>
+  );
+}

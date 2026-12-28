@@ -12,6 +12,12 @@ export function friendlyError(e: unknown, fallback: string): string {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return t("No connection. Check your signal and try again.");
   if (/network|fetch|websocket|connection|timed? ?out/i.test(raw)) return t("No connection. Check your signal and try again.");
   if (/not signed in|unauthenticated|sign in/i.test(raw)) return t("You've been signed out. Sign in again to carry on.");
+  if (/only admins/i.test(raw)) return t("Only admins can change this.");
+  if (/not out any more/i.test(raw)) return t("They're not out any more.");
+  if (/already dealt with/i.test(raw)) return t("Someone already dealt with this one.");
+  if (/while you were reading/i.test(raw)) return t("This changed while you were reading. Take another look.");
+  if (/already in use/i.test(raw)) return t("It's in someone's visits, so it can't be removed. Edit it instead.");
+  if (/too many suggestions/i.test(raw)) return t("You have 10 changes waiting. Let us check those first.");
   if (/size|\bml\b/i.test(raw)) return t("Enter a size between 10 and 3000 ml.");
   if (/password/i.test(raw)) return t("That password doesn't match. Try again.");
   if (/not found|doesn't exist|no longer/i.test(raw)) return t("This was deleted in the meantime. Go back and refresh.");

@@ -1,5 +1,6 @@
+import { dayOf, thisDay } from "@/helpers/night";
 import { useMemo, type ReactNode } from "react";
-import { format, isToday, isYesterday, subMonths } from "date-fns";
+import { format, isSameDay, subDays, subMonths } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useUserVisitListByPeriod } from "@/api/visits";
 import useStrings from "@/constants/strings";
@@ -16,21 +17,21 @@ export default function RecentDays({ userId, own = true }: { userId: string; own
   const { language } = useStrings();
   const locale = language === "fr" ? fr : undefined;
   // The Calendar's own monthly lists, so they're often on the phone already.
-  const now = new Date();
+  const now = thisDay();
   const { data: month } = useUserVisitListByPeriod(userId, now, "month");
   const { data: before } = useUserVisitListByPeriod(userId, subMonths(now, 1), "month");
   const { userId: me } = useAuth();
   const { data: mine } = useUserVisitListByPeriod(own ? userId : me, now, "month");
   const { data: mineBefore } = useUserVisitListByPeriod(own ? userId : me, subMonths(now, 1), "month");
   const days = useMemo(() => {
-    const dayOf = (v: any) => format(new Date(v.timestamp), "yyyy-MM-dd");
+    const keyOf = (v: any) => format(dayOf(v.timestamp), "yyyy-MM-dd");
     const together = new Set(own ? [] : [
       ...[...(before?.visits ?? []), ...(month?.visits ?? [])].filter((v: any) => v.attendees?.includes(me)),
       ...[...(mineBefore?.visits ?? []), ...(mine?.visits ?? [])].filter((v: any) => v.attendees?.includes(userId)),
-    ].map(dayOf));
+    ].map(keyOf));
     const byDay = new Map<string, any[]>();
     for (const v of [...(before?.visits ?? []), ...(month?.visits ?? [])]) {
-      const key = dayOf(v);
+      const key = keyOf(v);
       byDay.set(key, [...(byDay.get(key) ?? []), v]);
     }
     return [...byDay].sort(([a], [b]) => (a < b ? 1 : -1)).slice(0, MAX).map(([key, visits]) => ({
@@ -53,7 +54,7 @@ export default function RecentDays({ userId, own = true }: { userId: string; own
             <Row href={own ? `/calendar?day=${d.key}` : undefined} withYou={d.withYou}>
               <time className="visit-row-time" dateTime={d.key}><b>{format(d.at, "d")}</b>{format(d.at, "MMM", { locale })}</time>
               <span className="visit-row-body">
-                <span className="visit-row-name recent-day">{isToday(d.at) ? t("Today") : isYesterday(d.at) ? t("Yesterday") : format(d.at, "EEEE", { locale })}{d.withYou ? <span className="recent-with">{t("with you")}</span> : null}</span>
+                <span className="visit-row-name recent-day">{isSameDay(d.at, now) ? t("Today") : isSameDay(d.at, subDays(now, 1)) ? t("Yesterday") : format(d.at, "EEEE", { locale })}{d.withYou ? <span className="recent-with">{t("with you")}</span> : null}</span>
                 <span className="visit-row-sub">{d.places === 1 ? t("1 place") : t("%{n} places", { n: d.places })} • {d.drinks === 1 ? t("1 drink") : t("%{n} drinks", { n: d.drinks })}</span>
               </span>
               <span className="visit-row-time recent-units"><b>{nf(Math.round(d.units * 10) / 10)}</b>{t("units")}</span>
