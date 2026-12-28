@@ -4212,8 +4212,12 @@ body:has(astro-island .explore) .toast { bottom: calc(var(--bottombar) + var(--s
 }
 /* The map's credit and buttons, in the app's lettering (Leaflet sets its own). */
 .leaflet-container { font-family: var(--font); }
-/* The maps' credit is at the bottom of Settings: OpenStreetMap's licence asks for one. */
-.leaflet-control-attribution.leaflet-control { display: none; }
+/* The maps' credit: just a ©, clear of the chips, the cards and the slant. Not in the app's lettering, whose © is a tiny square. */
+.leaflet-container .leaflet-control-attribution { margin: 0; padding: 0; background: none; }
+.leaflet-control-attribution a { display: grid; place-items: center; width: 32px; height: 32px; color: #1f1f1f; font: 700 18px/1 system-ui, sans-serif; text-decoration: none; text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff, 0 0 3px #ffffff; }
+.explore-map .leaflet-top { top: 64px; }
+.hero-map .leaflet-bottom { bottom: 14px; }
+@media (prefers-color-scheme: dark) { .leaflet-control-attribution a { color: #ffffff; text-shadow: 0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000; } }
 /* Rows joined into one block: a line between them, round corners and the depth only at its ends. A pressed row sinks into
    its place: the hollow's edge shows above it, and its foot goes under the next row. */
 .list--stack { --hollow: #b3bcbf; gap: 0; padding-bottom: 4px; }

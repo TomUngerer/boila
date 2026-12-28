@@ -2181,7 +2181,7 @@
    "name": "L'Intermédiaire",
    "lat": 43.293943,
    "lng": 5.386514,
-   "type": "Bar",
+   "type": "Music venue",
    "attrs": [
     "Terrace"
    ],
@@ -2472,7 +2472,7 @@
    "name": "La Maison Hantée",
    "lat": 43.294569,
    "lng": 5.383717,
-   "type": "Pub",
+   "type": "Music venue",
    "attrs": [
     "Terrace"
    ],
@@ -3331,7 +3331,7 @@
    "name": "Le Molotov",
    "lat": 43.292708,
    "lng": 5.383167,
-   "type": "Bar",
+   "type": "Music venue",
    "attrs": [],
    "website": "https://lemolotov.com/",
    "hours": []
@@ -3538,7 +3538,7 @@
    "name": "Le Poste à Galène",
    "lat": 43.293228,
    "lng": 5.391763,
-   "type": "Bar",
+   "type": "Music venue",
    "attrs": [],
    "hours": []
   },

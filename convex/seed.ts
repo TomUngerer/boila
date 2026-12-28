@@ -115,39 +115,24 @@ async function placeType(ctx: MutationCtx, name: "Irish pub" | "Music venue") {
   return old?._id ?? await ctx.db.insert("locationTypes", { num: await nextNum(ctx, "locationTypes"), name, nameFr: FR[name] });
 }
 
-/**
- * Adds the "Music venue" type and touches no place. Safe to run twice.
- *
- *   npx convex run seed:musicVenueType
- */
-export const musicVenueType = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    await placeType(ctx, "Music venue");
-    return (await ctx.db.query("locationTypes").take(100)).map((ty) => ty.name).join(", ");
-  },
-});
+/** Gives the bars of one type in the data file that type, and touches nothing else about them (seed:marseille would rewrite every bar). */
+async function retype(ctx: MutationCtx, name: "Irish pub" | "Music venue") {
+  const typeId = await placeType(ctx, name);
+  const done: string[] = [];
+  for (const b of marseilleData.bars) {
+    if (b.type !== name) continue;
+    const place = await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", b.osmId)).unique();
+    if (!place) continue;
+    await ctx.db.patch("locations", place._id, { typeId });
+    done.push(place.name);
+  }
+  return `${name}: ${done.join(", ") || "none found"}.`;
+}
 
-/**
- * Gives Marseille's Irish pubs their own type and touches nothing else about them (seed:marseille would rewrite every bar).
- *
- *   npx convex run seed:irishPubs
- */
-export const irishPubs = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const typeId = await placeType(ctx, "Irish pub");
-    const done: string[] = [];
-    for (const b of marseilleData.bars) {
-      if (b.type !== "Irish pub") continue;
-      const place = await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", b.osmId)).unique();
-      if (!place) continue;
-      await ctx.db.patch("locations", place._id, { typeId });
-      done.push(place.name);
-    }
-    return `Irish pubs: ${done.join(", ") || "none found"}.`;
-  },
-});
+/** `npx convex run seed:irishPubs` */
+export const irishPubs = internalMutation({ args: {}, handler: (ctx) => retype(ctx, "Irish pub") });
+/** `npx convex run seed:musicVenues` */
+export const musicVenues = internalMutation({ args: {}, handler: (ctx) => retype(ctx, "Music venue") });
 
 /**
  * Real bars and pubs in Marseille (© OpenStreetMap contributors, ODbL), from
@@ -168,6 +153,7 @@ export const marseille = internalMutation({
     const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
     if (!types.size) throw new Error("No place types yet: run seed:all first.");
     types.set("Irish pub", await placeType(ctx, "Irish pub"));
+    types.set("Music venue", await placeType(ctx, "Music venue"));
     let added = 0, updated = 0, hours = 0;
     for (const b of marseilleData.bars) {
       const fields = {

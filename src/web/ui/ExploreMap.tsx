@@ -5,6 +5,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
+import { MAP_CREDIT } from "./mapCredit";
 import { Link } from "../router";
 import { ago } from "./ago";
 import Icon from "./Icon";
@@ -97,8 +98,8 @@ export default function ExploreMap({ places, me, onList, type, onType }: { place
   useEffect(() => {
     if (!mapEl.current) return;
     const m = L.map(mapEl.current, { zoomControl: false, attributionControl: true, center: [43.2951, 5.3741], zoom: 15 });
-    m.attributionControl.setPrefix(false);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(m);
+    m.attributionControl.setPrefix(false).setPosition("topright");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: MAP_CREDIT }).addTo(m);
     map.current = m;
     return () => { m.remove(); map.current = null; markers.current.clear(); framed.current = ""; };
   }, []);

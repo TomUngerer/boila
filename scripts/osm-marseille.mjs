@@ -67,10 +67,14 @@ function hours(spec) {
 /** OpenStreetMap doesn't say which pubs are Irish, so Marseille's are named here (checked on marseille-tourisme.com). */
 const IRISH = /irish pub|^the shamrock$|^o'malley's$|^connolly's corner$|^little temple bar$/i;
 
+/** Nor which bars are really concert halls (checked on marseille-tourisme.com). "Le Poste à Galène" is Le Makeda since 2019. */
+const MUSIC = /^le molotov$|^le poste à galène$|^le makeda$|^l'intermédiaire$|^la maison hantée$/i;
+
 function type(tags) {
   const name = tags.name;
   if (tags.shop === "wine") return "Wine shop"; // a caviste: "Cave" in French
   if (IRISH.test(name)) return "Irish pub";
+  if (MUSIC.test(name)) return "Music venue";
   if (tags.amenity === "pub") return "Pub";
   if (tags.craft === "brewery" || tags.microbrewery === "yes") return "Brewery";
   if (tags.brewery || /bi[eè]res?\b|beer|brew|craft|houblon|mousse/i.test(name)) return "Craft beer bar";
