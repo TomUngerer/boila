@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { useMe } from "@/api/me";
 import useStrings from "@/constants/strings";
 import { MenuGroup, MenuRow } from "../../../../ui/Menu";
+import DeleteAccount from "../../../../ui/DeleteAccount";
 import { Loading } from "../../../../ui/State";
 import { t } from "../../../../ui/i18n";
 
@@ -20,6 +21,7 @@ export default function Account() {
       <MenuGroup>
         <MenuRow href="/settings/preferences" icon="sliders" label={t("Preferences")} sub={t("Theme and language")} />
       </MenuGroup>
+      <DeleteAccount />
     </div>
   );
 }

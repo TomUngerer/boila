@@ -44,6 +44,20 @@ export function distance(m: number) {
 }
 
 const FR: Record<string, string> = {
+  "Last updated: %{date}": "Mis à jour le %{date}",
+  "By creating an account you accept the": "En créant un compte, tu acceptes les",
+  "terms and conditions": "conditions d'utilisation",
+  ". The": ". La",
+  "privacy policy": "politique de confidentialité",
+  "says what Boilà does with your data.": "dit ce que Boilà fait de tes données.",
+  "Delete my account": "Supprimer mon compte",
+  "Delete your account?": "Supprimer ton compte ?",
+  "Your profile, photo, visits, drinks, moods and buddies are deleted for good. Places and drinks you added stay, without your name.": "Ton profil, ta photo, tes sorties, verres, humeurs et potes sont supprimés pour de bon. Les lieux et boissons que tu as ajoutés restent, sans ton nom.",
+  "Your password": "Ton mot de passe",
+  "You need a connection to delete your account.": "Il faut du réseau pour supprimer ton compte.",
+  "Enter your password.": "Entre ton mot de passe.",
+  "That password isn't right.": "Ce mot de passe n'est pas le bon.",
+  "Couldn't delete your account. Try again.": "Impossible de supprimer ton compte. Réessaie.",
   // generic
   "Something went wrong": "Un truc a planté",
   "Something went wrong. Please try again.": "Un truc a planté. Réessaie.",
@@ -499,9 +513,6 @@ const FR: Record<string, string> = {
   "Dark": "Sombre",
   "Sign out?": "Se déconnecter ?",
   "You'll need your email and password to get back in.": "Il te faudra ton e-mail et ton mot de passe pour revenir.",
-  "Boilà keeps your profile, check-ins and drinks so it can show your nights out back to you and to the friends you choose.": "Boilà garde ton profil, tes visites et tes boissons pour te remontrer tes soirées, à toi et aux potes que tu choisis.",
-  "Private visits are only shown to you. You can delete any visit from the Calendar.": "Les visites privées ne sont visibles que par toi. Tu peux supprimer n'importe quelle visite depuis le Calendrier.",
-  "The full privacy policy hasn't been written yet.": "La politique de confidentialité complète n'est pas encore écrite.",
   "Height": "Taille",
   "Weight": "Poids",
   "Used only to estimate how drinks affect you.": "Sert seulement à estimer l'effet des boissons sur toi.",
@@ -509,8 +520,6 @@ const FR: Record<string, string> = {
   "Height in centimetres": "Taille en centimètres",
   "Feet": "Pieds",
   "Inches": "Pouces",
-  "Boilà is for adults of legal drinking age. Unit counts are estimates, not medical advice. Drink responsibly.": "Boilà est réservé aux adultes en âge de boire. Les unités sont des estimations, pas un avis médical. À consommer avec modération.",
-  "The full terms and conditions haven't been written yet.": "Les conditions générales complètes ne sont pas encore écrites.",
   // search
   "Search countries": "Chercher un pays",
   "Beer, brewery, style…": "Bière, brasserie, style…",

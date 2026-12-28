@@ -72,6 +72,8 @@ function Invited() {
 export default function UserLayout() {
   const { userId } = useAuth();
   const path = useCleanPath();
+  // Readable before making an account: the sign-up form links to them.
+  if (!userId && (path === "/settings/privacy-policy" || path === "/settings/terms-and-conditions")) return <main className="shell-main" id="main"><Slot /></main>;
   if (!userId) return <SignedOut />;
   // A switched-off feature's addresses lead back to Today.
   if (!FEATURES.crawls && (path === "/crawls" || path.startsWith("/crawls/"))) return <Redirect href="/" />;
