@@ -4043,7 +4043,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 :is(.cal, .morning-card) .feel-emoji { width: min(54px, 100%); height: auto; aspect-ratio: 1; padding: 8px; border: 0; background: var(--line); color: var(--ink); }
 :is(.cal, .morning-card) .feel-btn[aria-checked="true"] .feel-emoji { background: var(--tint); }
 /* The faces drain from orange (great) to grey (awful). */
-:is(.feel-emoji, .felt) .face { --skin: color-mix(in srgb, var(--tint) var(--cheer), #a3a7a9); --teeth: #fff; color: #1f1f1f; }
+:is(.feel-emoji, .felt, .limit-face) .face { --skin: color-mix(in srgb, var(--tint) var(--cheer), #a3a7a9); --teeth: #fff; color: #1f1f1f; }
 .face--1 { --cheer: 100%; }
 .face--2 { --cheer: 75%; }
 .face--3 { --cheer: 50%; }
@@ -4591,7 +4591,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { bottom: calc(var(--bo
 .limit p { margin: 0; font: 400 16px/1.15 var(--font); }
 .limit b { display: block; font-weight: 400; }
 .limit small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.2; color: #222; }
-.limit-face { font-size: 26px; line-height: 1; }
+.limit-face { flex: none; padding: 6px; border-radius: 50%; background: #ecf0f1; }
 .limit-hint { max-width: 270px; margin: 10px auto 0; font: 400 14px/1.2 var(--font); text-align: center; text-wrap: balance; color: var(--muted); }
 .today .out-now { width: 100%; max-width: 420px; padding-bottom: var(--s3); }
 
