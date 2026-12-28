@@ -9,5 +9,5 @@ export function placeIcon(type: string | undefined) {
   if (/club/.test(s)) return "music";
   if (/caf/.test(s)) return "mug-hot";
   if (/restau/.test(s)) return "utensils";
-  return "martini-glass-citrus";
+  return "cocktail";
 }
