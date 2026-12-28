@@ -1,5 +1,5 @@
 /** Pieces shared by the drink, place and profile pages. */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatDistance } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useAttributeByIds } from "@/api/attributes/attributes";
@@ -9,7 +9,6 @@ import Avatar from "./Avatar";
 import Icon from "./Icon";
 import { t } from "./i18n";
 
-/** A wide photo with the back arrow and the page's actions floating on it. */
 /** Moves the hero's picture at 40% of the scroll speed, so it drifts behind the page. */
 function useParallax() {
   const layer = useRef<HTMLDivElement>(null);
@@ -51,40 +50,44 @@ export function Hero({ src, media, actions, children }: { src?: string; media?: 
   );
 }
 
-/** A round button for the hero bar (been here, edit). */
-export function HeroAction({ icon, label, onClick, pressed, tone, disabled }: { icon: string; label: string; onClick: () => void; pressed?: boolean; tone?: "red" | "tint" | "green"; disabled?: boolean }) {
+/** A round button for the hero bar (been here, edit). With `text`, a pill with its word ("Like"), folded to the icon once chosen or scrolled. */
+export function HeroAction({ icon, label, text, onClick, pressed, tone, disabled }: { icon: string; label: string; text?: string; onClick: () => void; pressed?: boolean; tone?: "red" | "tint" | "green"; disabled?: boolean }) {
   return (
-    <button type="button" className="icon-btn icon-btn--dark" data-tone={pressed ? tone : undefined} aria-label={label} aria-pressed={pressed} title={label} onClick={onClick} disabled={disabled}>
-      <Icon name={icon} size={18} />
+    <button type="button" className={`icon-btn icon-btn--dark ${text ? "hero-pill" : ""}`} data-tone={pressed ? tone : undefined} aria-label={label} aria-pressed={pressed} title={label} onClick={onClick} disabled={disabled}>
+      <Icon name={icon} size={18} />{text ? <span aria-hidden="true">{text}</span> : null}
     </button>
   );
 }
 
+/** True once the page has scrolled past `px`. */
+function useScrolled(px: number) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(scrollY > px);
+    addEventListener("scroll", update, { passive: true });
+    update();
+    return () => removeEventListener("scroll", update);
+  }, [px]);
+  return scrolled;
+}
+
 /**
- * The top of a drink or place page, as on Me: a picture (map, colour) cut on a slant, a ringed circle on the line and
- * a button either side of it. Back and `actions` stay in the corners as the page scrolls.
+ * The top of a drink or place page: Back and `actions`, which stay in the corners. With `picture`, a slanted one under them
+ * (a place's map, `media`), drifting behind the page as it scrolls.
  */
-export function DetailTop({ media, medal, left, right, actions, kind }: { media?: ReactNode; medal?: ReactNode; left?: ReactNode; right?: ReactNode; actions?: ReactNode; kind?: string }) {
+export function DetailTop({ picture, media, actions }: { picture?: boolean; media?: ReactNode; actions?: ReactNode }) {
+  const layer = useParallax();
+  const scrolled = useScrolled(24);
   return (
     <>
-      <div className="hero-bar hero-bar--light">
+      <div className="hero-bar hero-bar--light" data-scrolled={scrolled || undefined}>
         <div className="hero-bar-inner">
           <button type="button" className="icon-btn icon-btn--dark" aria-label={t("Back")} onClick={router.back}><Icon name="arrow-left" size={18} /></button>
           <div className="row" style={{ gap: 8 }}>{actions}</div>
         </div>
       </div>
-      <div className="dt-hero"><div className="dt-media" data-kind={kind}>{media}</div></div>
-      <div className="dt-row">{left ?? <span className="dt-act" />}<div className="dt-medal">{medal}</div>{right ?? <span className="dt-act" />}</div>
+      {picture ? <div className="dt-hero"><div className="dt-media"><div className="hero-layer" ref={layer}>{media}</div></div></div> : <div className="dt-bare" />}
     </>
-  );
-}
-
-/** Like / Not for me: a round button with its word underneath. */
-export function RoundAction({ icon, text, label, onClick, pressed, tone, disabled }: { icon: string; text: string; label: string; onClick: () => void; pressed?: boolean; tone: "red" | "tint"; disabled?: boolean }) {
-  return (
-    <button type="button" className="dt-act" data-tone={tone} aria-label={label} aria-pressed={!!pressed} onClick={onClick} disabled={disabled}>
-      <span className="me-round"><Icon name={icon} size={22} /></span><span className="dt-word" aria-hidden="true">{text}</span>
-    </button>
   );
 }
 

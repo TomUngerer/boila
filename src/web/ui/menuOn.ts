@@ -1,6 +1,12 @@
 import { FEATURES } from "./features";
 
-const TABS = ["/", "/explore", "/calendar", "/me", ...(FEATURES.crawls ? ["/crawls"] : [])];
+/** The tabs, and the pages to look around in. */
+const WITH = ["/", "/explore", "/calendar", "/me", "/me/relationships", "/stats", "/notifications", "/invite", "/groups", "/settings", "/settings/account", "/settings/preferences", "/settings/privacy-policy", "/settings/terms-and-conditions", ...(FEATURES.crawls ? ["/crawls"] : [])];
+/** A list of stats; a drink, a place or an amenity (not their forms); someone, and their buddies ("users/": how their built page is named). */
+const LIKE = /^\/(stats\/[^/]+|(drinks|places|amenities)\/(?!new|edit)[^/]+|(@|users\/)[^/]+(\/relationships)?)$/;
 
-/** The screens with the menu at the bottom on phones: the tabs, and the stats pages. Wider screens always have it, on the side. */
-export const menuOn = (path: string) => TABS.includes(path) || path === "/stats" || path.startsWith("/stats/");
+/**
+ * The screens with the menu at the bottom on phones. Not the forms, the check-in or the pickers: they have their own button there,
+ * and a stray tap would leave them half filled. Wider screens always have the menu, on the side.
+ */
+export const menuOn = (path: string) => WITH.includes(path) || LIKE.test(path);

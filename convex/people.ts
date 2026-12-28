@@ -345,7 +345,20 @@ export const notifications = query({
     const self = await getMember(ctx);
     if (!self) return [];
     const rows = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", self._id)).order("desc").take(100);
-    return rows.map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined }));
+    return rows.filter((n) => n.deletedAt === undefined).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined }));
+  },
+});
+
+/** Yours only. A "drinking near you" one stays as a mark, hidden: it's what stops a second alert for the same visit (visits.ts). */
+export const deleteNotification = mutation({
+  args: { id: v.id("notifications") },
+  handler: async (ctx, args) => {
+    const self = await requireMember(ctx);
+    const n = await ctx.db.get("notifications", args.id);
+    if (!n || n.userId !== self._id) return null;
+    if (n.kind === "nearby") await ctx.db.patch("notifications", n._id, { deletedAt: Date.now(), readAt: n.readAt ?? Date.now() });
+    else await ctx.db.delete("notifications", n._id);
+    return null;
   },
 });
 

@@ -18,9 +18,8 @@ import { Link, router, Screen, useLocalSearchParams } from "../../../../../route
 import Avatar from "../../../../../ui/Avatar";
 import BigButton from "../../../../../ui/BigButton";
 import Icon from "../../../../../ui/Icon";
-import { Amenities, Card, DetailTop, HeroAction, RoundAction, Stats } from "../../../../../ui/detail";
+import { Amenities, Card, DetailTop, HeroAction, Stats } from "../../../../../ui/detail";
 import { openNow } from "../../../../../ui/openNow";
-import { placeIcon } from "../../../../../ui/placeIcon";
 import { mapsUrl } from "../../../../../ui/mapsUrl";
 import { DrinkRow, ActivityRow, LocationRow } from "../../../../../ui/rows";
 import { Empty, Loading, Section } from "../../../../../ui/State";
@@ -79,12 +78,12 @@ export default function LocationPage() {
     <>
       <Screen options={{ headerShown: false, title: location?.name ?? t("Place") }} />
       <DetailTop
+        picture
         media={Number.isFinite(lat) && Number.isFinite(lng) && (lat || lng) ? <PlaceMap lat={lat} lng={lng} label={location?.name ?? "the place"} /> : undefined}
-        medal={location ? <Icon name={placeIcon(location.type?.name)} size={46} /> : null}
-        left={location ? <RoundAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" disabled={isDisliked || favBusy || fav.isPending} onClick={() => fav.mutate({ locationId: num, isFavourite: isFavourited } as any)} /> : null}
-        right={location ? <RoundAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" disabled={isFavourited || disBusy || dis.isPending} onClick={() => dis.mutate({ locationId: num, isDisliked })} /> : null}
         actions={location ? (
           <>
+            {!isDisliked ? <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" disabled={favBusy || fav.isPending} onClick={() => fav.mutate({ locationId: num, isFavourite: isFavourited } as any)} /> : null}
+            {!isFavourited ? <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" disabled={disBusy || dis.isPending} onClick={() => dis.mutate({ locationId: num, isDisliked })} /> : null}
             {/* Been here: on by itself once you've checked in; tick it for places from before the app. */}
             <HeroAction icon="check" label={t(hasVisited ? "You've checked in here" : isBeen ? "Untick: not been here" : "Tick: I've been here")} pressed={hasVisited || isBeen} tone="green"
               disabled={beenBusy || been.isPending}

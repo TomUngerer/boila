@@ -5,7 +5,7 @@ import { MenuGroup, MenuRow } from "../../../../ui/Menu";
 import { Loading } from "../../../../ui/State";
 import { t } from "../../../../ui/i18n";
 
-/** The account's fixed details; language and city are in Preferences. */
+/** The account's fixed details; language is in Preferences. */
 export default function Account() {
   const { getString } = useStrings();
   const { data: me } = useMe();
@@ -18,7 +18,7 @@ export default function Account() {
         <MenuRow icon="cake-candles" label={t("Date of birth")} value={me.dob ? format(new Date(me.dob), "d MMMM yyyy") : "–"} />
       </MenuGroup>
       <MenuGroup>
-        <MenuRow href="/settings/preferences" icon="sliders" label={t("Preferences")} sub={t("Theme, language and city")} />
+        <MenuRow href="/settings/preferences" icon="sliders" label={t("Preferences")} sub={t("Theme and language")} />
       </MenuGroup>
     </div>
   );

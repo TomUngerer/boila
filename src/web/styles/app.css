@@ -26,7 +26,7 @@
 	--solid: #222222; /* dark fills: primary buttons, pressed chips, the Calendar bar */
 	--key: #3a3a3a; /* the black buttons' face: light enough for their black edge to show */
 	--tint: #f5ac56;
-	--tint-ink: #8a5208; /* orange dark enough for text on light grounds */
+	--tint-ink: var(--ink); /* text and icons on light orange */
 	--line: #dfe5e7; /* the APK's lgray, in the background's blue-grey */
 	--muted: #5e5e5e; /* the APK's gray, darkened to pass AA on white, #ecf0f1 and the #dfe5e7 tabs */
 	--card: #e6ebec;
@@ -343,7 +343,7 @@ button {
 	background: none;
 	padding: 0;
 }
-.nav-item[aria-current="page"] {
+.nav-item[aria-current] {
 	color: var(--ink);
 }
 .nav-icon {
@@ -359,7 +359,7 @@ button {
 	clip-path: inset(88% 0 0 0);
 	transition: clip-path 0.2s ease-in;
 }
-.nav-item[aria-current="page"] .nav-glass > .ico + .ico {
+.nav-item[aria-current] .nav-glass > .ico + .ico {
 	clip-path: inset(0);
 	transition: clip-path 0.6s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
@@ -391,13 +391,13 @@ button {
 :root { --hairline: #b9c1c4; }
 @media (prefers-color-scheme: dark) { :root { --hairline: #4a4d55; } }
 .nav { --nav-off: #8e8e8f; }
-.nav-item:not([aria-current="page"]) .nav-icon {
+.nav-item:not([aria-current]) .nav-icon {
 	color: var(--nav-off);
 }
 .nav-item--me .avatar {
 	box-shadow: 0 0 0 3px var(--nav-off);
 }
-.nav-item--me[aria-current="page"] .avatar {
+.nav-item--me[aria-current] .avatar {
 	box-shadow: 0 0 0 3px var(--ink);
 }
 /* Phones: on the page's own colour, every tab with its icon and name; the current one in ink, the others grey. */
@@ -456,7 +456,7 @@ button {
 		box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--nav-off);
 		font-size: 15px;
 	}
-	.nav-item--me[aria-current="page"] .avatar {
+	.nav-item--me[aria-current] .avatar {
 		box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--ink);
 	}
 	/* "true": on a page of Me's, like the stats. */
@@ -513,7 +513,7 @@ button {
 			color: var(--ink);
 		}
 	}
-	.nav-item[aria-current="page"] {
+	.nav-item[aria-current] {
 		background: var(--bg);
 	}
 	.nav-item--me .nav-label {
@@ -2935,7 +2935,7 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .chip:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* ---------- signed-out screens ---------- */
-.auth-shell { min-height: 100dvh; display: flex; flex-direction: column; background: var(--tint); }
+.auth-shell { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
 .auth-top { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--safe-t) + 12px) 20px 12px; }
 .auth-brand { font-weight: 800; font-size: 22px; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
 .auth-shell main { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 8px 16px calc(var(--safe-b) + 24px); }
@@ -3439,16 +3439,11 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	::placeholder { color: #8d8f94; }
 	/* On orange, text stays the APK's dark ink (white on the orange fails contrast). */
 	.action--accent, .action--accent *, .btn--primary, .badge--tint, .detail-facts .badge--tint,
-	.auth-shell, .crawl-stops, .day[aria-current][data-today] .day-name, .icon-btn--dark[data-tone="tint"],
+	.crawl-stops, .day[aria-current][data-today] .day-name, .icon-btn--dark[data-tone="tint"],
 	.total--day h2, .same-again-what { color: #222222; }
 	.same-again-what { color: #5a3305; }
-	/* Sign-in / sign-up: the dark ink is for the orange page only. The card is dark, so its
-	   title, labels and fields go back to the light ink; the brand and the unselected
-	   language on the orange keep the dark ink (they were picking up the light one). */
-	.auth-shell .auth-card { color: var(--ink); }
 	/* The logo's dark outline needs light behind it. */
 	.logo { padding: 6%; border-radius: 50%; background: #f3f3f3; }
-	.auth-brand, .lang-switch button:not([aria-pressed="true"]) { color: #222222; }
 	/* Dropdown arrow: the light ink on dark fields (the light theme's arrow is #222). */
 	.select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ececee' stroke-width='2'/%3E%3C/svg%3E"); }
 }
@@ -4228,31 +4223,29 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 	.day[data-today]:not([aria-current]) .day-name { color: #ffe3bf; }
 }
 
-/* ------------------------------------------------ Drink and place pages, topped like Me */
-/* The slant's middle is 22px above the bottom of the picture; the circle and the two buttons are centred on it. */
+/* ------------------------------------------------ Drink and place pages; a place has its map on top, cut on a slant */
 .dt-hero { position: relative; flex: none; height: calc(var(--safe-t) + 250px); isolation: isolate; }
 .dt-hero::before, .dt-media { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 0 100%); }
 .dt-hero::before { background: var(--hairline); }
 .dt-media { bottom: 1px; background: var(--surface); }
-.dt-hero:has([data-kind]:not([data-kind=""])) { height: calc(var(--safe-t) + 180px); }
-.dt-media[data-kind="drink"] { background: var(--tint); }
-.dt-media[data-kind="wine"] { background: #7b1f33; }
-/* The credit stays readable: above the circle. */
-.dt-media .leaflet-control-attribution { margin-bottom: 90px; }
-.dt-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-evenly; width: 100%; max-width: 440px; height: 112px; margin: -78px auto 0; }
-.dt-medal { display: grid; place-items: center; flex: none; width: 112px; height: 112px; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--surface), 0 0 0 7px var(--ink); }
-.dt-act { position: relative; flex: none; width: 56px; height: 56px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.dt-act:active .me-round { transform: scale(0.94); }
-.dt-act:disabled { opacity: 0.35; }
-.dt-act[aria-pressed="true"] .me-round { box-shadow: none; }
-.dt-act[data-tone="red"][aria-pressed="true"] .me-round { background: var(--red); color: #ffffff; }
-.dt-act[data-tone="tint"][aria-pressed="true"] .me-round { background: var(--tint); color: #222222; }
-.dt-act .me-round { width: 56px; height: 56px; }
-.dt-word { position: absolute; top: calc(100% + 5px); left: 50%; translate: -50% 0; white-space: nowrap; font: 400 15px/1.1 var(--font); }
+/* No picture (a drink): only room for the buttons. */
+.dt-bare { flex: none; height: calc(var(--safe-t) + 68px); }
+/* The credit stays readable: above the slant. */
+.dt-media .leaflet-control-attribution { margin-bottom: 46px; }
+.icon-btn.hero-pill { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; min-width: 44px; padding: 0 14px 0 12px; border-radius: 999px; font: 400 15px/1 var(--font); transition: padding 0.2s ease, gap 0.2s ease; }
+.hero-pill span { display: inline-block; max-width: 9em; overflow: hidden; white-space: nowrap; line-height: 1.3; transition: max-width 0.2s ease, opacity 0.15s ease; }
+/* Scrolled, or once chosen, the pills fold to their icon; the words come back at the top of the page. */
+.hero-bar[data-scrolled] .icon-btn.hero-pill, .icon-btn.hero-pill[aria-pressed="true"] { gap: 0; padding: 0; }
+.hero-bar[data-scrolled] .hero-pill span, .hero-pill[aria-pressed="true"] span { max-width: 0; opacity: 0; }
+/* No room for the words: a narrow phone, or a fourth button (an admin's pen). */
+@media (max-width: 359px) { .icon-btn.hero-pill { gap: 0; padding: 0; } .hero-pill span { max-width: 0; opacity: 0; } }
+@media (max-width: 479px) { .row:has(> :nth-child(4)) > .hero-pill { gap: 0; padding: 0; } .row:has(> :nth-child(4)) > .hero-pill span { max-width: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .icon-btn.hero-pill, .hero-pill span { transition: none; } }
+.hero-bar--light .icon-btn--dark[data-tone="red"] { background: var(--red); color: #ffffff; }
 .hero-bar--light .icon-btn--dark:not([data-tone]) { background: var(--bg); color: var(--ink); }
 .hero-bar--light .icon-btn--dark { box-shadow: inset 0 0 0 1px var(--hairline); }
 
-.place { padding-top: 0; }
+.place { padding-top: 6px; }
 .place-head { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .place-head .me-facts { flex-wrap: wrap; font-size: 16px; }
 .place-head .me-facts:empty { display: none; }
@@ -4347,6 +4340,9 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .list--stack > li:only-child, .list--stack.list--stack > li:only-child .item { border-radius: 5px; }
 .list--stack.list--stack > li:last-child .item:not(:active, [data-down]) { box-shadow: 0 4px 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .list--stack { --hollow: #000000; } }
+.list--stack .item--more { justify-content: center; min-height: 48px; font: 400 16px/1.15 var(--font); }
+/* A drink's places: first on a phone, on the right when there's room. */
+@media (min-width: 960px) { .split--drink > aside { order: 1; } .split--drink:not(:has(> aside)) { grid-template-columns: minmax(0, 1fr); } }
 /* Explore's drinks: a long list, so shorter rows, closer together. */
 .explore[data-tab="drinks"] .list--panel { gap: 8px; }
 .explore[data-tab="drinks"] .list--panel .item.item { min-height: 0; height: 50px; }
@@ -4489,12 +4485,12 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .people .item--split:has(.item-main:is(:active, [data-down])) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .people .item { --line: #50535c; } }
 @media (min-width: 700px) { .people .list--cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* Their search box: at the bottom on phones, like Explore's, with no menu under it. */
+/* Their search box: at the bottom on phones, above the menu, like Explore's. */
 @media (max-width: 699px) {
-	.people-search { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) - var(--safe-b)); padding: 7px var(--s5) calc(7px + var(--safe-b)); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
-	html[data-keyboard] .people-search { bottom: 0; padding-bottom: 7px; }
-	.people[data-search] { padding-bottom: calc(var(--s5) + 70px + var(--safe-b)); }
-	body:has(.people-search) .toast { bottom: calc(var(--safe-b) + 70px + var(--s4)); }
+	.people-search { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
+	html[data-keyboard] .people-search { bottom: 0; }
+	.people[data-search] { padding-bottom: calc(var(--s5) + 70px); }
+	body:has(.people-search) .toast { bottom: calc(var(--bottombar) + var(--safe-b) + 70px + var(--s4)); }
 }
 
 /* ------------------------------------------------ Me: your last days out */
@@ -4514,7 +4510,13 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 @media (prefers-color-scheme: dark) { :is(.recent, .notes) li { --edge-c: #1f2023; --line: #50535c; background: #000000; } }
 :is(.recent, .notes) .visit-row { color: var(--ink); text-decoration: none; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 :is(.recent, .notes) a.visit-row:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+/* Only to read (someone else's days): the smaller lip. */
+:is(.recent, .notes) li:last-child div.visit-row.visit-row { box-shadow: 0 2px 0 var(--edge-c); }
 .recent .visit-row-time { font-size: 14px; line-height: 1.15; }
+/* A day out together. */
+.recent .visit-row[data-with-you] { --line: #ecd2ad; background: #fdecd6; }
+.recent-with { margin-left: 8px; color: var(--muted); font-size: 14px; }
+@media (prefers-color-scheme: dark) { .recent .visit-row[data-with-you] { --line: #6b563b; background: #473a29; } }
 .recent .recent-units { border-right: 0; border-left: 1px solid var(--line); }
 .recent-day::first-letter { text-transform: uppercase; } /* French days have no capital */
 .recent .visit-row-time b { color: var(--ink); font-weight: 400; font-size: 20px; }
@@ -4576,16 +4578,21 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 @media (prefers-color-scheme: dark) { .form .chip:not([aria-pressed="true"]) { --face: #34363b; --edge-c: #1f2023; } }
 
 /* Signed out: one white block on the orange. */
-.auth-card { margin-bottom: 4px; border-radius: 5px; box-shadow: 0 4px 0 #b8742a; font-family: var(--font); }
+.auth-card { margin-bottom: 4px; border-radius: 5px; box-shadow: 0 4px 0 #cdd4d6; font-family: var(--font); }
 .auth-title { font: 400 28px/1.15 var(--font); }
 .auth-sub { font: 400 17px/1.35 var(--font); }
 .auth-sub strong { font-weight: 400; }
 .auth-card .link { font: 400 17px/1.3 var(--font); }
 .auth-card .btn + .btn { margin-top: 4px; }
 .lang-switch { gap: 8px; padding: 0 0 4px; border-radius: 0; background: none; }
-.lang-switch button { --face: #ffffff; --edge-c: #b8742a; min-height: 40px; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: #222222; font: 400 16px/1.15 var(--font); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.lang-switch button { --face: #ffffff; --edge-c: #cdd4d6; min-height: 40px; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: #222222; font: 400 16px/1.15 var(--font); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .lang-switch button:active, .lang-switch button[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 .lang-switch button[aria-pressed="true"] { --face: #3a3a3a; background: var(--face); color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+	.auth-card { box-shadow: 0 4px 0 #000000; }
+	.lang-switch button { --face: #34363b; --edge-c: #1f2023; color: var(--ink); }
+	.lang-switch button[aria-pressed="true"] { --face: #ececee; color: #222222; }
+}
 
 /* Settings: each group one joined block; a pressed row sinks into its place. */
 .menu-page { font-family: var(--font); }
@@ -4619,7 +4626,10 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .note-text { color: var(--muted); }
 .note-text b { color: var(--ink); }
 .notes .visit-row-time { position: relative; width: 56px; color: var(--ink); }
-.notes li[data-unread] .visit-row-time::after { content: ""; position: absolute; top: 6px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--tint); }
+.notes .swipe-action { border-radius: inherit; }
+.notes li:last-child .swipe-action { border-radius: 0 0 5px 5px; }
+.notes li:only-child .swipe-action { border-radius: 5px; }
+.notes .visit-row[data-unread] .visit-row-time::after { content: ""; position: absolute; top: 6px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--tint); }
 
 /* Text to read: a block, not a button, so a smaller lip. */
 .prose { gap: 14px; }
@@ -4627,16 +4637,27 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .prose-block p { margin: 0; }
 @media (prefers-color-scheme: dark) { .prose-block { background: #34363b; box-shadow: 0 2px 0 #1f2023; } }
 
-/* Someone's profile: Me's slanted top, under the page's own bar. */
-.page--them { --safe-t: 0px; }
-.page--them .me-head { padding: 10px var(--s5) 4px; }
-.page--them .me-head::before, .page--them .me-head::after { height: 160px; }
-.bar-joined { display: grid; margin: 0 12px 0 0; text-align: right; white-space: nowrap; color: var(--muted); font: 400 14px/1.35 var(--font); }
-.bar-joined b { color: var(--ink); font: 400 18px/1.25 var(--font); }
+/* Someone's profile: Me's slanted top. */
+.page--them .me-head { padding-bottom: 4px; }
+/* The way back goes up with the page; only the date fades. */
+.page--them .me-top { opacity: 1; }
+.page--them .me-top .icon-btn { margin: -3px 0 -5px -11px; }
+@media (max-width: 959px) { .page--them .me-top p { opacity: calc(1 - 2.6 * var(--p, 0)); } }
 .page--them .me-head > .btn { margin: 6px 0 4px; }
 
 /* Explore, "Mates out now": the same joined rows as recent activity. */
 .out-now { padding: 0; }
 .out-now h2 { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .out-now .visit-row-time { flex: none; }
+.out-now .recent-units { color: var(--ink); font-size: 16px; white-space: nowrap; }
 .out-now-more { justify-content: center; width: 100%; min-height: 48px; border: 0; font: 400 16px/1.15 var(--font); cursor: pointer; }
+
+/* The lettering sits a little high in its line: the space on top puts it, and the icon beside it, in the middle of the button. */
+.btn.btn { padding-top: 2px; }
+.btn > :is(i, svg, .icon) { translate: 0 -1px; }
+
+/* The sidebar has its own Stats and Settings: there, only that one is lit, not Me as well. */
+@media (min-width: 700px) {
+	.nav:has(.nav-extra [aria-current]) .nav-item--me { background: none; color: var(--muted); }
+	.nav:has(.nav-extra [aria-current]) .nav-item--me .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--nav-off); }
+}

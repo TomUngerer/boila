@@ -65,6 +65,9 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
   const day = new Date().getDate();
   const man = useStickMan(userId);
   const is = (p: string) => (p === "/" ? path === "/" : path === p || path.startsWith(p + "/"));
+  // The section a page belongs to stays lit in the menu.
+  const inExplore = path.startsWith("/@") || is("/drinks") || is("/places") || is("/amenities");
+  const inMe = ["/stats", "/settings", "/groups", "/invite"].some(is);
   const items = [
     { href: "/", label: t("Today"), icon: <span className="nav-glass"><Icon name="beer-glass" size={20} /><Icon name="beer-glass-full" size={20} /></span> },
     { href: "/explore", label: t("Explore"), icon: <Icon name={man.icon} size={20} style={man.mirrored ? { transform: "scaleX(-1)" } : undefined} /> },
@@ -79,7 +82,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
       <ul className="nav-list">
         {items.map((it) => (
           <li key={it.href}>
-            <Link href={it.href} replace className="nav-item" aria-current={is(it.href) ? "page" : undefined}>
+            <Link href={it.href} replace className="nav-item" aria-current={is(it.href) ? "page" : it.href === "/explore" && inExplore ? "true" : undefined}>
               <span className="nav-icon">{it.icon}</span>
               <span className="nav-label">{it.label}</span>
             </Link>
@@ -92,7 +95,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
           </Link>
         </li> : null}
         <li>
-          <Link href="/me" replace className="nav-item nav-item--me" aria-current={is("/me") ? "page" : is("/stats") ? "true" : undefined} aria-label={me?.username ? `${t("Me")}, @${me.username}` : t("Me")}>
+          <Link href="/me" replace className="nav-item nav-item--me" aria-current={is("/me") ? "page" : inMe ? "true" : undefined} aria-label={me?.username ? `${t("Me")}, @${me.username}` : t("Me")}>
             <span className="nav-icon"><Avatar userId={userId} size={44} /></span>
             <span className="nav-label">{t("Me")}</span>
           </Link>

@@ -39,3 +39,14 @@ export const useMarkNotificationsRead = () => {
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
 	})
 }
+
+export const useDeleteNotification = () => {
+	const { userId } = useAuth()
+	const queryClient = useQueryClient()
+	return useMutation({
+		mutationFn: (id: string) => m(api.people.deleteNotification, { id: id as any }),
+		onSuccess: (_, id) => {
+			queryClient.setQueryData<Notification[]>(["notifications", userId], (all) => all?.filter((n) => n.id !== id))
+		},
+	})
+}

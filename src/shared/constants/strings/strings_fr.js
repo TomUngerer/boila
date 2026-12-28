@@ -324,7 +324,7 @@ const strings_fr = {
 		units_calculator: "Calculateur d'unités",
 		total_amount_consumed: "Volume bu :",
 		total_amount_consumed_by_you: "Volume bu par toi :",
-		found_at: "Trouvée à :",
+		found_at: "Trouvée à",
 		recent_activities: {
 			title: "Dernières activités",
 			empty: "Rien pour le moment...",

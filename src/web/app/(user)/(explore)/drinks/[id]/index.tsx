@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDrink } from "@/api/drinks";
+import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { useVisitListByDrink } from "@/api/visits/visits_by_drink";
 import { useIsDrinkFavourited, useToggleUserFavouriteDrink } from "@/api/favourites/drinks";
 import { useIsDrinkDisliked, useToggleUserDislikedDrink } from "@/api/dislikes/drinks";
@@ -12,14 +13,12 @@ import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../../../router";
 import Avatar from "../../../../../ui/Avatar";
 import BeerAmount from "../../../../../ui/drink/BeerAmount";
-import { BeerGlass } from "../../../../../ui/drink/BeerAmount";
 import Icon from "../../../../../ui/Icon";
-import { Activity, Amenities, Card, DetailTop, HeroAction, RoundAction, Stats } from "../../../../../ui/detail";
+import { Activity, Amenities, Card, DetailTop, HeroAction, Stats } from "../../../../../ui/detail";
 import { Empty, Loading, Section } from "../../../../../ui/State";
 import { t, abv, ml, units as fmtUnits } from "../../../../../ui/i18n";
 import { useUserVisitCurrent } from "@/api/visits";
 import BigButton from "../../../../../ui/BigButton";
-import { drinkIcon } from "../../../../../ui/drinkIcon";
 import { LocationRow } from "../../../../../ui/rows";
 import { useLogDrink } from "../../../../../ui/useLogDrink";
 
@@ -58,7 +57,6 @@ export default function DrinkPage() {
 
   if (isError) return <><Screen options={{ title: "Drink" }} /><div className="page"><Empty title={t("This drink doesn't exist any more.")} action={<Link href="/explore" className="btn btn--small">{t("Explore drinks")}</Link>} /></div></>;
   const wine = String(drink?.type?.name ?? "").toLowerCase() === "wine";
-  const beer = /beer|bière/i.test(String(drink?.type?.name ?? ""));
   const edit = () => {
     queryClient.setQueryData(["selected", "country"], drink?.country || null);
     queryClient.setQueryData(["selected", "drink_type"], drink?.type || null);
@@ -85,11 +83,13 @@ export default function DrinkPage() {
     <>
       <Screen options={{ headerShown: false, title: drink?.name ?? t("Drink") }} />
       <DetailTop
-        kind={wine ? "wine" : "drink"}
-        medal={!drink ? null : beer ? <BeerGlass ml={500} size={64} /> : <Icon name={drinkIcon(drink)} size={46} />}
-        left={drink ? <RoundAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" disabled={isDisliked || favBusy || fav.isPending} onClick={() => fav.mutate({ drinkId: num, isFavourite: isFavourited })} /> : null}
-        right={drink ? <RoundAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" disabled={isFavourited || disBusy || dis.isPending} onClick={() => dis.mutate({ drinkId: num, isDisliked })} /> : null}
-        actions={drink && isAdmin ? <HeroAction icon="pen" label={t("Edit drink")} onClick={edit} /> : null}
+        actions={drink ? (
+          <>
+            {!isDisliked ? <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" disabled={favBusy || fav.isPending} onClick={() => fav.mutate({ drinkId: num, isFavourite: isFavourited })} /> : null}
+            {!isFavourited ? <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" disabled={disBusy || dis.isPending} onClick={() => dis.mutate({ drinkId: num, isDisliked })} /> : null}
+            {isAdmin ? <HeroAction icon="pen" label={t("Edit drink")} onClick={edit} /> : null}
+          </>
+        ) : null}
       />
       {isPending || !drink ? <Loading /> : (
         <div className="page page--wide place picker slab">
@@ -105,21 +105,22 @@ export default function DrinkPage() {
           {current?.id && current.location?.name ? (() => {
             const size = Number(rememberedMl(num)) || (current.drinks ?? []).at(-1)?.ml || (wine ? 120 : 500);
             return (
-              <BigButton className="place-go" loading={logging} sub={ml(size)} label={t("Have one at %{bar}", { bar: current.location.name }) + ", " + ml(size)} onClick={() => log(current, { id: num, name: drink.name }, size)}>
-                {t("Have one here")}
+              <BigButton className="place-go" loading={logging} sub={`${ml(size)} · ${current.location.name}`} onClick={() => log(current, { id: num, name: drink.name }, size)}>
+                {t("Add this drink")}
               </BigButton>
             );
           })() : null}
 
-          <div className="split">
+          {logs.length ? (
+            <Stats items={[
+              { icon: <Icon name="calendar-check" />, label: getString("drink.total_logs"), value: logs.length },
+              { icon: <Icon name="users" />, label: getString("drink.unique_logs"), value: people },
+              { icon: userId ? <Avatar userId={userId} size={36} /> : null, label: getString("drink.your_logs"), value: mine.length },
+            ]} />
+          ) : null}
+          <div className="split split--drink">
+            {!wine && places.length ? <aside><FoundAt places={places} /></aside> : null}
             <div className="stack">
-              {logs.length ? (
-                <Stats items={[
-                  { icon: <Icon name="calendar-check" />, label: getString("drink.total_logs"), value: logs.length },
-                  { icon: <Icon name="users" />, label: getString("drink.unique_logs"), value: people },
-                  { icon: userId ? <Avatar userId={userId} size={36} /> : null, label: getString("drink.your_logs"), value: mine.length },
-                ]} />
-              ) : null}
               {drink.attributes?.length ? <Amenities ids={drink.attributes as any} /> : null}
               {drink.alcohol_percentage ? <Units abv={drink.alcohol_percentage} wine={wine} /> : null}
               {!wine && totalMl > 0 ? (
@@ -132,17 +133,36 @@ export default function DrinkPage() {
                 {recent.length ? <ul className="list list--divided">{recent.map((l: any) => <Activity key={l.id} log={l} wine={wine} />)}</ul> : <p className="muted">{getString("drink.recent_activities.empty")}</p>}
               </Card>
             </div>
-            {!wine && places.length ? (
-              <aside>
-                <Section title={getString("drink.found_at")}>
-                  <ul className="list list--cards">{places.map((p) => <li key={p.id}><LocationRow location={p} press onClick={() => router.push(`/places/${p.id}`)} /></li>)}</ul>
-                </Section>
-              </aside>
-            ) : null}
           </div>
         </div>
       )}
     </>
+  );
+}
+
+const FOUND_MAX = 5;
+
+/** The places it's been logged at, nearest first with how far they are; in the order they were logged when the phone doesn't say where it is. */
+function FoundAt({ places }: { places: any[] }) {
+  const { getString } = useStrings();
+  const { data: near, isDefault } = useNearbyLocations(Infinity);
+  const [all, setAll] = useState(false);
+  const list = useMemo(() => {
+    const byId = new Map((near as any[]).map((l) => [l.id, l]));
+    // `near` has each place's type and address too.
+    return places
+      .map((p) => { const l = byId.get(p.id); return l ? { ...l, distance: isDefault ? undefined : l.distance } : p; })
+      .sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || 0);
+  }, [places, near, isDefault]);
+  // One more than the limit is shown rather than hidden behind a button of the same size.
+  const shown = all || list.length <= FOUND_MAX + 1 ? list : list.slice(0, FOUND_MAX);
+  return (
+    <Section title={getString("drink.found_at")}>
+      <ul className="list list--stack">
+        {shown.map((p) => <li key={p.id}><LocationRow location={p} press onClick={() => router.push(`/places/${p.id}`)} /></li>)}
+        {shown.length < list.length ? <li><button type="button" className="item item--more" onClick={() => setAll(true)}>{t("Show all %{n}", { n: list.length })}</button></li> : null}
+      </ul>
+    </Section>
   );
 }
 

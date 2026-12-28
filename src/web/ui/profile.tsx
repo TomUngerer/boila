@@ -11,9 +11,9 @@ import { useUserFavouriteDrinksList } from "@/api/favourites/drinks";
 import { useUserFavouriteLocationsList } from "@/api/favourites/locations";
 import { useUserWellbeingHistory } from "@/api/wellbeing";
 import { analyzeWellbeingThresholds } from "@/helpers/wellbeingAnalysis";
-import { CURRENT_CITIES, WELLBEING_STATES } from "@/constants/Data";
+import { WELLBEING_STATES } from "@/constants/Data";
 import useStrings from "@/constants/strings";
-import { Link } from "../router";
+import { Link, router } from "../router";
 import Avatar from "./Avatar";
 import BeerAmount from "./drink/BeerAmount";
 import { Dancers, Glass } from "./StepArt";
@@ -23,44 +23,11 @@ import { Segmented } from "./Field";
 import { FollowButton } from "./rows";
 import { t, units, nf } from "./i18n";
 
-/** Someone else's header: Me's slanted top and photo, with the button to buddy up. */
-export function ProfileHeader({ user }: { user: any }) {
-  const name = [user.f_name, user.l_name].filter(Boolean).join(" ");
-  return (
-    <header className="me-head">
-      <div className="me-photo"><Avatar userId={user.user_id} size={136} /></div>
-      <h2 className="me-name">{name || user.username}</h2>
-      {name ? <p className="me-user">@{user.username}</p> : null}
-      <dl className="profile-counts">
-        <Count userId={user.user_id} username={user.username} type="followers" />
-        <Count userId={user.user_id} username={user.username} type="friends" />
-      </dl>
-      <FollowButton userId={user.user_id} />
-      <LastSeen userId={user.user_id} />
-    </header>
-  );
-}
-
-const SIGN: Record<string, string> = { male: "mars", female: "venus", "non-binary": "genderless" };
-
 /** How far Me scrolls while its top straightens: the icons' way up to the corners (.me-corners in app.css). */
 const ME_TRAVEL = 133.4;
 
-/**
- * Me: a white top cut on a slant, your photo across it, Settings and your buddies either side.
- * Scrolling down levels the slant and takes the two buttons to the top corners, where they stay (--p, 0 to 1).
- */
-export function MeHeader({ user }: { user: any }) {
-  const { getString, language } = useStrings();
-  const { data: last } = useUserVisitLatest(user.user_id);
-  const locale = language === "fr" ? fr : undefined;
-  const city = CURRENT_CITIES.find((c) => c.value === user.city && c.value !== "away")?.label;
-  const age = user.dob ? differenceInYears(new Date(), new Date(user.dob)) : null;
-  const facts = [
-    SIGN[user.gender] ? <Icon key="sign" name={SIGN[user.gender]} label={t(user.gender === "male" ? "Male" : user.gender === "female" ? "Female" : "Non-binary")} /> : null,
-    age ? <span key="age">{age}</span> : null,
-    city ? <span key="city">{city}</span> : null,
-  ].filter(Boolean);
+/** Turns the slanted top as the page scrolls: --p goes from 0 to 1, --q on to 2.5 (app.css). `corners`: Me's two buttons. */
+function useSlant() {
   const head = useRef<HTMLElement>(null);
   const corners = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -89,6 +56,49 @@ export function MeHeader({ user }: { user: any }) {
     addEventListener("scroll", update, { passive: true });
     return () => removeEventListener("scroll", update);
   }, []);
+  return { head, corners };
+}
+
+/** Someone else's header: Me's slanted top and photo, moving the same way, with the button to buddy up. It holds the way back: the page has no bar. */
+export function ProfileHeader({ user }: { user: any }) {
+  const { language } = useStrings();
+  const { head } = useSlant();
+  const name = [user.f_name, user.l_name].filter(Boolean).join(" ");
+  return (
+    <header className="me-head" ref={head}>
+      <div className="me-top">
+        <button type="button" className="icon-btn" aria-label={t("Back")} onClick={router.back}><i className="fa-solid fa-arrow-left" aria-hidden="true" /></button>
+        <p>{user.created_at ? <>{t("Joined in")}<b>{format(new Date(user.created_at), "MMM yyyy", { locale: language === "fr" ? fr : undefined })}</b></> : null}</p>
+      </div>
+      <div className="me-photo"><Avatar userId={user.user_id} size={136} /></div>
+      <h1 className="me-name">{name || user.username}</h1>
+      {name ? <p className="me-user">@{user.username}</p> : null}
+      <dl className="profile-counts">
+        <Count userId={user.user_id} username={user.username} type="followers" />
+        <Count userId={user.user_id} username={user.username} type="friends" />
+      </dl>
+      <FollowButton userId={user.user_id} />
+      <LastSeen userId={user.user_id} />
+    </header>
+  );
+}
+
+const SIGN: Record<string, string> = { male: "mars", female: "venus", "non-binary": "genderless" };
+
+/**
+ * Me: a white top cut on a slant, your photo across it, Settings and your buddies either side.
+ * Scrolling down levels the slant and takes the two buttons to the top corners, where they stay (--p, 0 to 1).
+ */
+export function MeHeader({ user }: { user: any }) {
+  const { getString, language } = useStrings();
+  const { data: last } = useUserVisitLatest(user.user_id);
+  const locale = language === "fr" ? fr : undefined;
+  const age = user.dob ? differenceInYears(new Date(), new Date(user.dob)) : null;
+  const facts = [
+    SIGN[user.gender] ? <Icon key="sign" name={SIGN[user.gender]} label={t(user.gender === "male" ? "Male" : user.gender === "female" ? "Female" : "Non-binary")} /> : null,
+    age ? <span key="age">{age}</span> : null,
+  ].filter(Boolean);
+  const { head, corners } = useSlant();
   return (
     <>
     <nav className="me-corners" ref={corners} aria-label={t("Me")}>

@@ -130,15 +130,15 @@ function useScreenOptions(resetKey: string) {
 }
 
 function ScreenSlot({ child }: { child: ChildRoute }) {
-  return <Suspense fallback={<Loading whole />}>{child.render()}</Suspense>;
+  return <Suspense fallback={<Loading />}>{child.render()}</Suspense>;
 }
 
 /**
  * What a screen shows while it loads: a skeleton in the shape of the current address (ui/Skeleton.tsx), with
- * whatever isn't drawn around it yet (its header, the menu). `whole`: the screen's own code is still loading.
+ * whatever isn't drawn around it yet (its header, the menu).
  * Opened with no signal and never saved on this phone, it says so instead of waiting in silence.
  */
-export function Loading({ whole }: { whole?: boolean }) {
+export function Loading() {
   const path = useCleanPath();
   const inShell = useContext(ShellContext);
   const inScreen = useContext(OptionsContext) !== null;
@@ -152,7 +152,7 @@ export function Loading({ whole }: { whole?: boolean }) {
       </div>
     );
   }
-  return <Skeleton path={path} part={!inShell ? "app" : inScreen ? "body" : "screen"} whole={whole} label={t("Loading")} />;
+  return <Skeleton path={path} part={!inShell ? "app" : inScreen ? "body" : "screen"} label={t("Loading")} />;
 }
 
 /** A Stack layout: the header for the current screen, then the screen. */
@@ -226,7 +226,7 @@ function Header({ options: o, noBack }: { options: ScreenOptions; noBack?: boole
       : null;
   const center = (o.headerTitleAlign ?? "left") === "center" || !!o.headerLeft || !noBack;
   return (
-    <header className="topbar" data-shadow={o.headerShadowVisible === false ? "false" : "true"} data-align={center ? "center" : "left"} style={{ ...(o.headerStyle?.backgroundColor ? { background: o.headerStyle.backgroundColor, backdropFilter: "none" } : {}), ...(o.headerLine === false ? { boxShadow: "none" } : {}) }}>
+    <header className="topbar" data-shadow={o.headerShadowVisible === false ? "false" : "true"} data-align={center ? "center" : "left"} style={o.headerStyle?.backgroundColor ? { background: o.headerStyle.backgroundColor, backdropFilter: "none" } : undefined}>
       <div className="topbar-side">{left}</div>
       {typeof title === "string" ? (title ? <h1 className="topbar-title">{title}</h1> : <div className="topbar-title" />) : <div className="topbar-title">{title}</div>}
       <div className="topbar-side topbar-side--right">{o.headerRight ? o.headerRight({ tintColor: tint }) : null}</div>

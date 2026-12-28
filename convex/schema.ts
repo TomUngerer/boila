@@ -82,6 +82,8 @@ export default defineSchema({
     drink: v.optional(v.string()),
     metres: v.optional(v.number()),
     visitId: v.optional(v.id("visits")),
+    // Deleted by its reader, but kept so the same visit doesn't alert them again.
+    deletedAt: v.optional(v.number()),
   }).index("by_user", ["userId"]),
 
   // ------------------------------------------------------------- reference

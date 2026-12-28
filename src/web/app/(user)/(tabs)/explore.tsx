@@ -264,5 +264,5 @@ const OUT_MAX = 3;
 /** "35 min", "2 h": how long they've been there. */
 function since(at: any) {
   const min = Math.max(1, Math.round((Date.now() - new Date(at).getTime()) / 60_000));
-  return <><b>{min < 60 ? min : Math.floor(min / 60)}</b>{min < 60 ? "min" : "h"}</>;
+  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h`;
 }

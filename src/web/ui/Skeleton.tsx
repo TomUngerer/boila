@@ -6,7 +6,7 @@
 import { menuOn } from "./menuOn";
 import type { ReactNode } from "react";
 
-type Kind = "today" | "explore" | "calendar" | "me" | "profile" | "menu" | "tallies" | "detail" | "form" | "step" | "list";
+type Kind = "today" | "explore" | "calendar" | "me" | "profile" | "menu" | "tallies" | "detail" | "drink" | "form" | "step" | "list";
 
 /** Which shape an address loads as. Add a line here when a new screen isn't a plain list. */
 function kindOf(pathname: string): Kind {
@@ -22,7 +22,8 @@ function kindOf(pathname: string): Kind {
   if (s[0] === "invite" || ((s[0] === "users" && s.length === 2) || (s[0].startsWith("@") && s.length === 1))) return "profile";
   if (pathname === "/stats") return "tallies";
   if (s[0] === "settings") return "menu";
-  if (["drinks", "places", "amenities", "crawls"].includes(s[0]) && s.length === 2) return "detail";
+  if (s[0] === "drinks" && s.length === 2) return "drink";
+  if (["places", "amenities", "crawls"].includes(s[0]) && s.length === 2) return "detail";
   return "list";
 }
 const TABS = ["/", "/explore", "/calendar", "/me"];
@@ -107,8 +108,13 @@ const BODY: Record<Kind, () => ReactNode> = {
   detail: () => (
     <>
       <div className="dt-hero"><div className="dt-media" /></div>
-      <div className="dt-row"><Box h={56} w={56} round /><Box h={112} w={112} round /><Box h={56} w={56} round /></div>
       <div className="page page--wide place"><div className="sk-lines sk-mid"><Bar w={55} strong /><Bar w={35} /><Bar w={48} /></div><Box h={61} /><Lines /><Lines n={4} /></div>
+    </>
+  ),
+  drink: () => (
+    <>
+      <div className="dt-bare" />
+      <div className="page page--wide place"><div className="sk-lines sk-mid"><Bar w={55} strong /><Bar w={35} /><Bar w={48} /></div><Lines /><SkRows rows={4} /></div>
     </>
   ),
   form: () => (
@@ -120,26 +126,25 @@ const BODY: Record<Kind, () => ReactNode> = {
   list: () => <div className="page page--wide"><SkRows rows={6} /></div>,
 };
 
-/** `whole`: the picture on top of a drink or place page too (the screen itself hasn't loaded yet). */
-function Body({ path, whole }: { path: string; whole?: boolean }) {
+function Body({ path }: { path: string }) {
   const kind = kindOf(path);
-  return <>{whole && kind === "detail" ? <div className="hero"><div className="hero-layer sk" /></div> : null}{BODY[kind]()}</>;
+  return BODY[kind]();
 }
 
 /** The screen's own top bar, for the ones that have one. */
 function Top({ path }: { path: string }) {
-  if (["explore", "calendar", "me", "profile", "detail"].includes(kindOf(path))) return null;
+  if (["explore", "calendar", "me", "profile", "detail", "drink"].includes(kindOf(path))) return null;
   return <header className="topbar" data-align="center" data-shadow="false"><div className="topbar-side" /><div className="topbar-title sk-mid"><Bar w={45} strong /></div><div className="topbar-side" /></header>;
 }
 
 /**
  * `part`: "body" under a header already drawn, "screen" with its header, "app" with the menu too.
  */
-export default function Skeleton({ path, part = "body", whole, label = "Loading" }: { path: string; part?: "body" | "screen" | "app"; whole?: boolean; label?: string }) {
+export default function Skeleton({ path, part = "body", label = "Loading" }: { path: string; part?: "body" | "screen" | "app"; label?: string }) {
   const inner = (
     <div className="skel" aria-busy="true">
       <span className="sr-only" role="status">{label}</span>
-      <div aria-hidden="true">{part === "body" ? null : <Top path={path} />}<Body path={path} whole={whole || part !== "body"} /></div>
+      <div aria-hidden="true">{part === "body" ? null : <Top path={path} />}<Body path={path} /></div>
     </div>
   );
   if (part !== "app") return inner;
