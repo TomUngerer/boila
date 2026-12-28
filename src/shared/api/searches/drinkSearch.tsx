@@ -2,7 +2,6 @@ import { useState, useMemo } from "react"
 import { type Drink, useDrinkList } from "../drinks"
 import { normalizeString } from "@/helpers/normalizeString"
 import { useDrinkListByLocation } from "../drinks/drinks_by_location"
-import { LOCATION_HOME_ID } from "@/constants/Data"
 
 interface UseDrinkSearchResult {
 	query: string
@@ -16,7 +15,9 @@ interface UseDrinkSearchResult {
 
 const useDrinkSearch = (
 	locationId: number | undefined,
-	maxDrinks = 10
+	maxDrinks = 10,
+	/** Higher first; below zero is left out of the suggestions (search still finds it). */
+	rank?: (id: number) => number
 ): UseDrinkSearchResult => {
 	const [query, setQuery] = useState("")
 
@@ -41,15 +42,12 @@ const useDrinkSearch = (
 
 		const localDrinkIds = new Set(localDrinksData.map((drink) => drink.id))
 
-		const localList = localDrinksData.slice(0, maxDrinks)
+		const of = (drink: Drink) => rank?.(Number(drink.id)) ?? 0
+		const best = (drinks: Drink[]) => [...drinks].sort((a, b) => of(b) - of(a))
 
-		const nonLocal = drinksData
-			.filter((drink) => !localDrinkIds.has(drink.id))
-			.slice(0, maxDrinks - 1)
+		const localList = best(localDrinksData).slice(0, maxDrinks)
 
-		const home = drinksData.find((drink) => drink.id === LOCATION_HOME_ID)
-
-		const suggested = home ? [home, ...nonLocal] : nonLocal
+		const suggested = best(drinksData.filter((drink) => !localDrinkIds.has(drink.id) && of(drink) >= 0)).slice(0, maxDrinks)
 
 		const normalizedQuery = normalizeString(query)
 		// Score each drink: name first (start of the name best), then brewery,
@@ -68,7 +66,7 @@ const useDrinkSearch = (
 		const results =
 			normalizedQuery.length > 0
 				? drinksData
-						.map((drink) => ({ drink, s: score(drink) + (localDrinkIds.has(drink.id) ? 5 : 0) }))
+						.map((drink) => ({ drink, s: score(drink) + (localDrinkIds.has(drink.id) ? 5 : 0) + of(drink) }))
 						.filter((x) => x.s > 0)
 						.sort((a, b) => b.s - a.s)
 						.map((x) => x.drink)
@@ -76,7 +74,7 @@ const useDrinkSearch = (
 				: []
 
 		return { local: localList, suggestions: suggested, searchResults: results }
-	}, [drinksData, localDrinksData, isLoading, error, query, maxDrinks])
+	}, [drinksData, localDrinksData, isLoading, error, query, maxDrinks, rank])
 
 	return {
 		query,

@@ -15,6 +15,7 @@ import { SearchInput } from "./Field";
 import { DrinkRow, LocationRow, UserRow } from "./rows";
 import { Empty, ErrorNotice, Section, SkeletonList } from "./State";
 import { t } from "./i18n";
+import { useDrinkRank } from "./mine";
 
 /** `inStep`: the list is part of a check-in step, so the keyboard waits for a tap and "add it" can come back here. */
 type InStep = { inStep?: boolean };
@@ -61,10 +62,12 @@ export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep 
   );
 }
 
-/** Drinks: what you've had tonight, what this bar pours, then everything. */
+/** Drinks: what you've had tonight, what this bar pours, then others. Ones you like lead, then ones you've had. */
 export function DrinkPicker({ location, onPick, inStep }: InStep & { location?: { id: any; name?: string } | null; onPick: (d: { id: any; name: string }) => void }) {
   const { getString } = useStrings();
-  const { query, setQuery, searchResults, local, suggestions, isLoading, error } = useDrinkSearch(location?.id, 8);
+  const { rank, isLoading: rankLoading } = useDrinkRank();
+  const { query, setQuery, searchResults, local, suggestions, isLoading: listLoading, error } = useDrinkSearch(location?.id, 8, rank);
+  const isLoading = listLoading || rankLoading;
   // What you've had tonight comes first: the likeliest next one.
   const { userId } = useAuth();
   const { data: visit } = useUserVisitCurrent(userId);
