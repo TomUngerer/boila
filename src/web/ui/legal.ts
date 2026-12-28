@@ -169,7 +169,7 @@ export const TERMS: Both = {
       "Places, drinks and corrections you add are for everyone. Boilà can keep, change or remove them, even after you leave. Only add what's true and what you have the right to share.",
     ] },
     { title: "Bars and drinks", body: [
-      "Opening hours, happy hours, strengths and addresses come from people and can be wrong or out of date. Check with the bar if it matters. Boilà isn't connected with the places and brands it lists.",
+      "Opening hours, happy hours, strengths and addresses come from people and can be wrong or out of date. Check with the bar if it matters. Places come from OpenStreetMap contributors (ODbL), and some addresses from the French Base Adresse Nationale and business register (Licence Ouverte). Boilà isn't connected with the places and brands it lists.",
     ] },
     { title: "If something goes wrong", body: [
       "Boilà is made with care but comes as it is: it can break, change or stop. If it's going to close, we'll try to tell you first.",
@@ -207,7 +207,7 @@ export const TERMS: Both = {
       "Les lieux, boissons et corrections que tu ajoutes sont pour tout le monde. Boilà peut les garder, les modifier ou les retirer, même après ton départ. N'ajoute que ce qui est vrai et que tu as le droit de partager.",
     ] },
     { title: "Les bars et les boissons", body: [
-      "Horaires, happy hours, degrés et adresses viennent des gens et peuvent être faux ou dépassés. Vérifie auprès du bar si c'est important. Boilà n'a pas de lien avec les lieux et marques affichés.",
+      "Horaires, happy hours, degrés et adresses viennent des gens et peuvent être faux ou dépassés. Vérifie auprès du bar si c'est important. Les lieux viennent des contributeurs d'OpenStreetMap (ODbL), et certaines adresses de la Base Adresse Nationale et du registre des entreprises (Licence Ouverte). Boilà n'a pas de lien avec les lieux et marques affichés.",
     ] },
     { title: "En cas de problème", body: [
       "Boilà est fait avec soin mais fourni tel quel : il peut tomber en panne, changer ou s'arrêter. S'il doit fermer, on essaiera de te prévenir avant.",

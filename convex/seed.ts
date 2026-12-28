@@ -14,6 +14,7 @@ import { COUNTRIES } from "./lib/countries";
 import { nextNum } from "./lib/ids";
 import { expiresAfter } from "./visits";
 import marseilleData from "./data/marseille-bars.json";
+import drinksData from "./data/drinks.json";
 
 const FR: Record<string, string> = {
   Beer: "Bière", Wine: "Vin", Cider: "Cidre", Spirits: "Spiritueux", Cocktail: "Cocktail", Soft: "Sans alcool",
@@ -21,14 +22,18 @@ const FR: Record<string, string> = {
   Red: "Rouge", White: "Blanc", "Rosé": "Rosé", Sparkling: "Pétillant", Dry: "Brut", Sweet: "Doux",
   Pastis: "Pastis", Whisky: "Whisky", Gin: "Gin", Rum: "Rhum",
   Bar: "Bar", Pub: "Pub", "Irish pub": "Pub irlandais", "Music venue": "Salle de concert", "Craft beer bar": "Bar à bières", "Wine bar": "Bar à vin", Brewery: "Brasserie artisanale",
+  Amber: "Ambrée", Brown: "Brune", Triple: "Triple", "Fruit beer": "Bière fruitée", Shandy: "Panachée", "Alcohol-free": "Sans alcool",
+  Fortified: "Vin doux", Vodka: "Vodka", Tequila: "Tequila et mezcal", Brandy: "Eau-de-vie", Liqueur: "Liqueur", Aperitif: "Apéritif",
+  "Long drink": "Long drink", "Short drink": "Short drink",
   Restaurant: "Restaurant", Club: "Boîte de nuit", Café: "Café", "Wine shop": "Cave",
 };
 
 const DRINK_TYPES: Record<string, string[]> = {
-  Beer: ["Lager", "Pale ale", "IPA", "Stout", "Wheat", "Sour"],
-  Wine: ["Red", "White", "Rosé", "Sparkling"],
+  Beer: ["Lager", "Pale ale", "IPA", "Stout", "Wheat", "Sour", "Amber", "Brown", "Triple", "Fruit beer", "Shandy", "Alcohol-free"],
+  Wine: ["Red", "White", "Rosé", "Sparkling", "Fortified"],
   Cider: ["Dry", "Sweet"],
-  Spirits: ["Pastis", "Whisky", "Gin", "Rum"],
+  Spirits: ["Pastis", "Whisky", "Gin", "Rum", "Vodka", "Tequila", "Brandy", "Liqueur", "Aperitif"],
+  Cocktail: ["Long drink", "Short drink"],
 };
 
 const LOCATION_TYPES = ["Bar", "Pub", "Irish pub", "Craft beer bar", "Wine bar", "Brewery", "Restaurant", "Club", "Music venue", "Café", "Wine shop"];
@@ -265,6 +270,102 @@ export const drinks = internalMutation({
       }
     }
     return `Drinks: ${added} added, ${updated} updated.`;
+  },
+});
+
+/**
+ * Adds the drinks of convex/data/drinks.json that aren't here yet, with the kinds they need, and marks the Provence and
+ * organic ones. Safe on the live database: a drink already there only gains what it's missing, so corrections made in the
+ * app stay. Can be run again.
+ *
+ *   npx convex run seed:fillDrinks
+ */
+export const fillDrinks = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const types = new Map((await ctx.db.query("drinkTypes").take(100)).map((ty) => [ty.name, ty._id]));
+    if (!types.size) throw new Error("No drink types yet: run seed:all first.");
+    const subtypes = new Map((await ctx.db.query("drinkSubtypes").take(300)).map((st) => [st.name, { _id: st._id, typeId: st.typeId }]));
+    for (const [type, subs] of Object.entries(DRINK_TYPES)) {
+      const typeId = types.get(type) ?? await ctx.db.insert("drinkTypes", { num: await nextNum(ctx, "drinkTypes"), name: type, nameFr: FR[type] });
+      for (const s of subs) {
+        if (!subtypes.has(s)) subtypes.set(s, { _id: await ctx.db.insert("drinkSubtypes", { num: await nextNum(ctx, "drinkSubtypes"), typeId, name: s, nameFr: FR[s] }), typeId });
+      }
+    }
+    const countries = new Map((await ctx.db.query("countries").take(400)).map((c) => [c.name, c._id]));
+    const traits = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "drink").map((a) => [a.name, a._id]));
+    const key = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const existing = new Map((await ctx.db.query("drinks").take(5000)).map((d) => [key(d.name), d]));
+    let added = 0, filled = 0;
+    const LOCAL = ["Côtes de Provence rosé", "Bandol rosé", "Bandol rouge", "Cassis blanc", "Pastis Henri Bardouin"].map((name) => ({ name, attrs: ["Local"] }));
+    const rows: { name: string; brewery?: string; country?: string; subtype?: string; abv?: number; attrs?: string[] }[] = [...drinksData.drinks, ...LOCAL];
+    for (const d of rows) {
+      const attributeIds = (d.attrs ?? []).map((a) => traits.get(a)).filter((id): id is Id<"attributes"> => id !== undefined);
+      const sub = d.subtype ? subtypes.get(d.subtype) : undefined;
+      const known = existing.get(key(d.name));
+      if (known) {
+        const patch = {
+          ...(known.brewery ? {} : { brewery: d.brewery }),
+          ...(known.countryId || !d.country ? {} : { countryId: countries.get(d.country) }),
+          ...(known.subtypeId || !sub ? {} : { subtypeId: sub._id, typeId: sub.typeId }),
+          ...(known.abv === undefined ? { abv: d.abv } : {}),
+          ...(attributeIds.some((id) => !known.attributeIds.includes(id)) ? { attributeIds: [...new Set([...known.attributeIds, ...attributeIds])] } : {}),
+        };
+        if (Object.values(patch).some((x) => x !== undefined)) { await ctx.db.patch("drinks", known._id, patch); filled++; }
+      } else if (sub) {
+        await ctx.db.insert("drinks", { num: await nextNum(ctx, "drinks"), name: d.name, brewery: d.brewery, countryId: countries.get(d.country!), typeId: sub.typeId, subtypeId: sub._id, abv: d.abv, attributeIds, favouriteCount: 0 });
+        added++;
+      }
+    }
+    return `Drinks: ${added} added, ${filled} filled in.`;
+  },
+});
+
+/** Websites that are gone, or that spammers have taken over (checked 29 December 2026). */
+const DEAD_SITES = /lamerveilleuse\.org|vertigobarfood\.com|lamaisonhantee\.net|grandbardesgoudes\.com|manneken-pis-marseille\.fr|elachedecuba\.com|lebierepauljack\.com|u-percut\.fr|barakajeux\.com|club27fr|damdys\.fr/i;
+
+/**
+ * Adds the places of convex/data/marseille-bars.json that aren't here yet, and fills what's empty in the others: address,
+ * postcode, phone, website, Instagram, hours, amenities. Safe on the live database, unlike seed:marseille: what's already
+ * there stays as it is, apart from websites that no longer belong to the bar. Can be run again.
+ *
+ *   npx convex run seed:fillPlaces
+ */
+export const fillPlaces = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const types = new Map((await ctx.db.query("locationTypes").take(100)).map((ty) => [ty.name, ty._id]));
+    const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
+    if (!types.size) throw new Error("No place types yet: run seed:all first.");
+    let added = 0, filled = 0, hours = 0, sites = 0;
+    for (const b of marseilleData.bars) {
+      const attributeIds = b.attrs.map((a) => amenities.get(a)).filter((id): id is Id<"attributes"> => id !== undefined);
+      const has = await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", b.osmId)).unique();
+      let locationId: Id<"locations">;
+      let bare = true;
+      if (has) {
+        locationId = has._id;
+        const dead = !!has.website && DEAD_SITES.test(has.website);
+        const patch: { address?: string; postcode?: string; phone?: string; website?: string; instagram?: string; attributeIds?: Id<"attributes">[] } = {};
+        for (const f of ["address", "postcode", "phone", "website", "instagram"] as const) if (!has[f] && b[f]) patch[f] = b[f];
+        if (!has.attributeIds.length && attributeIds.length) patch.attributeIds = attributeIds;
+        if (Object.keys(patch).length) filled++;
+        if (dead) { patch.website = b.website; sites++; }
+        if (dead || Object.keys(patch).length) await ctx.db.patch("locations", has._id, patch);
+        bare = !(await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", has._id)).first());
+      } else {
+        locationId = await ctx.db.insert("locations", {
+          num: await nextNum(ctx, "locations"), name: b.name, address: b.address, city: "Marseille", postcode: b.postcode, latitude: b.lat, longitude: b.lng,
+          typeId: types.get(b.type) ?? types.get("Bar"), website: b.website, phone: b.phone, instagram: b.instagram, attributeIds, favouriteCount: 0, osmId: b.osmId,
+        });
+        added++;
+      }
+      if (bare) for (const h of b.hours) {
+        await ctx.db.insert("openingHours", { num: await nextNum(ctx, "openingHours"), locationId, days: h.days, openTime: h.open, closeTime: h.close });
+        hours++;
+      }
+    }
+    return `Places: ${added} added, ${filled} filled in, ${hours} opening-hour rows, ${sites} dead websites removed.`;
   },
 });
 

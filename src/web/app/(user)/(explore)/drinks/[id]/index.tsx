@@ -23,21 +23,10 @@ import { useUserVisitCurrent } from "@/api/visits";
 import BigButton from "../../../../../ui/BigButton";
 import { LocationRow } from "../../../../../ui/rows";
 import { useLogDrink } from "../../../../../ui/useLogDrink";
+import { fmtSize, kindOf, lastMl, SIZES, type Kind } from "../../../../../ui/drinkSizes";
 
-/** The size last logged for this drink on this phone (add-drink remembers it). */
-const rememberedMl = (drinkId: number) => { try { const m = JSON.parse(localStorage.getItem("boila:last-ml") ?? "{}"); return m[drinkId] ?? ""; } catch { return ""; } };
-
-const BEER_SIZES = [
-  { ml: 125, key: "units.galopin", icon: "/assets/images/quickadd-half.svg" },
-  { ml: 250, key: "units.half", icon: "/assets/images/quickadd-half.svg" },
-  { ml: 330, key: "units.bottle", icon: "/assets/images/quickadd-bottle.svg" },
-  { ml: 500, key: "units.pint", icon: "/assets/images/quickadd-pint.svg" },
-];
-const WINE_SIZES = [
-  { ml: 125, key: "units.small", icon: "/assets/images/quickadd-wine-glass.svg" },
-  { ml: 175, key: "units.medium", icon: "/assets/images/quickadd-wine-glass.svg" },
-  { ml: 250, key: "units.large", icon: "/assets/images/quickadd-wine-glass.svg" },
-];
+/** One tap logs this much of a kind of drink you've never had. */
+const USUAL: Record<Kind, number> = { beer: 500, wine: 120, spirit: 20, cocktail: 200 };
 
 /** A drink: what it is, who drinks it where, and how many units a glass is. */
 export default function DrinkPage() {
@@ -106,7 +95,7 @@ export default function DrinkPage() {
             <EditWaiting kind="drink" num={num} />
           </header>
           {current?.id && current.location?.name ? (() => {
-            const size = Number(rememberedMl(num)) || (current.drinks ?? []).at(-1)?.ml || (wine ? 120 : 500);
+            const size = Number(lastMl(num, kindOf(drink))) || USUAL[kindOf(drink)];
             return (
               <BigButton className="place-go" loading={logging} sub={`${ml(size)} · ${current.location.name}`} onClick={() => log(current, { id: num, name: drink.name }, size)}>
                 {t("Add this drink")}
@@ -125,7 +114,7 @@ export default function DrinkPage() {
             {!wine && places.length ? <aside><FoundAt places={places} /></aside> : null}
             <div className="stack">
               {drink.attributes?.length ? <Amenities ids={drink.attributes as any} /> : null}
-              {drink.alcohol_percentage ? <Units abv={drink.alcohol_percentage} wine={wine} /> : null}
+              {drink.alcohol_percentage ? <Units abv={drink.alcohol_percentage} kind={kindOf(drink)} /> : null}
               {!wine && totalMl > 0 ? (
                 <div className="grid grid--2">
                   <Card title={getString("drink.total_amount_consumed")}><BeerAmount ml={totalMl} size={50} /></Card>
@@ -161,9 +150,9 @@ function FoundAt({ places }: { places: any[] }) {
   );
 }
 
-function Units({ abv: drinkAbv, wine }: { abv: number; wine: boolean }) {
+function Units({ abv: drinkAbv, kind }: { abv: number; kind: Kind }) {
   const { getString } = useStrings();
-  const sizes = wine ? WINE_SIZES : BEER_SIZES;
+  const sizes = SIZES[kind];
   const [sizeMl, setSizeMl] = useState(sizes[0].ml);
   const units = calculateUnits(sizeMl, drinkAbv);
   return (
@@ -171,9 +160,9 @@ function Units({ abv: drinkAbv, wine }: { abv: number; wine: boolean }) {
       <div className="sizes-grid" style={{ gridTemplateColumns: `repeat(${sizes.length}, minmax(0, 1fr))` }}>
         {sizes.map((s) => (
           <button key={s.ml} type="button" className="size" aria-pressed={sizeMl === s.ml} onClick={() => setSizeMl(s.ml)}>
-            <span className="size-icon"><img src={s.icon} alt="" width={40} height={40} /></span>
-            <span className="bold">{getString(s.key)}</span>
-            <span className="small muted">{s.ml} ml</span>
+            <span className="size-icon"><img src={s.icon} alt="" width={40} height={40} style={s.scale ? { transform: `scale(${s.scale})` } : undefined} /></span>
+            <span className="bold">{t(s.label)}</span>
+            <span className="small muted">{fmtSize(s.ml)}</span>
           </button>
         ))}
       </div>

@@ -7,7 +7,7 @@ export const fmtSize = (ml: number) => `${nf(ml / 10)} cl`;
 
 export type Size = { ml: number; label: string; icon: string; scale?: number };
 /** The sizes French bars pour, by kind of drink. */
-export const SIZES: Record<"beer" | "wine" | "spirit", Size[]> = {
+export const SIZES: Record<"beer" | "wine" | "spirit" | "cocktail", Size[]> = {
   beer: [
     { ml: 125, label: "Galopin", icon: "/assets/images/quickadd-half.svg", scale: 0.75 },
     { ml: 250, label: "Demi", icon: "/assets/images/quickadd-half.svg" },
@@ -25,8 +25,14 @@ export const SIZES: Record<"beer" | "wine" | "spirit", Size[]> = {
     { ml: 40, label: "Double", icon: "/assets/images/quickadd-schooner.svg", scale: 0.75 },
     { ml: 60, label: "Triple", icon: "/assets/images/quickadd-schooner.svg", scale: 0.9 },
   ],
+  cocktail: [
+    { ml: 120, label: "Small glass", icon: "/assets/images/quickadd-schooner.svg", scale: 0.65 },
+    { ml: 200, label: "Glass", icon: "/assets/images/quickadd-schooner.svg", scale: 0.85 },
+    { ml: 300, label: "Large glass", icon: "/assets/images/quickadd-schooner.svg" },
+  ],
 };
 export const kindOf = (drink: any): Kind => {
+  if (String(drink?.type?.name ?? "").toLowerCase() === "cocktail") return "cocktail";
   const icon = drinkIcon(drink);
   return icon === "wine-glass-full" ? "wine" : icon === "glass-full" ? "spirit" : "beer";
 };

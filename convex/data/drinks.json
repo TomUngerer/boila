@@ -1,0 +1,1983 @@
+{
+ "note": "Strengths: Brasserie de la Plaine's, Keg & Can's and Cristal Limiñana's from the makers; the others are the usual figure on the label in France. Wines vary by vintage. Cocktails are worked out from the usual recipe, melted ice included.",
+ "drinks": [
+  {
+   "name": "Stella Artois",
+   "brewery": "Stella Artois",
+   "country": "Belgium",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "Meteor Pils",
+   "brewery": "Meteor",
+   "country": "France",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "33 Export",
+   "brewery": "Heineken",
+   "country": "France",
+   "subtype": "Lager",
+   "abv": 4.8
+  },
+  {
+   "name": "Fischer Tradition",
+   "brewery": "Fischer",
+   "country": "France",
+   "subtype": "Lager",
+   "abv": 6
+  },
+  {
+   "name": "Skoll",
+   "brewery": "Kronenbourg",
+   "country": "France",
+   "subtype": "Lager",
+   "abv": 6
+  },
+  {
+   "name": "Amstel",
+   "brewery": "Amstel",
+   "country": "Netherlands",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "Grolsch Premium Pilsner",
+   "brewery": "Grolsch",
+   "country": "Netherlands",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "Budweiser",
+   "brewery": "Anheuser-Busch",
+   "country": "United States",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "Budweiser Budvar",
+   "brewery": "Budějovický Budvar",
+   "country": "Czechia",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "Pilsner Urquell",
+   "brewery": "Plzeňský Prazdroj",
+   "country": "Czechia",
+   "subtype": "Lager",
+   "abv": 4.4
+  },
+  {
+   "name": "Paulaner Münchner Hell",
+   "brewery": "Paulaner",
+   "country": "Germany",
+   "subtype": "Lager",
+   "abv": 4.9
+  },
+  {
+   "name": "San Miguel Especial",
+   "brewery": "San Miguel",
+   "country": "Spain",
+   "subtype": "Lager",
+   "abv": 5.4
+  },
+  {
+   "name": "Birra Moretti",
+   "brewery": "Birra Moretti",
+   "country": "Italy",
+   "subtype": "Lager",
+   "abv": 4.6
+  },
+  {
+   "name": "Ichnusa",
+   "brewery": "Ichnusa",
+   "country": "Italy",
+   "subtype": "Lager",
+   "abv": 4.7
+  },
+  {
+   "name": "Peroni Nastro Azzurro",
+   "brewery": "Peroni",
+   "country": "Italy",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "Asahi Super Dry",
+   "brewery": "Asahi",
+   "country": "Japan",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "Tiger",
+   "brewery": "Tiger",
+   "country": "Singapore",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "Singha",
+   "brewery": "Boon Rawd",
+   "country": "Thailand",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "Chang",
+   "brewery": "ThaiBev",
+   "country": "Thailand",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "Brooklyn Lager",
+   "brewery": "Brooklyn Brewery",
+   "country": "United States",
+   "subtype": "Amber",
+   "abv": 5.2
+  },
+  {
+   "name": "Pietra",
+   "brewery": "Brasserie Pietra",
+   "country": "France",
+   "subtype": "Amber",
+   "abv": 6
+  },
+  {
+   "name": "Serena",
+   "brewery": "Brasserie Pietra",
+   "country": "France",
+   "subtype": "Lager",
+   "abv": 4.8
+  },
+  {
+   "name": "Colomba",
+   "brewery": "Brasserie Pietra",
+   "country": "France",
+   "subtype": "Wheat",
+   "abv": 5
+  },
+  {
+   "name": "Pelforth Brune",
+   "brewery": "Pelforth",
+   "country": "France",
+   "subtype": "Brown",
+   "abv": 6.5
+  },
+  {
+   "name": "Leffe Brune",
+   "brewery": "Leffe",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 6.5
+  },
+  {
+   "name": "Leffe Triple",
+   "brewery": "Leffe",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8.5
+  },
+  {
+   "name": "Leffe Ruby",
+   "brewery": "Leffe",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 5
+  },
+  {
+   "name": "Grimbergen Ambrée",
+   "brewery": "Grimbergen",
+   "country": "Belgium",
+   "subtype": "Amber",
+   "abv": 6.5
+  },
+  {
+   "name": "Grimbergen Blanche",
+   "brewery": "Grimbergen",
+   "country": "Belgium",
+   "subtype": "Wheat",
+   "abv": 6
+  },
+  {
+   "name": "Chimay Rouge",
+   "brewery": "Chimay",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 7
+  },
+  {
+   "name": "Chimay Triple",
+   "brewery": "Chimay",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8
+  },
+  {
+   "name": "Chimay Bleue",
+   "brewery": "Chimay",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 9
+  },
+  {
+   "name": "Orval",
+   "brewery": "Orval",
+   "country": "Belgium",
+   "subtype": "Amber",
+   "abv": 6.2
+  },
+  {
+   "name": "Westmalle Dubbel",
+   "brewery": "Westmalle",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 7
+  },
+  {
+   "name": "Westmalle Tripel",
+   "brewery": "Westmalle",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 9.5
+  },
+  {
+   "name": "Rochefort 8",
+   "brewery": "Rochefort",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 9.2
+  },
+  {
+   "name": "Rochefort 10",
+   "brewery": "Rochefort",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 11.3
+  },
+  {
+   "name": "La Trappe Tripel",
+   "brewery": "La Trappe",
+   "country": "Netherlands",
+   "subtype": "Triple",
+   "abv": 8
+  },
+  {
+   "name": "La Trappe Quadrupel",
+   "brewery": "La Trappe",
+   "country": "Netherlands",
+   "subtype": "Brown",
+   "abv": 10
+  },
+  {
+   "name": "Tripel Karmeliet",
+   "brewery": "Bosteels",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8.4
+  },
+  {
+   "name": "Pauwel Kwak",
+   "brewery": "Bosteels",
+   "country": "Belgium",
+   "subtype": "Amber",
+   "abv": 8.4
+  },
+  {
+   "name": "Delirium Tremens",
+   "brewery": "Huyghe",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8.5
+  },
+  {
+   "name": "Delirium Red",
+   "brewery": "Huyghe",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 8
+  },
+  {
+   "name": "Kasteel Rouge",
+   "brewery": "Van Honsebrouck",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 8
+  },
+  {
+   "name": "Cuvée des Trolls",
+   "brewery": "Dubuisson",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 7
+  },
+  {
+   "name": "Bush Ambrée",
+   "brewery": "Dubuisson",
+   "country": "Belgium",
+   "subtype": "Amber",
+   "abv": 12
+  },
+  {
+   "name": "Barbar",
+   "brewery": "Lefebvre",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8
+  },
+  {
+   "name": "Paix Dieu",
+   "brewery": "Caulier",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 10
+  },
+  {
+   "name": "Gulden Draak",
+   "brewery": "Van Steenberge",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 10.5
+  },
+  {
+   "name": "Mc Chouffe",
+   "brewery": "Brasserie d'Achouffe",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 8
+  },
+  {
+   "name": "Cherry Chouffe",
+   "brewery": "Brasserie d'Achouffe",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 8
+  },
+  {
+   "name": "Houblon Chouffe",
+   "brewery": "Brasserie d'Achouffe",
+   "country": "Belgium",
+   "subtype": "IPA",
+   "abv": 9
+  },
+  {
+   "name": "Vedett Extra White",
+   "brewery": "Duvel Moortgat",
+   "country": "Belgium",
+   "subtype": "Wheat",
+   "abv": 4.7
+  },
+  {
+   "name": "Vedett Extra Blond",
+   "brewery": "Duvel Moortgat",
+   "country": "Belgium",
+   "subtype": "Lager",
+   "abv": 5.2
+  },
+  {
+   "name": "Duchesse de Bourgogne",
+   "brewery": "Verhaeghe",
+   "country": "Belgium",
+   "subtype": "Sour",
+   "abv": 6.2
+  },
+  {
+   "name": "Lindemans Kriek",
+   "brewery": "Lindemans",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 3.5
+  },
+  {
+   "name": "Kriek Boon",
+   "brewery": "Boon",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 4
+  },
+  {
+   "name": "Liefmans Fruitesse",
+   "brewery": "Liefmans",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 3.8
+  },
+  {
+   "name": "Blanche de Namur",
+   "brewery": "Brasserie du Bocq",
+   "country": "Belgium",
+   "subtype": "Wheat",
+   "abv": 4.5
+  },
+  {
+   "name": "Blanche de Bruxelles",
+   "brewery": "Lefebvre",
+   "country": "Belgium",
+   "subtype": "Wheat",
+   "abv": 4.5
+  },
+  {
+   "name": "Edelweiss",
+   "brewery": "Edelweiss",
+   "country": "Austria",
+   "subtype": "Wheat",
+   "abv": 5
+  },
+  {
+   "name": "Erdinger Weissbier",
+   "brewery": "Erdinger",
+   "country": "Germany",
+   "subtype": "Wheat",
+   "abv": 5.3
+  },
+  {
+   "name": "Weihenstephaner Hefeweissbier",
+   "brewery": "Weihenstephan",
+   "country": "Germany",
+   "subtype": "Wheat",
+   "abv": 5.4
+  },
+  {
+   "name": "Franziskaner Hefe-Weissbier",
+   "brewery": "Franziskaner",
+   "country": "Germany",
+   "subtype": "Wheat",
+   "abv": 5
+  },
+  {
+   "name": "Blue Moon",
+   "brewery": "Blue Moon",
+   "country": "United States",
+   "subtype": "Wheat",
+   "abv": 5.4
+  },
+  {
+   "name": "La Goudale",
+   "brewery": "La Goudale",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 7.2
+  },
+  {
+   "name": "Ch'ti Blonde",
+   "brewery": "Brasserie Castelain",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 6.4
+  },
+  {
+   "name": "Jenlain Ambrée",
+   "brewery": "Brasserie Duyck",
+   "country": "France",
+   "subtype": "Amber",
+   "abv": 7.5
+  },
+  {
+   "name": "Lagunitas IPA",
+   "brewery": "Lagunitas",
+   "country": "United States",
+   "subtype": "IPA",
+   "abv": 6.2
+  },
+  {
+   "name": "Sierra Nevada Pale Ale",
+   "brewery": "Sierra Nevada",
+   "country": "United States",
+   "subtype": "Pale ale",
+   "abv": 5.6
+  },
+  {
+   "name": "London Pride",
+   "brewery": "Fuller's",
+   "country": "United Kingdom",
+   "subtype": "Pale ale",
+   "abv": 4.7
+  },
+  {
+   "name": "Kilkenny",
+   "brewery": "Guinness",
+   "country": "Ireland",
+   "subtype": "Amber",
+   "abv": 4.3
+  },
+  {
+   "name": "Murphy's Irish Stout",
+   "brewery": "Murphy's",
+   "country": "Ireland",
+   "subtype": "Stout",
+   "abv": 4
+  },
+  {
+   "name": "Newcastle Brown Ale",
+   "brewery": "Newcastle",
+   "country": "United Kingdom",
+   "subtype": "Brown",
+   "abv": 4.7
+  },
+  {
+   "name": "Blonde de la Plaine",
+   "brewery": "Brasserie de la Plaine",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 5.5,
+   "attrs": [
+    "Local",
+    "Organic"
+   ]
+  },
+  {
+   "name": "Blanche de la Plaine",
+   "brewery": "Brasserie de la Plaine",
+   "country": "France",
+   "subtype": "Wheat",
+   "abv": 6,
+   "attrs": [
+    "Local",
+    "Organic"
+   ]
+  },
+  {
+   "name": "Ambrée de la Plaine",
+   "brewery": "Brasserie de la Plaine",
+   "country": "France",
+   "subtype": "Amber",
+   "abv": 6,
+   "attrs": [
+    "Local",
+    "Organic"
+   ]
+  },
+  {
+   "name": "IPA de la Plaine",
+   "brewery": "Brasserie de la Plaine",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 6,
+   "attrs": [
+    "Local",
+    "Organic"
+   ]
+  },
+  {
+   "name": "Houblonnée à cru",
+   "brewery": "Brasserie de la Plaine",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 5.5,
+   "attrs": [
+    "Local",
+    "Organic"
+   ]
+  },
+  {
+   "name": "Sainte-Marthe",
+   "brewery": "Brasserie de la Plaine",
+   "country": "France",
+   "subtype": "Triple",
+   "abv": 8.5,
+   "attrs": [
+    "Local",
+    "Organic"
+   ]
+  },
+  {
+   "name": "Go Fast",
+   "brewery": "Brasserie de la Plaine",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 4.5,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Drakkar",
+   "brewery": "Keg & Can",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 5.3,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Flower Powa",
+   "brewery": "Keg & Can",
+   "country": "France",
+   "subtype": "Fruit beer",
+   "abv": 4.7,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Timut Wave",
+   "brewery": "Keg & Can",
+   "country": "France",
+   "subtype": "Wheat",
+   "abv": 4.7,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "La Cagole Blonde",
+   "brewery": "La Cagole",
+   "country": "France",
+   "subtype": "Lager",
+   "abv": 6.5
+  },
+  {
+   "name": "Oaï IPA",
+   "brewery": "Brasserie de Sulauze",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 6,
+   "attrs": [
+    "Local",
+    "Organic"
+   ]
+  },
+  {
+   "name": "Panaché",
+   "country": "France",
+   "subtype": "Shandy",
+   "abv": 2.5
+  },
+  {
+   "name": "Monaco",
+   "country": "France",
+   "subtype": "Shandy",
+   "abv": 2.5
+  },
+  {
+   "name": "Picon bière",
+   "country": "France",
+   "subtype": "Shandy",
+   "abv": 6.5
+  },
+  {
+   "name": "Heineken 0.0",
+   "brewery": "Heineken",
+   "country": "Netherlands",
+   "subtype": "Alcohol-free",
+   "abv": 0
+  },
+  {
+   "name": "Leffe Blonde 0.0",
+   "brewery": "Leffe",
+   "country": "Belgium",
+   "subtype": "Alcohol-free",
+   "abv": 0
+  },
+  {
+   "name": "Guinness 0.0",
+   "brewery": "Guinness",
+   "country": "Ireland",
+   "subtype": "Alcohol-free",
+   "abv": 0
+  },
+  {
+   "name": "Vin rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 12.5
+  },
+  {
+   "name": "Vin blanc",
+   "country": "France",
+   "subtype": "White",
+   "abv": 12
+  },
+  {
+   "name": "Vin rosé",
+   "country": "France",
+   "subtype": "Rosé",
+   "abv": 12.5
+  },
+  {
+   "name": "Côtes de Provence rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13.5,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Côtes de Provence blanc",
+   "country": "France",
+   "subtype": "White",
+   "abv": 13,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Coteaux d'Aix-en-Provence rosé",
+   "country": "France",
+   "subtype": "Rosé",
+   "abv": 13,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Coteaux d'Aix-en-Provence rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13.5,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Coteaux d'Aix-en-Provence blanc",
+   "country": "France",
+   "subtype": "White",
+   "abv": 13,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Bandol blanc",
+   "country": "France",
+   "subtype": "White",
+   "abv": 13,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Cassis rosé",
+   "country": "France",
+   "subtype": "Rosé",
+   "abv": 13,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Palette rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13.5,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Les Baux-de-Provence rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Luberon rosé",
+   "country": "France",
+   "subtype": "Rosé",
+   "abv": 13,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Luberon rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Ventoux rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Châteauneuf-du-Pape rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14.5
+  },
+  {
+   "name": "Gigondas",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14.5
+  },
+  {
+   "name": "Vacqueyras rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14.5
+  },
+  {
+   "name": "Tavel",
+   "country": "France",
+   "subtype": "Rosé",
+   "abv": 13.5
+  },
+  {
+   "name": "Crozes-Hermitage rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13
+  },
+  {
+   "name": "Saint-Joseph rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13
+  },
+  {
+   "name": "Beaujolais-Villages",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 12.5
+  },
+  {
+   "name": "Morgon",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13
+  },
+  {
+   "name": "Brouilly",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13
+  },
+  {
+   "name": "Bourgogne pinot noir",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13
+  },
+  {
+   "name": "Bourgogne aligoté",
+   "country": "France",
+   "subtype": "White",
+   "abv": 12.5
+  },
+  {
+   "name": "Chablis",
+   "country": "France",
+   "subtype": "White",
+   "abv": 12.5
+  },
+  {
+   "name": "Mâcon-Villages",
+   "country": "France",
+   "subtype": "White",
+   "abv": 13
+  },
+  {
+   "name": "Saint-Émilion",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14
+  },
+  {
+   "name": "Médoc",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13.5
+  },
+  {
+   "name": "Cahors",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13.5
+  },
+  {
+   "name": "Madiran",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14
+  },
+  {
+   "name": "Chinon rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13
+  },
+  {
+   "name": "Saumur-Champigny",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13
+  },
+  {
+   "name": "Muscadet Sèvre et Maine",
+   "country": "France",
+   "subtype": "White",
+   "abv": 12
+  },
+  {
+   "name": "Pouilly-Fumé",
+   "country": "France",
+   "subtype": "White",
+   "abv": 12.5
+  },
+  {
+   "name": "Touraine sauvignon",
+   "country": "France",
+   "subtype": "White",
+   "abv": 12.5
+  },
+  {
+   "name": "Riesling d'Alsace",
+   "country": "France",
+   "subtype": "White",
+   "abv": 12.5
+  },
+  {
+   "name": "Gewurztraminer d'Alsace",
+   "country": "France",
+   "subtype": "White",
+   "abv": 13.5
+  },
+  {
+   "name": "Corbières rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14
+  },
+  {
+   "name": "Minervois rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14
+  },
+  {
+   "name": "Faugères rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14
+  },
+  {
+   "name": "Pic Saint-Loup rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 14
+  },
+  {
+   "name": "Languedoc rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13.5
+  },
+  {
+   "name": "Chardonnay Pays d'Oc",
+   "country": "France",
+   "subtype": "White",
+   "abv": 13
+  },
+  {
+   "name": "Viognier Pays d'Oc",
+   "country": "France",
+   "subtype": "White",
+   "abv": 13
+  },
+  {
+   "name": "Corse rosé",
+   "country": "France",
+   "subtype": "Rosé",
+   "abv": 12.5
+  },
+  {
+   "name": "Patrimonio rouge",
+   "country": "France",
+   "subtype": "Red",
+   "abv": 13.5
+  },
+  {
+   "name": "Côtes de Gascogne moelleux",
+   "country": "France",
+   "subtype": "White",
+   "abv": 11
+  },
+  {
+   "name": "Sauternes",
+   "country": "France",
+   "subtype": "White",
+   "abv": 13.5
+  },
+  {
+   "name": "Monbazillac",
+   "country": "France",
+   "subtype": "White",
+   "abv": 12.5
+  },
+  {
+   "name": "Clairette de Die",
+   "country": "France",
+   "subtype": "Sparkling",
+   "abv": 7.5
+  },
+  {
+   "name": "Crémant d'Alsace",
+   "country": "France",
+   "subtype": "Sparkling",
+   "abv": 12
+  },
+  {
+   "name": "Crémant de Loire",
+   "country": "France",
+   "subtype": "Sparkling",
+   "abv": 12
+  },
+  {
+   "name": "Blanquette de Limoux",
+   "country": "France",
+   "subtype": "Sparkling",
+   "abv": 12
+  },
+  {
+   "name": "Cava brut",
+   "country": "Spain",
+   "subtype": "Sparkling",
+   "abv": 11.5
+  },
+  {
+   "name": "Moscato d'Asti",
+   "country": "Italy",
+   "subtype": "Sparkling",
+   "abv": 5.5
+  },
+  {
+   "name": "Lambrusco",
+   "country": "Italy",
+   "subtype": "Sparkling",
+   "abv": 8
+  },
+  {
+   "name": "Chianti",
+   "country": "Italy",
+   "subtype": "Red",
+   "abv": 13
+  },
+  {
+   "name": "Montepulciano d'Abruzzo",
+   "country": "Italy",
+   "subtype": "Red",
+   "abv": 13
+  },
+  {
+   "name": "Primitivo di Puglia",
+   "country": "Italy",
+   "subtype": "Red",
+   "abv": 14
+  },
+  {
+   "name": "Rioja",
+   "country": "Spain",
+   "subtype": "Red",
+   "abv": 13.5
+  },
+  {
+   "name": "Vinho Verde",
+   "country": "Portugal",
+   "subtype": "White",
+   "abv": 10.5
+  },
+  {
+   "name": "Muscat de Beaumes-de-Venise",
+   "country": "France",
+   "subtype": "Fortified",
+   "abv": 15,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Porto rouge",
+   "country": "Portugal",
+   "subtype": "Fortified",
+   "abv": 19.5
+  },
+  {
+   "name": "Cidre brut",
+   "country": "France",
+   "subtype": "Dry",
+   "abv": 4.5
+  },
+  {
+   "name": "Cidre doux",
+   "country": "France",
+   "subtype": "Sweet",
+   "abv": 2.5
+  },
+  {
+   "name": "Magners Original",
+   "brewery": "Magners",
+   "country": "Ireland",
+   "subtype": "Sweet",
+   "abv": 4.5
+  },
+  {
+   "name": "Poiré",
+   "country": "France",
+   "subtype": "Sweet",
+   "abv": 4
+  },
+  {
+   "name": "Cristal Anis",
+   "brewery": "Cristal Limiñana",
+   "country": "France",
+   "subtype": "Pastis",
+   "abv": 45,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Pastis Massilia",
+   "brewery": "Cristal Limiñana",
+   "country": "France",
+   "subtype": "Pastis",
+   "abv": 45,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Pastis Phocéa",
+   "brewery": "Cristal Limiñana",
+   "country": "France",
+   "subtype": "Pastis",
+   "abv": 45,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Le Fabuleux Pastis",
+   "brewery": "Cristal Limiñana",
+   "country": "France",
+   "subtype": "Pastis",
+   "abv": 45,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Un Marseillais",
+   "brewery": "Cristal Limiñana",
+   "country": "France",
+   "subtype": "Pastis",
+   "abv": 45,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Pastis Casanis",
+   "brewery": "Casanis",
+   "country": "France",
+   "subtype": "Pastis",
+   "abv": 45
+  },
+  {
+   "name": "Pastis Janot",
+   "brewery": "Distillerie Janot",
+   "country": "France",
+   "subtype": "Pastis",
+   "abv": 45,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Pastis Duval",
+   "brewery": "Pastis Duval",
+   "country": "France",
+   "subtype": "Pastis",
+   "abv": 45
+  },
+  {
+   "name": "Pernod",
+   "brewery": "Pernod Ricard",
+   "country": "France",
+   "subtype": "Pastis",
+   "abv": 40
+  },
+  {
+   "name": "Johnnie Walker Red Label",
+   "brewery": "Johnnie Walker",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Johnnie Walker Black Label",
+   "brewery": "Johnnie Walker",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Ballantine's Finest",
+   "brewery": "Ballantine's",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "J&B Rare",
+   "brewery": "J&B",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "William Lawson's",
+   "brewery": "William Lawson's",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Label 5",
+   "brewery": "Label 5",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Clan Campbell",
+   "brewery": "Clan Campbell",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Grant's Triple Wood",
+   "brewery": "William Grant & Sons",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Chivas Regal 12",
+   "brewery": "Chivas Regal",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Glenfiddich 12",
+   "brewery": "Glenfiddich",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Monkey Shoulder",
+   "brewery": "William Grant & Sons",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Laphroaig 10",
+   "brewery": "Laphroaig",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Talisker 10",
+   "brewery": "Talisker",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 45.8
+  },
+  {
+   "name": "Ardbeg 10",
+   "brewery": "Ardbeg",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 46
+  },
+  {
+   "name": "Lagavulin 16",
+   "brewery": "Lagavulin",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 43
+  },
+  {
+   "name": "Nikka From the Barrel",
+   "brewery": "Nikka",
+   "country": "Japan",
+   "subtype": "Whisky",
+   "abv": 51.4
+  },
+  {
+   "name": "Bushmills Original",
+   "brewery": "Bushmills",
+   "country": "United Kingdom",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Tullamore D.E.W.",
+   "brewery": "Tullamore D.E.W.",
+   "country": "Ireland",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Jim Beam White",
+   "brewery": "Jim Beam",
+   "country": "United States",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Four Roses",
+   "brewery": "Four Roses",
+   "country": "United States",
+   "subtype": "Whisky",
+   "abv": 40
+  },
+  {
+   "name": "Bulleit Bourbon",
+   "brewery": "Bulleit",
+   "country": "United States",
+   "subtype": "Whisky",
+   "abv": 45
+  },
+  {
+   "name": "Maker's Mark",
+   "brewery": "Maker's Mark",
+   "country": "United States",
+   "subtype": "Whisky",
+   "abv": 45
+  },
+  {
+   "name": "Gordon's London Dry",
+   "brewery": "Gordon's",
+   "country": "United Kingdom",
+   "subtype": "Gin",
+   "abv": 37.5
+  },
+  {
+   "name": "Beefeater",
+   "brewery": "Beefeater",
+   "country": "United Kingdom",
+   "subtype": "Gin",
+   "abv": 40
+  },
+  {
+   "name": "Tanqueray",
+   "brewery": "Tanqueray",
+   "country": "United Kingdom",
+   "subtype": "Gin",
+   "abv": 43.1
+  },
+  {
+   "name": "Hendrick's",
+   "brewery": "William Grant & Sons",
+   "country": "United Kingdom",
+   "subtype": "Gin",
+   "abv": 41.4
+  },
+  {
+   "name": "The Botanist",
+   "brewery": "Bruichladdich",
+   "country": "United Kingdom",
+   "subtype": "Gin",
+   "abv": 46
+  },
+  {
+   "name": "Citadelle",
+   "brewery": "Maison Ferrand",
+   "country": "France",
+   "subtype": "Gin",
+   "abv": 44
+  },
+  {
+   "name": "Monkey 47",
+   "brewery": "Monkey 47",
+   "country": "Germany",
+   "subtype": "Gin",
+   "abv": 47
+  },
+  {
+   "name": "Roku",
+   "brewery": "Suntory",
+   "country": "Japan",
+   "subtype": "Gin",
+   "abv": 43
+  },
+  {
+   "name": "Gin Mare",
+   "brewery": "Gin Mare",
+   "country": "Spain",
+   "subtype": "Gin",
+   "abv": 42.7
+  },
+  {
+   "name": "Bacardi Carta Blanca",
+   "brewery": "Bacardi",
+   "country": "Puerto Rico",
+   "subtype": "Rum",
+   "abv": 37.5
+  },
+  {
+   "name": "Havana Club 7",
+   "brewery": "Havana Club",
+   "country": "Cuba",
+   "subtype": "Rum",
+   "abv": 40
+  },
+  {
+   "name": "Captain Morgan Spiced Gold",
+   "brewery": "Captain Morgan",
+   "country": "Jamaica",
+   "subtype": "Rum",
+   "abv": 35
+  },
+  {
+   "name": "Kraken Black Spiced",
+   "brewery": "Kraken",
+   "country": "Trinidad & Tobago",
+   "subtype": "Rum",
+   "abv": 40
+  },
+  {
+   "name": "Diplomático Reserva Exclusiva",
+   "brewery": "Diplomático",
+   "country": "Venezuela",
+   "subtype": "Rum",
+   "abv": 40
+  },
+  {
+   "name": "Zacapa 23",
+   "brewery": "Zacapa",
+   "country": "Guatemala",
+   "subtype": "Rum",
+   "abv": 40
+  },
+  {
+   "name": "Don Papa",
+   "brewery": "Bleeding Heart",
+   "country": "Philippines",
+   "subtype": "Rum",
+   "abv": 40
+  },
+  {
+   "name": "Rhum Charrette",
+   "brewery": "Charrette",
+   "country": "Réunion",
+   "subtype": "Rum",
+   "abv": 49
+  },
+  {
+   "name": "Trois Rivières blanc 50°",
+   "brewery": "Trois Rivières",
+   "country": "Martinique",
+   "subtype": "Rum",
+   "abv": 50
+  },
+  {
+   "name": "Clément blanc 50°",
+   "brewery": "Clément",
+   "country": "Martinique",
+   "subtype": "Rum",
+   "abv": 50
+  },
+  {
+   "name": "Damoiseau blanc 50°",
+   "brewery": "Damoiseau",
+   "country": "Guadeloupe",
+   "subtype": "Rum",
+   "abv": 50
+  },
+  {
+   "name": "Cachaça 51",
+   "brewery": "Cachaça 51",
+   "country": "Brazil",
+   "subtype": "Rum",
+   "abv": 40
+  },
+  {
+   "name": "Absolut",
+   "brewery": "Absolut",
+   "country": "Sweden",
+   "subtype": "Vodka",
+   "abv": 40
+  },
+  {
+   "name": "Smirnoff Red",
+   "brewery": "Smirnoff",
+   "country": "United Kingdom",
+   "subtype": "Vodka",
+   "abv": 37.5
+  },
+  {
+   "name": "Grey Goose",
+   "brewery": "Grey Goose",
+   "country": "France",
+   "subtype": "Vodka",
+   "abv": 40
+  },
+  {
+   "name": "Poliakov",
+   "brewery": "Poliakov",
+   "country": "France",
+   "subtype": "Vodka",
+   "abv": 37.5
+  },
+  {
+   "name": "Eristoff",
+   "brewery": "Eristoff",
+   "country": "France",
+   "subtype": "Vodka",
+   "abv": 37.5
+  },
+  {
+   "name": "Belvedere",
+   "brewery": "Belvedere",
+   "country": "Poland",
+   "subtype": "Vodka",
+   "abv": 40
+  },
+  {
+   "name": "Żubrówka Bison Grass",
+   "brewery": "Żubrówka",
+   "country": "Poland",
+   "subtype": "Vodka",
+   "abv": 37.5
+  },
+  {
+   "name": "José Cuervo Especial",
+   "brewery": "José Cuervo",
+   "country": "Mexico",
+   "subtype": "Tequila",
+   "abv": 38
+  },
+  {
+   "name": "Patrón Silver",
+   "brewery": "Patrón",
+   "country": "Mexico",
+   "subtype": "Tequila",
+   "abv": 40
+  },
+  {
+   "name": "Don Julio Blanco",
+   "brewery": "Don Julio",
+   "country": "Mexico",
+   "subtype": "Tequila",
+   "abv": 38
+  },
+  {
+   "name": "Mezcal Vida",
+   "brewery": "Del Maguey",
+   "country": "Mexico",
+   "subtype": "Tequila",
+   "abv": 42
+  },
+  {
+   "name": "Hennessy VS",
+   "brewery": "Hennessy",
+   "country": "France",
+   "subtype": "Brandy",
+   "abv": 40
+  },
+  {
+   "name": "Rémy Martin VSOP",
+   "brewery": "Rémy Martin",
+   "country": "France",
+   "subtype": "Brandy",
+   "abv": 40
+  },
+  {
+   "name": "Martell VS",
+   "brewery": "Martell",
+   "country": "France",
+   "subtype": "Brandy",
+   "abv": 40
+  },
+  {
+   "name": "Courvoisier VS",
+   "brewery": "Courvoisier",
+   "country": "France",
+   "subtype": "Brandy",
+   "abv": 40
+  },
+  {
+   "name": "Armagnac",
+   "country": "France",
+   "subtype": "Brandy",
+   "abv": 40
+  },
+  {
+   "name": "Calvados",
+   "country": "France",
+   "subtype": "Brandy",
+   "abv": 40
+  },
+  {
+   "name": "Grappa",
+   "country": "Italy",
+   "subtype": "Brandy",
+   "abv": 40
+  },
+  {
+   "name": "Jägermeister",
+   "brewery": "Jägermeister",
+   "country": "Germany",
+   "subtype": "Liqueur",
+   "abv": 35
+  },
+  {
+   "name": "Get 27",
+   "brewery": "Get Frères",
+   "country": "France",
+   "subtype": "Liqueur",
+   "abv": 17.9
+  },
+  {
+   "name": "Baileys",
+   "brewery": "Baileys",
+   "country": "Ireland",
+   "subtype": "Liqueur",
+   "abv": 17
+  },
+  {
+   "name": "Cointreau",
+   "brewery": "Cointreau",
+   "country": "France",
+   "subtype": "Liqueur",
+   "abv": 40
+  },
+  {
+   "name": "Grand Marnier",
+   "brewery": "Grand Marnier",
+   "country": "France",
+   "subtype": "Liqueur",
+   "abv": 40
+  },
+  {
+   "name": "Chartreuse Verte",
+   "brewery": "Chartreuse",
+   "country": "France",
+   "subtype": "Liqueur",
+   "abv": 55
+  },
+  {
+   "name": "Chartreuse Jaune",
+   "brewery": "Chartreuse",
+   "country": "France",
+   "subtype": "Liqueur",
+   "abv": 43
+  },
+  {
+   "name": "Génépi",
+   "country": "France",
+   "subtype": "Liqueur",
+   "abv": 40
+  },
+  {
+   "name": "Limoncello",
+   "country": "Italy",
+   "subtype": "Liqueur",
+   "abv": 30
+  },
+  {
+   "name": "Disaronno",
+   "brewery": "Disaronno",
+   "country": "Italy",
+   "subtype": "Liqueur",
+   "abv": 28
+  },
+  {
+   "name": "Fernet-Branca",
+   "brewery": "Fratelli Branca",
+   "country": "Italy",
+   "subtype": "Liqueur",
+   "abv": 39
+  },
+  {
+   "name": "Sambuca Molinari",
+   "brewery": "Molinari",
+   "country": "Italy",
+   "subtype": "Liqueur",
+   "abv": 40
+  },
+  {
+   "name": "St-Germain",
+   "brewery": "St-Germain",
+   "country": "France",
+   "subtype": "Liqueur",
+   "abv": 20
+  },
+  {
+   "name": "Fireball",
+   "brewery": "Fireball",
+   "country": "Canada",
+   "subtype": "Liqueur",
+   "abv": 33
+  },
+  {
+   "name": "Jack Daniel's Honey",
+   "brewery": "Jack Daniel's",
+   "country": "United States",
+   "subtype": "Liqueur",
+   "abv": 35
+  },
+  {
+   "name": "Aperol",
+   "brewery": "Aperol",
+   "country": "Italy",
+   "subtype": "Aperitif",
+   "abv": 11
+  },
+  {
+   "name": "Campari",
+   "brewery": "Campari",
+   "country": "Italy",
+   "subtype": "Aperitif",
+   "abv": 25
+  },
+  {
+   "name": "Martini Rosso",
+   "brewery": "Martini",
+   "country": "Italy",
+   "subtype": "Aperitif",
+   "abv": 14.4
+  },
+  {
+   "name": "Martini Bianco",
+   "brewery": "Martini",
+   "country": "Italy",
+   "subtype": "Aperitif",
+   "abv": 14.4
+  },
+  {
+   "name": "Lillet Blanc",
+   "brewery": "Lillet",
+   "country": "France",
+   "subtype": "Aperitif",
+   "abv": 17
+  },
+  {
+   "name": "Suze",
+   "brewery": "Suze",
+   "country": "France",
+   "subtype": "Aperitif",
+   "abv": 15
+  },
+  {
+   "name": "Noilly Prat Original Dry",
+   "brewery": "Noilly Prat",
+   "country": "France",
+   "subtype": "Aperitif",
+   "abv": 18
+  },
+  {
+   "name": "Byrrh",
+   "brewery": "Byrrh",
+   "country": "France",
+   "subtype": "Aperitif",
+   "abv": 17
+  },
+  {
+   "name": "Amer Picon",
+   "brewery": "Picon",
+   "country": "France",
+   "subtype": "Aperitif",
+   "abv": 18
+  },
+  {
+   "name": "RinQuinQuin",
+   "brewery": "Distilleries et Domaines de Provence",
+   "country": "France",
+   "subtype": "Aperitif",
+   "abv": 15,
+   "attrs": [
+    "Local"
+   ]
+  },
+  {
+   "name": "Pineau des Charentes",
+   "country": "France",
+   "subtype": "Aperitif",
+   "abv": 17
+  },
+  {
+   "name": "Aperol Spritz",
+   "country": "Italy",
+   "subtype": "Long drink",
+   "abv": 9
+  },
+  {
+   "name": "Hugo Spritz",
+   "country": "Italy",
+   "subtype": "Long drink",
+   "abv": 7
+  },
+  {
+   "name": "Limoncello Spritz",
+   "country": "Italy",
+   "subtype": "Long drink",
+   "abv": 14
+  },
+  {
+   "name": "Lillet Tonic",
+   "country": "France",
+   "subtype": "Long drink",
+   "abv": 7
+  },
+  {
+   "name": "Kir",
+   "country": "France",
+   "subtype": "Short drink",
+   "abv": 12
+  },
+  {
+   "name": "Kir royal",
+   "country": "France",
+   "subtype": "Short drink",
+   "abv": 12
+  },
+  {
+   "name": "Mojito",
+   "country": "Cuba",
+   "subtype": "Long drink",
+   "abv": 10
+  },
+  {
+   "name": "Cuba Libre",
+   "country": "Cuba",
+   "subtype": "Long drink",
+   "abv": 11
+  },
+  {
+   "name": "Piña colada",
+   "country": "Puerto Rico",
+   "subtype": "Long drink",
+   "abv": 11
+  },
+  {
+   "name": "Gin tonic",
+   "country": "United Kingdom",
+   "subtype": "Long drink",
+   "abv": 10
+  },
+  {
+   "name": "Moscow Mule",
+   "country": "United States",
+   "subtype": "Long drink",
+   "abv": 10
+  },
+  {
+   "name": "Bloody Mary",
+   "country": "France",
+   "subtype": "Long drink",
+   "abv": 12
+  },
+  {
+   "name": "Sex on the Beach",
+   "country": "United States",
+   "subtype": "Long drink",
+   "abv": 10
+  },
+  {
+   "name": "Tequila Sunrise",
+   "country": "Mexico",
+   "subtype": "Long drink",
+   "abv": 12
+  },
+  {
+   "name": "Long Island Iced Tea",
+   "country": "United States",
+   "subtype": "Long drink",
+   "abv": 17
+  },
+  {
+   "name": "Americano",
+   "country": "Italy",
+   "subtype": "Long drink",
+   "abv": 12
+  },
+  {
+   "name": "Sangria",
+   "country": "Spain",
+   "subtype": "Long drink",
+   "abv": 9
+  },
+  {
+   "name": "Caipirinha",
+   "country": "Brazil",
+   "subtype": "Short drink",
+   "abv": 22
+  },
+  {
+   "name": "Margarita",
+   "country": "Mexico",
+   "subtype": "Short drink",
+   "abv": 25
+  },
+  {
+   "name": "Daiquiri",
+   "country": "Cuba",
+   "subtype": "Short drink",
+   "abv": 21
+  },
+  {
+   "name": "Cosmopolitan",
+   "country": "United States",
+   "subtype": "Short drink",
+   "abv": 18
+  },
+  {
+   "name": "Espresso Martini",
+   "country": "United Kingdom",
+   "subtype": "Short drink",
+   "abv": 19
+  },
+  {
+   "name": "Negroni",
+   "country": "Italy",
+   "subtype": "Short drink",
+   "abv": 22
+  },
+  {
+   "name": "Old Fashioned",
+   "country": "United States",
+   "subtype": "Short drink",
+   "abv": 32
+  },
+  {
+   "name": "Dry Martini",
+   "country": "United States",
+   "subtype": "Short drink",
+   "abv": 28
+  },
+  {
+   "name": "Whisky Sour",
+   "country": "United States",
+   "subtype": "Short drink",
+   "abv": 16
+  }
+ ]
+}

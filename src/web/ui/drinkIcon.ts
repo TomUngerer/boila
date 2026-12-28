@@ -4,6 +4,6 @@ export function drinkIcon(drink: any) {
   const sub = String(drink?.subtype?.name ?? "").toLowerCase();
   if (/wine|vin|rosé|rose|champagne/.test(type + " " + sub)) return "wine-glass-full";
   if (/cider|cidre/.test(type)) return "bottle-full";
-  if (/spirit|spiritueux|pastis|whisk|rhum|rum|gin|vodka/.test(type + " " + sub)) return "glass-full";
+  if (/spirit|cocktail|spiritueux|pastis|whisk|rhum|rum|gin|vodka/.test(type + " " + sub)) return "glass-full";
   return "beer-glass-full";
 }

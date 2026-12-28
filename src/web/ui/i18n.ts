@@ -193,6 +193,8 @@ const FR: Record<string, string> = {
   "Bottle": "Bouteille",
   "Pint": "Pinte",
   "Glass": "Verre",
+  "Small glass": "Petit verre",
+  "Large glass": "Grand verre",
   "Small jug": "Petit pichet",
   "Jug": "Pichet",
   "Single": "Simple",
