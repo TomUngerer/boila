@@ -275,7 +275,11 @@ button {
 	display: flex;
 	min-height: 100dvh;
 }
+/* Either side of the column, darker than the page. */
+.shell { background: #cdd4d6; }
+@media (prefers-color-scheme: dark) { .shell { background: #060707; } }
 .shell-main {
+	background: var(--bg);
 	flex: 1;
 	min-width: 0;
 	max-width: var(--page);
