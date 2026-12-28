@@ -16,18 +16,6 @@ export const useAttributesList = () => {
 	})
 }
 
-export const useAttribute = (id: number) => {
-	return useQuery<Attribute>({
-		queryKey: ["attributes", id],
-		queryFn: async () => {
-			const a = await q(api.catalog.attribute, { id: Number(id) })
-			if (!a) throw new Error("Attribute not found")
-			return a as Attribute
-		},
-		enabled: !!id,
-	})
-}
-
 export const useAttributeByIds = (ids: number[]) => {
 	return useQuery<Attribute[]>({
 		queryKey: ["attributes", ids],

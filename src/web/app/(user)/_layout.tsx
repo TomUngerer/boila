@@ -99,7 +99,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
   const man = useStickMan(userId);
   const is = (p: string) => (p === "/" ? path === "/" : path === p || path.startsWith(p + "/"));
   // The section a page belongs to stays lit in the menu.
-  const inExplore = path.startsWith("/@") || is("/drinks") || is("/places") || is("/amenities");
+  const inExplore = path.startsWith("/@") || is("/drinks") || is("/places");
   const inMe = ["/stats", "/settings", "/groups", "/invite"].some(is);
   const items = [
     { href: "/", label: t("Today"), icon: <span className="nav-glass"><Icon name="beer-glass" size={20} /><Icon name="beer-glass-full" size={20} /></span> },

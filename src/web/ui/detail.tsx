@@ -2,11 +2,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatDistance } from "date-fns";
 import { fr } from "date-fns/locale";
-import { useAttributeByIds } from "@/api/attributes/attributes";
+import { useAttributeByIds, type Attribute } from "@/api/attributes/attributes";
 import useStrings from "@/constants/strings";
 import { Link, router } from "../router";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
+import Sheet from "./Sheet";
 import { t } from "./i18n";
 
 /** Moves the hero's picture at 40% of the scroll speed, so it drifts behind the page. */
@@ -115,20 +116,26 @@ export function Stats({ items, tight }: { items: { label: ReactNode; value: Reac
   );
 }
 
-/** Amenity icons linking to every place that has them. */
+/** What it offers; tapping one says what it means, in a sheet over the page. */
 export function Amenities({ ids }: { ids: number[] }) {
   const { data } = useAttributeByIds(ids ?? []);
+  const [open, setOpen] = useState<Attribute | null>(null);
   if (!data?.length) return null;
   return (
+    <>
     <ul className="row-wrap amenities" aria-label={t("Amenities")}>
-      {data.map((a: any) => (
+      {data.map((a) => (
         <li key={a.id}>
-          <Link href={`/amenities/${a.id}`} className="chip" title={a.description ?? undefined}>
+          <button type="button" className="chip" aria-haspopup="dialog" onClick={() => setOpen(a)}>
             <i className={`fa-solid fa-${a.icon || "question"}`} aria-hidden="true" /> {t(a.name)}
-          </Link>
+          </button>
         </li>
       ))}
     </ul>
+    <Sheet open={!!open} onClose={() => setOpen(null)} title={open ? t(open.name) : ""}>
+      <p className="amenity-note"><i className={`fa-solid fa-${open?.icon || "question"}`} aria-hidden="true" /> {open?.description ? t(open.description) : null}</p>
+    </Sheet>
+    </>
   );
 }
 

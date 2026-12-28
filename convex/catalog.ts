@@ -240,7 +240,7 @@ export const attributesByIds = query({
   args: { ids: v.array(v.number()) },
   handler: async (ctx, args) => {
     const rows = await manyByNum(ctx, "attributes", args.ids);
-    return rows.map((a) => attrShape(a)).sort((a, b) => a.name.localeCompare(b.name));
+    return rows.map((a) => attrShape(a, true)).sort((a, b) => a.name.localeCompare(b.name));
   },
 });
 

@@ -2,8 +2,8 @@ import { FEATURES } from "./features";
 
 /** The tabs, and the pages to look around in. */
 const WITH = ["/", "/explore", "/calendar", "/me", "/me/relationships", "/stats", "/notifications", "/invite", "/groups", "/settings", "/settings/account", "/settings/preferences", "/settings/review", "/settings/privacy-policy", "/settings/terms-and-conditions", ...(FEATURES.crawls ? ["/crawls"] : [])];
-/** A list of stats; a drink, a place or an amenity (not their forms); someone, and their buddies ("users/": how their built page is named). */
-const LIKE = /^\/(stats\/[^/]+|(drinks|places|amenities)\/(?!new|edit)[^/]+|(@|users\/)[^/]+(\/relationships)?)$/;
+/** A list of stats; a drink or a place (not their forms); someone, and their buddies ("users/": how their built page is named). */
+const LIKE = /^\/(stats\/[^/]+|(drinks|places)\/(?!new|edit)[^/]+|(@|users\/)[^/]+(\/relationships)?)$/;
 
 /**
  * The screens with the menu at the bottom on phones. Not the forms, the check-in or the pickers: they have their own button there,

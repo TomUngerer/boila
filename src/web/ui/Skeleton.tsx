@@ -23,7 +23,7 @@ function kindOf(pathname: string): Kind {
   if (pathname === "/stats") return "tallies";
   if (s[0] === "settings") return last === "review" ? "list" : "menu";
   if (s[0] === "drinks" && s.length === 2) return "drink";
-  if (["places", "amenities", "crawls"].includes(s[0]) && s.length === 2) return "detail";
+  if (["places", "crawls"].includes(s[0]) && s.length === 2) return "detail";
   return "list";
 }
 const TABS = ["/", "/explore", "/calendar", "/me"];
