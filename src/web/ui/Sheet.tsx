@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { t } from "./i18n";
 
-/** A bottom sheet on phones, a centred dialog on wide screens. Uses <dialog>, so Esc and focus work. */
-export default function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
+/** A bottom sheet on phones, a centred dialog on wide screens. Uses <dialog>, so Esc and focus work. Without `title`, what's inside has its own (id "sheet-title") and its own way to close. */
+export default function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -20,12 +20,12 @@ export default function Sheet({ open, onClose, title, children }: { open: boolea
     >
       {open ? (
         <div className="sheet-panel">
-          <div className="sheet-head">
+          {title === undefined ? null : <div className="sheet-head">
             <h2 className="sheet-title" id="sheet-title">{title}</h2>
             <button type="button" className="icon-btn" aria-label={t("Close")} onClick={onClose}>
               <i className="fa-solid fa-xmark" aria-hidden="true" />
             </button>
-          </div>
+          </div>}
           {children}
         </div>
       ) : null}

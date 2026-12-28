@@ -4768,6 +4768,10 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .sheet-panel:has(.menu-row) { background: var(--bg); }
 
 /* What an amenity means. */
-.sheet-panel:has(> .amenity-note) .sheet-title { font: 400 20px/1.15 var(--font); }
-.amenity-note { display: flex; align-items: center; gap: 14px; margin: 0; min-height: 44px; color: var(--muted); font: 400 17px/1.3 var(--font); }
-.amenity-note i { flex: none; width: 32px; text-align: center; font-size: 24px; color: var(--ink); }
+.sheet-panel:has(> .amenity) { background: var(--bg); }
+.sheet-panel .amenity .btn--light { --face: var(--surface); }
+.amenity { display: flex; flex-direction: column; align-items: center; gap: var(--s4); padding: var(--s3) 0 var(--s2); font-family: var(--font); text-align: center; }
+.amenity > i { font-size: 72px; }
+.amenity .detail-title { font-family: var(--font); font-weight: 400; }
+.amenity p { margin: 0; }
+@media (prefers-color-scheme: dark) { .sheet-panel .amenity .btn--light { --face: #34363b; } }

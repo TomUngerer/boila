@@ -6,6 +6,7 @@ import { useAttributeByIds, type Attribute } from "@/api/attributes/attributes";
 import useStrings from "@/constants/strings";
 import { Link, router } from "../router";
 import Avatar from "./Avatar";
+import Button from "./Button";
 import Icon from "./Icon";
 import Sheet from "./Sheet";
 import { t } from "./i18n";
@@ -132,8 +133,15 @@ export function Amenities({ ids }: { ids: number[] }) {
         </li>
       ))}
     </ul>
-    <Sheet open={!!open} onClose={() => setOpen(null)} title={open ? t(open.name) : ""}>
-      <p className="amenity-note"><i className={`fa-solid fa-${open?.icon || "question"}`} aria-hidden="true" /> {open?.description ? t(open.description) : null}</p>
+    <Sheet open={!!open} onClose={() => setOpen(null)}>
+      {open ? (
+        <div className="amenity">
+          <i className={`fa-solid fa-${open.icon || "question"}`} aria-hidden="true" />
+          <h2 className="detail-title" id="sheet-title">{t(open.name)}</h2>
+          {open.description ? <p className="muted">{t(open.description)}</p> : null}
+          <Button variant="light" onClick={() => setOpen(null)}>{t("Go back")}</Button>
+        </div>
+      ) : null}
     </Sheet>
     </>
   );
