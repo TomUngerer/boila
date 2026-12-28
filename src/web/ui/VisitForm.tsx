@@ -4,23 +4,22 @@ import { useQueryClient } from "@tanstack/react-query";
 import useStrings from "@/constants/strings";
 import { router } from "../router";
 import AvatarGroup from "./AvatarGroup";
-import Button from "./Button";
+import BigButton from "./BigButton";
 import { Checkbox } from "./Field";
 import Icon from "./Icon";
+import SwipeRow from "./SwipeRow";
 import { fromLocalInput, toLocalInput } from "./dates";
 import { t, ml } from "./i18n";
 import { toast } from "./toast";
 import type { useVisitDraft } from "./visitDraft";
 
-export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, onCancel, onDelete }: {
+export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, onCancel }: {
   draft: ReturnType<typeof useVisitDraft>;
   submitLabel: string;
   busy: boolean;
   error?: string;
   onSubmit: () => void;
   onCancel: () => void;
-  /** Shown as a bin next to the place (editing only). */
-  onDelete?: () => void;
 }) {
   const { getString } = useStrings();
   const queryClient = useQueryClient();
@@ -57,7 +56,6 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
           <span className={location ? "" : "muted"}>{location?.name ?? getString("edit_visit.location.placeholder")}</span>
           <Icon name="caret-down" />
         </button>
-        {onDelete ? <button type="button" className="icon-btn" onClick={onDelete} aria-label={getString("edit_visit.delete.title")}><Icon name="trash" /></button> : null}
       </div>
 
       <div className="vf-row vf-when">
@@ -72,42 +70,46 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
       </div>
 
       <div className="vf-row vf-who">
-        <div className="vf-who-row">
-          {attendeeIds.length ? <button type="button" className="plain" onClick={() => router.push("/searchUsers")} aria-label={t("Change who was there")}><AvatarGroup userIds={attendeeIds} size={30} max={5} /></button> : null}
-          <button type="button" className="vf-add" onClick={() => router.push("/searchUsers")} aria-labelledby="vf-who-label"><Icon name="plus" /></button>
-        </div>
-        <span className="vf-label" id="vf-who-label">{getString("edit_visit.attendees.label")}</span>
+        <h2 id="vf-who-title">{t("Add people")}</h2>
+        {attendeeIds.length ? <button type="button" className="plain" onClick={() => router.push("/searchUsers")} aria-label={t("Change who was there")}><AvatarGroup userIds={attendeeIds} size={36} max={attendeeIds.length > 6 ? 5 : 6} /></button> : null}
+        <button type="button" className="slot slot--round" onClick={() => router.push("/searchUsers")} aria-labelledby="vf-who-title"><Icon name="plus" size={15} /></button>
       </div>
 
       <div className="vf-drinks">
         {drinks.length ? (
-          <ul>
-            {drinks.map((d) => (
-              <li key={d.id}>
-                <span className="vf-drink-text">
-                  {d.date ? <><time>{format(new Date(d.date), "HH:mm")}</time><span className="mid" aria-hidden="true"> • </span></> : null}
-                  <b>{d.drink?.name}</b><span className="mid" aria-hidden="true"> • </span><span className="nowrap">{ml(d.amount)}</span>
-                </span>
-                <span className="vf-tools">
-                  <button type="button" className="vf-tool" aria-label={t("Edit %{name}", { name: d.drink?.name ?? "" })} onClick={() => openDrink(d.id)}><Icon name="pen" size={15} /></button>
-                  <button type="button" className="vf-tool vf-tool--danger" aria-label={t("Remove %{name}", { name: d.drink?.name ?? "" })} onClick={() => removeDrink(d.id)}><Icon name="trash" size={15} /></button>
-                </span>
-              </li>
-            ))}
+          <ul className="vf-list">
+            {drinks.map((d) => {
+              const name = d.drink?.name ?? "";
+              return (
+                // The Calendar's rows, smaller: tap to edit, the bin (or a swipe) to remove.
+                <SwipeRow key={d.id}
+                  edit={{ label: t("Edit"), name: t("Edit %{name}", { name }), icon: "pen", run: () => openDrink(d.id) }}
+                  remove={{ label: t("Delete"), name: t("Remove %{name}", { name }), icon: "trash", run: () => removeDrink(d.id) }}>
+                  <div className="visit-row">
+                    <span className="visit-row-time">{d.date ? <time>{format(new Date(d.date), "HH:mm")}</time> : null}</span>
+                    <button type="button" className="visit-row-body" onClick={() => openDrink(d.id)}>
+                      <span className="visit-row-name">{name}</span>
+                      <span className="visit-row-sub">{ml(d.amount)}</span>
+                    </button>
+                    <button type="button" className="visit-row-edit" aria-label={t("Remove %{name}", { name })} onClick={() => removeDrink(d.id)}><Icon name="trash" size={14} /></button>
+                  </div>
+                </SwipeRow>
+              );
+            })}
           </ul>
         ) : null}
-        <button type="button" className="vf-add-wide" onClick={() => openDrink()} aria-labelledby="vf-drinks-label"><Icon name="plus" /></button>
-        <span className="vf-label" id="vf-drinks-label">{getString("edit_visit.drinks.label")}</span>
+        <button type="button" className="slot" onClick={() => openDrink()}><Icon name="plus" /> {t("Add a drink")}</button>
       </div>
 
-      {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
-      <div className="vf-foot">
-        <Button type="submit" block loading={busy}>{submitLabel}</Button>
-        <button type="button" className="vf-cancel" onClick={onCancel}>{getString("edit_visit.cancel")}</button>
-        <div className="vf-private">
-          <Checkbox label={getString("home.actions.location.hide_button")} checked={isPrivate} onChange={setIsPrivate} />
-          {isPrivate ? <p className="small">{getString("home.actions.location.hide_instructions")}</p> : null}
-        </div>
+      <div className="vf-private">
+        <Checkbox label={getString("home.actions.location.hide_button")} checked={isPrivate} onChange={setIsPrivate} />
+        {isPrivate ? <p className="small">{getString("home.actions.location.hide_instructions")}</p> : null}
+      </div>
+
+      <div className="flow-foot step-foot vf-foot">
+        {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
+        <BigButton loading={busy} onClick={onSubmit}>{submitLabel}</BigButton>
+        <button type="button" className="step-cancel" onClick={onCancel}>{getString("edit_visit.cancel")}</button>
       </div>
     </form>
   );

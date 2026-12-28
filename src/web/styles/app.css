@@ -24,6 +24,7 @@
 	--white: #ffffff; /* real white: text and marks on dark fills */
 	--surface: #ffffff; /* cards, sheets, inputs */
 	--solid: #222222; /* dark fills: primary buttons, pressed chips, the Calendar bar */
+	--key: #3a3a3a; /* the black buttons' face: light enough for their black edge to show */
 	--tint: #f5ac56;
 	--tint-ink: #8a5208; /* orange dark enough for text on light grounds */
 	--line: #dfe5e7; /* the APK's lgray, in the background's blue-grey */
@@ -140,8 +141,6 @@ button,
 .link-row,
 .chip,
 .slot,
-.vf-add,
-.vf-add-wide,
 .vf-place,
 .vf-pick,
 .picker-btn,
@@ -156,8 +155,6 @@ button,
 .link-row:active,
 .chip:active,
 .slot:active,
-.vf-add:active,
-.vf-add-wide:active,
 .vf-place:active,
 .vf-pick:active,
 .picker-btn:active,
@@ -3204,37 +3201,10 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	cursor: pointer;
 	font-size: 16px;
 }
-.vf-pick:focus-within {
-	outline: 2px solid var(--ink);
-	outline-offset: 2px;
-	border-radius: 8px;
-}
+/* No box around it: the arrow turns orange, as the search box's edge does (date fields count as keyboard focus even when tapped). */
+.vf-pick:focus-within > i { color: var(--tint-ink); }
 .vf-who {
 	gap: var(--s2);
-}
-.vf-add {
-	width: 36px;
-	height: 36px;
-	display: grid;
-	place-items: center;
-	padding: 0;
-	border: 1.5px dashed #999;
-	border-radius: 50%;
-	background: none;
-	color: var(--ink);
-	font-size: 16px;
-	position: relative;
-}
-/* A bigger hit area than the 36px circle. */
-.vf-add::before {
-	content: "";
-	position: absolute;
-	inset: -4px;
-}
-@media (hover: hover) and (pointer: fine) {
-.vf-add:hover {
-	background: rgba(0, 0, 0, 0.05);
-}
 }
 .vf-drinks {
 	display: flex;
@@ -3253,44 +3223,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	flex-direction: column;
 	gap: 0;
 }
-.vf-drinks li {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: center;
-	white-space: pre;
-}
 /* Pen and bin: 44px each, a clear gap apart, so a thumb can't hit the wrong one. */
-.vf-tools {
-	display: inline-flex;
-	gap: 12px;
-	margin: -10px -6px -10px 6px;
-	vertical-align: middle;
-}
-.vf-tool {
-	width: 44px;
-	height: 44px;
-	display: inline-grid;
-	place-items: center;
-	padding: 0;
-	border: 0;
-	border-radius: 50%;
-	background: none;
-	color: var(--ink);
-}
-.vf-tool:active {
-	background: rgba(0, 0, 0, 0.06);
-}
-.vf-tool--danger {
-	color: var(--red-ink);
-}
-.vf-foot {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: var(--s2);
-	padding: var(--s2) var(--s4) var(--s5);
-}
 .vf-cancel {
 	min-height: 44px;
 	padding: 0 var(--s4);
@@ -3322,7 +3255,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 }
 
 /* Spacing taken from the original design (rows 73 / 65 / 101px, 30px side margins). */
-.visit-form { gap: 0; padding-top: 0; }
+.visit-form { flex: 1; gap: 0; padding-top: 0; padding-bottom: 0; }
 .vf-row { padding: 0 var(--s4); }
 .vf-place-row { padding: 16px 16px 15px; }
 .vf-place { min-height: 44px; padding: 0 18px 0 16px; }
@@ -3330,44 +3263,19 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .vf-who {
 	flex-direction: column;
 	gap: 6px;
-	padding-top: 26px;
-	padding-bottom: 20px;
-}
-.vf-who-row { display: flex; align-items: center; gap: var(--s2); }
-.vf-add { width: 30px; height: 30px; font-size: 15px; }
-.vf-add::before { inset: -7px; }
-.vf-label {
-	font-size: 13px;
-	font-weight: 700;
-	color: var(--muted);
+	padding-top: 10px;
+	padding-bottom: 14px; /* the plus has 4px of its own above it */
 }
 .vf-drinks {
 	padding: 24px 30px 0;
 	gap: 6px;
 }
 .vf-drinks ul { margin-bottom: var(--s2); }
-.vf-add-wide {
-	align-self: stretch;
-	position: relative;
-	height: 32px;
-	display: grid;
-	place-items: center;
-	border: 1.5px dashed #999;
-	border-radius: 8px;
-	background: none;
-	color: var(--ink);
-	font-size: 16px;
-}
-@media (hover: hover) and (pointer: fine) {
-.vf-add-wide:hover { background: rgba(0, 0, 0, 0.05); }
-}
-.vf-foot {
-	padding: 32px 30px var(--s5);
-	gap: 0;
-}
-.vf-foot .btn { min-height: 44px; }
-.vf-cancel { margin-top: 9px; }
-.vf-private { margin-top: 6px; gap: 4px; }
+/* The check-in steps' bar (.step-foot), over the drinks; the form has no side padding to make up for. */
+.page > .vf-foot { z-index: 2; margin-inline: 0; }
+.vf-foot .notice { align-self: stretch; }
+.vf-cancel { margin-top: 4px; }
+.vf-private { margin-top: 0; padding: 20px 30px; gap: 4px; }
 .vf-private p { font-size: 13px; }
 
 /* ---------- a visit's drink, after the original: drink pill, day and time row, quick sizes, ml field ---------- */
@@ -3525,12 +3433,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	}
 }
 
-/* 44px tap areas around controls that keep the original's smaller look. */
-.vf-add-wide::before {
-	content: "";
-	position: absolute;
-	inset: -6px 0;
-}
 .count-link {
 	display: inline-flex;
 	align-items: center;
@@ -3742,24 +3644,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 /* Visit edit: one 48px row per drink, text left, tools in a fixed column on the right,
    so a thumb lands on the row it means. */
 .vf-drinks ul { align-self: stretch; }
-.vf-drinks li {
-	display: grid;
-	grid-template-columns: 1fr auto;
-	align-items: center;
-	justify-content: stretch;
-	gap: var(--s2);
-	min-height: 48px;
-	white-space: normal;
-	text-align: left;
-	border-bottom: 1px solid var(--line);
-}
-.vf-drinks li:last-child { border-bottom: 0; }
-.vf-drink-text { min-width: 0; }
-.vf-drinks .vf-tools { margin: 0; gap: 4px; }
 .nowrap { white-space: nowrap; }
-/* Add-people: 44px to tap, the dashed circle stays 36px. */
-.vf-add { width: 44px; height: 44px; border: 0; position: relative; }
-.vf-add::before { content: ""; position: absolute; inset: 4px; border: 1.5px dashed #999; border-radius: 50%; }
 /* Privacy checkbox: the whole label is the target. */
 .vf-private .checkbox, .vf-private label { min-height: 44px; display: inline-flex; align-items: center; }
 
@@ -3792,7 +3677,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	.glass > img[src$="/glass.svg"] { content: url("/assets/images/glass-dark.svg"); }
 	.glass > img[src$="/foam.svg"] { content: url("/assets/images/foam-dark.svg"); }
 	.vf-row { border-bottom-color: var(--line); }
-	.vf-add::before { border-color: #777; }
 	::placeholder { color: #8d8f94; }
 	/* On orange, text stays the APK's dark ink (white on the orange fails contrast). */
 	.action--accent, .action--accent *, .btn--primary, .badge--tint, .detail-facts .badge--tint,
@@ -4284,7 +4168,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .today-near { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 15px; text-wrap: balance; color: var(--muted); }
 .today-near b { font-weight: 400; color: var(--ink); }
 /* Like a game button: a solid edge underneath; pressed, it sinks onto it. */
-.big { --lip: 6px; --face: #2b2b2b; --edge-c: #000000; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 55px; padding: 6px 14px; position: relative; border-radius: 5px; background: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); color: #ffffff; text-align: center; text-wrap: balance; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.big { --lip: 6px; --face: var(--key); --edge-c: #000000; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 55px; padding: 6px 14px; position: relative; border-radius: 5px; background: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); color: #ffffff; text-align: center; text-wrap: balance; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 .big small { font-size: 14px; line-height: 1.1; color: #b4b6b8; }
 .big b { font-weight: 400; color: var(--tint); }
 .big[data-small] { flex: 0 0 72px; padding: 6px; }
@@ -4344,7 +4228,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .step--list .step-body .big--group { width: 100%; }
 @media (max-width: 699px) {
 	/* The shadow covers the page's last pixels under the bar while the list slides. */
-	.step--list .step-foot { box-shadow: 0 40px 0 var(--bg); border-top: 1px solid var(--hairline); background: var(--bg); }
+	.step--list .step-foot, .vf-foot { box-shadow: 0 40px 0 var(--bg); border-top: 1px solid var(--hairline); background: var(--bg); }
 	.step--list[data-searching] { padding-top: var(--s2); }
 	.step--list[data-searching] .steps { display: none; }
 	.step--list[data-searching] .step-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
@@ -4436,14 +4320,14 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .slab .segmented button:active, .slab .segmented button[aria-pressed="true"], .explore .map-chip:active, .explore .map-chip[aria-pressed="true"], .explore .map-card:active, .explore .out-now-item:active, .slab .btn:active { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 /* On a white card (Me, a profile): light grey, so the buttons stand out from it. */
 .slab .period-card .segmented button { --face: var(--bg); }
-.slab .segmented button[aria-pressed="true"] { --face: #2b2b2b; color: #ffffff; }
+.slab .segmented button[aria-pressed="true"] { --face: var(--key); color: #ffffff; }
 .explore .map-chip { min-height: 40px; padding: 0 14px; }
 .explore .map-chip[aria-pressed="true"] { --face: var(--tint); color: #222222; }
 .explore .map-chip-n { font-weight: 400; font-size: 14px; }
 .explore .map-chips { gap: 10px; padding-bottom: 6px; }
 .explore .map-cards { padding-bottom: 6px; bottom: 10px; }
 .explore .map-card[data-on] { --edge-c: var(--tint); }
-.slab .btn { --face: #2b2b2b; --edge-c: #000000; min-height: 40px; padding: 0 14px; color: #ffffff; }
+.slab .btn { --face: var(--key); --edge-c: #000000; min-height: 40px; padding: 0 14px; color: #ffffff; }
 .slab .btn[aria-pressed="true"] { --face: #737577; --edge-c: #4a4c4e; }
 /* Rows stand apart instead of sharing one panel. */
 .explore .list--panel { gap: 14px; padding-bottom: 6px; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
@@ -4472,7 +4356,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 /* While it's empty our cursor stands in for the browser's own. */
 .search input { caret-color: var(--ink); }
 .search input:placeholder-shown { caret-color: transparent; }
-.search-go { --lip: 4px; --face: #2b2b2b; --edge-c: #000000; flex: none; align-self: flex-start; display: grid; place-items: center; width: 48px; height: 40px; margin: 4px 6px 0 0; padding: 0; border: 0; border-radius: 5px; background: var(--face); color: #ffffff; font-size: 17px; box-shadow: 0 var(--lip) 0 var(--edge-c); cursor: pointer; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.search-go { --lip: 4px; --face: var(--key); --edge-c: #000000; flex: none; align-self: flex-start; display: grid; place-items: center; width: 48px; height: 40px; margin: 4px 6px 0 0; padding: 0; border: 0; border-radius: 5px; background: var(--face); color: #ffffff; font-size: 17px; box-shadow: 0 var(--lip) 0 var(--edge-c); cursor: pointer; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 .search-go:active { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) {
 	.search { --floor: #1d1e21; --wall: #000000; --rim: #34363b; }
@@ -4516,7 +4400,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .cal .visit-time::before, .cal .visit-time::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
 .cal .visit-private { right: 0; top: 11px; }
 .cal .visit-edit { margin-top: -12px; font-size: 18px; }
-.cal .cal-add { flex: none; align-self: center; width: 270px; max-width: 100%; margin: 6px 0 var(--s3); }
+.cal .cal-add { flex: none; min-height: 72px; margin: 6px 0 var(--s3); } /* as tall as a drink with its edge */
 .cal .total { border: 0; border-radius: 5px; background: var(--surface); }
 .cal .total h2 { font-size: 17px; text-transform: none; background: #2b2b2b; }
 .cal .total--day h2 { background: var(--tint); }
@@ -4701,3 +4585,58 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .explore[data-tab="drinks"] .list--panel .item.item { min-height: 0; height: 50px; }
 .explore[data-tab="drinks"] .list--panel .item.item .item-body { padding-block: 0; }
 .explore[data-tab="drinks"] .list--panel .item.item :is(.item-media--tile, .item-meta) { height: 30px; }
+
+/* ------------------------------------------------ Empty slots: "New group", "Add a visit", a drink or people to add */
+/* A missing block, the size and corners of the one that would fill it: a dashed outline sunk into the page, its far wall in shadow along the top (as in .search, only fainter: it's empty).
+   Pressed, it sinks a little more. */
+.slot, .photo-pick:has(.photo-empty) { --floor: #e5eaec; --wall: #cdd4d6; border: 1px dashed #b3bcbf; background: var(--floor); box-shadow: inset 0 4px 0 var(--wall); transition: box-shadow 0.12s ease-out; }
+.slot { border-radius: 5px; font: 400 18px/1.15 var(--font); }
+.slot, .photo-pick .photo-empty { color: #737577; }
+.slot { width: 100%; min-height: 64px; padding-top: 4px; }
+.slot--card { min-height: 140px; }
+.row > .slot { flex: 1; width: auto; min-height: 48px; } /* its floor goes under the plus */
+.slot:active { transform: none; box-shadow: inset 0 7px 0 var(--wall); }
+@media (hover: hover) and (pointer: fine) {.slot:hover { --floor: #dfe5e7; background: var(--floor); } .slot:hover { color: #737577; } }
+@media (prefers-color-scheme: dark) {.slot, .photo-pick:has(.photo-empty) { --floor: #18191b; --wall: #08090a; border-color: #4a4d53; }
+.slot, .photo-pick .photo-empty { color: #8e9095; }
+.slot:hover { --floor: #1d1e21; color: #8e9095; }
+}
+@media (prefers-reduced-motion: reduce) {.slot { transition: none; } }
+
+/* The visit form's drinks: the Calendar's rows, smaller, on one line. */
+.vf-drinks .vf-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.vf-list .visit-row { min-height: 44px; }
+.vf-list .visit-row-time { width: 58px; height: 26px; }
+.vf-list .visit-row-body { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 44px; padding: 0 12px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.vf-list .visit-row-name { min-width: 0; font-size: 17px; }
+.vf-list .visit-row-sub { flex: none; }
+.vf-list .visit-row-edit { position: relative; width: 46px; height: 44px; border-left: 0; }
+/* A thin line before the icon on the right, as after the time. */
+.vf-list .visit-row-edit::before, .vf-place > i::after { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 26px; margin-top: -13px; background: var(--line); }
+.vf-list .swipe-action { bottom: 4px; }
+.vf-list .swipe-action > span { flex-direction: row; }
+.vf-list .visit-row:has(.visit-row-body:active) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+@media (max-width: 359px) {
+	.vf-list .visit-row-time { width: 48px; font-size: 15px; }
+	.vf-list .visit-row-body { gap: var(--s2); padding: 0 4px 0 10px; }
+	.vf-list .visit-row-edit { width: 44px; }
+	.vf-list .visit-row-name { font-size: 16px; }
+	.vf-list .visit-row-sub { font-size: 14px; }
+}
+/* The bar: a block with depth, like its drinks. Pressed, it sinks. */
+.vf-place { --face: var(--surface); --edge-c: #cdd4d6; margin-bottom: 4px; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.vf-place:active { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+@media (prefers-color-scheme: dark) { .vf-place { --face: #34363b; --edge-c: #1f2023; --line: #50535c; } }
+@media (prefers-reduced-motion: reduce) { .vf-place { transition: none; } }
+.vf-place { padding-right: 0; }
+.vf-place > i { position: relative; flex: none; display: grid; place-items: center; align-self: stretch; width: 46px; }
+/* One left and right edge for the place, the people and the drinks. */
+.visit-form .vf-place-row { padding: 16px 20px 15px; }
+.visit-form .vf-who { flex-flow: row wrap; justify-content: center; gap: 10px 12px; padding: 14px 20px; }
+.vf-who h2 { flex: 0 0 100%; margin: 0; text-align: center; color: var(--muted); font: 400 16px/1.15 var(--font); }
+.visit-form .vf-drinks { padding: 20px 20px 0; }
+.visit-form .slot { min-height: 44px; }
+/* As round and as big as a face; the ring around it can be tapped too. */
+.visit-form .slot--round { position: relative; flex: none; width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%; box-shadow: inset 0 2px 0 var(--wall); }
+.visit-form .slot--round::after { content: ""; position: absolute; inset: -5px; }
+.vf-who .avatar-stack .avatar + .avatar { margin-left: -4px; } /* the initials stay whole */

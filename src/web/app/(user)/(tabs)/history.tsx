@@ -8,7 +8,6 @@ import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../router";
 import AvatarGroup from "../../../ui/AvatarGroup";
-import BigButton from "../../../ui/BigButton";
 import DayWheel from "../../../ui/DayWheel";
 import SwipeRow from "../../../ui/SwipeRow";
 import { useRemoveDrinks } from "../../../ui/useLogDrink";
@@ -181,7 +180,7 @@ function AddVisit({ date }: { date: Date }) {
     queryClient.setQueryData(["selected", "date"], start.toString());
     router.push("/visits/new");
   };
-  return <BigButton className="cal-add" onClick={add}>{t("Add a visit")}</BigButton>;
+  return <button type="button" className="slot cal-add" onClick={add}><Icon name="plus" /> {t("Add a visit")}</button>;
 }
 
 function Totals({ userId, date, type }: { userId: string; date: Date; type: "day" | "week" }) {

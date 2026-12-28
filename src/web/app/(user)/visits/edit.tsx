@@ -6,8 +6,9 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useSaveVisitDrinks } from "@/api/visit_drinks";
 import { useDeleteWellbeing } from "@/api/wellbeing";
 import useStrings from "@/constants/strings";
-import { router, useLocalSearchParams } from "../../../router";
+import { router, Screen, useLocalSearchParams } from "../../../router";
 import Button from "../../../ui/Button";
+import Icon from "../../../ui/Icon";
 import Sheet from "../../../ui/Sheet";
 import { Empty, Loading } from "../../../ui/State";
 import VisitForm from "../../../ui/VisitForm";
@@ -75,6 +76,8 @@ export default function EditVisit() {
   };
   return (
     <>
+      {/* Up with the title: it deletes the whole visit, not the place or a drink. */}
+      <Screen options={{ headerRight: () => <button type="button" className="icon-btn" onClick={() => setConfirm(true)} aria-label={getString("edit_visit.delete.title")}><Icon name="trash" /></button> }} />
       <VisitForm
         draft={draft}
         submitLabel={getString("edit_visit.button")}
@@ -82,7 +85,6 @@ export default function EditVisit() {
         error={error}
         onSubmit={submit}
         onCancel={() => { resetSelection(queryClient); router.back(); }}
-        onDelete={() => setConfirm(true)}
       />
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={getString("edit_visit.delete.title")}>
         <p>{getString("edit_visit.delete.subtitle")} {t("Its drinks go too.")}{lastOfDay ? ` ${t("It's your only visit that day, so that day's mood check-in goes too.")}` : ""}</p>
