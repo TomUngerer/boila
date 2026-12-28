@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useInsertUserVisit } from "@/api/visits";
-import { useJoin, useLeaveOuting, useOutings, type Plan } from "@/api/outings";
+import { plansShown, useJoin, useLeaveOuting, useOutings, type Plan } from "@/api/outings";
 import { calculateExpireTime } from "@/helpers/calculateExpireTime";
 import { useAuth } from "@/providers/AuthProvider";
 import { Link, router } from "../router";
@@ -11,12 +11,10 @@ import { mapsUrl } from "./mapsUrl";
 import { t } from "./i18n";
 import { toast } from "./toast";
 
-const MAX = 3;
-
 /** On Today: where you're going, and who wants you out. `visit`: the one you're on. */
 export default function Outings({ visit }: { visit: any }) {
   const { data } = useOutings();
-  const plans = (data?.plans ?? []).filter((p) => p.place.id !== Number(visit?.location?.id)).slice(0, MAX);
+  const plans = plansShown(data?.plans, visit?.location?.id);
   if (!plans.length) return null;
   return <>{plans.map((p) => <Card key={p.host_id} p={p} visit={visit} />)}</>;
 }

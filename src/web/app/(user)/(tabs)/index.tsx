@@ -1,8 +1,8 @@
 import { thisDay } from "@/helpers/night";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
-import { useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
+import { useFriendsOut, useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
 import { useWellbeing } from "@/api/wellbeing";
 import { format, startOfDay, subDays } from "date-fns";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
@@ -39,8 +39,13 @@ export default function Today() {
   const { data: today } = useUserVisitStatsByPeriod(userId, thisDay(), "day");
   const { data: nearby, isDefault } = useNearbyLocations(2, false);
 
+  // Who's out goes first, so give it a moment: arriving late, it would push the buttons down under your thumb.
+  const mates = useFriendsOut(userId);
+  const [waited, setWaited] = useState(false);
+  useEffect(() => { const id = setTimeout(() => setWaited(true), 700); return () => clearTimeout(id); }, []);
+
   const header = <Screen options={{ title: getString("app_name"), headerTitle: () => <h1><Wordmark height={26} /></h1>, headerTitleAlign: "center", headerStyle: { backgroundColor: "var(--bg)" }, headerShadowVisible: false, headerRight: () => <Bell /> }} />;
-  if (isPending) return <>{header}<Loading /></>;
+  if (isPending || (!visit && !isError && !waited && mates.isPending && mates.fetchStatus === "fetching")) return <>{header}<Loading /></>;
   if (isError) return <>{header}<div className="page"><ErrorNotice error={error} retry={refetch} /></div></>;
 
   const drinks: any[] = visit?.drinks ?? [];
@@ -93,6 +98,8 @@ export default function Today() {
       <div className="page today">
         {!visit ? <MorningAfter /> : null}
         <Outings visit={visit} />
+        {/* Not out yet: where your mates are helps you choose. At a bar, your glass comes first. */}
+        {!visit ? <FriendsOut max={2} /> : null}
         <section className="today-glass" aria-label={getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}>
           {!visit && me?.f_name ? <p className="today-hi">{t("Hi %{name}!", { name: me.f_name })}</p> : null}
           <div className="today-where">
@@ -137,7 +144,7 @@ export default function Today() {
           ) : null}
         </div>
         <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite mates out")}</Link>
-        <FriendsOut except={attendees.map(String)} at={visit?.location?.id} />
+        {visit ? <FriendsOut except={attendees.map(String)} at={visit.location?.id} /> : null}
       </div>
     </>
   );
