@@ -4764,3 +4764,6 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 
 /* Someone else's: their buddies only, in the middle. */
 .page--them .profile-counts > :only-child { grid-column: 1 / -1; }
+
+/* "Getting home?": white rows on the page's grey. */
+.sheet-panel:has(.menu-row) { background: var(--bg); }
