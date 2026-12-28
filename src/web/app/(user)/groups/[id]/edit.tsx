@@ -8,6 +8,7 @@ import Sheet from "../../../../ui/Sheet";
 import { Empty, Loading } from "../../../../ui/State";
 import { toast } from "../../../../ui/toast";
 import { t } from "../../../../ui/i18n";
+import { friendlyError } from "../../../../ui/errors";
 
 export default function EditGroup() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,13 +26,13 @@ export default function EditGroup() {
         initial={{ title: group.title ?? "", friend_ids: group.friend_ids ?? [] }}
         submitLabel={t("Save changes")}
         busy={update.isPending}
-        onSubmit={(d) => update.mutate(d, { onSuccess: () => { toast(t("Group updated")); router.back(); } })}
+        onSubmit={async (d) => { await update.mutateAsync(d); toast(t("Group updated")); router.back(); }}
       />
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={t("Delete group")}>
         <p>{t("The people in it stay your friends.")}</p>
         <div className="btn-row">
           <Button variant="light" onClick={() => setConfirm(false)}>{t("Cancel")}</Button>
-          <Button variant="danger" loading={del.isPending} onClick={() => del.mutate(id!, { onSuccess: () => { toast(t("Group deleted")); router.back(); } })}>{t("Delete")}</Button>
+          <Button variant="danger" loading={del.isPending} onClick={() => del.mutate(id!, { onSuccess: () => { toast(t("Group deleted")); router.back(); }, onError: (e: any) => { setConfirm(false); toast(friendlyError(e, t("Couldn't delete the group. Try again.")), "error"); } })}>{t("Delete")}</Button>
         </div>
       </Sheet>
     </>

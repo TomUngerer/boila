@@ -1,5 +1,5 @@
 /** The past-visit form used by "Add visit" and "Edit visit" (from the Calendar). */
-import { format } from "date-fns";
+import { addDays, differenceInCalendarDays, format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import useStrings from "@/constants/strings";
 import { router } from "../router";
@@ -48,7 +48,14 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
     toast(t("Pick a time that isn't in the future."), "error");
     return new Date();
   };
-  const setDay = (v: string) => v && setDate(clamp(fromLocalInput(`${v}T${local.slice(11)}`)));
+  const setDay = (v: string) => {
+    if (!v) return;
+    const to = clamp(fromLocalInput(`${v}T${local.slice(11)}`));
+    // Its drinks move with it, at the same times.
+    const days = differenceInCalendarDays(to, date);
+    if (days) queryClient.setQueryData<any[]>(["selected", "visit_drinks"], (all) => (all ?? []).map((d) => (d.date ? { ...d, date: new Date(Math.min(+addDays(new Date(d.date), days), Date.now())).toISOString() } : d)));
+    setDate(to);
+  };
   const setTime = (v: string) => v && setDate(clamp(fromLocalInput(`${local.slice(0, 10)}T${v}`)));
   return (
     <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>

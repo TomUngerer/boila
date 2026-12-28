@@ -74,15 +74,11 @@ const steps = [
   "# app: a goto to a page outside the flow would drop what was picked.",
   "click .today-checkin",
   "check",
-  "fill Search locations = Coquetel",
-  `click ${BAR}`,
-  // Hidden from others, then changed one's mind about the bar: it stays hidden, and Today says so.
+  // Hidden from others before the bar is picked: picking it checks in at once, and Today says it's private.
   "click .step .check",
-  "click change",
   "fill Search locations = Coquetel",
+  assert(`document.querySelector(".step .check input").checked`, "Searching unticked \"Hide this visit\""),
   `click ${BAR}`,
-  assert(`document.querySelector(".step .check input").checked`, "Changing bar unticked \"Hide this session\""),
-  "click Confirm",
   assert(`location.pathname === "/check-in/people"`, "Checking in didn't move on to who you're with"),
   "click Skip",
   assert(`location.pathname === "/check-in/drink"`, "Skipping company didn't move on to the drink"),

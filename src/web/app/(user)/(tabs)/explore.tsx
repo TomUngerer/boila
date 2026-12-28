@@ -157,7 +157,7 @@ function Drinks(p: PaneProps) {
   const served = useMemo(() => new Set(((atBar as any[]) ?? []).map((d: any) => String(d.id))), [atBar]);
   const rank = served.size ? (list: any[]) => [...list].sort((a, b) => Number(served.has(String(b.id))) - Number(served.has(String(a.id)))) : undefined;
   return (
-    <Pane {...p} all={data} isPending={isPending} error={error} newHref="/drinks/new" rank={rank}
+    <Pane {...p} all={data} isPending={isPending} error={error} newHref="/drinks/new?from=explore" rank={rank}
       recentTitle={getString("explore.recent_drinks")} suggestedTitle={served.size ? t("Poured at %{bar}", { bar: current?.location?.name ?? "" }) : t("All drinks")}
       matches={(d, q) => {
         // "5%", ">6", "4-6": drinks of that strength, as well as any whose name has it ("Pastis 51").
@@ -206,7 +206,7 @@ function Locations(p: PaneProps) {
   return (
     <>
     {!p.query.trim() ? <PlaceChips types={types} counts={counts} type={type} onType={onType} switchTo="map" onSwitch={() => go({ view: undefined })} /> : null}
-    <Pane {...p} recent={p.recent.filter(real)} all={!p.query.trim() && type ? places.filter((l: any) => l.type?.name === type) : places} isPending={isPending} error={error} newHref="/places/new" rank={rank}
+    <Pane {...p} recent={p.recent.filter(real)} all={!p.query.trim() && type ? places.filter((l: any) => l.type?.name === type) : places} isPending={isPending} error={error} newHref="/places/new?from=explore" rank={rank}
       recentTitle={getString("explore.recent_locations")} suggestedTitle={near ? t("Near you") : t("All places")}
       matches={(l, q) => [l.name, l.address, l.type?.name].some((s) => normalizeString(s ?? "").includes(q))}
       row={(l) => <LocationRow location={l} press onClick={() => p.open(l)} />} />

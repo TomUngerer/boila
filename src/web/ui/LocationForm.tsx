@@ -8,7 +8,7 @@ import { useSelectedHappyHoursQuery, useSelectedLocationTypeQuery, useSelectedOp
 import formatOpeningDays from "@/helpers/formatOpeningDays";
 import useStrings from "@/constants/strings";
 import { isValidInstagram, isValidPostcode, isValidWebsite } from "@/helpers/formValidations";
-import { router, Screen } from "../router";
+import { router, Screen, useLocalSearchParams } from "../router";
 import FormFoot from "./FormFoot";
 import PressButton from "./PressButton";
 import { PickerField, TextField } from "./Field";
@@ -42,6 +42,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const init = useRef(false);
+  const { from } = useLocalSearchParams<{ from?: string }>();
 
   useEffect(() => {
     if (init.current || d.loaded) return;
@@ -100,7 +101,10 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
       await queryClient.invalidateQueries({ queryKey: ["locations"] });
       finish();
       toast(isNew ? t("Place added") : t("Place updated"));
-      isNew ? router.replace(`/places/${id}`) : router.back();
+      if (isNew && from === "explore") return router.replace(`/places/${id}`);
+      // Added on the way through a check-in or a visit: back there, with it picked.
+      if (isNew) queryClient.setQueryData(["selected", "location"], { id, name: data.name });
+      router.back();
     } catch (e: any) {
       setError(friendlyError(e, t("Couldn't save the place.")));
     } finally {

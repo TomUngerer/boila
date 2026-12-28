@@ -298,6 +298,7 @@ const FR: Record<string, string> = {
   "Couldn't add the visit. Try again.": "Pas réussi à ajouter la visite. Réessaie.",
   "Couldn't save the visit. Try again.": "Pas réussi à enregistrer la visite. Réessaie.",
   "Couldn't delete the visit.": "Pas réussi à supprimer la visite.",
+  "Couldn't delete the group. Try again.": "Pas réussi à supprimer le groupe. Réessaie.",
   "Visit deleted": "Visite supprimée",
   "Its drinks go too.": "Ses boissons partent aussi.",
   "Edit %{name}": "Modifier %{name}",

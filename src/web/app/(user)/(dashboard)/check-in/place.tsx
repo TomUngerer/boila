@@ -21,6 +21,8 @@ export default function AddLocation() {
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
+  // Picked in the list: the list stays up while the check-in saves, then the next step opens.
+  const [going, setGoing] = useState(false);
   const { data: current, isPending: loadingVisit } = useUserVisitCurrent(userId);
   // Who's coming along while the check-in saves: the new visit starts empty, and the People circle would show one person for a moment.
   const [along, setAlong] = useState<number>();
@@ -51,7 +53,7 @@ export default function AddLocation() {
       queryClient.setQueryData(["selected", "private"], null);
       router.replace(to as any);
     };
-    const fail = (e: Error) => { setAlong(undefined); setError(friendlyError(e, t("Couldn't check you in. Try again."))); };
+    const fail = (e: Error) => { setAlong(undefined); setGoing(false); setError(friendlyError(e, t("Couldn't check you in. Try again."))); };
     setAlong(company.length);
     // Same bar again: update tonight's visit; a new bar: a new visit.
     if (same) update.mutate({ ...fields, id: current.id }, { onSuccess: next, onError: fail });
@@ -65,8 +67,26 @@ export default function AddLocation() {
     });
   }
 
+  /** Tapping a place in the list checks you in there: no second button to press. */
+  const pick = (l: { id: number; name: string }) => {
+    if (loading) return;
+    select(l);
+    setChanging(false);
+    if (loadingVisit) return; // the button takes over, once we know whether tonight is hidden
+    setGoing(true);
+    checkIn(Number(l.id));
+  };
+
+  const hideBox = (
+    <Checkbox
+      label={getString("home.actions.location.hide_button")}
+      checked={isPrivate}
+      onChange={(v) => queryClient.setQueryData(["selected", "private"], v)}
+      hint={isPrivate ? getString("home.actions.location.hide_instructions") : undefined}
+    />
+  );
   const q = currentLang() === "fr" ? "\u202f?" : "?";
-  const picked = selected && !changing ? selected : null;
+  const picked = selected && !changing && !going ? selected : null;
   const unsaved = !!picked && (Number(picked.id) !== Number(here?.id) || isPrivate !== !!current?.is_private);
   return (
     <Step
@@ -80,17 +100,13 @@ export default function AddLocation() {
       {picked ? (
         <>
           <BigButton tone="tint" onClick={() => { setError(null); setChanging(true); }} sub={t("change")}>{picked.name}</BigButton>
-          <Checkbox
-            label={getString("home.actions.location.hide_button")}
-            checked={isPrivate}
-            onChange={(v) => queryClient.setQueryData(["selected", "private"], v)}
-            hint={isPrivate ? getString("home.actions.location.hide_instructions") : undefined}
-          />
+          {hideBox}
           {error ? <p className="field-error" role="alert">{error}</p> : null}
         </>
       ) : (
         <>
-          <LocationPicker inStep exclude={here ? Number(here.id) : undefined} onPick={(l) => { select(l); setChanging(false); }} />
+          {hideBox}
+          <LocationPicker inStep exclude={here ? Number(here.id) : undefined} onPick={pick} />
           <p className="step-note">{getString("home.actions.location.not_in_the_list")} <Link href="/places/new">{getString("home.actions.location.add_it")}</Link></p>
         </>
       )}

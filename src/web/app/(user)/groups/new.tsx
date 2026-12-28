@@ -6,5 +6,5 @@ import { t } from "../../../ui/i18n";
 
 export default function NewGroup() {
   const insert = useInsertFriendGroup();
-  return <GroupForm draftKey="group-new" submitLabel={t("Create group")} busy={insert.isPending} onSubmit={(d) => insert.mutate(d, { onSuccess: () => { toast(t("Group created")); router.back(); } })} />;
+  return <GroupForm draftKey="group-new" submitLabel={t("Create group")} busy={insert.isPending} onSubmit={async (d) => { await insert.mutateAsync(d); toast(t("Group created")); router.back(); }} />;
 }

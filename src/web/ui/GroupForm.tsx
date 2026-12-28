@@ -6,11 +6,12 @@ import BigButton from "./BigButton";
 import PeopleRow from "./PeopleRow";
 import { useDraft } from "./draft";
 import { t } from "./i18n";
+import { friendlyError } from "./errors";
 
 const idsOf = (xs: any[] | undefined) => (xs ?? []).map((u: any) => (typeof u === "string" ? u : u?.user_id ?? u?.id)).filter(Boolean) as string[];
 
 /** Name a group of friends to add them to a check-in in one go. */
-export default function GroupForm({ draftKey, initial, submitLabel, busy, onSubmit }: { draftKey: string; initial?: { title: string; friend_ids: string[] }; submitLabel: string; busy: boolean; onSubmit: (d: { title: string; friend_ids: string[] }) => void }) {
+export default function GroupForm({ draftKey, initial, submitLabel, busy, onSubmit }: { draftKey: string; initial?: { title: string; friend_ids: string[] }; submitLabel: string; busy: boolean; onSubmit: (d: { title: string; friend_ids: string[] }) => Promise<void> }) {
   const queryClient = useQueryClient();
   const [draft, set, clear] = useDraft(draftKey, () => ({ title: initial?.title ?? "", loaded: !!initial }));
   const { data: users } = useSelectedUsersQuery();
@@ -22,11 +23,16 @@ export default function GroupForm({ draftKey, initial, submitLabel, busy, onSubm
     }
   }, [initial]);
   const ids = idsOf(users as any[]);
-  const submit = () => {
+  const submit = async () => {
     if (!draft.title.trim()) return setError(t("Give the group a name."));
     if (!ids.length) return setError(t("Add at least one person."));
-    clear();
-    onSubmit({ title: draft.title.trim(), friend_ids: ids });
+    setError("");
+    try {
+      await onSubmit({ title: draft.title.trim(), friend_ids: ids });
+      clear(); // only once it's saved: a failed one keeps what was typed
+    } catch (e: any) {
+      setError(friendlyError(e, t("Couldn't save. Try again.")));
+    }
   };
   return (
     <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>

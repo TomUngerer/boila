@@ -59,8 +59,10 @@ export const useDeleteFriendGroup = () => {
 		async mutationFn(id: string) {
 			await m(api.people.deleteGroup, { id: Number(id) })
 		},
-		async onSuccess() {
-			await queryClient.invalidateQueries({ queryKey: ["friend_groups"] })
+		async onSuccess(_, id) {
+			// Only the list: asking again for the group just deleted fails, and its retries held the screen for seconds.
+			queryClient.setQueryData<FriendGroup[]>(["friend_groups"], (all) => all?.filter((g) => String(g.id) !== String(id)))
+			await queryClient.invalidateQueries({ queryKey: ["friend_groups"], exact: true })
 		},
 	})
 }

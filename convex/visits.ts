@@ -256,6 +256,8 @@ export const updateVisit = mutation({
     if (args.location_id !== undefined) patch.locationId = (await mustNum(ctx, "locations", args.location_id))._id;
     if (args.timestamp !== undefined) patch.timestamp = Math.min(parseTime(args.timestamp), Date.now() + 60_000);
     if (args.expires !== undefined) patch.expires = parseTime(args.expires);
+    // Moved to another day: it ends the morning after that one, or Today would still call it the current visit.
+    else if (patch.timestamp !== undefined && patch.timestamp !== visitRow.timestamp) patch.expires = expiresAfter(patch.timestamp);
     if (args.is_private_session !== undefined) patch.isPrivate = args.is_private_session;
     if (args.attendee_ids !== undefined) {
       patch.attendeeIds = args.attendee_ids;
