@@ -1,4 +1,4 @@
-import { type CurrentCityValues, type LanguageValues } from "@/constants/Data";
+import { type LanguageValues } from "@/constants/Data";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type Country } from "./countries";
 
@@ -8,13 +8,6 @@ export const useSelectedCountryQuery = () => {
 		queryFn: () => null, // Initially, no country is selected
 		enabled: false, // This query won't run automatically
 	});
-};
-
-export const useSetSelectedCountry = () => {
-	const queryClient = useQueryClient();
-	return (country: Country | null) => {
-		queryClient.setQueryData(["selected", "country"], country);
-	};
 };
 
 export const useSelectedLocationQuery = () => {
@@ -40,13 +33,6 @@ export const useSelectedLocationTypeQuery = () => {
 	});
 };
 
-export const useSetSelectedLocationType = () => {
-	const queryClient = useQueryClient();
-	return (locationType: { id: number; name: string } | null) => {
-		queryClient.setQueryData(["selected", "location_type"], locationType);
-	};
-};
-
 export const useSelectedUsersQuery = () => {
 	return useQuery({
 		queryKey: ["selected", "users"],
@@ -59,36 +45,6 @@ export const useSelectedLanguageQuery = () => {
 	return useQuery<LanguageValues>({
 		queryKey: ["selected", "language"],
 		queryFn: () => "en", // Initially, English is selected
-		enabled: false, // This query won't run automatically
-	});
-};
-
-export const useSetSelectedLanguage = () => {
-	const queryClient = useQueryClient();
-	return (language: LanguageValues) => {
-		queryClient.setQueryData(["selected", "language"], language);
-	};
-};
-
-export const useSelectedCurrentCityQuery = () => {
-	return useQuery<CurrentCityValues>({
-		queryKey: ["selected", "current_city"],
-		queryFn: () => "mrs", // Initially, Marseille is selected
-		enabled: false, // This query won't run automatically
-	});
-};
-
-export const useSetSelectedCurrentCity = () => {
-	const queryClient = useQueryClient();
-	return (currentCity: CurrentCityValues) => {
-		queryClient.setQueryData(["selected", "current_city"], currentCity);
-	};
-};
-
-export const useSelectedFriendGroupQuery = () => {
-	return useQuery({
-		queryKey: ["selected", "friend_group"],
-		queryFn: () => null, // Initially, no drink sub type is selected
 		enabled: false, // This query won't run automatically
 	});
 };
@@ -133,8 +89,6 @@ export const useSelectedVisitDrinksQuery = () => {
 	});
 };
 
-type OpeningHours = { open_time: string; close_time: string; days: number[] };
-
 export const useSelectedOpeningHoursQuery = () => {
 	return useQuery({
 		queryKey: ["selected", "opening", "hours"],
@@ -143,24 +97,10 @@ export const useSelectedOpeningHoursQuery = () => {
 	});
 };
 
-export const useSetSelectedOpeningHoursQuery = () => {
-	const queryClient = useQueryClient();
-	return (openingHours: OpeningHours[] | []) => {
-		queryClient.setQueryData(["selected", "opening", "hours"], openingHours);
-	};
-};
-
 export const useSelectedHappyHoursQuery = () => {
 	return useQuery({
 		queryKey: ["selected", "happy", "hours"],
 		queryFn: () => [], // Initially, no date is selected
 		enabled: false, // This query won't run automatically
 	});
-};
-
-export const useSetSelectedHappyHoursQuery = () => {
-	const queryClient = useQueryClient();
-	return (happyHours: OpeningHours[] | []) => {
-		queryClient.setQueryData(["selected", "happy", "hours"], happyHours);
-	};
 };

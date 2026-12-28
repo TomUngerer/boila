@@ -44,20 +44,6 @@ export const useInsertUserVisitDrink = () => {
 	})
 }
 
-export const useDeleteDrinkByUserVisit = () => {
-	const queryClient = useQueryClient()
-	return useMutation({
-		async mutationFn(visitId: string) {
-			await m(api.visits.deleteDrinksByVisit, { visitId: visitId as any })
-			return visitId
-		},
-		async onSuccess(visitId) {
-			await queryClient.invalidateQueries({ queryKey: ["user_visit_drinks", visitId] })
-			await queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] })
-		},
-	})
-}
-
 /** Remove one logged drink (the toast's "Annuler", or the visit form's bin). */
 export const useDeleteVisitDrink = () => {
 	const queryClient = useQueryClient()

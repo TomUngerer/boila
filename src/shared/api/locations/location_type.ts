@@ -28,10 +28,3 @@ export const useInsertLocationType = () => {
 		},
 	})
 }
-
-export function formatLocationType(type: LocationType, language: string) {
-	return {
-		id: type.id,
-		name: language === "fr" && type.name_fr ? type.name_fr : type.name,
-	}
-}

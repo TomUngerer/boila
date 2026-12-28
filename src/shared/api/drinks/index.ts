@@ -56,8 +56,3 @@ export const useInsertDrink = () => {
 		},
 	})
 }
-
-/** Kept for screens that format lists themselves: Convex already returns this shape. */
-export function formatDrinks(drinks: any[]) {
-	return drinks ?? []
-}

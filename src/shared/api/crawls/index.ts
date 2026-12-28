@@ -1,5 +1,4 @@
 import { api, m, q } from "@/lib/convex"
-import { useAuth } from "@/providers/AuthProvider"
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 type Filter =
@@ -131,6 +130,3 @@ export const useInfiniteFeaturedCrawls = (pageSize = 10) => {
 		...infinite({ kind: "featured" }, pageSize),
 	})
 }
-
-/** Unused by the Convex port; kept so imports keep working. */
-export const useAuthUserId = () => useAuth().userId

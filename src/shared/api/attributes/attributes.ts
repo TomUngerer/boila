@@ -9,13 +9,6 @@ export type Attribute = {
 	description?: string
 }
 
-export const useAttributesList = () => {
-	return useQuery<Attribute[]>({
-		queryKey: ["attributes"],
-		queryFn: () => q(api.catalog.attributeList, {}) as Promise<Attribute[]>,
-	})
-}
-
 export const useAttributeByIds = (ids: number[]) => {
 	return useQuery<Attribute[]>({
 		queryKey: ["attributes", ids],

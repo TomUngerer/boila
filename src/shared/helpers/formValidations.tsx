@@ -109,15 +109,6 @@ export function isValidPostcode(code: string) {
 	return postalCodePattern.test(code.toUpperCase())
 }
 
-export function formatPostcode(p: string) {
-	if (isValidPostcode(p)) {
-		var postcodeRegEx = /(^[A-Z]{1,2}[0-9]{1,2})([0-9][A-Z]{2}$)/i
-		return p.replace(postcodeRegEx, "$1 $2")
-	} else {
-		return p
-	}
-}
-
 // USERNAME
 export function isValidUsername(username: string, existingUsernames?: any[]) {
 	let filter = new Filter()

@@ -3,8 +3,6 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSelectedLocationQuery, useSelectedUsersQuery, useSelectedVisitDrinksQuery } from "@/api/selected";
 
-export type VisitDraft = { location: any; date: Date; attendeeIds: string[]; drinks: any[]; isPrivate: boolean };
-
 export function useVisitDraft(initialDate: Date) {
   const { data: location } = useSelectedLocationQuery();
   const { data: users } = useSelectedUsersQuery();

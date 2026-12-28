@@ -47,7 +47,6 @@
 	--r-lg: 16px;
 	--r-pill: 999px;
 	--shadow: 0 1px 3px rgba(34, 34, 34, 0.12);
-	--shadow-lift: 0 4px 16px rgba(34, 34, 34, 0.14);
 
 	--topbar: 64px;
 	--bottombar: 68px;
@@ -87,7 +86,6 @@
 		--tint-ink: #fdbb63;
 		--red-ink: #ff7a90;
 		--shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
-		--shadow-lift: 0 6px 20px rgba(0, 0, 0, 0.5);
 		--fill: #2a2c30; /* the light greys (tabs, pressed rows, chips) */
 		--edge: #3a3c41; /* the light grey borders */
 	}
@@ -137,7 +135,6 @@ button,
  * cards and buttons sink slightly, icon buttons get a disc, text links dim.
  */
 .item,
-.link-row,
 .chip,
 .slot,
 .vf-place,
@@ -148,15 +145,7 @@ button,
 .today-place {
 	transition: transform 120ms var(--ease), background-color 120ms, opacity 120ms;
 }
-.item:is(:active, [data-down]),
-.link-row:active,
-.chip:active,
-.slot:is(:active, [data-down]),
-.vf-place:is(:active, [data-down]),
-.vf-pick:active,
-.picker-btn:active,
-.shelf:active,
-.size:active {
+.item:is(:active, [data-down]), .chip:active, .slot:is(:active, [data-down]), .vf-place:is(:active, [data-down]), .vf-pick:active, .picker-btn:active, .shelf:active, .size:active {
 	transform: scale(0.97);
 }
 .icon-btn,
@@ -633,9 +622,6 @@ button {
 	justify-content: center;
 	flex: 1;
 }
-.page--flush {
-	padding: 0;
-}
 .stack {
 	display: flex;
 	flex-direction: column;
@@ -681,14 +667,8 @@ button {
 .bold {
 	font-weight: 700;
 }
-.semi {
-	font-weight: 600;
-}
 .extra {
 	font-weight: 800;
-}
-.upper {
-	text-transform: uppercase;
 }
 .ellipsis {
 	white-space: nowrap;
@@ -858,9 +838,6 @@ button {
 	background: none;
 	border: 0;
 	padding: 0;
-}
-.link--tint {
-	color: var(--tint-ink);
 }
 
 /* ----------------------------------------------------------------- fields */
@@ -1080,13 +1057,6 @@ a.chip:hover {
 	padding: var(--s4);
 	box-shadow: var(--shadow);
 }
-.card--flat {
-	box-shadow: none;
-	border: 1px solid var(--line);
-}
-.card--pad-lg {
-	padding: var(--s5);
-}
 
 /* The APK's dashboard action buttons: grey, bordered, orange ring icon, "+" */
 .action {
@@ -1117,31 +1087,6 @@ a.chip:hover {
 	border-bottom-width: 1px;
 	margin-bottom: 2px;
 }
-.action-ring {
-	width: 50px;
-	height: 50px;
-	border-radius: 50%;
-	border: 3px solid var(--tint);
-	display: grid;
-	place-items: center;
-	flex: none;
-	font-size: 22px;
-}
-.action-text {
-	flex: 1;
-	min-width: 0;
-	display: flex;
-	flex-direction: column;
-}
-.action-title {
-	font-weight: 700;
-	font-size: 16px;
-	line-height: 1.25;
-}
-.action-sub {
-	font-size: 15px;
-	line-height: 1.3;
-}
 
 /* ------------------------------------------------------------------ lists */
 .list {
@@ -1171,26 +1116,10 @@ a.chip:hover {
 	width: 100%;
 	text-align: left;
 }
-.list--plain .item {
-	background: none;
-	padding-inline: 0;
-	border-radius: 0;
-}
 @media (hover: hover) and (pointer: fine) {
 a.item:hover,
 button.item:hover {
 	background: var(--fill, #fafafa);
-}
-}
-@media (hover: hover) and (pointer: fine) {
-.list--plain a.item:hover,
-.list--plain button.item:hover {
-	background: none;
-}
-}
-@media (hover: hover) and (pointer: fine) {
-.list--plain a.item:hover .item-title {
-	text-decoration: underline;
 }
 }
 .item-media {
@@ -1597,8 +1526,6 @@ button.item:hover {
 	.amount-swap,
 	.period-label > span,
 	.action[data-tapped],
-	.action[data-tapped] .action-ring,
-	.action[data-tapped] .action-plus,
 	.size[aria-pressed="true"] .size-icon {
 		animation: reduced-fade 0.15s ease-out !important;
 	}
@@ -1707,17 +1634,6 @@ button.item:hover {
 	font-weight: 700;
 	margin: 0 -6px 28px;
 }
-.weather {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--s2);
-	padding-left: var(--s2);
-	font-size: 18px;
-}
-.weather i {
-	color: var(--tint);
-	font-size: 20px;
-}
 
 /* ------------------------------------------------------------------ today */
 .today {
@@ -1748,9 +1664,6 @@ a.today-place:hover {
 	gap: var(--s5);
 	padding-top: var(--s2);
 	flex: 1;
-}
-.flow-title {
-	font-size: 24px;
 }
 .flow-foot {
 	display: flex;
@@ -1797,15 +1710,6 @@ a.today-place:hover {
 }
 .suggest i {
 	color: var(--tint-ink);
-}
-.suggest-yes {
-	color: var(--tint-ink);
-}
-.plain-btn {
-	border: 0;
-	background: none;
-	padding: 0;
-	border-radius: var(--r-pill);
 }
 .group-pick {
 	width: 100%;
@@ -1877,18 +1781,6 @@ a.today-place:hover {
 	grid-template-columns: 1fr 1fr;
 	gap: var(--s3);
 }
-.input--big {
-	font-size: 28px;
-	font-weight: 700;
-	min-height: 60px;
-}
-.input--static {
-	display: flex;
-	align-items: center;
-	position: relative;
-	background: var(--bg);
-	border-color: var(--line);
-}
 .item-media--round {
 	border-radius: 50%;
 	background: var(--solid);
@@ -1934,10 +1826,6 @@ a.today-place:hover {
 .list--panel .item--split {
 	padding: 0 var(--s4) 0 0;
 }
-.item-dist {
-	font-weight: 400;
-	color: var(--muted);
-}
 .item--split {
 	padding: 0 var(--s3) 0 0;
 }
@@ -1959,12 +1847,6 @@ a.today-place:hover {
 .item--split .item-main:hover .item-title {
 	text-decoration: underline;
 }
-}
-.list--plain .item--split {
-	padding-right: 0;
-}
-.list--plain .item--split .item-main {
-	padding-left: 0;
 }
 button.item[aria-pressed="true"],
 .item-main[aria-pressed="true"] {
@@ -2110,22 +1992,6 @@ button.item[aria-pressed="true"],
 	font-size: 17px;
 	color: var(--muted);
 }
-.detail-facts {
-	margin: var(--s1) 0 0;
-	padding: 0;
-	list-style: none;
-}
-.detail-facts .badge {
-	min-height: 28px;
-	padding: 0 var(--s3);
-	font-size: 14px;
-	background: var(--surface);
-	border: 1px solid var(--line);
-}
-.detail-facts .badge--tint {
-	background: var(--tint);
-	border-color: var(--tint);
-}
 .card-title {
 	display: flex;
 	align-items: center;
@@ -2205,20 +2071,6 @@ button.item[aria-pressed="true"],
 	color: var(--muted);
 	font-size: 14px;
 }
-.detail-head--center {
-	align-items: center;
-	text-align: center;
-	gap: var(--s3);
-}
-.detail-head--center .detail-facts {
-	justify-content: center;
-}
-.detail-head--center .detail-sub {
-	font-size: 16px;
-}
-.detail-head--center > .btn {
-	max-width: 480px;
-}
 
 /* Phones: a place's opening and happy hours come first (the side column on wide screens). */
 .split--place > aside {
@@ -2236,22 +2088,6 @@ button.item[aria-pressed="true"],
 }
 @media (hover: hover) and (pointer: fine) {
 .found-at a:hover {
-	text-decoration: underline;
-}
-}
-.link-row {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--s2);
-	min-height: 44px;
-	border: 0;
-	background: none;
-	padding: 0;
-	text-align: left;
-	font-size: 16px;
-}
-@media (hover: hover) and (pointer: fine) {
-.link-row:hover b {
 	text-decoration: underline;
 }
 }
@@ -2283,17 +2119,6 @@ button.item[aria-pressed="true"],
 }
 
 /* ---------------------------------------------------------------- profile */
-.profile-head {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: var(--s3);
-	text-align: center;
-}
-.profile-name {
-	font-size: 22px;
-	text-transform: uppercase;
-}
 .profile-counts {
 	margin: 0;
 	display: grid;
@@ -2798,8 +2623,6 @@ button.item[aria-pressed="true"],
 .list--card .item + .item { border-top: 1px solid var(--line); }
 .list--card .item { border-radius: 0; padding-inline: 0; background: none; box-shadow: none; border: 0; }
 .list--card > li + li { border-top: 1px solid var(--line); }
-.danger-zone { padding-top: var(--s4); border-top: 1px solid var(--line); }
-.danger-zone .btn { width: 100%; }
 
 /* ----------------------------------------------------------------- crawls */
 .stack-lg { display: flex; flex-direction: column; gap: var(--s6); }
@@ -2982,18 +2805,9 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .action[data-tapped] {
 	animation: action-release 0.18s var(--ease);
 }
-.action[data-tapped] .action-ring,
-.action[data-tapped] .action-plus {
-	animation: action-pop 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
 @keyframes action-release {
 	0% { transform: translateY(2px) scale(0.98); background-color: var(--fill, #dfe5e7); }
 	55% { transform: translateY(-1px) scale(1.01); }
-	100% { transform: none; }
-}
-@keyframes action-pop {
-	0% { transform: scale(0.85); }
-	60% { transform: scale(1.12); }
 	100% { transform: none; }
 }
 
@@ -3239,28 +3053,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .units-sheet .small { margin-top: calc(-1 * var(--s2)); }
 .units-sheet > .btn { margin-top: var(--s2); }
 
-/* La même names what it repeats, in two small lines under the label. */
-.same-again-text {
-	display: grid;
-	justify-items: center;
-	gap: 1px;
-	min-width: 0;
-	max-width: 100%;
-}
-.same-again-what {
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-	max-width: 100%;
-	white-space: normal;
-	font-size: 13px;
-	font-weight: 600;
-	line-height: 1.2;
-	color: #5a3305;
-	overflow-wrap: anywhere;
-}
-
 /* On the place you're checked in at: say so, and offer a drink in place of a second check-in. */
 .here-now {
 	display: inline-flex;
@@ -3325,7 +3117,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 /* Visit edit: one 48px row per drink, text left, tools in a fixed column on the right,
    so a thumb lands on the row it means. */
 .vf-drinks ul { align-self: stretch; }
-.nowrap { white-space: nowrap; }
 /* Privacy checkbox: the whole label is the target. */
 .vf-private .checkbox, .vf-private label { min-height: 44px; display: inline-flex; align-items: center; }
 
@@ -3360,10 +3151,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	.vf-row { border-bottom-color: var(--line); }
 	::placeholder { color: #8d8f94; }
 	/* On orange, text stays the APK's dark ink (white on the orange fails contrast). */
-	.action--accent, .action--accent *, .btn--primary, .badge--tint, .detail-facts .badge--tint,
-	.crawl-stops, .day[aria-current][data-today] .day-name,
-	.total--day h2, .same-again-what { color: #222222; }
-	.same-again-what { color: #5a3305; }
+	.btn--primary, .badge--tint, .crawl-stops, .day[aria-current][data-today] .day-name, .total--day h2 { color: #222222; }
 	/* The logo's dark outline needs light behind it. */
 	.logo { padding: 6%; border-radius: 50%; background: #f3f3f3; }
 	/* Dropdown arrow: the light ink on dark fields (the light theme's arrow is #222). */
@@ -3503,22 +3291,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	.map-pin, .map-card { transition: none; }
 }
 
-/* Nearby places on a place's page: the map's cards, in a row you swipe, edge to edge. */
-.place-strip-wrap { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
-.place-strip {
-	margin: 0 calc(-1 * var(--s5));
-	padding: 2px var(--s5) var(--s2);
-	list-style: none;
-	display: flex;
-	gap: var(--s3);
-	overflow-x: auto;
-	scroll-snap-type: x mandatory;
-	scroll-padding: 0 var(--s5);
-	scrollbar-width: none;
-	overscroll-behavior-x: contain;
-}
-.place-strip::-webkit-scrollbar { display: none; }
-.place-strip .map-card-li { scroll-snap-align: start; }
 /* Amenities on a place's page: one line you slide, edge to edge, rather than wrapping. */
 .amenities.row-wrap {
 	flex-wrap: nowrap;
@@ -3649,20 +3421,6 @@ label.menu-row:is(:active, [data-down]) {
 	padding-inline: var(--s4);
 	font-size: 13px;
 	color: var(--muted);
-}
-/* A picked value: the real select covers the row, see-through, so the whole row opens it. */
-.menu-select {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	opacity: 0;
-	font-size: 16px; /* no zoom on iOS */
-	cursor: pointer;
-}
-.menu-row--select:has(.menu-select:focus-visible) {
-	outline: 2px solid var(--tint);
-	outline-offset: -2px;
 }
 /* The theme pick sits on the right of its row. */
 .menu-row .segmented {
@@ -3845,7 +3603,6 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .step-liquid { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.5s var(--ease); }
 .step-body { display: flex; flex-direction: column; gap: 20px; width: 270px; max-width: 100%; padding-bottom: 20px; }
 .step .step-body .big { flex: none; }
-.step-faces { display: flex; justify-content: center; }
 .step-note { font-size: 15px; text-align: center; text-wrap: balance; color: var(--muted); }
 .step-note b { font-weight: 400; color: var(--ink); }
 .step-note a { display: inline-block; padding: 12px 4px; margin: -12px 0; color: var(--ink); text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
@@ -4012,8 +3769,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 @media (prefers-color-scheme: light) { .slab .btn--grey { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; } } /* dark: like the others */
 .slab .btn .icon, .slab .btn i { font-size: 14px; }
 .slab .card, .slab .stat { border-radius: 5px; box-shadow: none; }
-.slab .card-title, .slab .stat dd, .slab .stat dt, .slab .period-label, .slab .hours, .slab .found-at a, .slab .empty-title,
-.slab .profile-name, .slab .profile-counts, .slab .count-link { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
+.slab .card-title, .slab .stat dd, .slab .stat dt, .slab .period-label, .slab .hours, .slab .found-at a, .slab .empty-title, .slab .profile-counts, .slab .count-link { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
 .slab .card-title { font-size: 18px; }
 .slab .period-label { font-size: 20px; }
 .slab .found-at a { font-size: 17px; }

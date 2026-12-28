@@ -11,8 +11,6 @@ export const LANGUAGES = [
   { label: "French", value: "fr", flag: "🇫🇷" },
 ];
 
-export type CurrentCityValues = "away" | "mrs" | "nce" | "ncy" | "ncl" | "ldn";
-
 export const CURRENT_CITIES = [
   { label: "Away", value: "away" },
   { label: "Marseille", value: "mrs" },
@@ -21,13 +19,6 @@ export const CURRENT_CITIES = [
   { label: "Newcastle", value: "ncl" },
   { label: "London", value: "ldn" },
 ];
-
-export type GenderValues =
-  | "male"
-  | "female"
-  | "non-binary"
-  | "prefer-not-to-say"
-  | "other";
 
 export const GENDERS = [
   { label: "Male", value: "male" },
