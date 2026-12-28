@@ -18,6 +18,7 @@ import { Link, router } from "../router";
 import Avatar from "./Avatar";
 import BeerAmount from "./drink/BeerAmount";
 import { Dancers, Glass } from "./StepArt";
+import Face from "./Face";
 import Icon from "./Icon";
 import { Card, Stats } from "./detail";
 import { Segmented } from "./Field";
@@ -204,7 +205,7 @@ export function Wellbeing() {
   return (
     <Card title={t("How you felt the next day")} icon={<Icon name="chart-line" />}>
       <dl className="hours">
-        {thresholds.map((r, i) => <div key={i}><dt>{WELLBEING_STATES[i].emoji} {t(WELLBEING_STATES[i].label)}</dt><dd>{fmt(r)}</dd></div>)}
+        {thresholds.map((r, i) => <div key={i}><dt className="felt"><Face id={WELLBEING_STATES[i].id} size={22} /> {t(WELLBEING_STATES[i].label)}</dt><dd>{fmt(r)}</dd></div>)}
       </dl>
     </Card>
   );

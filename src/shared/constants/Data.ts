@@ -38,9 +38,9 @@ export const GENDERS = [
 ];
 
 export const WELLBEING_STATES = [
-  { id: 1, emoji: "😄", label: "Great" },
-  { id: 2, emoji: "🙂", label: "Okay" },
-  { id: 3, emoji: "😑", label: "Groggy" },
-  { id: 4, emoji: "🤕", label: "Hungover" },
-  { id: 5, emoji: "🤢", label: "Awful" },
+  { id: 1, label: "Great" },
+  { id: 2, label: "Okay" },
+  { id: 3, label: "Groggy" },
+  { id: 4, label: "Hungover" },
+  { id: 5, label: "Awful" },
 ];

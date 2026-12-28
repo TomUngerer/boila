@@ -5,14 +5,15 @@
  * dismiss. A new message replaces the current one with a small bump.
  * With `action` (e.g. "Annuler") it shows a button and stays at least 5 s.
  */
+import { faceSvg } from "./faces";
 import { leaveToast, type CarriedToast } from "../carry";
 
 type Kind = "info" | "success" | "error" | "drink";
 /** `undoDrink`: the logged drink this takes back, so the button still works if the next page shows the message. */
 type Action = { label: string; run: () => void; undoDrink?: string };
 /** `carried`: shown for exactly `ms`, the time it had left on the page before. */
-/** `emoji`: shown in the circle instead of the tick. */
-type Opts = number | { emoji?: string; ms?: number; label?: string; action?: Action; carried?: boolean };
+/** `face`: the mood just saved, shown in the circle instead of the tick. */
+type Opts = number | { face?: number; ms?: number; label?: string; action?: Action; carried?: boolean };
 
 let host: HTMLDivElement | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -91,7 +92,7 @@ export function toast(message: string, kind: Kind = "info", opts: Opts = {}) {
   stopLeaving();
   const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   host.innerHTML =
-    `<span class="toast-icon">${o.emoji ? `<span class="toast-emoji" aria-hidden="true">${esc(o.emoji)}</span>` : kind === "drink" ? GLASS : kind === "error" ? BANG : TICK}</span>` +
+    `<span class="toast-icon">${o.face ? faceSvg(o.face) : kind === "drink" ? GLASS : kind === "error" ? BANG : TICK}</span>` +
     `<span class="toast-body">${label ? `<span class="toast-label">${esc(label)}</span>` : ""}<span class="toast-msg">${esc(message)}</span></span>` +
     (action ? `<button type="button" class="toast-action">${esc(action.label)}</button>` : "") +
     `<span class="toast-timer" style="animation-duration:${ms}ms"></span>`;

@@ -1416,12 +1416,8 @@ button.item:hover {
 	background: var(--red-ink);
 	color: var(--white);
 }
-.toast-emoji { font-size: 30px; line-height: 1; }
 /* Their own font, not the lettering's: its baseline sets them too high in their circles. */
-.toast-emoji, .feel-emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 /* The drawing sits a touch above the middle of its line. */
-.toast-emoji { padding-top: 2px; }
-.feel-emoji { padding-top: 4px; }
 .toast-tick {
 	stroke-dasharray: 24;
 	stroke-dashoffset: 24;
@@ -4041,8 +4037,12 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 :is(.cal, .morning-card) .feel-label { font-size: 14px; }
 :is(.cal, .morning-card) .feel { flex-wrap: nowrap; width: 100%; }
 :is(.cal, .morning-card) .feel-btn { flex: 0 1 62px; grid-template-columns: 100%; min-width: 0; align-content: start; }
-:is(.cal, .morning-card) .feel-emoji { width: min(54px, 100%); height: auto; aspect-ratio: 1; border: 0; background: var(--line); }
-:is(.cal, .morning-card) .feel-btn[aria-checked="true"] .feel-emoji { background: var(--tint); }
+.face { display: block; flex: none; }
+.face-skin { fill: var(--skin, none); }
+:is(.cal, .morning-card) .feel-emoji { --skin: var(--surface); width: min(54px, 100%); height: auto; aspect-ratio: 1; border: 0; background: none; color: var(--ink); }
+:is(.cal, .morning-card) .feel-btn[aria-checked="true"] .feel-emoji { --skin: var(--tint); background: none; color: #1f1f1f; }
+.felt { position: relative; padding-left: 32px; }
+.felt .face { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
 
 .page--me { padding-top: 0; }
 .me-head { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 calc(-1 * var(--s5)); padding: calc(var(--safe-t) + var(--s4)) var(--s5) 0; text-align: center; }

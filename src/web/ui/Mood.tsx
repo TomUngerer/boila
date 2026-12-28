@@ -7,6 +7,7 @@ import { WELLBEING_STATES } from "@/constants/Data";
 import { useAuth } from "@/providers/AuthProvider";
 import { friendlyError } from "./errors";
 import { haptic } from "./haptics";
+import Face from "./Face";
 import { t } from "./i18n";
 import { toast } from "./toast";
 
@@ -38,7 +39,7 @@ export default function Mood({ date, title, className = "", once }: { date: Date
     try {
       await (data ? update : insert).mutateAsync({ state, units: stats?.totalUnits || 0, date: key, ...(data && { id: data.id }) });
       history();
-      if (once) toast(t("Saved in your Calendar"), "success", { emoji: WELLBEING_STATES.find((s) => s.id === state)?.emoji, action: { label: t("Undo"), run: undo } });
+      if (once) toast(t("Saved in your Calendar"), "success", { face: state, action: { label: t("Undo"), run: undo } });
     } catch (e) {
       failed(e);
     }
@@ -51,7 +52,7 @@ export default function Mood({ date, title, className = "", once }: { date: Date
       <div className="feel" role="radiogroup" aria-labelledby="feel">
         {WELLBEING_STATES.map((s) => (
           <button key={s.id} type="button" role="radio" aria-checked={chosen === s.id} className="feel-btn" onClick={() => pick(s.id)} disabled={busy || !ready}>
-            <span className="feel-emoji" aria-hidden="true">{s.emoji}</span><span className="feel-label">{t(s.label)}</span>
+            <span className="feel-emoji"><Face id={s.id} size="100%" /></span><span className="feel-label">{t(s.label)}</span>
           </button>
         ))}
       </div>

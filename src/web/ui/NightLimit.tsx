@@ -8,6 +8,7 @@ import { limitsFrom } from "@/helpers/limits";
 import { thisDay } from "@/helpers/night";
 import { useAuth } from "@/providers/AuthProvider";
 import { usePendingDrinks } from "./pendingDrinks";
+import Face from "./Face";
 import { nf, t } from "./i18n";
 
 /**
@@ -38,7 +39,7 @@ export default function NightLimit({ next = 0, picked }: { next?: number; picked
   if (!past && !crossing) return <p className="limit-hint">{why}</p>;
   return (
     <div className="limit" role="status">
-      <span className="limit-face" aria-hidden="true">{mood.emoji}</span>
+      <span className="limit-face"><Face id={mood.id} size={34} /></span>
       <p>
         <b>{crossing ? picked ? t("That would make %{n} units tonight", { n: nf(then) }) : t("One more could be too many") : t("Tomorrow could be rough")}</b>
         <small>{why}</small>
