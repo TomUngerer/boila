@@ -1,6 +1,6 @@
 /** Profile parts shared by Me and other people's pages. */
 import { thisDay } from "@/helpers/night";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CountUp } from "./motion";
 import { useSwipe } from "./swipe";
 import { addDays, addMonths, addWeeks, differenceInHours, differenceInYears, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, subDays } from "date-fns";
@@ -21,44 +21,9 @@ import { Dancers, Glass } from "./StepArt";
 import Icon from "./Icon";
 import { Card, Stats } from "./detail";
 import { Segmented } from "./Field";
+import { useSlant } from "./slant";
 import { FollowButton } from "./rows";
 import { t, units, nf } from "./i18n";
-
-/** How far Me scrolls while its top straightens: the icons' way up to the corners (.me-corners in app.css). */
-const ME_TRAVEL = 133.4;
-
-/** Turns the slanted top as the page scrolls: --p goes from 0 to 1, --q on to 2.5 (app.css). `corners`: Me's two buttons. */
-function useSlant() {
-  const head = useRef<HTMLElement>(null);
-  const corners = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    // The tallest the window gets at this width: a phone browser's bars come and go while scrolling, and must not
-    // change how far there is to go.
-    let width = 0;
-    let tallest = 0;
-    const update = () => {
-      if (!head.current) return;
-      tallest = innerWidth === width ? Math.max(tallest, innerHeight) : innerHeight;
-      width = innerWidth;
-      // A page a little too short to scroll that far finishes at its end instead.
-      const room = document.documentElement.scrollHeight - tallest;
-      const travel = room > 60 ? Math.min(ME_TRAVEL, room) : ME_TRAVEL;
-      const far = Math.max(-head.current.getBoundingClientRect().top / travel, 0);
-      // --p stops with the buttons in their corners; --q goes on, so the slant turns until it's out of sight.
-      const set = (el: HTMLElement | null, name: string, max: number) => {
-        const to = String(Math.min(far, max));
-        if (el && el.style.getPropertyValue(name) !== to) el.style.setProperty(name, to);
-      };
-      set(head.current, "--p", 1);
-      set(corners.current, "--p", 1);
-      set(head.current, "--q", 2.5);
-    };
-    update();
-    addEventListener("scroll", update, { passive: true });
-    return () => removeEventListener("scroll", update);
-  }, []);
-  return { head, corners };
-}
 
 /** Someone else's header: Me's slanted top and photo, moving the same way, with the button to buddy up. It holds the way back: the page has no bar. */
 export function ProfileHeader({ user, code }: { user: any; code?: string }) {

@@ -4214,9 +4214,15 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 
 /* ------------------------------------------------ Drink and place pages; a place has its map on top, cut on a slant */
 .dt-hero { position: relative; flex: none; height: calc(var(--safe-t) + 250px); isolation: isolate; }
-.dt-hero::before, .dt-media { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 0 100%); }
-.dt-hero::before { background: var(--hairline); }
-.dt-media { bottom: 1px; background: var(--surface); }
+/* The slant turns as Me's does (.me-head), with the same lip, thin on the left. Its middle is 228px down; the box goes 24px further for its low end. */
+.dt-hero { --tilt: calc(22px - 30px * var(--q, 0)); --cut: calc(var(--tilt) * 0.136); }
+.dt-hero::before, .dt-media { content: ""; position: absolute; inset: 0 0 -24px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px - var(--tilt)), 0 calc(100% - 46px + var(--tilt))); }
+.dt-hero::before { top: 3px; bottom: -27px; background: #cdd4d6; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px - var(--tilt) + var(--cut)), 0 calc(100% - 46px + var(--tilt) - var(--cut))); }
+.dt-media { background: var(--surface); }
+/* The map itself keeps its size, so the pin stays put; drifting down, it covers the low end. */
+.dt-media .hero-layer { bottom: 24px; }
+@media (prefers-color-scheme: dark) { .dt-hero::before { background: #34363b; } }
+@media (prefers-reduced-motion: reduce) { .dt-hero { --tilt: 22px; } }
 /* No picture (a drink): only room for the buttons. */
 .dt-bare { flex: none; height: calc(var(--safe-t) + 68px); }
 /* The credit stays readable: above the slant. */

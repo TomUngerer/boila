@@ -1,5 +1,5 @@
 /** Pieces shared by the drink, place and profile pages. */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { formatDistance } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useAttributeByIds, type Attribute } from "@/api/attributes/attributes";
@@ -9,6 +9,7 @@ import Avatar from "./Avatar";
 import Button from "./Button";
 import Icon from "./Icon";
 import Sheet from "./Sheet";
+import { useSlant } from "./slant";
 import { t } from "./i18n";
 
 /** Moves the hero's picture at 40% of the scroll speed, so it drifts behind the page. */
@@ -75,10 +76,11 @@ function useScrolled(px: number) {
 
 /**
  * The top of a drink or place page: Back and `actions`, which stay in the corners. With `picture`, a slanted one under them
- * (a place's map, `media`), drifting behind the page as it scrolls.
+ * (a place's map, `media`), drifting behind the page as it scrolls, while its slant turns like Me's.
  */
 export function DetailTop({ picture, media, actions }: { picture?: boolean; media?: ReactNode; actions?: ReactNode }) {
   const layer = useParallax();
+  const { head } = useSlant();
   const scrolled = useScrolled(24);
   return (
     <>
@@ -88,7 +90,7 @@ export function DetailTop({ picture, media, actions }: { picture?: boolean; medi
           <div className="row" style={{ gap: 8 }}>{actions}</div>
         </div>
       </div>
-      {picture ? <div className="dt-hero"><div className="dt-media"><div className="hero-layer" ref={layer}>{media}</div></div></div> : <div className="dt-bare" />}
+      {picture ? <div className="dt-hero" ref={head as RefObject<HTMLDivElement | null>}><div className="dt-media"><div className="hero-layer" ref={layer}>{media}</div></div></div> : <div className="dt-bare" />}
     </>
   );
 }
