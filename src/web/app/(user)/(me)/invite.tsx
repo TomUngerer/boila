@@ -13,7 +13,7 @@ const code = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => 
 /** A QR code and link that open your profile, so friends can follow you. */
 export default function Invite() {
   const { data: me } = useMe();
-  const url = useMemo(() => (me?.username ? `${location.origin}/users/${me.username}?ponsh=${code()}` : ""), [me?.username]);
+  const url = useMemo(() => (me?.username ? `${location.origin}/@${me.username}?ponsh=${code()}` : ""), [me?.username]);
   if (!me) return <Loading />;
   const share = async () => {
     try { await navigator.share({ title: "Boilà", text: t("Buddy up with me on Boilà: @%{u}", { u: me.username ?? "" }), url }); } catch { /* closed */ }

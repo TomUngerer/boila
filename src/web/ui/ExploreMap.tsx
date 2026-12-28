@@ -186,7 +186,7 @@ export default function ExploreMap({ places, me, onList, type, onType }: { place
 export function PlaceCard({ place: p, person, on }: { place: Place; person?: PlacePerson; on?: boolean }) {
   const far = p.distance != null ? (p.distance >= 1000 ? `${(p.distance / 1000).toLocaleString(currentLang() === "fr" ? "fr-FR" : "en-GB", { maximumFractionDigits: 1 })}\u00a0km` : `${Math.round(p.distance)}\u00a0m`) : null;
   return (
-    <Link href={`/locations/${p.id}`} className="map-card" data-on={on || undefined}>
+    <Link href={`/places/${p.id}`} className="map-card" data-on={on || undefined}>
       <span className="map-card-icon"><Icon name={placeIcon(p.type?.name)} size={18} /></span>
       <span className="map-card-body">
         <span className="map-card-text">{p.name}</span>

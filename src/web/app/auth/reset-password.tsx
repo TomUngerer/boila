@@ -27,9 +27,9 @@ function Reset({ code }: { code: string }) {
   if (state.status === "error" && session) return <Redirect href="/" />;
   if (state.status === "error") {
     const e = state.userError.error;
-    if (e === "MISSING_SECRET") return <Message title={t("Open this link in the browser you asked from")} action="Ask for a new link" href="/forgot-password">{t("The reset link only works where you asked for it.")}</Message>;
-    if (e === "INVALID_CHALLENGE") return <Message title={t("This link has expired")} action="Ask for a new link" href="/forgot-password">{t("Reset links last 10 minutes and work once.")}</Message>;
-    return <Message title={t("This isn't the latest link")} action="Ask for a new link" href="/forgot-password">{t("Open the newest email we sent you.")}</Message>;
+    if (e === "MISSING_SECRET") return <Message title={t("Open this link in the browser you asked from")} action={t("Ask for a new link")} href="/forgot-password">{t("The reset link only works where you asked for it.")}</Message>;
+    if (e === "INVALID_CHALLENGE") return <Message title={t("This link has expired")} action={t("Ask for a new link")} href="/forgot-password">{t("Reset links last 10 minutes and work once.")}</Message>;
+    return <Message title={t("This isn't the latest link")} action={t("Ask for a new link")} href="/forgot-password">{t("Open the newest email we sent you.")}</Message>;
   }
   const submit = async () => {
     if (state.status !== "ready" || !password) return;

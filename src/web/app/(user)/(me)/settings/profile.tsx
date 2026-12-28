@@ -6,7 +6,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { router } from "../../../../router";
 import Avatar from "../../../../ui/Avatar";
-import Button from "../../../../ui/Button";
+import FormFoot from "../../../../ui/FormFoot";
 import { SelectField, TextField } from "../../../../ui/Field";
 import Icon from "../../../../ui/Icon";
 import { Loading } from "../../../../ui/State";
@@ -40,10 +40,10 @@ export default function Profile() {
 
   const save = async () => {
     const a = isValidFirstName(f.first), b = isValidLastName(f.last);
-    if (!f.first || !a.isValid) return setError(a.message || "Enter your first name.");
-    if (!f.last || !b.isValid) return setError(b.message || "Enter your last name.");
+    if (!f.first || !a.isValid) return setError(t(a.message || "Enter your first name."));
+    if (!f.last || !b.isValid) return setError(t(b.message || "Enter your last name."));
     const height = units.height === "cm" ? (f.heightCm ? Number(f.heightCm) : null) : f.ft ? Math.round((Number(f.ft) * 12 + Number(f.inch || 0)) * 2.54) : null;
-    if (height !== null && (height < 60 || height > 251)) return setError("Enter a height between 60 and 251 cm.");
+    if (height !== null && (height < 60 || height > 251)) return setError(t("Enter a height between 60 and 251 cm."));
     const updates: any = { f_name: f.first.trim(), l_name: f.last.trim(), gender: f.gender || undefined, height, weight: f.weightKg ? Math.round(Number(f.weightKg)) : null };
     try {
       if (photo) { setUploading(true); updates.image = await uploadSquareImage(photo); }
@@ -57,11 +57,11 @@ export default function Profile() {
     }
   };
   return (
-    <form className="page stack" onSubmit={(e) => { e.preventDefault(); save(); }}>
+    <form className="page form" onSubmit={(e) => { e.preventDefault(); save(); }}>
       <label className="avatar-pick">
         {photo ? <img src={photo} alt="" className="avatar" style={{ width: 120, height: 120 }} /> : <Avatar userId={userId} size={120} />}
         <span className="btn btn--light btn--small"><Icon name="camera" size={14} /> {getString("settings.change_avatar")}</span>
-        <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const file = e.target.files?.[0]; if (!file) return; if (file.size > MAX_IMAGE_BYTES) return setError("That picture is over 20 MB."); setPhoto(URL.createObjectURL(file)); }} />
+        <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const file = e.target.files?.[0]; if (!file) return; if (file.size > MAX_IMAGE_BYTES) return setError(t("That picture is over 20 MB.")); setPhoto(URL.createObjectURL(file)); }} />
       </label>
       <div className="grid grid--2">
         <TextField label={getString("settings.first_name_label")} value={f.first} onChange={set("first")} autoComplete="given-name" required />
@@ -69,7 +69,7 @@ export default function Profile() {
       </div>
       <SelectField label={t("Gender")} value={f.gender} onChange={set("gender")}>
         <option value="">{t("Not set")}</option>
-        {GENDERS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+        {GENDERS.map((g) => <option key={g.value} value={g.value}>{t(g.label)}</option>)}
       </SelectField>
       <fieldset className="field">
         <legend className="field-label spread grow">{t("Height")} <button type="button" className="link small" onClick={() => setUnits((u) => ({ ...u, height: u.height === "cm" ? "ft" : "cm" }))}>{t(units.height === "cm" ? "Use feet and inches" : "Use centimetres")}</button></legend>
@@ -87,8 +87,7 @@ export default function Profile() {
         <span className="input-group"><input className="input" inputMode="numeric" aria-label={t("Weight in %{u}", { u: units.weight })} value={weightShown} onChange={(e) => { const v = num(e.target.value); setF((x) => ({ ...x, weightKg: units.weight === "kg" ? v : v ? String(Number(v) / 2.20462) : "" })); }} /><span className="input-suffix">{units.weight}</span></span>
         <span className="field-hint">{t("Used only to estimate how drinks affect you.")}</span>
       </fieldset>
-      {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
-      <div className="flow-foot"><Button type="submit" block loading={update.isPending || uploading}>{getString("settings.button")}</Button></div>
+      <FormFoot error={error} label={getString("settings.button")} busy={update.isPending || uploading} />
     </form>
   );
 }

@@ -12,10 +12,6 @@ export default function MeLayout() {
 			<Stack.Screen name="settings" options={{ headerShown: false }} />
 			<Stack.Screen name="invite" options={{ title: "Invite friends" }} />
 			<Stack.Screen name="notifications" options={{ title: "Notifications" }} />
-			<Stack.Screen
-				name="update-password"
-				options={{ title: "Change password" }}
-			/>
 		</Stack>
 	)
 }

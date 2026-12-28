@@ -15,7 +15,7 @@ export default function VisitsLayout() {
 				options={{ title: getString("add_visit.title") }}
 			/>
 			<Stack.Screen
-				name="edit"
+				name="[id]/edit"
 				options={{ title: getString("edit_visit.title") }}
 			/>
 			<Stack.Screen

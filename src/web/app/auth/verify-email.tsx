@@ -21,7 +21,7 @@ function Verify({ code }: { code: string }) {
   if (state.status !== "error") return <Message title={t("Confirming your email…")} action={null} />;
   switch (state.userError.error) {
     case "MISSING_SECRET": return <Message title={t("Open this link in the browser you signed up in")}>{t("It was already used, or opened in a different browser. Try signing in.")}</Message>;
-    case "INVALID_CHALLENGE": return <Message title={t("This link has expired")} action="Sign up again" href="/sign-up">{t("It was already used, or it's too old.")}</Message>;
+    case "INVALID_CHALLENGE": return <Message title={t("This link has expired")} action={t("Sign up again")} href="/sign-up">{t("It was already used, or it's too old.")}</Message>;
     default: return <Message title={t("This link didn't work")}>{t("Open the newest email we sent you, or sign up again.")}</Message>;
   }
 }

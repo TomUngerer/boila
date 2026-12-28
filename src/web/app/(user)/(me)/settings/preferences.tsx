@@ -22,7 +22,7 @@ export default function Preferences() {
   const save = (updates: { language?: string; city?: string; nearby_alerts?: boolean }) =>
     update.mutate({ updates }, { onSuccess: () => toast(getString("settings.profile_updated")) });
   return (
-    <div className="page stack menu-page">
+    <div className="page stack menu-page slab">
       <MenuGroup title={t("Appearance")}>
         <MenuRow icon="circle-half-stroke" label={t("Theme")} control={
           <Segmented<Theme>

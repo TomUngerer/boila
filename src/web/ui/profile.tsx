@@ -23,21 +23,16 @@ import { Segmented } from "./Field";
 import { FollowButton } from "./rows";
 import { t, units, nf } from "./i18n";
 
-/** Someone else's header. */
+/** Someone else's header: Me's slanted top and photo, with the button to buddy up. */
 export function ProfileHeader({ user }: { user: any }) {
-  const { getString, language } = useStrings();
+  const name = [user.f_name, user.l_name].filter(Boolean).join(" ");
   return (
-    <header className="profile-head">
-      <Avatar userId={user.user_id} size={96} />
-      <div className="profile-id">
-        {user.f_name || user.l_name ? <h2 className="profile-name">{[user.f_name, user.l_name].filter(Boolean).join(" ")}</h2> : null}
-        <p className="muted">@{user.username}</p>
-      </div>
+    <header className="me-head">
+      <div className="me-photo"><Avatar userId={user.user_id} size={136} /></div>
+      <h2 className="me-name">{name || user.username}</h2>
+      {name ? <p className="me-user">@{user.username}</p> : null}
       <dl className="profile-counts">
         <Count userId={user.user_id} username={user.username} type="followers" />
-        {user.created_at ? (
-          <div><dt>{getString("user.joined")}</dt><dd>{format(new Date(user.created_at), "PP", { locale: language === "fr" ? fr : undefined })}</dd></div>
-        ) : null}
         <Count userId={user.user_id} username={user.username} type="friends" />
       </dl>
       <FollowButton userId={user.user_id} />
@@ -102,7 +97,7 @@ export function MeHeader({ user }: { user: any }) {
     </nav>
     <header className="me-head" ref={head}>
       <div className="me-top">
-        <p>{last?.location ? <>{getString("user.last_seen")}<Link href={`/locations/${last.location.id}`}>{last.location.name}</Link></> : null}</p>
+        <p>{last?.location ? <>{getString("user.last_seen")}<Link href={`/places/${last.location.id}`}>{last.location.name}</Link></> : null}</p>
         <p>{user.created_at ? <>{t("Joined in")}<b>{format(new Date(user.created_at), "MMM yyyy", { locale })}</b></> : null}</p>
       </div>
       <div className="me-photo">
@@ -112,21 +107,22 @@ export function MeHeader({ user }: { user: any }) {
       <p className="me-user">@{user.username}</p>
       {facts.length ? <p className="me-facts">{facts}</p> : null}
       <dl className="profile-counts">
-        <Count userId={user.user_id} username={user.username} type="followers" />
-        <Count userId={user.user_id} username={user.username} type="friends" />
+        <Count userId={user.user_id} type="followers" />
+        <Count userId={user.user_id} type="friends" />
       </dl>
     </header>
     </>
   );
 }
 
-function Count({ userId, username, type }: { userId: string; username: string; type: "followers" | "friends" }) {
+/** `username`: someone else's; left out, the count is yours. */
+function Count({ userId, username, type }: { userId: string; username?: string; type: "followers" | "friends" }) {
   const { getString } = useStrings();
   const { data } = useUserRelationships(userId, type);
   return (
     <div>
       <dt>{getString(type === "followers" ? "user.followers_label" : "user.following_label")}</dt>
-      <dd><Link href={{ pathname: `/users/${username}/relationships`, params: { id: userId, username, type } }} className="count-link">{data?.length ?? 0}</Link></dd>
+      <dd><Link href={`${username ? `/@${username}` : "/me"}/relationships?type=${type}`} className="count-link">{data?.length ?? 0}</Link></dd>
     </div>
   );
 }
@@ -144,7 +140,7 @@ export function LastSeen({ userId }: { userId: string }) {
     <p className="last-seen">
       <span className="dot" style={{ background: here || fresh ? "var(--green)" : "var(--tint)" }} aria-hidden="true" />
       <span className="sr-only">{t(here ? "There now:" : "Last seen at")}</span>
-      <Link href={`/locations/${data.location.id}`} className="bold">{data.location.name}</Link>
+      <Link href={`/places/${data.location.id}`} className="bold">{data.location.name}</Link>
       <span className="muted">{here ? t("there now, since %{time}", { time: since }) : formatDistanceToNow(new Date(data.timestamp), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
     </p>
   );
@@ -253,7 +249,7 @@ export function Favourites({ userId }: { userId: string }) {
       ) : null}
       {places.length ? (
         <Card title={getString("user.favourite_locations")} icon={<Icon name="location-dot" />}>
-          <ol className="found-at">{places.map((f: any) => f.location ? <li key={f.location.id}><Link href={`/locations/${f.location.id}`} className="bold">{f.location.name}</Link></li> : null)}</ol>
+          <ol className="found-at">{places.map((f: any) => f.location ? <li key={f.location.id}><Link href={`/places/${f.location.id}`} className="bold">{f.location.name}</Link></li> : null)}</ol>
         </Card>
       ) : null}
     </div>

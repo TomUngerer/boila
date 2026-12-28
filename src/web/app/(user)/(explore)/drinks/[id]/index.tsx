@@ -135,7 +135,7 @@ export default function DrinkPage() {
             {!wine && places.length ? (
               <aside>
                 <Section title={getString("drink.found_at")}>
-                  <ul className="list list--cards">{places.map((p) => <li key={p.id}><LocationRow location={p} press onClick={() => router.push(`/locations/${p.id}`)} /></li>)}</ul>
+                  <ul className="list list--cards">{places.map((p) => <li key={p.id}><LocationRow location={p} press onClick={() => router.push(`/places/${p.id}`)} /></li>)}</ul>
                 </Section>
               </aside>
             ) : null}

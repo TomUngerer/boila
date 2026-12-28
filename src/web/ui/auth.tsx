@@ -25,7 +25,7 @@ export function PasswordField({ label, value, onChange, autoComplete, hint, auto
   const [shown, setShown] = useState(false);
   return (
     <TextField label={label} hint={hint} type={shown ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} autoFocus={autoFocus} required
-      action={<button type="button" className="field-action" onClick={() => setShown((s) => !s)} aria-pressed={shown}>{shown ? "Hide" : "Show"}</button>} />
+      action={<button type="button" className="field-action" onClick={() => setShown((s) => !s)} aria-pressed={shown}>{shown ? t("Hide") : t("Show")}</button>} />
   );
 }
 
@@ -41,7 +41,7 @@ export function LanguageSwitch() {
   );
 }
 
-export function Message({ title, children, action = "Go to sign in", href = "/sign-in" }: { title: string; children?: ReactNode; action?: string | null; href?: string }) {
+export function Message({ title, children, action = t("Go to sign in"), href = "/sign-in" }: { title: string; children?: ReactNode; action?: string | null; href?: string }) {
   return (
     <AuthCard title={title} sub={children}>
       {action ? <Button block onClick={() => router.replace(href)}>{action}</Button> : <div className="spinner" aria-hidden="true" />}

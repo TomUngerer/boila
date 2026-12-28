@@ -45,7 +45,7 @@ export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep 
       ) : null}
       {error ? <ErrorNotice error={error} /> : isLoading ? <SkeletonList /> : query ? (
         searchResults.length ? <Section title={getString("search.search_results")}>{list(searchResults)}</Section> : (
-          <Empty title={getString("search.no_results")} action={<BigButton onClick={add("/locations/new", inStep)}>{t("Add “%{q}”", { q: query })}</BigButton>} />
+          <Empty title={getString("search.no_results")} action={<BigButton onClick={add("/places/new", inStep)}>{t("Add “%{q}”", { q: query })}</BigButton>} />
         )
       ) : (
         <>

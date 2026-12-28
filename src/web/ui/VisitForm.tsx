@@ -53,7 +53,7 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
   return (
     <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
       <div className="vf-row vf-place-row">
-        <PressButton className="vf-place" onClick={() => router.push("/searchLocations")} aria-label={getString("edit_visit.location.label")}>
+        <PressButton className="vf-place" onClick={() => router.push("/search/places")} aria-label={getString("edit_visit.location.label")}>
           <span className={location ? "" : "muted"}>{location?.name ?? getString("edit_visit.location.placeholder")}</span>
           <Icon name="caret-down" />
         </PressButton>

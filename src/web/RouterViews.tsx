@@ -226,7 +226,7 @@ function Header({ options: o, noBack }: { options: ScreenOptions; noBack?: boole
       : null;
   const center = (o.headerTitleAlign ?? "left") === "center" || !!o.headerLeft || !noBack;
   return (
-    <header className="topbar" data-shadow={o.headerShadowVisible === false ? "false" : "true"} data-align={center ? "center" : "left"} style={o.headerStyle?.backgroundColor ? { background: o.headerStyle.backgroundColor, backdropFilter: "none" } : undefined}>
+    <header className="topbar" data-shadow={o.headerShadowVisible === false ? "false" : "true"} data-align={center ? "center" : "left"} style={{ ...(o.headerStyle?.backgroundColor ? { background: o.headerStyle.backgroundColor, backdropFilter: "none" } : {}), ...(o.headerLine === false ? { boxShadow: "none" } : {}) }}>
       <div className="topbar-side">{left}</div>
       {typeof title === "string" ? (title ? <h1 className="topbar-title">{title}</h1> : <div className="topbar-title" />) : <div className="topbar-title">{title}</div>}
       <div className="topbar-side topbar-side--right">{o.headerRight ? o.headerRight({ tintColor: tint }) : null}</div>
@@ -238,7 +238,7 @@ function Header({ options: o, noBack }: { options: ScreenOptions; noBack?: boole
 
 const lazyCache = new Map<Loader, ComponentType<any>>();
 /** The menu's screens and the check-in's, fetched once the first one is up, so a tap draws straight away. */
-const AHEAD = ["/", "/add-location", "/add-users", "/add-drink", "/searchLocations", "/searchUsers", "/searchDrinks", "/explore", "/history", "/me"];
+const AHEAD = ["/", "/check-in/place", "/check-in/people", "/check-in/drink", "/search/places", "/search/people", "/search/drinks", "/explore", "/calendar", "/me"];
 function preloadScreens() {
   for (const m of AHEAD.map(matchPath)) {
     for (const l of m ? [m.leaf, ...m.steps.flatMap((s) => s.node.layout ?? [])] : []) {

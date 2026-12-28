@@ -15,7 +15,7 @@ export default function Groups() {
   const { userId } = useAuth();
   const queryClient = useQueryClient();
   const { data: groups = [], isPending } = useFriendGroupsByUser(userId);
-  const open = (g: any) => { queryClient.setQueryData(["selected", "users"], g.friend_ids || []); router.push({ pathname: "/groups/edit", params: { id: g.id } }); };
+  const open = (g: any) => { queryClient.setQueryData(["selected", "users"], g.friend_ids || []); router.push(`/groups/${g.id}/edit`); };
   const add = () => { queryClient.setQueryData(["selected", "users"], []); queryClient.removeQueries({ queryKey: ["draft", "group-new"] }); router.push("/groups/new"); };
   return (
     <div className="page groups">

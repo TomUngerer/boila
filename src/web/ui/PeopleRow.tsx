@@ -7,7 +7,7 @@ import { t } from "./i18n";
 /** "Add people": the faces picked so far and a round plus, both opening the people picker. For a visit or, `big`, a group: there they're what the page is about. */
 export default function PeopleRow({ userIds, changeLabel, big }: { userIds: string[]; changeLabel: string; big?: boolean }) {
   const most = big ? 5 : 6; // on one line with the plus
-  const pick = () => router.push("/searchUsers");
+  const pick = () => router.push("/search/people");
   return (
     <div className="vf-row vf-who" data-big={big || undefined}>
       <h2 id="vf-who-title">{t("Add people")}</h2>

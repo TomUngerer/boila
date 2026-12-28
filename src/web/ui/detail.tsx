@@ -120,7 +120,7 @@ export function Amenities({ ids }: { ids: number[] }) {
     <ul className="row-wrap amenities" aria-label={t("Amenities")}>
       {data.map((a: any) => (
         <li key={a.id}>
-          <Link href={`/attributes/${a.id}`} className="chip" title={a.description ?? undefined}>
+          <Link href={`/amenities/${a.id}`} className="chip" title={a.description ?? undefined}>
             <i className={`fa-solid fa-${a.icon || "question"}`} aria-hidden="true" /> {t(a.name)}
           </Link>
         </li>
@@ -141,9 +141,9 @@ export function Activity({ log, wine }: { log: any; wine?: boolean }) {
     <li className="activity">
       <Avatar userId={u?.user_id} size={40} />
       <p>
-        {u ? <Link href={`/users/${u.username}`} className="bold">{u.username}</Link> : t("Someone")} {getString("drink.recent_activities.drank")}{" "}
+        {u ? <Link href={`/@${u.username}`} className="bold">{u.username}</Link> : t("Someone")} {getString("drink.recent_activities.drank")}{" "}
         <b>{sizeWord(log.ml, getString, wine)}</b>
-        {loc ? <> {getString("drink.recent_activities.at")} <Link href={`/locations/${loc.id}`} className="bold">{loc.name}</Link></> : null}
+        {loc ? <> {getString("drink.recent_activities.at")} <Link href={`/places/${loc.id}`} className="bold">{loc.name}</Link></> : null}
         <span className="activity-time"> · {formatDistance(new Date(log.timestamp), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
       </p>
     </li>

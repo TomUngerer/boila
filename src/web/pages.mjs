@@ -16,6 +16,8 @@ export function listPages() {
     .filter((f) => f.endsWith(".astro") && f !== "404.astro")
     .map((f) => "/" + f.replace(/\.astro$/, "").replace(/(^|\/)index$/, ""))
     .map((route) => ({ route, page: route.replace(/\[(\w+)\]/g, "$1") }))
+    // People are at "/@manon", built from src/pages/users/[username].
+    .map((p) => ({ ...p, route: p.route.replace("/users/[username]", "/@[username]") }))
     .sort((a, b) => Number(a.route.includes("[")) - Number(b.route.includes("[")) || (a.route < b.route ? -1 : 1));
 }
 

@@ -48,12 +48,12 @@ export default function Today() {
     const last = drinks.at(-1);
     select("drink", last ? { id: last.drink_id, name: last.name } : null);
     select("location", visit!.location);
-    rollAway(() => router.push("/add-drink"));
+    rollAway(() => router.push("/check-in/drink"));
   };
   const addPeople = () => {
     select("users", attendees);
     select("location", visit!.location);
-    rollAway(() => router.push({ pathname: "/add-users", params: { direct: "true" } }));
+    rollAway(() => router.push({ pathname: "/check-in/people", params: { direct: "true" } }));
   };
   const moveOn = (place?: any) => {
     // Moving on: the step opens on its list, not on the bar being left.
@@ -62,7 +62,7 @@ export default function Today() {
       select("users", []);
       select("drinks", []);
     }
-    rollAway(() => router.push("/add-location"));
+    rollAway(() => router.push("/check-in/place"));
   };
   // Not out yet: the nearest bar, as a one-tap start (the check-in screen opens with it picked).
   const nearest: any = !visit && !isDefault ? ((nearby as any[] | undefined) ?? [])[0] : null;
@@ -89,7 +89,7 @@ export default function Today() {
           {!visit && me?.f_name ? <p className="today-hi">{t("Hi %{name}!", { name: me.f_name })}</p> : null}
           <div className="today-where">
             <p>{getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}</p>
-            {visit ? <Link href={`/locations/${visit.location.id}`} className="today-place">{visit.location.name}</Link>
+            {visit ? <Link href={`/places/${visit.location.id}`} className="today-place">{visit.location.name}</Link>
               // Between two bars, or after the last one: what today adds up to.
               : <p className="today-place">{today ? amountOf(today.totalMl ?? 0) || getString("home.latest_visit.nothing") : "\u00a0"}</p>}
           </div>
@@ -175,14 +175,13 @@ function SameAgain({ visit }: { visit: any }) {
   );
 }
 
-/** The bell, top right on Today, only while something's unread (they're always in Settings). */
+/** The bell, top right on Today, with a dot while something's unread. */
 function Bell() {
   const unread = useUnreadCount();
-  if (!unread) return null;
   return (
-    <Link href="/notifications" className="icon-btn bell phone-only" aria-label={t("Notifications, %{n} unread", { n: unread })}>
+    <Link href="/notifications" className="icon-btn bell phone-only" aria-label={unread ? t("Notifications, %{n} unread", { n: unread }) : t("Notifications")}>
       <Icon name="bell" />
-      <span className="bell-dot" aria-hidden="true" />
+      {unread ? <span className="bell-dot" aria-hidden="true" /> : null}
     </Link>
   );
 }

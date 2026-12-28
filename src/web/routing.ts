@@ -83,6 +83,8 @@ function walk(node: Node, segs: string[], params: Record<string, string>, steps:
 
 export function matchPath(pathname: string): Match | null {
   const segs = pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  // People are at "/@manon"; their screens are in app/…/users/[username].
+  if (segs[0]?.length > 1 && segs[0].startsWith("@")) segs.splice(0, 1, "users", segs[0].slice(1));
   // "/" is the Today tab, as in the Android app (app/index.tsx only redirected there).
   if (segs.length === 0) return walk(root, ["(user)", "(tabs)"], {}, [{ node: root, name: "", consumed: [] }]);
   return walk(root, segs, {}, [{ node: root, name: "", consumed: [] }]);

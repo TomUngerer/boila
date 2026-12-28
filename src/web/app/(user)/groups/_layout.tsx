@@ -10,7 +10,7 @@ export default function GroupsLayout() {
 			}}>
 			<Stack.Screen name="index" options={{ title: "Friend groups" }} />
 			<Stack.Screen name="new" options={{ title: "New friend group" }} />
-			<Stack.Screen name="edit" options={{ title: "Edit friend group" }} />
+			<Stack.Screen name="[id]/edit" options={{ title: "Edit friend group" }} />
 		</Stack>
 	)
 }

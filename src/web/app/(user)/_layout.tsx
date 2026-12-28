@@ -68,7 +68,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
   const items = [
     { href: "/", label: t("Today"), icon: <span className="nav-glass"><Icon name="beer-glass" size={20} /><Icon name="beer-glass-full" size={20} /></span> },
     { href: "/explore", label: t("Explore"), icon: <Icon name={man.icon} size={20} style={man.mirrored ? { transform: "scaleX(-1)" } : undefined} /> },
-    { href: "/history", label: t("Calendar"), icon: <span className="nav-date"><span>{day}</span></span> },
+    { href: "/calendar", label: t("Calendar"), icon: <span className="nav-date"><span>{day}</span></span> },
   ];
   return (
     <nav className="nav" aria-label={t("Main")} data-hidden={hiddenOnPhone}>

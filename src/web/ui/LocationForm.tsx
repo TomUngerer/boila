@@ -8,8 +8,9 @@ import { useSelectedHappyHoursQuery, useSelectedLocationTypeQuery, useSelectedOp
 import formatOpeningDays from "@/helpers/formatOpeningDays";
 import useStrings from "@/constants/strings";
 import { isValidInstagram, isValidPostcode, isValidWebsite } from "@/helpers/formValidations";
-import { router } from "../router";
-import Button from "./Button";
+import { router, Screen } from "../router";
+import FormFoot from "./FormFoot";
+import PressButton from "./PressButton";
 import { PickerField, TextField } from "./Field";
 import Icon from "./Icon";
 import { Loading } from "./State";
@@ -71,12 +72,12 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
   const removeHour = (kind: "opening" | "happy", h: any) => queryClient.setQueryData(["selected", kind, "hours"], (kind === "opening" ? opening : happy).filter((x: any) => x !== h));
 
   const submit = async () => {
-    if (!d.name.trim()) return setError("Enter the place's name.");
-    if (!ty) return setError("Choose what kind of place it is.");
-    if (!d.address.trim()) return setError("Enter the street address.");
-    if (d.postcode && !isValidPostcode(d.postcode)) return setError("That postcode doesn't look French (5 digits).");
-    if (d.website && !isValidWebsite(d.website).isValid) return setError("Websites start with https://");
-    if (d.instagram && !isValidInstagram(d.instagram.replace(/^@/, "")).isValid) return setError("That Instagram handle doesn't look right.");
+    if (!d.name.trim()) return setError(t("Enter the place's name."));
+    if (!ty) return setError(t("Choose what kind of place it is."));
+    if (!d.address.trim()) return setError(t("Enter the street address."));
+    if (d.postcode && !isValidPostcode(d.postcode)) return setError(t("That postcode doesn't look French (5 digits)."));
+    if (d.website && !isValidWebsite(d.website).isValid) return setError(t("Websites start with https://"));
+    if (d.instagram && !isValidInstagram(d.instagram.replace(/^@/, "")).isValid) return setError(t("That Instagram handle doesn't look right."));
     setBusy(true);
     setError("");
     try {
@@ -86,7 +87,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
         const q = `${d.address}, ${d.postcode} ${d.city}`;
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } });
         const hits = res.ok ? await res.json() : [];
-        if (!hits?.length) throw new Error("We couldn't find that address on the map. Check the street and postcode.");
+        if (!hits?.length) throw new Error(t("We couldn't find that address on the map. Check the street and postcode."));
         coords = { latitude: Number(hits[0].lat), longitude: Number(hits[0].lon) };
       }
       const data: any = { name: d.name.trim(), type: ty.id, address: d.address.trim(), postcode: d.postcode.trim(), city: d.city.trim(), wifi: d.wifi.trim(), website: d.website.trim(), instagram: d.instagram.trim().replace(/^@/, ""), ...coords };
@@ -94,12 +95,12 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
       let id = locationId;
       if (isNew) id = ((await insert.mutateAsync(data)) as any)?.id;
       else await update.mutateAsync(data);
-      if (!id) throw new Error("Couldn't save the place.");
+      if (!id) throw new Error(t("Couldn't save the place."));
       await Promise.all([saveOpening.mutateAsync({ id, data: hours(opening as any[]) }), saveHappy.mutateAsync({ id, data: hours(happy as any[]) })]);
       await queryClient.invalidateQueries({ queryKey: ["locations"] });
       finish();
-      toast(isNew ? "Place added" : "Place updated");
-      isNew ? router.replace(`/locations/${id}`) : router.back();
+      toast(isNew ? t("Place added") : t("Place updated"));
+      isNew ? router.replace(`/places/${id}`) : router.back();
     } catch (e: any) {
       setError(friendlyError(e, t("Couldn't save the place.")));
     } finally {
@@ -113,27 +114,27 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
       <section className="field">
         <span className="field-label">{title}</span>
         {rows.length ? (
-          <ul className="list list--card">
+          <ul className="vf-list">
             {rows.map((h, i) => (
-              <li key={i} className="item">
-                <span className="item-body"><span className="item-title">{formatOpeningDays(h.days, getString)}</span><span className="item-sub">{hhmm(h.open_time)} – {hhmm(h.close_time)}</span></span>
-                <button type="button" className="icon-btn" aria-label={`Remove ${formatOpeningDays(h.days, getString)}`} onClick={() => removeHour(kind, h)}><Icon name="trash" size={14} /></button>
+              <li key={i} className="visit-row">
+                <span className="visit-row-body"><span className="visit-row-name">{formatOpeningDays(h.days, getString)}</span><span className="visit-row-sub">{hhmm(h.open_time)} – {hhmm(h.close_time)}</span></span>
+                <button type="button" className="visit-row-edit" aria-label={t("Remove %{name}", { name: formatOpeningDays(h.days, getString) })} onClick={() => removeHour(kind, h)}><Icon name="trash" size={14} /></button>
               </li>
             ))}
           </ul>
         ) : null}
-        {taken < 7 ? <button type="button" className="slot" onClick={() => router.push(kind === "opening" ? "/locations/edit-hours" : "/locations/edit-happy-hours")}><Icon name="plus" /> {t("Add times")}</button> : null}
+        {taken < 7 ? <PressButton className="slot" onClick={() => router.push(kind === "opening" ? "/places/edit-hours" : "/places/edit-happy-hours")}><Icon name="plus" /> {t("Add times")}</PressButton> : null}
       </section>
     );
   };
 
   return (
-    <form className="page page--wide" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <h1 className="flow-title" style={{ marginBottom: 16 }}>{isNew ? "New place" : "Edit place"}</h1>
+    <form className="page page--wide form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <Screen options={{ title: isNew ? t("New place") : t("Edit place"), headerTitleAlign: "center" }} />
       <div className="split">
         <div className="stack">
           <TextField label={t("Name")} value={d.name} onChange={f("name")} placeholder={t("Place name")} autoComplete="off" required />
-          <PickerField label={t("Kind of place")} value={ty?.name} placeholder={t("Select type")} onClick={() => router.push("/searchLocationTypes")} />
+          <PickerField label={t("Kind of place")} value={ty?.name} placeholder={t("Select type")} onClick={() => router.push("/search/place-types")} />
           <TextField label={t("Street address")} value={d.address} onChange={f("address")} placeholder="1 Quai du Port" autoComplete="street-address" required />
           <div className="grid grid--2">
             <TextField label={t("Postcode")} value={d.postcode} onChange={f("postcode")} inputMode="numeric" autoComplete="postal-code" />
@@ -145,14 +146,10 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
         </div>
         <div className="stack">
           <Hours kind="opening" title={t("Opening hours")} rows={opening as any[]} />
-          <Hours kind="happy" title="Happy hours" rows={happy as any[]} />
+          <Hours kind="happy" title={t("Happy hours")} rows={happy as any[]} />
         </div>
       </div>
-      {error ? <p className="notice notice--error" role="alert" style={{ marginTop: 16 }}>{error}</p> : null}
-      <div className="flow-foot btn-row">
-        <Button variant="light" onClick={() => { finish(); router.back(); }}>{t("Cancel")}</Button>
-        <Button type="submit" loading={busy}>{isNew ? "Add place" : "Save changes"}</Button>
-      </div>
+      <FormFoot error={error} label={isNew ? t("Add place") : t("Save changes")} busy={busy} onCancel={() => { finish(); router.back(); }} />
     </form>
   );
 }
@@ -171,28 +168,27 @@ export function HoursEditor({ kind }: { kind: "opening" | "happy" }) {
   const [error, setError] = useState("");
   const toggle = (n: number) => setDays((xs) => (xs.includes(n) ? xs.filter((x) => x !== n) : [...xs, n]));
   const submit = () => {
-    if (!open || !close) return setError("Enter both times.");
-    if (!days.length) return setError("Choose at least one day.");
+    if (!open || !close) return setError(t("Enter both times."));
+    if (!days.length) return setError(t("Choose at least one day."));
     queryClient.setQueryData(qk, [...rows, { open_time: `${open}:00`, close_time: `${close}:00`, days: [...days].sort() }]);
     router.back();
   };
   return (
-    <form className="page flow" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <div className="grid grid--2">
-        <label className="field"><span className="field-label">{kind === "opening" ? "Opens" : "Starts"}</span><input className="input" type="time" value={open} onChange={(e) => setOpen(e.target.value)} required /></label>
-        <label className="field"><span className="field-label">{kind === "opening" ? "Closes" : "Ends"}</span><input className="input" type="time" value={close} onChange={(e) => setClose(e.target.value)} required /></label>
+        <label className="field"><span className="field-label">{kind === "opening" ? t("Opens") : t("Starts")}</span><input className="input" type="time" value={open} onChange={(e) => setOpen(e.target.value)} required /></label>
+        <label className="field"><span className="field-label">{kind === "opening" ? t("Closes") : t("Ends")}</span><input className="input" type="time" value={close} onChange={(e) => setClose(e.target.value)} required /></label>
       </div>
       <fieldset className="field">
         <legend className="field-label">{t("On these days")}</legend>
         <div className="row-wrap">
           {DAYS.map((name, i) => {
             const n = i + 1;
-            return <button key={n} type="button" className="chip" aria-pressed={days.includes(n)} disabled={taken.has(n)} onClick={() => toggle(n)} title={taken.has(n) ? "Already has times" : undefined}>{name}</button>;
+            return <button key={n} type="button" className="chip" aria-pressed={days.includes(n)} disabled={taken.has(n)} onClick={() => toggle(n)} title={taken.has(n) ? t("Already has times") : undefined}>{t(name)}</button>;
           })}
         </div>
       </fieldset>
-      {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
-      <div className="flow-foot"><Button type="submit" block>{t("Add times")}</Button></div>
+      <FormFoot error={error} label={t("Add times")} />
     </form>
   );
 }

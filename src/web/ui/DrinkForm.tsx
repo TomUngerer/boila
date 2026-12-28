@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSelectedCountryQuery, useSelectedDrinkSubTypeQuery, useSelectedDrinkTypeQuery } from "@/api/selected";
-import { router } from "../router";
-import Button from "./Button";
+import { router, Screen } from "../router";
+import FormFoot from "./FormFoot";
 import { PickerField, TextField } from "./Field";
 import { useDraft } from "./draft";
 import { t } from "./i18n";
@@ -33,11 +33,11 @@ export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, o
   const reset = () => { clear(); for (const k of ["country", "drink_type", "drink_sub_type"]) queryClient.setQueryData(["selected", k], null); };
   const submit = async () => {
     const abv = Number(d.abv.replace(",", "."));
-    if (!d.name.trim()) return setError("Enter the drink's name.");
-    if (!c) return setError("Choose a country.");
-    if (!dt) return setError("Choose a type.");
-    if (!subOk) return setError("Choose a subtype.");
-    if (d.abv === "" || isNaN(abv) || abv < 0 || abv > 100) return setError("Enter the alcohol percentage, from 0 to 100.");
+    if (!d.name.trim()) return setError(t("Enter the drink's name."));
+    if (!c) return setError(t("Choose a country."));
+    if (!dt) return setError(t("Choose a type."));
+    if (!subOk) return setError(t("Choose a subtype."));
+    if (d.abv === "" || isNaN(abv) || abv < 0 || abv > 100) return setError(t("Enter the alcohol percentage, from 0 to 100."));
     setError("");
     try {
       await onSubmit({ name: d.name.trim(), brewery: d.brewery.trim(), alcohol_percentage: abv, type: s.id, country: c.id });
@@ -47,24 +47,20 @@ export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, o
     }
   };
   return (
-    <form className="page flow" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <h1 className="flow-title">{title}</h1>
+    <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <Screen options={{ title, headerTitleAlign: "center" }} />
       <TextField label={t("Name")} value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder={t("Drink name")} autoComplete="off" required />
       <TextField label={t("Brewery or producer")} hint={t("Optional")} value={d.brewery} onChange={(e) => set({ brewery: e.target.value })} placeholder={t("Brewery")} autoComplete="off" />
-      <PickerField label={t("Country")} value={c?.name} placeholder={t("Select country")} onClick={() => router.push("/searchCountries")} />
+      <PickerField label={t("Country")} value={c?.name} placeholder={t("Select country")} onClick={() => router.push("/search/countries")} />
       <div className="grid grid--2">
-        <PickerField label={t("Type")} value={dt?.name} placeholder={t("Select type")} onClick={() => router.push("/searchDrinkTypes")} />
-        {dt ? <PickerField label={t("Subtype")} value={subOk ? s?.name : undefined} placeholder={t("Select subtype")} onClick={() => router.push("/searchDrinkSubTypes")} /> : null}
+        <PickerField label={t("Type")} value={dt?.name} placeholder={t("Select type")} onClick={() => router.push("/search/drink-types")} />
+        {dt ? <PickerField label={t("Subtype")} value={subOk ? s?.name : undefined} placeholder={t("Select subtype")} onClick={() => router.push("/search/drink-subtypes")} /> : null}
       </div>
       <label className="field">
         <span className="field-label">{t("Alcohol")}</span>
         <span className="input-group"><input className="input" inputMode="decimal" value={d.abv} onChange={(e) => set({ abv: e.target.value.replace(/[^0-9.,]/g, "") })} placeholder="5" required /><span className="input-suffix">%</span></span>
       </label>
-      {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
-      <div className="flow-foot stack-sm">
-        <Button type="submit" block loading={busy}>{submitLabel}</Button>
-        <Button variant="text" block onClick={() => { reset(); router.back(); }}>{t("Cancel")}</Button>
-      </div>
+      <FormFoot error={error} label={submitLabel} busy={busy} onCancel={() => { reset(); router.back(); }} />
     </form>
   );
 }

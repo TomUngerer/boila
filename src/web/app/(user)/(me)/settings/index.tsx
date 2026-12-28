@@ -27,11 +27,11 @@ export default function Settings() {
     location.assign("/sign-in");
   };
   return (
-    <div className="page stack menu-page">
+    <div className="page stack menu-page slab">
       <MenuGroup title={t("Account")}>
         <MenuRow href="/settings/profile" icon="user" label={t("My profile")} value={me?.username ? `@${me.username}` : undefined} />
         <MenuRow href="/settings/account" icon="gear" label={t("My account")} />
-        <MenuRow href="/update-password" icon="key" label={t("Change password")} />
+        <MenuRow href="/settings/password" icon="key" label={t("Change password")} />
       </MenuGroup>
       <MenuGroup title={t("App")}>
         <MenuRow href="/settings/preferences" icon="sliders" label={t("Preferences")} value={prefs} />

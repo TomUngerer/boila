@@ -13,6 +13,6 @@ export default function NewDrink() {
     const r: any = await insert.mutateAsync(data);
     queryClient.setQueryData(["selected", "drink"], { id: r?.id, name: r?.name ?? data.name, alcohol_percentage: data.alcohol_percentage });
     toast(t("%{name} added", { name: data.name }));
-    router.replace("/add-drink");
+    router.replace("/check-in/drink");
   }} />;
 }

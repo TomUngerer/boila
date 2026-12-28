@@ -27,7 +27,7 @@ export function clearCarried() {
 
 const isForm = (key: readonly unknown[]) => key[0] === "selected" || key[0] === "draft";
 /** The forms, check-in steps and pickers. Any other page is outside a flow: what an abandoned one left is dropped there. */
-const FLOW = /^\/(search\w+|add-\w+|new-[\w-]+|visits\/\w+|\w+\/(new|edit)|\w+\/[^/]+\/edit|locations\/edit-[\w-]+)$/;
+const FLOW = /^\/(search\/[\w-]+|check-in\/\w+|visits\/\w+|\w+\/new(-\w+)?|\w+\/[^/]+\/edit|places\/edit-[\w-]+)$/;
 
 const inFlow = () => FLOW.test(location.pathname.replace(/\/+$/, ""));
 let forgetForms = () => {};

@@ -6,6 +6,7 @@
 import type { ReactNode, SelectHTMLAttributes } from "react";
 import { Link } from "../router";
 import Icon from "./Icon";
+import PressButton from "./PressButton";
 
 export function MenuGroup({ title, note, children }: { title?: ReactNode; note?: ReactNode; children: ReactNode }) {
   return (
@@ -48,7 +49,7 @@ export function MenuRow({ icon, label, value, sub, href, onClick, control, tone 
   return (
     <li>
       {href ? <Link href={href} className={cls}>{body}</Link>
-        : onClick ? <button type="button" className={cls} onClick={onClick}>{body}</button>
+        : onClick ? <PressButton className={cls} onClick={onClick}>{body}</PressButton>
           : <div className={cls}>{body}</div>}
     </li>
   );

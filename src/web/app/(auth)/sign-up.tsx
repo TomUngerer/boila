@@ -26,14 +26,14 @@ export default function SignUp() {
   const submit = async () => {
     setError("");
     const bad = checkProfile(p);
-    if (bad) return setError(bad);
+    if (bad) return setError(t(bad));
     const e = isValidEmail(email.trim(), []);
-    if (!e.isValid) return setError(e.message);
+    if (!e.isValid) return setError(t(e.message));
     const pw = isValidPassword(password);
-    if (!pw.isValid) return setError(pw.message);
+    if (!pw.isValid) return setError(t(pw.message));
     setBusy(true);
     try {
-      if (await q((api as any).people.usernameTaken, { username: p.username.trim() })) return setError("That username is taken. Try another one.");
+      if (await q((api as any).people.usernameTaken, { username: p.username.trim() })) return setError(t("That username is taken. Try another one."));
       const { error: authError } = await supabase.auth.signUp({ email, password, options: { data: {
         dob: p.dob, f_name: p.firstName.trim(), l_name: p.lastName.trim(), username: p.username.trim(), city,
         language: (queryClient.getQueryData(["selected", "language"]) as string) || "en",
@@ -60,7 +60,7 @@ export default function SignUp() {
         {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
         <Button type="submit" block loading={busy}>{getString("auth.sign_up.button")}</Button>
       </form>
-      <nav className="auth-links"><Link href="/sign-in" className="link">Already have an account? {getString("auth.sign_in_link")}</Link></nav>
+      <nav className="auth-links"><Link href="/sign-in" className="link">{t("Already have an account?")} {getString("auth.sign_in_link")}</Link></nav>
     </AuthCard>
   );
 }

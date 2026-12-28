@@ -28,9 +28,9 @@ export default function Stats() {
         </section>
         <section>
           <h2>{t("Places")}</h2>
-          <TallyOf href="/stats/locations" icon="location-dot" label={t("Places you've been")} n={had?.totalUniqueLocations} total={placeCount} of={t("of %{n} places in Boilà", { n: nf(placeCount ?? 0) })} />
-          <Tally href="/stats/favourite-locations" icon="heart" label={t("Favourite places")} n={likedPlaces?.length} />
-          <Tally href="/stats/disliked-locations" icon="face-tired" label={t("Disliked places")} n={dislikedPlaces?.length} />
+          <TallyOf href="/stats/places" icon="location-dot" label={t("Places you've been")} n={had?.totalUniqueLocations} total={placeCount} of={t("of %{n} places in Boilà", { n: nf(placeCount ?? 0) })} />
+          <Tally href="/stats/favourite-places" icon="heart" label={t("Favourite places")} n={likedPlaces?.length} />
+          <Tally href="/stats/disliked-places" icon="face-tired" label={t("Disliked places")} n={dislikedPlaces?.length} />
         </section>
       </div>
     </div>

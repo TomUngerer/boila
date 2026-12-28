@@ -9,7 +9,7 @@ export default function TabLayout() {
     <Tabs screenOptions={{ headerTitleAlign: "center" }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="explore" options={{ headerShown: false, title: "Explore" }} />
-      <Tabs.Screen name="history" options={{ headerShown: false, title: "Calendar" }} />
+      <Tabs.Screen name="calendar" options={{ headerShown: false, title: "Calendar" }} />
       <Tabs.Screen
         name="crawls"
         options={{

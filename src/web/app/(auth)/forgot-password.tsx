@@ -17,7 +17,7 @@ export default function ForgotPassword() {
   const submit = async () => {
     setError("");
     const v = isValidEmail(email.trim(), []);
-    if (!v.isValid) return setError(v.message);
+    if (!v.isValid) return setError(t(v.message));
     setBusy(true);
     const { error: authError } = await supabase.auth.resetPasswordForEmail(email);
     setBusy(false);
@@ -30,7 +30,7 @@ export default function ForgotPassword() {
     </AuthCard>
   );
   return (
-    <AuthCard title={getString("auth.forgot_password.title")} sub="Enter your email and we'll send you a link to choose a new password.">
+    <AuthCard title={getString("auth.forgot_password.title")} sub={t("Enter your email and we'll send you a link to choose a new password.")}>
       <form className="stack" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
         <TextField label={getString("auth.forgot_password.email_label")} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={getString("auth.forgot_password.email_placeholder")} autoFocus required />
         {error ? <p className="notice notice--error" role="alert">{error}</p> : null}

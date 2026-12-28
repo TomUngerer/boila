@@ -78,7 +78,7 @@ function List({ loading, summary, items, kind, empty, more }: { loading: boolean
       {summary}
       {items.length ? (
         <ul className="list list--cards">
-          {items.map((it) => <li key={it.id}>{kind === "drinks" ? <DrinkRow drink={it} href={`/drinks/${it.id}`} /> : <LocationRow location={it} href={`/locations/${it.id}`} />}</li>)}
+          {items.map((it) => <li key={it.id}>{kind === "drinks" ? <DrinkRow drink={it} href={`/drinks/${it.id}`} /> : <LocationRow location={it} href={`/places/${it.id}`} />}</li>)}
         </ul>
       ) : <Empty title={empty} />}
       {more}

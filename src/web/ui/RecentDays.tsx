@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { format, isToday, isYesterday, subMonths } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useUserVisitListByPeriod } from "@/api/visits";
@@ -8,8 +8,9 @@ import { nf, t } from "./i18n";
 
 const MAX = 5;
 
-/** Your last days out, from this month and the one before: places, drinks and units. Each opens its day in the Calendar. */
-export default function RecentDays({ userId }: { userId: string }) {
+/** The last days out, from this month and the one before: places, drinks and units. Your own open their day in the Calendar;
+ *  someone else's are only read (and leave out their private visits: the server does). */
+export default function RecentDays({ userId, own = true }: { userId: string; own?: boolean }) {
   const { language } = useStrings();
   const locale = language === "fr" ? fr : undefined;
   // The Calendar's own monthly lists, so they're often on the phone already.
@@ -38,17 +39,21 @@ export default function RecentDays({ userId }: { userId: string }) {
       <ul>
         {days.map((d) => (
           <li key={d.key}>
-            <Link href={`/history?day=${d.key}`} className="visit-row">
+            <Row href={own ? `/calendar?day=${d.key}` : undefined}>
               <time className="visit-row-time" dateTime={d.key}><b>{format(d.at, "d")}</b>{format(d.at, "MMM", { locale })}</time>
               <span className="visit-row-body">
                 <span className="visit-row-name recent-day">{isToday(d.at) ? t("Today") : isYesterday(d.at) ? t("Yesterday") : format(d.at, "EEEE", { locale })}</span>
                 <span className="visit-row-sub">{d.places === 1 ? t("1 place") : t("%{n} places", { n: d.places })} • {d.drinks === 1 ? t("1 drink") : t("%{n} drinks", { n: d.drinks })}</span>
               </span>
               <span className="visit-row-time recent-units"><b>{nf(Math.round(d.units * 10) / 10)}</b>{t("units")}</span>
-            </Link>
+            </Row>
           </li>
         ))}
       </ul>
     </section>
   );
+}
+
+function Row({ href, children }: { href?: string; children: ReactNode }) {
+  return href ? <Link href={href} className="visit-row">{children}</Link> : <div className="visit-row">{children}</div>;
 }

@@ -92,7 +92,7 @@ export default function CrawlForm({ draft, set, submitLabel, busy, onSubmit, onC
               ))}
             </ol>
           ) : null}
-          {draft.stops.length < 6 ? <button type="button" className="slot" onClick={() => router.push({ pathname: "/searchLocations", params: { includeHome: "isFalse" } })}><Icon name="plus" /> {t("Add a stop")}</button> : null}
+          {draft.stops.length < 6 ? <button type="button" className="slot" onClick={() => router.push({ pathname: "/search/places", params: { includeHome: "isFalse" } })}><Icon name="plus" /> {t("Add a stop")}</button> : null}
         </section>
       </div>
       {error ? <p className="notice notice--error" role="alert" style={{ marginTop: 16 }}>{error}</p> : null}

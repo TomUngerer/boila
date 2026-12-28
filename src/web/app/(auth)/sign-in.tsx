@@ -19,7 +19,7 @@ export default function SignIn() {
   const submit = async () => {
     setError(""); setSent("");
     const v = isValidEmail(email.trim(), []);
-    if (!v.isValid) return setError(v.message);
+    if (!v.isValid) return setError(t(v.message));
     if (!password) return setError(getString("auth.login.password_error"));
     setBusy(true);
     const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
@@ -29,11 +29,11 @@ export default function SignIn() {
   const magic = async () => {
     setError(""); setSent("");
     const v = isValidEmail(email.trim(), []);
-    if (!v.isValid) return setError("Enter your email first, and we'll send you a sign-in link.");
+    if (!v.isValid) return setError(t("Enter your email first, and we'll send you a sign-in link."));
     setLinkBusy(true);
     const { error: authError } = await supabase.auth.signInWithOtp({ email });
     setLinkBusy(false);
-    authError ? setError(authError.message) : setSent(`We sent a sign-in link to ${email.trim()}. It works for 10 minutes.`);
+    authError ? setError(authError.message) : setSent(t("We sent a sign-in link to %{email}. It works for 10 minutes.", { email: email.trim() }));
   };
   return (
     <AuthCard hero title={getString("auth.login.welcome")} sub={getString("auth.login.welcome_sub")}>

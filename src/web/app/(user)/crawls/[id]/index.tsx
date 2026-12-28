@@ -59,7 +59,7 @@ export default function CrawlPage() {
             {(stops as any[]).map((loc, i) => <Stop key={loc.id} loc={loc} i={i} next={(stops as any[])[i + 1]} />)}
           </ol>
           <footer className="row crawl-by">
-            {crawl.user ? (mine ? <span className="bold">{t("Created by you")}</span> : <><span>{t("Created by")}</span><Avatar userId={crawl.user.user_id} size={36} /><Link href={`/users/${crawl.user.username}`} className="bold">@{crawl.user.username}</Link></>) : null}
+            {crawl.user ? (mine ? <span className="bold">{t("Created by you")}</span> : <><span>{t("Created by")}</span><Avatar userId={crawl.user.user_id} size={36} /><Link href={`/@${crawl.user.username}`} className="bold">@{crawl.user.username}</Link></>) : null}
             {crawl.created_at ? <span className="muted">{formatDistanceToNow(new Date(crawl.created_at), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span> : null}
           </footer>
         </div>
@@ -82,7 +82,7 @@ function Stop({ loc, i, next }: { loc: any; i: number; next?: any }) {
     <li className="stop">
       <span className="stop-num" aria-hidden="true">{i + 1}</span>
       <div className="stop-body">
-        <Link href={`/locations/${loc.id}`} className="stop-name">{loc.name}</Link>
+        <Link href={`/places/${loc.id}`} className="stop-name">{loc.name}</Link>
         {!s.isLoading ? (
           <p className="small">
             <span className={s.isOpen ? "open" : "muted"}>{s.isOpen ? `Open${s.closingSoon ? " · closing soon" : ""}` : `Closed${s.openingSoon ? " · opening soon" : ""}`}</span>

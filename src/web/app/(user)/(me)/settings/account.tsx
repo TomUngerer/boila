@@ -11,7 +11,7 @@ export default function Account() {
   const { data: me } = useMe();
   if (!me) return <Loading />;
   return (
-    <div className="page stack menu-page">
+    <div className="page stack menu-page slab">
       <MenuGroup title={t("Account")} note={t("Usernames can't be changed.")}>
         <MenuRow icon="at" label={getString("settings.username_label")} value={me.username ?? ""} />
         <MenuRow icon="envelope" label={getString("settings.email_label")} value={(me as any).email ?? ""} />

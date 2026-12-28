@@ -13,18 +13,19 @@ function kindOf(pathname: string): Kind {
   const s = pathname.split("/").filter((x) => x && !x.startsWith("("));
   const last = s.at(-1) ?? "";
   if (!s.length) return "today";
-  if (["add-location", "add-users", "add-drink"].includes(last)) return "step";
-  if (last === "new" || last === "edit" || last.startsWith("edit-") || last.startsWith("new-") || last === "update-password" || pathname === "/settings/profile") return "form";
+  if (s[0] === "check-in") return "step";
+  if (last === "new" || last === "edit" || last.startsWith("edit-") || last.startsWith("new-") || last === "password" || pathname === "/settings/profile") return "form";
   if (s[0] === "explore") return "explore";
-  if (s[0] === "history") return "calendar";
+  if (s[0] === "calendar") return "calendar";
+  if (last === "relationships") return "list";
   if (s[0] === "me") return "me";
-  if (s[0] === "invite" || (s[0] === "users" && s.length === 2)) return "profile";
+  if (s[0] === "invite" || ((s[0] === "users" && s.length === 2) || (s[0].startsWith("@") && s.length === 1))) return "profile";
   if (pathname === "/stats") return "tallies";
   if (s[0] === "settings") return "menu";
-  if (["drinks", "locations", "attributes", "crawls"].includes(s[0]) && s.length === 2) return "detail";
+  if (["drinks", "places", "amenities", "crawls"].includes(s[0]) && s.length === 2) return "detail";
   return "list";
 }
-const TABS = ["/", "/explore", "/history", "/me"];
+const TABS = ["/", "/explore", "/calendar", "/me"];
 
 /** A grey bar standing in for a line of text; `w` is its width in %. */
 const Bar = ({ w, strong }: { w: number; strong?: boolean }) => <span className={`sk sk-bar${strong ? " sk-strong" : ""}`} style={{ width: `${w}%` }} />;

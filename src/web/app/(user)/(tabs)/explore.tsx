@@ -36,6 +36,8 @@ function metres(a: { latitude: number; longitude: number }, b: { latitude: numbe
 }
 
 type Tab = "drinks" | "locations" | "users";
+/** The tabs' names in the address. */
+const ADDRESS: Record<Tab, string> = { drinks: "drinks", locations: "places", users: "people" };
 const KEY = "@recent_items";
 const MAX_RECENT = 5;
 const MAX_SUGGESTED = 12;
@@ -53,8 +55,8 @@ function loadRecent(): Recent {
 /** Explore: search drinks, places and people; what you opened lately first. */
 export default function Explore() {
   const { getString } = useStrings();
-  const { tab: tabParam, view } = useLocalSearchParams<{ tab?: Tab; view?: string }>();
-  const tab: Tab = tabParam === "locations" || tabParam === "users" ? tabParam : "drinks";
+  const { tab: tabParam, view } = useLocalSearchParams<{ tab?: string; view?: string }>();
+  const tab: Tab = tabParam === "places" ? "locations" : tabParam === "people" ? "users" : "drinks";
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<Recent>(loadRecent);
   const searchBox = useAboveKeyboard();
@@ -86,7 +88,7 @@ export default function Explore() {
           <Segmented<Tab>
             label={t("What to explore")}
             value={tab}
-            onChange={(k) => router.replace({ pathname: "/explore", params: { tab: k } })}
+            onChange={(k) => router.replace({ pathname: "/explore", params: { tab: ADDRESS[k] } })}
             options={[
               { value: "drinks", label: getString("explore.drinks") },
               { value: "locations", label: getString("explore.locations") },
@@ -96,8 +98,8 @@ export default function Explore() {
         </div>
         {!query && !(tab === "locations" && view !== "list") ? <FriendsOut /> : null}
         {tab === "drinks" ? <Drinks query={query} recent={recent.drinks} open={(d) => open("drinks", d, `/drinks/${d.id}`)} clear={clearRecent} /> : null}
-        {tab === "locations" ? <Locations query={query} recent={recent.locations} open={(l) => open("locations", l, `/locations/${l.id}`)} clear={clearRecent} /> : null}
-        {tab === "users" ? <Users query={query} recent={recent.users} open={(u) => open("users", u, `/users/${u.username}`)} clear={clearRecent} /> : null}
+        {tab === "locations" ? <Locations query={query} recent={recent.locations} open={(l) => open("locations", l, `/places/${l.id}`)} clear={clearRecent} /> : null}
+        {tab === "users" ? <Users query={query} recent={recent.users} open={(u) => open("users", u, `/@${u.username}`)} clear={clearRecent} /> : null}
       </div>
     </>
   );
@@ -186,7 +188,7 @@ function Locations(p: PaneProps) {
   const types = useMemo(() => [...new Set(places.map((l: any) => l.type?.name).filter(Boolean) as string[])].sort(), [places]);
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const l of places as any[]) if (l.type?.name) c[l.type.name] = (c[l.type.name] ?? 0) + 1; return c; }, [places]);
   const go = (params: { view?: string; type?: string | null }) => {
-    const next: Record<string, string> = { tab: "locations" };
+    const next: Record<string, string> = { tab: ADDRESS.locations };
     const v = "view" in params ? params.view : view;
     const ty = "type" in params ? params.type : type;
     if (v) next.view = v;
@@ -204,7 +206,7 @@ function Locations(p: PaneProps) {
   return (
     <>
     {!p.query.trim() ? <PlaceChips types={types} counts={counts} type={type} onType={onType} switchTo="map" onSwitch={() => go({ view: undefined })} /> : null}
-    <Pane {...p} recent={p.recent.filter(real)} all={!p.query.trim() && type ? places.filter((l: any) => l.type?.name === type) : places} isPending={isPending} error={error} newHref="/locations/new" rank={rank}
+    <Pane {...p} recent={p.recent.filter(real)} all={!p.query.trim() && type ? places.filter((l: any) => l.type?.name === type) : places} isPending={isPending} error={error} newHref="/places/new" rank={rank}
       recentTitle={getString("explore.recent_locations")} suggestedTitle={near ? t("Near you") : t("All places")}
       matches={(l, q) => [l.name, l.address, l.type?.name].some((s) => normalizeString(s ?? "").includes(q))}
       row={(l) => <LocationRow location={l} press onClick={() => p.open(l)} />} />
@@ -232,26 +234,35 @@ function Users(p: PaneProps) {
 /** Who you follow is out right now, and where: one tap to their bar. */
 function FriendsOut() {
   const { userId } = useAuth();
-  const { language } = useStrings();
   const { data = [] } = useFriendsOut(userId);
+  const [all, setAll] = useState(false);
   if (!data.length) return null;
+  // Three at most, so the drinks and people below stay in sight.
+  const shown = all || data.length <= OUT_MAX + 1 ? data : data.slice(0, OUT_MAX);
   return (
-    <section className="out-now" aria-labelledby="out-now-title">
-      <h2 className="out-now-title" id="out-now-title"><span className="out-now-dot" aria-hidden="true" /> {t("Mates out now")}</h2>
-      <ul className="out-now-list">
-        {data.map((f) => (
+    <section className="recent out-now" aria-labelledby="out-now-title">
+      <h2 id="out-now-title"><span className="out-now-dot" aria-hidden="true" /> {t("Mates out now")}</h2>
+      <ul>
+        {shown.map((f) => (
           <li key={f.user_id}>
-            <Link href={`/locations/${f.location.id}`} className="out-now-item">
-              <Avatar userId={f.user_id} size={40} />
-              <span className="out-now-text">
-                <b>@{f.username}</b>
-                <span>{f.location.name}</span>
-                <span className="out-now-since">{formatDistanceStrict(new Date(f.since), new Date(), { locale: language === "fr" ? fr : undefined })}</span>
+            <Link href={`/places/${f.location.id}`} className="visit-row">
+              <span className="visit-row-time"><Avatar userId={f.user_id} size={36} /></span>
+              <span className="visit-row-body">
+                <span className="visit-row-name">{f.location.name}</span>
+                <span className="visit-row-sub">@{f.username}</span>
               </span>
+              <span className="visit-row-time recent-units">{since(f.since)}</span>
             </Link>
           </li>
         ))}
+        {shown.length < data.length ? <li><button type="button" className="visit-row out-now-more" onClick={() => setAll(true)}>{t("Show all %{n}", { n: data.length })}</button></li> : null}
       </ul>
     </section>
   );
+}
+const OUT_MAX = 3;
+/** "35 min", "2 h": how long they've been there. */
+function since(at: any) {
+  const min = Math.max(1, Math.round((Date.now() - new Date(at).getTime()) / 60_000));
+  return <><b>{min < 60 ? min : Math.floor(min / 60)}</b>{min < 60 ? "min" : "h"}</>;
 }

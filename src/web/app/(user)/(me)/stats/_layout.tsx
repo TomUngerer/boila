@@ -19,15 +19,15 @@ export default function StatsLayout() {
 				options={{ title: "Disliked drinks" }}
 			/>
 			<Stack.Screen
-				name="locations"
+				name="places"
 				options={{ title: "Places you've been" }}
 			/>
 			<Stack.Screen
-				name="favourite-locations"
+				name="favourite-places"
 				options={{ title: "Favourite places" }}
 			/>
 			<Stack.Screen
-				name="disliked-locations"
+				name="disliked-places"
 				options={{ title: "Disliked places" }}
 			/>
 		</Stack>

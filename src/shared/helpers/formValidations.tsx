@@ -150,7 +150,7 @@ export function isValidUsername(username: string, existingUsernames?: any[]) {
 		return { isValid: false, message: "Username is required" }
 	}
 	// is too long
-	if (username.length > 21) {
+	if (username.length > 20) {
 		return { isValid: false, message: "Username is too long" }
 	}
 
@@ -159,12 +159,12 @@ export function isValidUsername(username: string, existingUsernames?: any[]) {
 		return { isValid: false, message: `No profanities please` }
 	}
 	// is not valid
-	if (!/^[a-z0-9-]+$/.test(username)) {
-		return { isValid: false, message: "Lowercase letters and numbers only" }
+	if (!/^[a-z0-9_.]+$/.test(username)) {
+		return { isValid: false, message: "Lowercase letters, numbers, dots and underscores only" }
 	}
 
 	// is too short
-	if (username.length < 5) {
+	if (username.length < 3) {
 		return { isValid: false, message: "Username is too short" }
 	}
 

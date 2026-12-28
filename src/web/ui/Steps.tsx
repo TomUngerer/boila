@@ -40,9 +40,9 @@ export default function Steps({ at, ml = 500, friends, onConfirm }: { at: 0 | 1 
   useEffect(() => () => { setTimeout(() => { if (!document.querySelector(".steps")) last = null; }, 400); }, []);
 
   const steps: { href: string; label: string; art: ReactNode; done: boolean; prepare?: () => void }[] = [
-    { href: "/add-location", label: t("Place"), art: <PinArt />, done: !!visit, prepare: () => queryClient.setQueryData(["selected", "location"], visit?.location ?? null) },
-    { href: "/add-users", label: t("People"), art: <PeopleArt friends={(friends ?? visit?.attendees?.length ?? 0) > 0} />, done: !!visit?.attendees?.length, prepare: () => queryClient.setQueryData(["selected", "users"], visit?.attendees ?? []) },
-    { href: "/add-drink", label: t("Drinks"), art: <DrinkArt ml={big !== 2 ? 0 : at === 2 ? ml : lastMl} />, done: !!visit?.drinks?.length },
+    { href: "/check-in/place", label: t("Place"), art: <PinArt />, done: !!visit, prepare: () => queryClient.setQueryData(["selected", "location"], visit?.location ?? null) },
+    { href: "/check-in/people", label: t("People"), art: <PeopleArt friends={(friends ?? visit?.attendees?.length ?? 0) > 0} />, done: !!visit?.attendees?.length, prepare: () => queryClient.setQueryData(["selected", "users"], visit?.attendees ?? []) },
+    { href: "/check-in/drink", label: t("Drinks"), art: <DrinkArt ml={big !== 2 ? 0 : at === 2 ? ml : lastMl} />, done: !!visit?.drinks?.length },
   ];
   return (
     <nav aria-label={t("Check-in steps")}>

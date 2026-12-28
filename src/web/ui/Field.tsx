@@ -1,4 +1,5 @@
 import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, useRef } from "react";
+import PressButton from "./PressButton";
 import { t } from "./i18n";
 
 type Wrap = { label?: ReactNode; hint?: ReactNode; error?: ReactNode | null; className?: string };
@@ -63,11 +64,11 @@ export function PickerField({ label, value, placeholder, onClick, error, hint }:
   const id = useId();
   return (
     <Frame id={id} label={label} hint={hint} error={error}>
-      <button id={id} type="button" className="picker-btn" data-empty={!value} onClick={onClick} aria-describedby={describedBy(id, hint, error)}
+      <PressButton id={id} className="picker-btn" data-empty={!value} onClick={onClick} aria-describedby={describedBy(id, hint, error)}
         aria-label={typeof label === "string" && typeof value === "string" && value ? `${label} ${value}` : undefined}>
         <span className="ellipsis">{value || placeholder}</span>
         <i className="fa-solid fa-chevron-right" aria-hidden="true" />
-      </button>
+      </PressButton>
     </Frame>
   );
 }

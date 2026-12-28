@@ -90,7 +90,7 @@ export default function NewVisitDrink() {
   return (
     <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <div className="vf-row vf-place-row">
-        <button type="button" className="vf-place" aria-label={`${getString("edit_drink.drink.label")} ${d?.name ?? ""}`} onClick={() => router.push("/searchDrinks")}>
+        <button type="button" className="vf-place" aria-label={`${getString("edit_drink.drink.label")} ${d?.name ?? ""}`} onClick={() => router.push("/search/drinks")}>
           <span className={d ? "" : "muted"}>{d?.name ?? getString("edit_drink.drink.placeholder")}</span>
           <Icon name="caret-down" />
         </button>
