@@ -8,7 +8,7 @@ import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../router";
-import AvatarGroup from "../../../ui/AvatarGroup";
+import AvatarLinks from "../../../ui/AvatarLinks";
 import DayWheel from "../../../ui/DayWheel";
 import SwipeRow from "../../../ui/SwipeRow";
 import { useRemoveDrinks } from "../../../ui/useLogDrink";
@@ -152,7 +152,7 @@ function Visit({ visit }: { visit: any }) {
         <h3 className="visit-name">{visit.location ? <Link href={`/places/${visit.location.id}`}>{name}</Link> : name}</h3>
         {visit.is_private ? <span className="visit-private" title={t("Private visit")} aria-label={t("Private visit")}><Icon name="user-secret" size={14} /></span> : null}
       </header>
-      {visit.attendees?.length ? <div className="visit-with"><span className="muted small">{t("with")}</span><AvatarGroup userIds={visit.attendees} size={32} max={5} /></div> : null}
+      {visit.attendees?.length ? <div className="visit-with"><span className="muted small">{t("with")}</span><AvatarLinks userIds={visit.attendees} size={32} /></div> : null}
       {drinks.length ? (
         <>
           <ul className="visit-drinks">

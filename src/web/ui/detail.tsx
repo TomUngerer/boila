@@ -54,7 +54,7 @@ export function Hero({ src, media, actions, children }: { src?: string; media?: 
 }
 
 /** A round button for the hero bar (been here, edit). With `text`, a pill with its word ("Like"), folded to the icon once chosen or scrolled. */
-export function HeroAction({ icon, label, text, onClick, pressed, tone, disabled }: { icon: string; label: string; text?: string; onClick: () => void; pressed?: boolean; tone?: "red" | "tint" | "green"; disabled?: boolean }) {
+export function HeroAction({ icon, label, text, onClick, pressed, tone, disabled }: { icon: string; label: string; text?: string; onClick: () => void; pressed?: boolean; tone?: "red" | "tint" | "tick"; disabled?: boolean }) {
   return (
     <button type="button" className={`icon-btn icon-btn--dark ${text ? "hero-pill" : ""}`} data-tone={pressed ? tone : undefined} aria-label={label} aria-pressed={pressed} title={label} onClick={onClick} disabled={disabled}>
       <Icon name={icon} size={18} />{text ? <span aria-hidden="true">{text}</span> : null}

@@ -2,8 +2,14 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { MAP_CREDIT } from "./mapCredit";
+import { PIN } from "./pin";
 
-const marker = L.icon({ iconUrl: "/images/beer-marker.svg", iconSize: [34, 45], iconAnchor: [17, 45], className: "hero-marker" });
+const marker = L.divIcon({
+  className: "hero-marker",
+  html: `<svg viewBox="26 20 48 63" width="30" height="40" aria-hidden="true"><path d="${PIN}"/><circle cx="50" cy="45.6" r="10.8"/></svg>`,
+  iconSize: [30, 40],
+  iconAnchor: [15, 40],
+});
 
 export default function PlaceMap({ lat, lng, label }: { lat: number; lng: number; label: string }) {
   const el = useRef<HTMLDivElement>(null);

@@ -86,7 +86,7 @@ export default function LocationPage() {
             {!isDisliked ? <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" disabled={favBusy || fav.isPending} onClick={() => fav.mutate({ locationId: num, isFavourite: isFavourited } as any)} /> : null}
             {!isFavourited ? <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" disabled={disBusy || dis.isPending} onClick={() => dis.mutate({ locationId: num, isDisliked })} /> : null}
             {/* Been here: on by itself once you've checked in; tick it for places from before the app. */}
-            <HeroAction icon="check" label={t(hasVisited ? "You've checked in here" : isBeen ? "Untick: not been here" : "Tick: I've been here")} pressed={hasVisited || isBeen} tone="green"
+            <HeroAction icon="check" label={t(hasVisited ? "You've checked in here" : isBeen ? "Untick: not been here" : "Tick: I've been here")} pressed={hasVisited || isBeen} tone="tick"
               disabled={beenBusy || been.isPending}
               onClick={() => (hasVisited ? toast(t("You've checked in here, so it counts as been.")) : been.mutate({ locationId: num, isBeen }))} />
             <HeroAction icon="pen" label={t(isAdmin ? "Edit place" : "Suggest a change")} onClick={edit} />

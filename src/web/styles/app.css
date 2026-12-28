@@ -2031,6 +2031,8 @@ button.item[aria-pressed="true"],
 	background: var(--fill, #e8e4dc);
 	z-index: 0;
 }
+.hero-marker path { fill: var(--ink); }
+.hero-marker circle { fill: var(--bg); }
 .hero-marker {
 	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
@@ -2079,10 +2081,9 @@ button.item[aria-pressed="true"],
 	background: var(--tint);
 	color: var(--ink);
 }
-/* "Been here": a green tick. */
-.icon-btn--dark[data-tone="green"] {
-	background: var(--green);
-	color: #10240f; /* 7.6:1 on the green */
+/* "Been here": an orange tick on the same dark button. */
+.icon-btn--dark[data-tone="tick"] {
+	color: var(--tint);
 }
 .detail {
 	margin-top: -40px;
@@ -2642,6 +2643,12 @@ button.item[aria-pressed="true"],
 	top: 50%;
 	transform: translateY(-50%);
 }
+/* Who was there, each opening their page: a taller touch area than the circle. */
+.avatar-links { display: flex; flex-wrap: wrap; justify-content: center; }
+.avatar-links > * { padding: 6px 0; border-radius: 999px; }
+.avatar-links > * + * { margin-left: -3px; }
+.avatar-links > * + * .avatar { box-shadow: 0 0 0 2px var(--bg); }
+.avatar-links a:active .avatar { transform: scale(0.94); }
 .visit-with {
 	display: flex;
 	flex-direction: column;
@@ -3260,8 +3267,8 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	margin: 0;
 	padding: 4px 10px;
 	border-radius: 999px;
-	background: color-mix(in srgb, var(--tint) 30%, transparent);
-	color: var(--tint-ink);
+	background: var(--tint);
+	color: #222222;
 	font-size: 13px;
 	font-weight: 800;
 }
@@ -3483,7 +3490,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	.explore-map .leaflet-tile-pane,
 	.hero-map .leaflet-tile-pane { filter: grayscale(1) invert(1) sepia(0.35) brightness(0.72) contrast(0.95); }
 	/* The place's own pin turns light on the dark map, like Explore's pins. */
-	.hero-marker { filter: invert(1) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
 	.map-pin path { fill: #ececee; }
 	.map-pin circle { fill: #222; }
 	.map-pin.is-on path { fill: var(--tint); }
@@ -4110,7 +4116,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 }
 
 /* ------------------------------------------------ Drink and place pages; a place has its map on top, cut on a slant */
-.dt-hero { position: relative; flex: none; height: calc(var(--safe-t) + 190px); isolation: isolate; }
+.dt-hero { position: relative; flex: none; height: calc(var(--safe-t) + 214px); isolation: isolate; }
 /* The slant turns as Me's does (.me-head), with the same lip, thin on the left. Its middle is 22px above the bottom; the box goes 24px further for its low end. */
 .dt-hero { --tilt: calc(22px - 30px * var(--q, 0)); --cut: calc(var(--tilt) * 0.136); }
 .dt-hero::before, .dt-media { content: ""; position: absolute; inset: 0 0 -24px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px - var(--tilt)), 0 calc(100% - 46px + var(--tilt))); }
@@ -4133,8 +4139,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 @media (max-width: 479px) { .row:has(> :nth-child(4)) > .hero-pill { gap: 0; padding: 0; } .row:has(> :nth-child(4)) > .hero-pill span { max-width: 0; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .icon-btn.hero-pill, .hero-pill span { transition: none; } }
 .hero-bar--light .icon-btn--dark[data-tone="red"] { background: var(--red); color: #ffffff; }
-.hero-bar--light .icon-btn--dark:not([data-tone]) { background: var(--bg); color: var(--ink); }
-.hero-bar--light .icon-btn--dark { box-shadow: inset 0 0 0 1px var(--hairline); }
+.hero-bar--light .icon-btn--dark { box-shadow: none; }
 
 .place { padding-top: 6px; }
 .place-head { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
