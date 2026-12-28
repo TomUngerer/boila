@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, type PointerEvent } from "react";
 import { addDays, addWeeks, format, isFuture, isSameDay, isThisYear, isToday, startOfDay, startOfWeek, subDays, subWeeks, setHours, setMinutes } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,6 +14,7 @@ import { useRemoveDrinks } from "../../../ui/useLogDrink";
 import UnitsInfo from "../../../ui/UnitsInfo";
 import Icon from "../../../ui/Icon";
 import Mood from "../../../ui/Mood";
+import { useSwipe } from "../../../ui/swipe";
 import { Empty, SkeletonList } from "../../../ui/State";
 import { t, units, ml, nf, currentLang } from "../../../ui/i18n";
 
@@ -35,7 +36,18 @@ export default function History() {
   const { data: monthBefore } = useUserVisitListByPeriod(userId, subDays(date, 9), "month");
   const { data: monthAfter } = useUserVisitListByPeriod(userId, addDays(date, 9), "month");
   const logged = useMemo(() => new Set([...(monthBefore?.visits ?? []), ...(monthAfter?.visits ?? [])].map((v: any) => format(new Date(v.timestamp), "yyyy-MM-dd"))), [monthBefore, monthAfter]);
-  const go = (d: Date) => setDate(startOfDay(isFuture(d) ? new Date() : d));
+  // Which side the new day comes in from.
+  const [dir, setDir] = useState<"prev" | "next" | "none">("none");
+  const go = (d: Date) => {
+    const to = startOfDay(isFuture(d) ? new Date() : d);
+    if (isSameDay(to, date)) return;
+    setDir(to < date ? "prev" : "next");
+    setDate(to);
+  };
+  // Swiping the day under the wheel turns one day, the wheel's way: right for the day before, left for the day after.
+  const swipe = useSwipe({ onPrev: () => go(subDays(date, 1)), onNext: () => go(addDays(date, 1)), canNext: !isToday(date) });
+  // A drink has its own swipe (edit, delete).
+  const onPointerDown = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest(".swipe-row")) swipe.handlers.onPointerDown(e); };
   // "How did you feel after?" makes sense once the night is over: at the top for past days,
   // at the bottom for today once nothing is open, and not at all mid-visit.
   const { data: open } = useUserVisitCurrent(userId);
@@ -75,14 +87,16 @@ export default function History() {
       </div>
 
       <div className="page page--wide cal slab">
-        <div className="split">
-          <div className="stack">
+        <div className="split swipe-zone" {...swipe.handlers} onPointerDown={onPointerDown} data-dragging={swipe.dragging || undefined}>
+          <div className="swipe-move" style={{ transform: swipe.dx ? `translateX(${swipe.dx}px)` : undefined, opacity: swipe.dx ? 1 - Math.min(Math.abs(swipe.dx) / 400, 0.4) : undefined }}>
+          <div className="stack cal-day" key={date.toDateString()} data-dir={dir}>
             <h2 className="sr-only">{format(date, "EEEE d MMMM", { locale })}</h2>
             {askFirst ? <Mood date={date} title={getString("history.how_did_you_feel_after")} /> : null}
             {isPending ? <SkeletonList rows={2} /> : visits.length === 0 ? (
               <Empty icon={<Icon name="calendar" regular size={28} />} title={t("Nothing logged this day.")}>{t("Forgot to check in? Add the visit below.")}</Empty>
             ) : visits.map((v) => <Visit key={v.id} visit={v} />)}
             <AddVisit date={date} />
+          </div>
           </div>
           <aside className="stack">
             {userId ? (

@@ -1,22 +1,17 @@
 import { useMemo, useState } from "react";
 import { addDays, addMinutes, format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
+import { useDrink, useDrinkList } from "@/api/drinks";
 import { useSelectedDateQuery, useSelectedDrinkQuery, useSelectedVisitDrinksQuery } from "@/api/selected";
 import { calculateUnits } from "@/helpers/calculateUnits";
 import useStrings from "@/constants/strings";
 import { router, useLocalSearchParams } from "../../../router";
-import Button from "../../../ui/Button";
-import { haptic } from "../../../ui/haptics";
+import BigButton from "../../../ui/BigButton";
+import { kindOf, lastMl, type Kind } from "../../../ui/drinkSizes";
 import Icon from "../../../ui/Icon";
 import { fromLocalInput, toLocalInput } from "../../../ui/dates";
 import { t } from "../../../ui/i18n";
-
-const SIZES = [
-  { ml: 250, key: "units.half", icon: "/assets/images/quickadd-half.svg" },
-  { ml: 330, key: "units.bottle", icon: "/assets/images/quickadd-bottle.svg" },
-  { ml: 425, key: "units.schooner", icon: "/assets/images/quickadd-schooner.svg" },
-  { ml: 500, key: "units.pint", icon: "/assets/images/quickadd-pint.svg" },
-];
+import SizeButtons from "../../../ui/SizeButtons";
 
 /**
  * When a new drink was probably had: after the last one, by the same gap as between the
@@ -51,10 +46,25 @@ export default function NewVisitDrink() {
   const others = useMemo(() => ((list as any[]) ?? []).filter((x: any) => x.id !== editing?.id).sort((a: any, b: any) => +new Date(a.date) - +new Date(b.date)), [list, editing?.id]);
   const last: any = others[others.length - 1] ?? null;
   const [date, setDate] = useState(() => (editing?.date ? new Date(editing.date) : nextTime(start, others)));
-  const [ml, setMl] = useState(editing ? String(editing.amount) : last ? String(last.amount) : "");
+  const [typed, setMl] = useState<string | null>(null);
   const [error, setError] = useState("");
   // Adding: the same as last time until you pick another.
   const d: any = drink ?? (!editing ? last?.drink : null) ?? null;
+  // The visit only keeps names: what kind of drink it is comes from the drinks list.
+  const { data: all, isPending: loadingAll } = useDrinkList();
+  const { data: own, isPending: loadingOwn } = useDrink(d?.id ?? null); // one just added may not be in the list yet
+  const known = (id: any): any => (all as any[] | undefined)?.find((x) => Number(x.id) === Number(id)) ?? (own && Number(own.id) === Number(id) ? own : null);
+  const kindFor = (id: any): Kind | null => { const x = known(id); return x ? kindOf(x) : null; };
+  const kind: Kind | null = !d ? "beer" : kindFor(d.id) ?? (loadingAll || loadingOwn ? null : "beer");
+  // Until you pick a size: this drink's own, then the last of the same kind on this visit, then your usual. Never a pint of wine.
+  const suggested = () => {
+    if (!d) return "";
+    const had = [...others, ...(editing ? [editing] : [])].reverse();
+    const like = had.find((x: any) => Number(x.drink?.id) === Number(d.id)) ?? (kind ? had.find((x: any) => kindFor(x.drink?.id) === kind) : null);
+    return String(like?.amount ?? (kind ? lastMl(d.id, kind) : ""));
+  };
+  const ml = typed ?? suggested();
+  const abv = d?.alcohol_percentage ?? known(d?.id)?.alcohol_percentage;
 
   const submit = () => {
     const n = Number(ml);
@@ -78,16 +88,15 @@ export default function NewVisitDrink() {
     setDate(at);
   };
   return (
-    <form className="page ad" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <section className="ad-drink">
-        <span className="ad-label" id="ad-drink-label">{getString("edit_drink.drink.label")}</span>
-        <button type="button" className="ad-select" data-selected={d ? "" : undefined} aria-labelledby="ad-drink-label" onClick={() => router.push("/searchDrinks")}>
-          <span>{d?.name ?? getString("edit_drink.drink.placeholder")}</span>
-          <Icon name={d ? "check" : "caret-down"} size={18} />
+    <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <div className="vf-row vf-place-row">
+        <button type="button" className="vf-place" aria-label={`${getString("edit_drink.drink.label")} ${d?.name ?? ""}`} onClick={() => router.push("/searchDrinks")}>
+          <span className={d ? "" : "muted"}>{d?.name ?? getString("edit_drink.drink.placeholder")}</span>
+          <Icon name="caret-down" />
         </button>
-      </section>
+      </div>
 
-      <div className="vf-row vf-when ad-when">
+      <div className="vf-row vf-when">
         <span className="vf-pick" aria-disabled="true">
           <span>{format(date, "dd/MM/yyyy")}</span><Icon name="chevron-down" size={14} />
         </span>
@@ -97,28 +106,20 @@ export default function NewVisitDrink() {
         </label>
       </div>
 
-      <section className="ad-amount">
-        <div className="ad-quick" role="group" aria-label={getString("edit_drink.size.label")}>
-          {SIZES.map((s) => (
-            <button key={s.ml} type="button" className="ad-size" aria-pressed={Number(ml) === s.ml} onClick={() => { haptic(); setMl(String(s.ml)); setError(""); }}>
-              <span className="ad-size-icon"><img src={s.icon} alt="" width={40} height={40} /></span>
-              <b>{getString(s.key)}</b>
-              <span>({s.ml} ml)</span>
-            </button>
-          ))}
-        </div>
-        <label className="ad-label" htmlFor="ad-ml">{getString("edit_drink.size.label")}</label>
-        <span className="ad-input">
-          <input id="ad-ml" name="ml" maxLength={4} inputMode="numeric" pattern="[0-9]*" placeholder="0" value={ml} onFocus={(e) => e.target.select()} onChange={(e) => setMl(e.target.value.replace(/[^0-9]/g, ""))} />
+      <section className="vf-size">
+        <SizeButtons kind={kind} ml={Number(ml)} onPick={(n) => { setMl(String(n)); setError(""); }} label={getString("edit_drink.size.label")} />
+        <label className="pour-other">
+          <span>{t("Other size")}</span>
+          <input className="input" name="ml" maxLength={4} inputMode="numeric" pattern="[0-9]*" placeholder="0" value={ml} onFocus={(e) => e.target.select()} onChange={(e) => setMl(e.target.value.replace(/[^0-9]/g, ""))} />
           <span>ml</span>
-        </span>
-        {d?.alcohol_percentage && ml ? <p className="ad-units">= <b>{calculateUnits(Number(ml), d.alcohol_percentage)}</b> {t("units")}</p> : null}
+        </label>
+        {abv && ml ? <p className="vf-units">= <b>{calculateUnits(Number(ml), abv)}</b> {t("units")}</p> : null}
       </section>
 
-      <div className="ad-foot">
-        <Button type="submit" block>{getString(editing ? "edit_drink.button" : "edit_drink.title")}</Button>
-        {error ? <p className="ad-error" role="alert">{error}</p> : null}
-        <button type="button" className="vf-cancel" onClick={() => router.back()}>{getString("edit_drink.cancel")}</button>
+      <div className="flow-foot step-foot vf-foot">
+        {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
+        <BigButton onClick={submit}>{getString(editing ? "edit_drink.button" : "edit_drink.title")}</BigButton>
+        <button type="button" className="step-cancel" onClick={() => router.back()}>{getString("edit_drink.cancel")}</button>
       </div>
     </form>
   );

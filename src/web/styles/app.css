@@ -124,7 +124,6 @@ button,
 .chip,
 .action,
 .size,
-.ad-size,
 .day,
 .out-now-item,
 .hero-bar a,
@@ -146,7 +145,6 @@ button,
 .picker-btn,
 .shelf,
 .size,
-.ad-size,
 .out-now-item,
 .today-place {
 	transition: transform 120ms var(--ease), background-color 120ms, opacity 120ms;
@@ -160,7 +158,6 @@ button,
 .picker-btn:active,
 .shelf:active,
 .size:active,
-.ad-size:active,
 .out-now-item:active {
 	transform: scale(0.97);
 }
@@ -187,7 +184,6 @@ button,
 }
 .link:active,
 .visit-edit:active,
-.vf-cancel:active,
 .today-place:active,
 .segmented button:active:not([aria-checked="true"]):not([aria-pressed="true"]) {
 	opacity: 0.55;
@@ -950,8 +946,7 @@ button {
 	line-height: 1.45;
 }
 .input::placeholder,
-.textarea::placeholder,
-.ad-input input::placeholder {
+.textarea::placeholder {
 	color: #767676;
 }
 .input:focus,
@@ -1642,14 +1637,13 @@ button.item:hover {
 		transition-timing-function: ease-out !important;
 	}
 	.spinner { animation-duration: 1.6s !important; }
-	.count[data-pop],
+.count[data-pop],
 	.amount-swap,
 	.period-label > span,
 	.action[data-tapped],
 	.action[data-tapped] .action-ring,
 	.action[data-tapped] .action-plus,
-	.size[aria-pressed="true"] .size-icon,
-	.ad-size[aria-pressed="true"] .ad-size-icon {
+	.size[aria-pressed="true"] .size-icon {
 		animation: reduced-fade 0.15s ease-out !important;
 	}
 	.segmented-thumb { transition: none !important; }
@@ -3057,8 +3051,8 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .swipe-zone[data-dragging] .swipe-move {
 	transition: none;
 }
-.amount-swap[data-dir="next"] { animation: swap-from-right 0.32s var(--ease); }
-.amount-swap[data-dir="prev"] { animation: swap-from-left 0.32s var(--ease); }
+.amount-swap[data-dir="next"], .cal-day[data-dir="next"] { animation: swap-from-right 0.32s var(--ease); }
+.amount-swap[data-dir="prev"], .cal-day[data-dir="prev"] { animation: swap-from-left 0.32s var(--ease); }
 @keyframes swap-from-right { from { opacity: 0; transform: translateX(48px); } }
 @keyframes swap-from-left { from { opacity: 0; transform: translateX(-48px); } }
 
@@ -3223,16 +3217,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	flex-direction: column;
 	gap: 0;
 }
-/* Pen and bin: 44px each, a clear gap apart, so a thumb can't hit the wrong one. */
-.vf-cancel {
-	min-height: 44px;
-	padding: 0 var(--s4);
-	border: 0;
-	background: none;
-	font-weight: 800;
-	font-size: 15px;
-	color: var(--ink);
-}
 .vf-private {
 	display: flex;
 	flex-direction: column;
@@ -3274,149 +3258,12 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 /* The check-in steps' bar (.step-foot), over the drinks; the form has no side padding to make up for. */
 .page > .vf-foot { z-index: 2; margin-inline: 0; }
 .vf-foot .notice { align-self: stretch; }
-.vf-cancel { margin-top: 4px; }
 .vf-private { margin-top: 0; padding: 20px 30px; gap: 4px; }
 .vf-private p { font-size: 13px; }
 
-/* ---------- a visit's drink, after the original: drink pill, day and time row, quick sizes, ml field ---------- */
-.ad {
-	display: flex;
-	flex-direction: column;
-	padding: 20px 0 var(--s5);
-	gap: 0;
-}
-.ad-label {
-	font-size: 16px;
-	font-weight: 700;
-}
-.ad-drink {
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-	padding: 20px;
-}
-.ad-select {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--s2);
-	min-height: 44px;
-	padding: 0 20px;
-	border: 0;
-	border-radius: 40px;
-	background: var(--surface);
-	font-size: 16px;
-	text-align: left;
-	color: var(--muted);
-}
-.ad-select[data-selected] {
-	color: var(--ink);
-	font-weight: 700;
-}
-.ad-select:active {
-	opacity: 0.7;
-}
-.ad-when {
-	border-top: 1px solid var(--edge, #cbd3d6);
-	min-height: 0;
-	padding: 15px 10px;
-}
 .vf-pick[aria-disabled] {
 	opacity: 0.5;
 	cursor: default;
-}
-.ad-amount {
-	display: flex;
-	flex-direction: column;
-	padding: 20px;
-}
-.ad-quick {
-	display: flex;
-	justify-content: space-evenly;
-	margin-bottom: 20px;
-}
-.ad-size {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 5px;
-	padding: 0;
-	border: 0;
-	background: none;
-	font-size: 14px;
-}
-.ad-size b {
-	font-size: 16px;
-}
-.ad-size-icon {
-	width: 50px;
-	height: 50px;
-	border-radius: 50%;
-	display: grid;
-	place-items: center;
-	background: rgba(34, 34, 34, 0.1);
-	transition: background-color 0.15s;
-}
-.ad-size-icon img {
-	margin-bottom: 2px;
-}
-.ad-size[aria-pressed="true"] .ad-size-icon {
-	background: color-mix(in srgb, var(--tint) 50%, transparent);
-	animation: size-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-.ad-amount .ad-label {
-	margin-bottom: 10px;
-}
-.ad-input {
-	display: flex;
-	align-items: center;
-	height: 48px;
-	background: var(--surface);
-	border: 2px solid var(--surface);
-	border-radius: 5px;
-}
-.ad-input:focus-within {
-	border-color: var(--tint);
-}
-.ad-input input {
-	flex: 1;
-	min-width: 0;
-	height: 100%;
-	padding: 0 10px;
-	border: 0;
-	background: none;
-	font-size: 30px;
-	font-weight: 700;
-	outline: none;
-	caret-color: var(--tint);
-}
-.ad-input > span {
-	padding-right: 10px;
-	font-size: 20px;
-	font-weight: 700;
-}
-.ad-units {
-	margin: 8px 0 0;
-	color: var(--muted);
-}
-.ad-foot {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	padding: 0 20px;
-}
-.ad-foot .btn {
-	min-height: 44px;
-}
-.ad-error {
-	margin: 5px 0 0;
-	color: var(--red-ink);
-	font-weight: 700;
-	text-align: center;
-}
-.ad-foot .vf-cancel {
-	margin-top: 10px;
-	font-size: 16px;
 }
 
 /* Visit bars run edge to edge on phones: no side borders, out past the page padding. */
@@ -4237,7 +4084,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .step-cancel { min-width: 120px; min-height: 44px; font-size: 18px; color: var(--muted); }
 .big--group { flex-direction: row; justify-content: space-between; gap: var(--s3); }
 .pours { display: flex; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.step .pours .big { flex: 1 1 0; padding: 8px 2px; gap: 4px; font-size: 14px; }
+.step .pours .big, .vf-size .pours .big { flex: 1 1 0; padding: 8px 2px; gap: 4px; font-size: 14px; }
 .pours .big small { font-size: 13px; }
 .pour-other { display: flex; align-items: center; justify-content: center; gap: var(--s2); font-size: 15px; color: var(--muted); }
 .pour-other .input { width: 84px; min-height: 44px; text-align: center; border-color: transparent; border-radius: 5px; }
@@ -4640,3 +4487,12 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .visit-form .slot--round { position: relative; flex: none; width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%; box-shadow: inset 0 2px 0 var(--wall); }
 .visit-form .slot--round::after { content: ""; position: absolute; inset: -5px; }
 .vf-who .avatar-stack .avatar + .avatar { margin-left: -4px; } /* the initials stay whole */
+/* A visit's drink: the same form, with the check-in's sizes. */
+.vf-size { display: flex; flex-direction: column; gap: 20px; padding: 20px; }
+.vf-units { margin: -8px 0 0; text-align: center; color: var(--muted); }
+.vf-size .pours { min-height: 96px; } /* holds the place while the kind of drink loads */
+/* The Calendar's day: swiped anywhere down to the menu, even when it's short. */
+.cal { flex: 1; }
+.cal > .swipe-zone { flex: 1; display: grid; gap: var(--s5); align-content: start; }
+.cal .swipe-move { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .cal-day { animation: none !important; } }
