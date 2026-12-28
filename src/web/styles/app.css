@@ -3864,7 +3864,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .me-user { margin: 0; color: var(--muted); }
 .me-facts { display: flex; align-items: center; justify-content: center; margin: 4px 0; font-size: 17px; font-weight: 700; }
 .me-facts > * + *::before { content: "•"; margin: 0 10px; font-weight: 400; }
-.me-head .profile-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 240px; }
+.me-head .profile-counts { margin-top: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 240px; }
 .page--me .btn-row { justify-content: center; flex-wrap: nowrap; gap: 8px; }
 .page--me .btn-row .btn { flex: 1 1 auto; gap: 6px; padding: 0 8px; }
 @media (max-width: 374px) { .page--me .btn-row .btn :is(i, svg) { display: none; } } /* only room for the words */
