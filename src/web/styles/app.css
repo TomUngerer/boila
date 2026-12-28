@@ -4578,6 +4578,8 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { bottom: calc(var(--bo
 
 /* The warning from your past mornings: orange once the next drink would take you there, a quiet line before. */
 .limit { display: flex; align-items: center; gap: 12px; width: 270px; max-width: 100%; margin: 14px auto 0; padding: 10px 14px; border-radius: 5px; background: #f5ac56; box-shadow: 0 2px 0 #b8752a; color: #222; text-align: left; }
+.today-glass { max-width: 100%; }
+.today .limit { width: 360px; } /* as wide as the mates' card (.out-now) */
 .limit p { margin: 0; font: 400 16px/1.15 var(--font); }
 .limit b { display: block; font-weight: 400; }
 .limit small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.2; color: #222; }
