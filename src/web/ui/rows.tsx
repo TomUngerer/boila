@@ -17,6 +17,7 @@ import { friendlyError } from "./errors";
 import { toast } from "./toast";
 import { drinkIcon } from "./drinkIcon";
 import { placeIcon } from "./placeIcon";
+import PlaceMark, { DrinkMark } from "./PlaceMark";
 
 /** `press`: the row sinks and springs back before acting (the pickers). */
 type Act = { href?: string; onClick?: () => void; end?: ReactNode; selected?: boolean; press?: boolean | "main" };
@@ -63,7 +64,7 @@ export function LocationRow({ location, ...act }: Act & { location: any }) {
     <Row
       {...act}
       media={tile(<Icon name={placeIcon(location.type?.name)} size={18} />)}
-      title={location.name}
+      title={<span className="marked"><span>{location.name}</span><PlaceMark id={location.id} /></span>}
       sub={[location.type?.name, location.address].filter(Boolean).join(" · ") || undefined}
       meta={location.distance ? howFar(location.distance) : undefined}
     />
@@ -99,7 +100,7 @@ export function DrinkRow({ drink, ...act }: Act & { drink: any }) {
     <Row
       {...act}
       media={tile(<Icon name={icon} size={22} />)}
-      title={drink.name}
+      title={<span className="marked"><span>{drink.name}</span><DrinkMark id={drink.id} /></span>}
       sub={[drink.brewery && String(drink.brewery).toLowerCase() !== String(drink.name).toLowerCase() ? drink.brewery : null, info].filter(Boolean).join(" · ") || undefined}
       meta={drink.alcohol_percentage ? abv(drink.alcohol_percentage) : undefined}
     />

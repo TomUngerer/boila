@@ -20,9 +20,16 @@ export const useToggleUserBeenLocation = () => {
 			if (!userId) throw new Error("User not authenticated")
 			await m(api.likes.toggle, { kind: "locations", mode: "been", num: Number(locationId), isOn: isBeen })
 		},
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["been_locations", "me"] })
+		// Ticked at once, before the server answers.
+		onMutate: async ({ locationId, isBeen }) => {
+			const queryKey = ["been_locations", "me"]
+			await queryClient.cancelQueries({ queryKey })
+			queryClient.setQueryData<{ ticked: number[]; visited: number[] }>(queryKey, (been = { ticked: [], visited: [] }) => ({
+				...been,
+				ticked: isBeen ? been.ticked.filter((i) => i !== Number(locationId)) : [...been.ticked, Number(locationId)],
+			}))
 		},
+		onSettled: () => queryClient.invalidateQueries({ queryKey: ["been_locations", "me"] }),
 	})
 }
 

@@ -139,7 +139,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
 
   return (
     <form className="page page--wide form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <Screen options={{ title: isNew ? t("New place") : t(isAdmin ? "Edit place" : "Suggest a change"), headerTitleAlign: "center" }} />
+      <Screen options={{ title: isNew ? t("New place") : t(isAdmin ? "Edit place" : "Suggest a change"), headerTitleAlign: "center", headerRight: isNew ? undefined : () => <span className="topbar-mark"><Icon name="pen" size={20} /></span> }} />
       <div className="split">
         <div className="stack">
           <TextField label={t("Name")} value={d.name} onChange={f("name")} placeholder={t("Place name")} autoComplete="off" required />

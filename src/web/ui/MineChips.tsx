@@ -1,0 +1,16 @@
+import Icon from "./Icon";
+import { haptic } from "./haptics";
+import { t } from "./i18n";
+import type { Mine } from "./mine";
+
+export type MineFilter = { counts: Record<Mine, number>; value: Mine | null; onChange: (m: Mine | null) => void; done: string };
+
+/** Filter chips for your own marks, each with how many; one you've never used isn't shown. */
+export default function MineChips({ counts, value, onChange, done }: MineFilter) {
+  const all: [Mine, string, string, string][] = [["liked", "heart", "place-mark--liked", t("Like")], ["not", "face-meh", "place-mark--not", t("Not for me")], ["done", "check", "", done]];
+  return all.filter(([m]) => counts[m] > 0 || value === m).map(([m, icon, tone, label]) => (
+    <button key={m} type="button" className="map-chip" aria-label={`${label} (${counts[m]})`} title={label} aria-pressed={value === m} onClick={() => { haptic("tick"); onChange(value === m ? null : m); }}>
+      <Icon name={icon} className={`place-mark ${tone}`} /><span className="map-chip-n">{counts[m]}</span>
+    </button>
+  ));
+}

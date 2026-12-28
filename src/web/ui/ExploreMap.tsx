@@ -10,6 +10,8 @@ import { Link } from "../router";
 import { ago } from "./ago";
 import Icon from "./Icon";
 import { placeIcon } from "./placeIcon";
+import PlaceMark from "./PlaceMark";
+import MineChips, { type MineFilter } from "./MineChips";
 import { currentLang, t } from "./i18n";
 import { haptic } from "./haptics";
 import { useLastPersonByPlace, type PlacePerson } from "@/api/visits";
@@ -31,7 +33,7 @@ const ME = L.divIcon({ className: "map-me-wrap", html: '<span class="map-me"></s
  * The row over the map (and above the list): the switch to the other view, then All and
  * one chip per place type. The type lives in the page address, so it survives the switch.
  */
-export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, counts }: { counts?: Record<string, number>; types: string[]; type: string | null; onType: (t: string | null) => void; switchTo: "list" | "map"; onSwitch?: () => void; floating?: boolean }) {
+export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, counts, mine }: { mine?: MineFilter; counts?: Record<string, number>; types: string[]; type: string | null; onType: (t: string | null) => void; switchTo: "list" | "map"; onSwitch?: () => void; floating?: boolean }) {
   return (
     <div className={floating ? "map-chips" : "map-chips map-chips--static"} role="group" aria-label={t("Filter places")}>
       {onSwitch ? (
@@ -39,7 +41,8 @@ export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, 
           <Icon name={switchTo === "list" ? "list" : "map"} size={14} /> {switchTo === "list" ? t("List") : t("Map")}
         </button>
       ) : null}
-      {types.length > 1 ? (
+      {mine ? <MineChips {...mine} /> : null}
+      {types.length > 1 || type ? (
         <>
           <button type="button" className="map-chip" aria-pressed={!type} onClick={() => { haptic("tick"); onType(null); }}>{t("All")}{counts ? <span className="map-chip-n">{Object.values(counts).reduce((a, b) => a + b, 0)}</span> : null}</button>
           {types.map((ty) => (
@@ -51,7 +54,7 @@ export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, 
   );
 }
 
-export default function ExploreMap({ places, me, onList, type, onType }: { places: Place[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
+export default function ExploreMap({ places, me, onList, type, onType, mine }: { mine?: MineFilter; places: Place[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const mapEl = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLUListElement>(null);
@@ -115,7 +118,7 @@ export default function ExploreMap({ places, me, onList, type, onType }: { place
       mk.on("click", () => { chosen.current = true; fromPin.current = true; haptic("tick"); setSelected(p.id); });
       markers.current.set(p.id, mk);
     }
-    const frame = `${type ?? ""}|${!!me}`;
+    const frame = `${mine?.value ?? ""}|${type ?? ""}|${!!me}`;
     if (shown.length && framed.current !== frame) {
       framed.current = frame;
       const near = [...shown].sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0)).slice(0, NEAREST);
@@ -179,7 +182,7 @@ export default function ExploreMap({ places, me, onList, type, onType }: { place
   return (
     <div className="explore-map" ref={box} style={{ height }}>
       <div ref={mapEl} className="explore-map-canvas" role="application" aria-label={t("Map of places")} />
-      <PlaceChips floating types={types} counts={counts} type={type} onType={(ty) => { onType(ty); setSelected(null); }} switchTo="list" onSwitch={onList} />
+      <PlaceChips floating mine={mine ? { ...mine, onChange: (x) => { mine.onChange(x); setSelected(null); } } : undefined} types={types} counts={counts} type={type} onType={(ty) => { onType(ty); setSelected(null); }} switchTo="list" onSwitch={onList} />
       <ul className="map-cards" ref={strip} onPointerDown={() => { chosen.current = true; }} onWheel={() => { chosen.current = true; }} onKeyDown={() => { chosen.current = true; }} aria-label={t("Places on the map")}>
         {cards.map((p) => {
           return (
@@ -200,7 +203,7 @@ export function PlaceCard({ place: p, person, on }: { place: Place; person?: Pla
     <Link href={`/places/${p.id}`} className="map-card" data-on={on || undefined}>
       <span className="map-card-icon"><Icon name={placeIcon(p.type?.name)} size={18} /></span>
       <span className="map-card-body">
-        <span className="map-card-text">{p.name}</span>
+        <span className="map-card-text marked"><span>{p.name}</span><PlaceMark id={p.id} /></span>
         <span className="map-card-meta">
           {p.type?.name ?? t("Bar")}{p.address ? ` · ${p.address}` : ""}
         </span>

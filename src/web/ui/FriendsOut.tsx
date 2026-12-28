@@ -10,6 +10,7 @@ import PressButton from "./PressButton";
 import { friendlyError } from "./errors";
 import { howFar, t } from "./i18n";
 import { reducedMotion } from "./motionPrefs";
+import PlaceMark from "./PlaceMark";
 import { toast } from "./toast";
 
 /** "35 min", "2 h": how long they've been there. */
@@ -47,7 +48,7 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
               <Link href={`/places/${f.location.id}`} className="out-now-go">
                 <span className="visit-row-time"><Avatar userId={f.user_id} size={36} /></span>
                 <span className="visit-row-body">
-                  <span className="visit-row-name">{f.location.name}</span>
+                  <span className="visit-row-name marked"><span>{f.location.name}</span><PlaceMark id={f.location.id} /></span>
                   <span className="visit-row-sub">@{f.username} · {since(f.since)}</span>
                   {where(f.location.id) ? <span className="visit-row-sub">{where(f.location.id)}</span> : null}
                 </span>

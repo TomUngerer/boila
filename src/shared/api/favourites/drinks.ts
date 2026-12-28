@@ -1,6 +1,7 @@
 import useStrings from "@/constants/strings"
 import { api, m, q } from "@/lib/convex"
 import { useAuth } from "@/providers/AuthProvider"
+import { flip } from "../likes"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 export const useMeFavouriteDrinksList = () => {
@@ -29,9 +30,8 @@ export const useToggleUserFavouriteDrink = () => {
 			if (!userId) throw new Error("User not authenticated")
 			await m(api.likes.toggle, { kind: "drinks", mode: "favourite", num: Number(drinkId), isOn: isFavourite })
 		},
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["favourite_drinks", "me"] })
-		},
+		onMutate: ({ drinkId, isFavourite }) => flip(queryClient, ["favourite_drinks", "me"], Number(drinkId), isFavourite),
+		onSettled: () => queryClient.invalidateQueries({ queryKey: ["favourite_drinks", "me"] }),
 	})
 }
 

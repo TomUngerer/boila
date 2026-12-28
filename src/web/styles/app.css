@@ -1364,6 +1364,7 @@ button.item:hover {
 	align-items: center;
 	gap: 12px;
 	width: max-content;
+	height: fit-content; /* never stretched between a top and a bottom set by two pages' rules */
 	min-width: 220px;
 	max-width: min(420px, calc(100vw - 32px));
 	padding: 10px 20px 10px 10px;
@@ -2078,12 +2079,14 @@ button.item[aria-pressed="true"],
 	color: var(--red);
 }
 .icon-btn--dark[data-tone="tint"] {
-	background: var(--tint);
-	color: var(--ink);
-}
-/* "Been here": an orange tick on the same dark button. */
-.icon-btn--dark[data-tone="tick"] {
 	color: var(--tint);
+}
+/* "Been here": a light grey tick, dim until it's ticked. */
+.icon-btn--dark[data-tone="tick"] {
+	color: #cdd4d6;
+}
+.icon-btn--dark[data-off] {
+	color: #7d8082;
 }
 .detail {
 	margin-top: -40px;
@@ -3358,7 +3361,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	::placeholder { color: #8d8f94; }
 	/* On orange, text stays the APK's dark ink (white on the orange fails contrast). */
 	.action--accent, .action--accent *, .btn--primary, .badge--tint, .detail-facts .badge--tint,
-	.crawl-stops, .day[aria-current][data-today] .day-name, .icon-btn--dark[data-tone="tint"],
+	.crawl-stops, .day[aria-current][data-today] .day-name,
 	.total--day h2, .same-again-what { color: #222222; }
 	.same-again-what { color: #5a3305; }
 	/* The logo's dark outline needs light behind it. */
@@ -3376,11 +3379,12 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	overflow: hidden;
 	isolation: isolate;
 }
-.explore-map-canvas { position: absolute; inset: 0; z-index: 0; background: #efe4d4; }
+.explore-map-canvas { position: absolute; inset: 0; z-index: 0; background: #e7d9bf; }
 /* Phones: the Drinks / Locations / Users bar is solid with a line under it, like the bars at the bottom.
    Wider, the bar's background fades out from the middle of the switch down, so the map, which runs up to that
    point, fades out there. --fade is that distance: the bar's bottom padding plus half the switch. */
-.hero-map { background: #efe4d4; }
+.hero-map, .dt-media:has(.hero-map) { background: #e7d9bf; }
+.topbar-mark { display: grid; place-items: center; width: 44px; height: 44px; }
 /* The OSM tiles, warmed to the mockup's sand: roads pale, blocks beige. */
 /* Both maps (Explore and a place's hero) share the warmed tiles; pins keep their colour. */
 .explore-map .leaflet-tile-pane,
@@ -3486,7 +3490,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .map-card-meta { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 @media (prefers-color-scheme: dark) {
-	.explore-map-canvas, .hero-map { background: #1b1a18; }
+	.explore-map-canvas, .hero-map, .dt-media:has(.hero-map) { background: #1b1a18; }
 	.explore-map .leaflet-tile-pane,
 	.hero-map .leaflet-tile-pane { filter: grayscale(1) invert(1) sepia(0.35) brightness(0.72) contrast(0.95); }
 	/* The place's own pin turns light on the dark map, like Explore's pins. */
@@ -4000,7 +4004,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 html[data-keyboard] .nav { display: none; }
 html[data-keyboard] .explore-search { bottom: 0; }
 .explore { padding-bottom: calc(var(--s5) + 68px); }
-body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(var(--bottombar) + var(--safe-b) + 68px + var(--s4)); }
+body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bottom: calc(var(--bottombar) + var(--safe-b) + 68px + var(--s4)); }
 
 /* ------------------------------------------------ Calendar and profiles, in the same look */
 /* .slab: any page whose tabs, buttons and cards take the logo's lettering, square corners and depth. */
@@ -4138,7 +4142,27 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 @media (max-width: 359px) { .icon-btn.hero-pill { gap: 0; padding: 0; } .hero-pill span { max-width: 0; opacity: 0; } }
 @media (max-width: 479px) { .row:has(> :nth-child(4)) > .hero-pill { gap: 0; padding: 0; } .row:has(> :nth-child(4)) > .hero-pill span { max-width: 0; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .icon-btn.hero-pill, .hero-pill span { transition: none; } }
-.hero-bar--light .icon-btn--dark[data-tone="red"] { background: var(--red); color: #ffffff; }
+/* Chosen, the other of the two slides shut; opened again, it slides back. */
+.icon-btn.hero-pill { position: relative; max-width: 180px; transition: padding 0.25s ease, gap 0.25s ease, max-width 0.25s ease, min-width 0.25s ease, margin 0.25s ease, opacity 0.2s ease, color 0.15s ease; }
+.icon-btn.hero-pill[data-gone] { min-width: 0; max-width: 0; margin-right: -8px; padding: 0; opacity: 0; overflow: hidden; }
+.icon-btn[data-pop]:is([data-tone="red"], [data-tone="tick"]) i { animation: heart-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.hero-pill[data-pop][data-tone="tint"] i { animation: face-no 0.55s ease-in-out; }
+/* The heart's burst: eight dots thrown out of the button. */
+.hero-pill[data-pop][data-tone="red"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; pointer-events: none; color: var(--red); box-shadow: 0 -32px, 23px -23px var(--tint), 32px 0, 23px 23px var(--tint), 0 32px, -23px 23px var(--tint), -32px 0, -23px -23px var(--tint); opacity: 0; animation: heart-burst 0.6s 0.08s ease-out; }
+@keyframes heart-pop { 0% { transform: scale(0.4); } 45% { transform: scale(1.45); } 70% { transform: scale(0.9); } 100% { transform: none; } }
+@keyframes heart-burst { 0% { transform: scale(0.45); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+@keyframes face-no { 0%, 100% { transform: none; } 18% { transform: translateX(-5px) rotate(-14deg); } 40% { transform: translateX(5px) rotate(14deg); } 62% { transform: translateX(-3px) rotate(-8deg); } 82% { transform: translateX(2px) rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .icon-btn.hero-pill { transition: none; } .icon-btn[data-pop] i, .hero-pill[data-pop]::after { animation: none !important; } }
+/* A bar you like, or that's not for you, wherever it's listed: a small mark after its name, never cut off by a long one. */
+.marked { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.marked > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.place-mark { flex: none; font-size: 13px; color: var(--muted); }
+.place-mark--liked { color: var(--red); }
+.place-mark--not { color: var(--tint); }
+.visit-name .place-mark { font-size: 16px; vertical-align: 2px; }
+:is([aria-current="true"], [aria-pressed="true"]) .place-mark { color: inherit; }
+.map-chip .place-mark { font-size: 15px; }
+.explore .map-card-text.marked { display: flex; }
 .hero-bar--light .icon-btn--dark { box-shadow: none; }
 
 .place { padding-top: 6px; }
@@ -4389,7 +4413,7 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .people-search { position: fixed; z-index: 30; left: calc(var(--side) + var(--col)); right: var(--col); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
 html[data-keyboard] .people-search { bottom: 0; }
 .people[data-search] { padding-bottom: calc(var(--s5) + 70px); }
-body:has(.people-search) .toast:not([data-kind="drink"]) { bottom: calc(var(--bottombar) + var(--safe-b) + 70px + var(--s4)); }
+body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: calc(var(--bottombar) + var(--safe-b) + 70px + var(--s4)); }
 
 /* ------------------------------------------------ Me: your last days out */
 .recent { padding-top: var(--s2); }

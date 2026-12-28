@@ -53,10 +53,15 @@ export function Hero({ src, media, actions, children }: { src?: string; media?: 
   );
 }
 
-/** A round button for the hero bar (been here, edit). With `text`, a pill with its word ("Like"), folded to the icon once chosen or scrolled. */
-export function HeroAction({ icon, label, text, onClick, pressed, tone, disabled }: { icon: string; label: string; text?: string; onClick: () => void; pressed?: boolean; tone?: "red" | "tint" | "tick"; disabled?: boolean }) {
+/**
+ * A round button for the hero bar (been here, edit). With `text`, a pill with its word ("Like"), folded to the icon once chosen
+ * or scrolled. Choosing it plays its move (the heart bursts, the face shakes its head); `gone`, it slides shut.
+ */
+export function HeroAction({ icon, label, text, onClick, pressed, tone, disabled, gone }: { icon: string; label: string; text?: string; onClick: () => void; pressed?: boolean; tone?: "red" | "tint" | "tick"; disabled?: boolean; gone?: boolean }) {
+  const [tapped, setTapped] = useState(false); // not for one already chosen when the page opens
+  const tap = () => { setTapped(true); onClick(); };
   return (
-    <button type="button" className={`icon-btn icon-btn--dark ${text ? "hero-pill" : ""}`} data-tone={pressed ? tone : undefined} aria-label={label} aria-pressed={pressed} title={label} onClick={onClick} disabled={disabled}>
+    <button type="button" className={`icon-btn icon-btn--dark ${text ? "hero-pill" : ""}`} data-tone={pressed ? tone : undefined} data-off={(tone === "tick" && !pressed) || undefined} aria-label={label} aria-pressed={pressed} title={label} onClick={tap} disabled={disabled} data-pop={(pressed && tapped) || undefined} data-gone={gone || undefined} inert={gone}>
       <Icon name={icon} size={18} />{text ? <span aria-hidden="true">{text}</span> : null}
     </button>
   );
