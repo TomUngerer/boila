@@ -29,7 +29,7 @@ async function crawlShape(ctx: QueryCtx, c: Doc<"crawls">, withUser: boolean) {
 export const crawl = query({
   args: { id: v.union(v.number(), v.null()) },
   handler: async (ctx, args) => {
-    if (args.id === null) return null;
+    if (args.id === null || !(await getMember(ctx))) return null;
     const c = await ctx.db.query("crawls").withIndex("by_num", (q) => q.eq("num", args.id!)).unique();
     return c ? await crawlShape(ctx, c, true) : null;
   },
@@ -53,6 +53,7 @@ export const crawlList = query({
   },
   handler: async (ctx, args) => {
     const me = await getMember(ctx);
+    if (!me) return [];
     const f = args.filter;
     let rows: Doc<"crawls">[];
     if (f.kind === "byUser") {

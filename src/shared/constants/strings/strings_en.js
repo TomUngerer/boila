@@ -3,7 +3,7 @@ const strings_en = {
 	auth: {
 		login: {
 			welcome: "Welcome to Marseille",
-			welcome_sub: "Let's have a drink!",
+			welcome_sub: "See which mates are out, join them, and keep an eye on what you drink.",
 			title: "Log in",
 			email_label: "Email",
 			email_placeholder: "email@address.com",
@@ -29,8 +29,7 @@ const strings_en = {
 			email_placeholder: "email@address.com",
 			password_label: "Password",
 			password_placeholder: "password",
-			password_instructions:
-				"Must include lower and uppercase letters, digits and symbols",
+			password_instructions: "At least 10 characters",
 			password_error: "Please enter your password",
 			button: "Create account",
 			session_success: "Please check your inbox for email verification!",
@@ -48,8 +47,7 @@ const strings_en = {
 			subtitle: "Enter your new password",
 			password_label: "Your new password",
 			password_placeholder: "password",
-			password_instructions:
-				"Must include lower and uppercase letters, digits and symbols",
+			password_instructions: "At least 10 characters",
 			password_error: "Please enter your password",
 			button: "Reset password",
 		},

@@ -3,7 +3,7 @@ const strings_fr = {
 	auth: {
 		login: {
 			welcome: "Bienvenue à Marseille",
-			welcome_sub: "On se boit une bière ?",
+			welcome_sub: "Vois quels potes sont de sortie, rejoins-les, et garde un œil sur ce que tu bois.",
 			title: "Connexion",
 			email_label: "Email",
 			email_placeholder: "ton@email.com",
@@ -29,8 +29,7 @@ const strings_fr = {
 			email_placeholder: "ton@email.com",
 			password_label: "Mot de passe",
 			password_placeholder: "Ton mot de passe",
-			password_instructions:
-				"Mininum 6 avec minuscules, majuscules, chiffres et symboles",
+			password_instructions: "Au moins 10 caractères",
 			password_error: "Mot de passe invalide",
 			button: "Créer un compte",
 			session_success: "Vérifie tes emails pour valider ton compte !",
@@ -48,8 +47,7 @@ const strings_fr = {
 			subtitle: "Choisis ton nouveau mot de passe",
 			password_label: "Nouveau mot de passe",
 			password_placeholder: "Ton nouveau mot de passe",
-			password_instructions:
-				"Mininum 6 avec minuscules, majuscules, chiffres et symboles",
+			password_instructions: "Au moins 10 caractères",
 			password_error: "Mot de passe invalide",
 			button: "Mettre à jour",
 		},

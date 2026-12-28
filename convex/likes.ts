@@ -74,7 +74,7 @@ export const beenIds = query({
 export const userList = query({
   args: { kind, mode, userId: v.union(v.id("users"), v.null()), limit: v.optional(v.number()), language: v.optional(v.string()) },
   handler: async (ctx, args) => {
-    if (!args.userId) return [];
+    if (!args.userId || !(await getMember(ctx))) return [];
     const rows = (await rowsFor(ctx, args.kind, args.mode, args.userId)).slice(0, args.limit ?? 10);
     const out = [];
     for (const r of rows) {

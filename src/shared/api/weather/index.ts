@@ -15,7 +15,7 @@ const ICONS: [number[], string][] = [
 ]
 
 export const useWeather = () => {
-	const { coords } = useCoordinates()
+	const { coords } = useCoordinates(false)
 	return useQuery({
 		queryKey: ["weather", coords],
 		queryFn: async () => {

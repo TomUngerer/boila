@@ -7,6 +7,7 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { getMember, requireMember } from "./lib/auth";
+import { areBuddies, viewer } from "./lib/buddies";
 import { notify } from "./lib/notify";
 import { byNum, iso, mustNum, parseTime } from "./lib/ids";
 import { calculateUnits, round } from "./lib/units";
@@ -61,18 +62,13 @@ async function visitShape(ctx: QueryCtx, visit: Doc<"visits">) {
   };
 }
 
-/** Can the signed-in user see this visit? Your own, or anyone's public one. */
-async function canSee(ctx: QueryCtx, visit: Doc<"visits">) {
-  const me = await getMember(ctx);
-  return !visit.isPrivate || (me !== null && me._id === visit.userId);
-}
-
 export const visit = query({
   args: { id: v.union(v.id("visits"), v.null()) },
   handler: async (ctx, args) => {
+    const who = await viewer(ctx);
     if (!args.id) return null;
     const visitRow = await ctx.db.get("visits", args.id);
-    if (!visitRow || !(await canSee(ctx, visitRow))) return null;
+    if (!visitRow || !(await who.sees(visitRow))) return null;
     return await visitShape(ctx, visitRow);
   },
 });
@@ -81,13 +77,14 @@ export const visit = query({
 export const visitsByPeriod = query({
   args: { userId: v.union(v.id("users"), v.null()), start: v.number(), end: v.number() },
   handler: async (ctx, args) => {
+    const who = await viewer(ctx);
     if (!args.userId) return { visits: [], totalMl: 0, totalUnits: 0 };
     const rows = await ctx.db
       .query("visits")
       .withIndex("by_user_time", (q) => q.eq("userId", args.userId!).gte("timestamp", args.start).lte("timestamp", args.end))
       .take(500);
     const visits = [];
-    for (const r of rows) if (await canSee(ctx, r)) visits.push(await visitShape(ctx, r));
+    for (const r of rows) if (await who.sees(r)) visits.push(await visitShape(ctx, r));
     let units = 0;
     let amount = 0;
     for (const vis of visits) for (const d of vis.drinks) {
@@ -101,6 +98,7 @@ export const visitsByPeriod = query({
 export const latestVisit = query({
   args: { userId: v.union(v.id("users"), v.null()) },
   handler: async (ctx, args) => {
+    const who = await viewer(ctx);
     if (!args.userId) return null;
     const rows = await ctx.db
       .query("visits")
@@ -110,7 +108,7 @@ export const latestVisit = query({
     for (const r of rows) {
       const l = await ctx.db.get("locations", r.locationId);
       if (l?.special === "home") continue;
-      if (!(await canSee(ctx, r))) continue;
+      if (!(await who.sees(r))) continue;
       return await visitShape(ctx, r);
     }
     return null;
@@ -121,13 +119,14 @@ export const latestVisit = query({
 export const currentVisit = query({
   args: { userId: v.union(v.id("users"), v.null()), now: v.number() },
   handler: async (ctx, args) => {
+    const who = await viewer(ctx);
     if (!args.userId) return null;
     const r = await ctx.db
       .query("visits")
       .withIndex("by_user_time", (q) => q.eq("userId", args.userId!))
       .order("desc")
       .first();
-    if (!r || r.expires <= args.now || !(await canSee(ctx, r))) return null;
+    if (!r || r.expires <= args.now || !(await who.sees(r))) return null;
     return await visitShape(ctx, r);
   },
 });
@@ -191,7 +190,7 @@ async function notifyNearbyBuddies(ctx: MutationCtx, visitRow: Doc<"visits">, dr
   const along = new Set<string>(visitRow.attendeeIds);
   const fans = await ctx.db.query("friends").withIndex("by_friend", (q) => q.eq("friendId", drinker._id)).take(500);
   for (const f of fans) {
-    if (f.userId === drinker._id || along.has(f.userId)) continue;
+    if (f.userId === drinker._id || along.has(f.userId) || !(await areBuddies(ctx, f.userId, drinker._id))) continue;
     const them = await ctx.db.get("users", f.userId);
     if (!them || them.nearbyAlerts === false) continue;
     let metres: number | null = null;
@@ -502,6 +501,7 @@ async function statsOf(ctx: QueryCtx, visits: Doc<"visits">[]) {
 }
 
 async function visibleVisits(ctx: QueryCtx, userId: Id<"users">, start?: number, end?: number) {
+  const who = await viewer(ctx);
   const rows = await ctx.db
     .query("visits")
     .withIndex("by_user_time", (q) => {
@@ -510,7 +510,7 @@ async function visibleVisits(ctx: QueryCtx, userId: Id<"users">, start?: number,
     })
     .take(5000);
   const out = [];
-  for (const r of rows) if (await canSee(ctx, r)) out.push(r);
+  for (const r of rows) if (await who.sees(r)) out.push(r);
   return out;
 }
 
@@ -539,13 +539,14 @@ async function userMini(ctx: QueryCtx, id: Id<"users">) {
 export const visitsByDrink = query({
   args: { drinkId: v.union(v.number(), v.null()) },
   handler: async (ctx, args) => {
+    const who = await viewer(ctx);
     const d = await byNum(ctx, "drinks", args.drinkId);
     if (!d) return [];
     const rows = await ctx.db.query("visitDrinks").withIndex("by_drink_time", (q) => q.eq("drinkId", d._id)).order("desc").take(100);
     const out = [];
     for (const r of rows) {
       const vis = await ctx.db.get("visits", r.visitId);
-      if (!vis || !(await canSee(ctx, vis))) continue;
+      if (!vis || !(await who.sees(vis))) continue;
       const l = await ctx.db.get("locations", vis.locationId);
       out.push({
         id: r._id,
@@ -562,13 +563,14 @@ export const visitsByDrink = query({
 export const visitsByLocation = query({
   args: { locationId: v.union(v.number(), v.null()) },
   handler: async (ctx, args) => {
+    const who = await viewer(ctx);
     const l = await byNum(ctx, "locations", args.locationId);
     if (!l) return [];
     const rows = await ctx.db.query("visitDrinks").withIndex("by_location_time", (q) => q.eq("locationId", l._id)).order("desc").take(100);
     const out = [];
     for (const r of rows) {
       const vis = await ctx.db.get("visits", r.visitId);
-      if (!vis || !(await canSee(ctx, vis))) continue;
+      if (!vis || !(await who.sees(vis))) continue;
       const d = await ctx.db.get("drinks", r.drinkId);
       out.push({
         id: r._id,
@@ -582,6 +584,27 @@ export const visitsByLocation = query({
   },
 });
 
+/** How busy a bar has been, for everyone: numbers only, never who. Hidden visits aren't counted. */
+export const placeTotals = query({
+  args: { locationId: v.union(v.number(), v.null()) },
+  returns: v.object({ visits: v.number(), visitors: v.number() }),
+  handler: async (ctx, args) => {
+    const l = (await getMember(ctx)) ? await byNum(ctx, "locations", args.locationId) : null;
+    if (!l) return { visits: 0, visitors: 0 };
+    const rows = await ctx.db.query("visitDrinks").withIndex("by_location_time", (q) => q.eq("locationId", l._id)).order("desc").take(1000);
+    const visits = new Set<Id<"visits">>();
+    const visitors = new Set<Id<"users">>();
+    for (const r of rows) {
+      if (visits.has(r.visitId)) continue;
+      const vis = await ctx.db.get("visits", r.visitId);
+      if (!vis || vis.isPrivate) continue;
+      visits.add(vis._id);
+      visitors.add(vis.userId);
+    }
+    return { visits: visits.size, visitors: visitors.size };
+  },
+});
+
 /**
  * The Explore map's cards: the latest drink at each place, newest first, for
  * visits the caller may see. Reads the most recent drinks only, so it stays cheap.
@@ -589,6 +612,7 @@ export const visitsByLocation = query({
 export const recentActivityByPlace = query({
   args: {},
   handler: async (ctx) => {
+    const who = await viewer(ctx);
     const rows = await ctx.db.query("visitDrinks").order("desc").take(300);
     const seen = new Set<string>();
     const out = [];
@@ -596,7 +620,7 @@ export const recentActivityByPlace = query({
       const key = String(r.locationId);
       if (seen.has(key)) continue;
       const vis = await ctx.db.get("visits", r.visitId);
-      if (!vis || !(await canSee(ctx, vis))) continue;
+      if (!vis || !(await who.sees(vis))) continue;
       const place = await ctx.db.get("locations", r.locationId);
       if (!place || place.special) continue;
       seen.add(key);
@@ -622,13 +646,13 @@ export const recentActivityByPlace = query({
 export const lastPersonByPlace = query({
   args: { now: v.number() },
   handler: async (ctx, args) => {
-    const me = await getMember(ctx);
-    if (!me) return [];
+    const who = await viewer(ctx);
+    if (!who.me) return [];
     const rows = await ctx.db.query("visits").order("desc").take(200);
     const newest = new Map<Id<"users">, Id<"visits"> | undefined>();
     const best = new Map<Id<"locations">, { visit: Doc<"visits">; here: boolean }>();
     for (const r of rows) {
-      if (r.isPrivate && r.userId !== me._id) continue;
+      if (!(await who.sees(r))) continue;
       if (!newest.has(r.userId)) {
         const last = await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", r.userId)).order("desc").first();
         newest.set(r.userId, last?._id);
@@ -650,7 +674,7 @@ export const lastPersonByPlace = query({
 // ------------------------------------------------------------ friends out now
 
 /**
- * The people you follow who are out right now: their open, non-private visit,
+ * Your buddies who are out right now: their open, non-private visit,
  * with where and since when. Newest first.
  */
 export const friendsOut = query({
@@ -661,6 +685,7 @@ export const friendsOut = query({
     const follows = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", me._id)).take(200);
     const out = [];
     for (const f of follows) {
+      if (!(await areBuddies(ctx, me._id, f.friendId))) continue;
       const visitRow = await ctx.db
         .query("visits")
         .withIndex("by_user_time", (q) => q.eq("userId", f.friendId))

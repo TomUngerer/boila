@@ -50,6 +50,8 @@ export default defineSchema({
     nearbyAlerts: v.optional(v.boolean()),
     // Where the app last was, rounded to ~100 m, while open with location allowed.
     // Only for those alerts; ignored after 2 hours, cleared when they're turned off.
+    // In their invite link: whoever opens it becomes a buddy without asking (people.ts).
+    inviteCode: v.optional(v.string()),
     lastPos: v.optional(v.object({ lat: v.number(), lng: v.number(), at: v.number() })),
   })
     .index("by_username", ["username"])
@@ -79,7 +81,7 @@ export default defineSchema({
     body: v.string(),
     readAt: v.optional(v.number()),
     // What happened, so the app can phrase it in the reader's language.
-    kind: v.optional(v.union(v.literal("follow"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"))),
+    kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"))),
     actor: v.optional(v.string()),
     place: v.optional(v.string()),
     // "nearby": the place's number, the drink, how far it was, and the visit (one alert per visit).

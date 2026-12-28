@@ -1,6 +1,9 @@
 import Filter from "bad-words"
 // email, first name, instagram, last name, password, postcode, username, website
 
+/** Letters of any language, so Léa, D'Angelo and Nuñez can sign up. */
+const NAME = /^[\p{L}\p{M}0-9'’. -]+$/u
+
 // EMAIL
 export function isValidEmail(email: string, existingEmails: any[]) {
 	// is empty
@@ -33,7 +36,7 @@ export function isValidFirstName(name: string) {
 		return { isValid: false, message: "First name is required" }
 	}
 	// is not valid
-	if (!/^[a-zA-Z0-9- ]+$/.test(name)) {
+	if (!NAME.test(name)) {
 		return { isValid: false, message: `First name isn't valid` }
 	}
 
@@ -71,7 +74,7 @@ export function isValidLastName(name: string) {
 		return { isValid: false, message: "Last name is required" }
 	}
 	// is not valid
-	if (!/^[a-zA-Z0-9- ]+$/.test(name)) {
+	if (!NAME.test(name)) {
 		return { isValid: false, message: `Last name isn't valid` }
 	}
 
@@ -93,34 +96,9 @@ export function isValidPassword(password: string) {
 	if (password === "") {
 		return { isValid: false, message: "Password is required" }
 	}
-	// is too short
-	if (password.length < 6) {
-		return {
-			isValid: false,
-			message: `Password must be at least 6 characters long`,
-		}
-	}
-	// lowercase
-	if (!/[a-z]/.test(password)) {
-		return {
-			isValid: false,
-			message: `Password must contain lowercase letters`,
-		}
-	}
-	// uppercase
-	if (!/[A-Z]/.test(password)) {
-		return {
-			isValid: false,
-			message: `Password must contain uppercase letters`,
-		}
-	}
-	// numbers
-	if (!/[0-9]/.test(password)) {
-		return { isValid: false, message: `Password must contain numbers` }
-	}
-	// symbols
-	if (!/[^a-zA-Z0-9]/.test(password)) {
-		return { isValid: false, message: `Password must contain symbols` }
+	// The server's rule, and its only one: phones suggest long passwords without symbols.
+	if (password.length < 10) {
+		return { isValid: false, message: `Password must be at least 10 characters long` }
 	}
 	return { isValid: true, message: "" }
 }

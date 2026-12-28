@@ -5,7 +5,7 @@ import { useLocation } from "@/api/locations";
 import { useLocationHappyHours, useLocationOpeningHours } from "@/api/locations/location_hours";
 import { useNearbyLocationsByLocation } from "@/api/locations/nearby_locations";
 import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
-import { useVisitListByLocation } from "@/api/visits/visits_by_location";
+import { usePlaceTotals, useVisitListByLocation } from "@/api/visits/visits_by_location";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useIsLocationFavourited, useToggleUserFavouriteLocation } from "@/api/favourites/locations";
 import { useIsLocationDisliked, useToggleUserDislikedLocation } from "@/api/dislikes/locations";
@@ -39,6 +39,7 @@ export default function LocationPage() {
   const queryClient = useQueryClient();
   const { data: location, isPending, isError } = useLocation(num);
   const { data: visits = [] } = useVisitListByLocation(num);
+  const { data: totals } = usePlaceTotals(num);
   const { isFavourited, isLoading: favBusy } = useIsLocationFavourited(num);
   const { isDisliked, isLoading: disBusy } = useIsLocationDisliked(num);
   const { data: isAdmin } = useIsAdmin();
@@ -69,7 +70,6 @@ export default function LocationPage() {
       toast(`${t("Couldn't copy. The password is")} ${location!.wifi}`);
     }
   };
-  const people = new Set(visits.map((v: any) => v.visit?.user?.user_id)).size;
   // Visits, not drinks: four pints in one evening is one visit.
   const mine = new Set(visits.filter((v: any) => v.visit?.user?.user_id === userId).map((v: any) => v.visit?.id)).size;
   const lat = Number(location?.latitude);
@@ -115,10 +115,10 @@ export default function LocationPage() {
 
           <div className="split split--place">
             <div className="stack">
-              {visits.length ? (
+              {totals?.visits || mine ? (
                 <Stats items={[
-                  { icon: <Icon name="calendar-check" />, label: getString("location.total_visits"), value: new Set(visits.map((v: any) => v.visit?.id)).size },
-                  { icon: <Icon name="users" />, label: getString("location.unique_visitors"), value: people },
+                  { icon: <Icon name="calendar-check" />, label: getString("location.total_visits"), value: totals?.visits ?? 0 },
+                  { icon: <Icon name="users" />, label: getString("location.unique_visitors"), value: totals?.visitors ?? 0 },
                   { icon: userId ? <Avatar userId={userId} size={36} /> : null, label: getString("location.your_visits"), value: mine },
                 ]} />
               ) : null}

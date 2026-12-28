@@ -11,7 +11,7 @@ import { kindOf, lastMl, type Kind } from "../../../ui/drinkSizes";
 import Icon from "../../../ui/Icon";
 import { TimePick } from "../../../ui/Picks";
 import { fromLocalInput, toLocalInput } from "../../../ui/dates";
-import { t } from "../../../ui/i18n";
+import { t, unitWord } from "../../../ui/i18n";
 import SizeButtons from "../../../ui/SizeButtons";
 
 /**
@@ -111,7 +111,7 @@ export default function NewVisitDrink() {
           <input className="input" name="ml" maxLength={4} inputMode="numeric" pattern="[0-9]*" placeholder="0" value={ml} onFocus={(e) => e.target.select()} onChange={(e) => setMl(e.target.value.replace(/[^0-9]/g, ""))} />
           <span>ml</span>
         </label>
-        {abv && ml ? <p className="vf-units">= <b>{calculateUnits(Number(ml), abv)}</b> {t("units")}</p> : null}
+        {abv && ml ? <p className="vf-units">= <b>{calculateUnits(Number(ml), abv)}</b> {unitWord(calculateUnits(Number(ml), abv))}</p> : null}
       </section>
 
       <div className="flow-foot step-foot vf-foot">

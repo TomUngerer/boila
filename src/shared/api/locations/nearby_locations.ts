@@ -7,8 +7,8 @@ import { useCoordinates } from "../geolocalisation/coords"
 import useStrings from "@/constants/strings"
 
 
-export const useNearbyLocations = (maxLocations = 10) => {
-  const { coords: userCoordinates, isLoading: locating, isDefault } = useCoordinates();
+export const useNearbyLocations = (maxLocations = 10, ask = true) => {
+  const { coords: userCoordinates, isLoading: locating, isDefault } = useCoordinates(ask);
   const { language } = useStrings();
 	
   const { data: geoLocations, isLoading, error: geoLocationsError } = useQuery({

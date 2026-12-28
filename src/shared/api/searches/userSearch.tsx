@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react"
 import { useUserList } from "@/api/users"
-import { useUserRelationships } from "@/api/friends"
+import { useBuddies } from "@/api/friends"
 import { useSelectedUsersQuery } from "../selected"
 
 interface User {
@@ -25,20 +25,13 @@ const useUserSearch = (userId: string, initial?: string[]) => {
 		error: allUsersError,
 	} = useUserList()
 
-	const {
-		data: friendsData,
-		isError: friendsIsError,
-		error: friendsError,
-		isPending: friendsIsPending,
-	} = useUserRelationships(userId, "friends")
+	const { buddies: friendsData, error: friendsError, isPending: friendsIsPending } = useBuddies(userId)
 
 	const isLoading = allUsersIsPending || friendsIsPending
 
 	const error = allUsersIsError
 		? allUsersError
-		: friendsIsError
-		? friendsError
-		: undefined
+		: friendsError ?? undefined
 
 	const handleAddUserId = (id: string) => {
 		setSelectedUserIds((prev) => [...prev, id])
@@ -51,7 +44,7 @@ const useUserSearch = (userId: string, initial?: string[]) => {
 	const { searchResults, buddies, suggestions, selectedUsers } = useMemo(() => {
 		if (isLoading || error) return { searchResults: [], buddies: [], suggestions: [], selectedUsers: [] }
 
-		const buddyIds = new Set((friendsData ?? []).map((u) => u.user_id))
+		const buddyIds = new Set(friendsData.map((u) => u.user_id))
 		const free: User[] = (allUsers ?? [])
 			.filter((u) => u.user_id !== userId && !selectedUserIds.includes(u.user_id))
 			.map((u) => ({ user_id: u.user_id, f_name: u.f_name, l_name: u.l_name, username: u.username, isFriends: buddyIds.has(u.user_id) }))

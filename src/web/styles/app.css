@@ -4756,3 +4756,11 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .alerts-offer { margin: 0 auto 18px; padding-bottom: 18px; }
 .alerts-offer .big { width: 270px; max-width: 100%; }
 .alerts-offer .outing-place { margin: 0 0 6px; }
+.ask { display: inline-flex; align-items: center; gap: 4px; }
+.ask-note { max-width: 270px; text-align: center; text-wrap: balance; }
+.buddies-only { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 24px; color: var(--muted); font: 400 15px/1.3 var(--font); }
+/* Invite has the menu too: its button sits just above it. */
+@media (max-width: 699px) { .flow-foot.invite-foot { bottom: calc(var(--bottombar) + var(--safe-b)); padding-bottom: var(--s3); } }
+
+/* Someone else's: their buddies only, in the middle. */
+.page--them .profile-counts > :only-child { grid-column: 1 / -1; }

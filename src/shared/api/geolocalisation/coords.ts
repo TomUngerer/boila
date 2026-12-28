@@ -23,7 +23,17 @@ const MARSEILLE = { latitude: 43.2951, longitude: 5.3741, accuracy: 0 }
 /** The last position this page got: the next screen starts from it instead of waiting again. */
 let last: GeolocationPosition | null = null
 
-export function useCoordinates() {
+/** Has the phone already been allowed to say where it is? Browsers that can't tell: no. */
+const allowed = async () => {
+	try {
+		return (await navigator.permissions.query({ name: "geolocation" })).state === "granted"
+	} catch {
+		return false
+	}
+}
+
+/** `ask`: false on a screen that can do without, so the phone's question waits for one where it makes sense. */
+export function useCoordinates(ask = true) {
 	const [location, setLocation] = useState<any>(last)
 	const [isLoading, setIsLoading] = useState(!last)
 	const [isError, setIsError] = useState(false)
@@ -32,6 +42,7 @@ export function useCoordinates() {
 	useEffect(() => {
 		;(async () => {
 			try {
+				if (!ask && !(await allowed())) throw new Error("Not asked yet")
 				const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
 					if (!navigator.geolocation) return reject(new Error("This browser can't share a location"))
 					navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 })

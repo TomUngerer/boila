@@ -6,6 +6,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { areBuddies } from "./lib/buddies";
 import { getMember, requireMember } from "./lib/auth";
 import { notify } from "./lib/notify";
 import { byNum, iso, mustNum, nextNum } from "./lib/ids";
@@ -80,7 +81,7 @@ export const updateMe = mutation({
       if (taken && taken._id !== id) throw new ConvexError({ code: "USERNAME_TAKEN", message: "That username is taken." });
       patch.username = username;
       if (u.userNumber === undefined) patch.userNumber = await nextUserNumber(ctx);
-      if (u.username === undefined) await buddyWithFounder(ctx, id, username);
+      if (u.username === undefined) await hailFromFounder(ctx, id, username);
     }
     if (a.f_name !== undefined) patch.firstName = a.f_name.trim();
     if (a.l_name !== undefined) patch.lastName = a.l_name.trim();
@@ -124,19 +125,17 @@ export const reportPosition = mutation({
 });
 
 /**
- * Like Tom on MySpace: everyone who signs up starts out buddies with the founder,
- * both ways.
+ * Like Tom on MySpace: the founder asks everyone who signs up to be buddies. Theirs to accept: buddies see where
+ * you are.
  */
 const FOUNDER = "boilatom";
-async function buddyWithFounder(ctx: MutationCtx, id: Id<"users">, username: string) {
+async function hailFromFounder(ctx: MutationCtx, id: Id<"users">, username: string) {
   if (username === FOUNDER) return;
   const founder = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", FOUNDER)).first();
   if (!founder) return;
-  for (const [a, b] of [[id, founder._id], [founder._id, id]] as const) {
-    const has = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", a).eq("friendId", b)).first();
-    if (!has) await ctx.db.insert("friends", { userId: a, friendId: b });
-  }
-  await notify(ctx, { userId: founder._id, body: `@${username} just joined and you're buddies.`, kind: "follow", actor: username });
+  const has = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", founder._id).eq("friendId", id)).first();
+  if (!has) await ctx.db.insert("friends", { userId: founder._id, friendId: id });
+  await notify(ctx, { userId: id, body: `@${FOUNDER} wants to buddy up with you.`, kind: "follow", actor: FOUNDER });
 }
 
 /**
@@ -189,7 +188,7 @@ export const isAdmin = query({
 export const avatar = query({
   args: { userId: v.union(v.id("users"), v.null()) },
   handler: async (ctx, args) => {
-    if (!args.userId) return null;
+    if (!args.userId || !(await getMember(ctx))) return null;
     const u = await ctx.db.get("users", args.userId);
     if (!u) return null;
     return { avatar: await imageUrl(ctx, u), placeholder: `${u.firstName?.[0] ?? ""}${u.lastName?.[0] ?? ""}` };
@@ -199,7 +198,7 @@ export const avatar = query({
 export const user = query({
   args: { username: v.union(v.string(), v.null()) },
   handler: async (ctx, args) => {
-    if (!args.username) return null;
+    if (!args.username || !(await getMember(ctx))) return null;
     const u = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", args.username!.toLowerCase())).first();
     if (!u) return null;
     return { user_id: u._id, username: u.username!, f_name: u.firstName ?? "", l_name: u.lastName ?? "", created_at: iso(u._creationTime) };
@@ -209,7 +208,7 @@ export const user = query({
 export const userList = query({
   args: {},
   handler: async (ctx) => {
-    await getMember(ctx);
+    if (!(await getMember(ctx))) return [];
     const rows = await ctx.db.query("users").take(2000);
     return rows
       .filter((u) => u.username !== undefined)
@@ -231,11 +230,12 @@ async function mini(ctx: QueryCtx, id: Id<"users">) {
   return { user_id: id, username: u?.username ?? "", f_name: u?.firstName ?? "", l_name: u?.lastName ?? "" };
 }
 
-/** useUserRelationships: "friends" = who they follow; "followers" = who follows them. */
+/** useUserRelationships: "friends" = who they said yes to; "followers" = who said yes to them. Someone else's: only the buddies. */
 export const relationships = query({
   args: { userId: v.union(v.id("users"), v.null()), type: v.union(v.literal("friends"), v.literal("followers")) },
   handler: async (ctx, args) => {
-    if (!args.userId) return [];
+    const self = await getMember(ctx);
+    if (!args.userId || !self) return [];
     const rows =
       args.type === "friends"
         ? await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", args.userId!)).take(1000)
@@ -243,32 +243,73 @@ export const relationships = query({
     const out = [];
     for (const r of rows) {
       const other = args.type === "friends" ? r.friendId : r.userId;
+      if (args.userId !== self._id && !(await areBuddies(ctx, r.friendId, r.userId))) continue;
       out.push({ id: r._id, created_at: iso(r._creationTime), user_id: other, user: await mini(ctx, other) });
     }
     return out;
   },
 });
 
+/**
+ * Ask someone to be buddies, or say yes to them. `code`: from their own invite link, which is their yes in advance,
+ * so you're buddies at once.
+ */
 export const follow = mutation({
-  args: { friendId: v.id("users") },
+  args: { friendId: v.id("users"), code: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const self = await requireMember(ctx);
     if (self._id === args.friendId) return null;
-    const existing = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", self._id).eq("friendId", args.friendId)).first();
-    if (!existing) {
-      await ctx.db.insert("friends", { userId: self._id, friendId: args.friendId });
-      await notify(ctx, { userId: args.friendId, body: `@${self.username} buddied up with you.`, kind: "follow", actor: self.username });
-    }
+    const other = await ctx.db.get("users", args.friendId);
+    if (!other) return null;
+    const row = (a: Id<"users">, b: Id<"users">) => ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", a).eq("friendId", b)).first();
+    const mine = await row(self._id, other._id);
+    let theirs = !!(await row(other._id, self._id));
+    if (mine && theirs) return null;
+    if (!theirs && args.code && other.inviteCode === args.code) {
+      await ctx.db.insert("friends", { userId: other._id, friendId: self._id });
+      theirs = true;
+    } else if (mine) return null;
+    if (!mine) await ctx.db.insert("friends", { userId: self._id, friendId: other._id });
+    await notify(ctx, theirs
+      ? { userId: other._id, body: `You and @${self.username} are buddies.`, kind: "buddies", actor: self.username }
+      : { userId: other._id, body: `@${self.username} wants to buddy up with you.`, kind: "follow", actor: self.username });
     return null;
   },
 });
 
+/** No thanks: their question goes away, and they aren't told. */
+export const decline = mutation({
+  args: { friendId: v.id("users") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const self = await requireMember(ctx);
+    const row = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", args.friendId).eq("friendId", self._id)).first();
+    if (row) await ctx.db.delete("friends", row._id);
+    return null;
+  },
+});
+
+/** Your invite link's code. `fresh` is used when you have none yet, or to replace it (`renew`): the old links then only ask. */
+export const inviteCode = mutation({
+  args: { fresh: v.string(), renew: v.optional(v.boolean()) },
+  returns: v.string(),
+  handler: async (ctx, { fresh, renew }) => {
+    const self = await requireMember(ctx);
+    if (self.inviteCode && !renew) return self.inviteCode;
+    if (!/^[A-Za-z0-9]{12,40}$/.test(fresh)) throw new ConvexError({ code: "CODE", message: "Couldn't make the link. Try again." });
+    await ctx.db.patch("users", self._id, { inviteCode: fresh });
+    return fresh;
+  },
+});
+
+/** Take back your question, or stop being buddies: for both, or theirs would turn into a request. */
 export const unfollow = mutation({
   args: { friendId: v.id("users") },
   handler: async (ctx, args) => {
     const self = await requireMember(ctx);
-    const rows = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", self._id).eq("friendId", args.friendId)).take(10);
-    for (const r of rows) await ctx.db.delete("friends", r._id);
+    for (const [a, b] of [[self._id, args.friendId], [args.friendId, self._id]] as const) {
+      for (const row of await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", a).eq("friendId", b)).take(10)) await ctx.db.delete("friends", row._id);
+    }
     return null;
   },
 });
@@ -375,10 +416,11 @@ export const markNotificationsRead = mutation({
   },
 });
 
-/** Sign-up checks whether a username is free; usernames are public anyway. */
+/** For copies of the app from before 28/12/2026. */
 export const allUsernames = query({
   args: {},
   handler: async (ctx) => {
+    if (!(await getMember(ctx))) return [];
     const rows = await ctx.db.query("users").take(5000);
     return rows.flatMap((u) => (u.username ? [u.username] : []));
   },

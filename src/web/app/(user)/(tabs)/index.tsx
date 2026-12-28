@@ -26,7 +26,7 @@ import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { Loading, ErrorNotice } from "../../../ui/State";
 import { toast } from "../../../ui/toast";
 import { haptic } from "../../../ui/haptics";
-import { currentLang, t, ml as fmtMl } from "../../../ui/i18n";
+import { currentLang, t, ml as fmtMl, unitWord } from "../../../ui/i18n";
 import { useLogDrink } from "../../../ui/useLogDrink";
 
 /** Today: what you've had at this bar, and the next thing to do. */
@@ -37,7 +37,7 @@ export default function Today() {
   const { data: me } = useMe();
   const { data: visit, isPending, isError, error, refetch } = useUserVisitCurrent(userId);
   const { data: today } = useUserVisitStatsByPeriod(userId, thisDay(), "day");
-  const { data: nearby, isDefault } = useNearbyLocations(2);
+  const { data: nearby, isDefault } = useNearbyLocations(2, false);
 
   const header = <Screen options={{ title: getString("app_name"), headerTitle: () => <h1><Wordmark height={26} /></h1>, headerTitleAlign: "center", headerStyle: { backgroundColor: "var(--bg)" }, headerShadowVisible: false, headerRight: () => <Bell /> }} />;
   if (isPending) return <>{header}<Loading /></>;
@@ -105,7 +105,7 @@ export default function Today() {
           <TodayGlass ml={ml} />
           {ml > 0 ? (
             <p className="today-amount">
-              <b>{amountOf(ml)}</b> <span aria-hidden="true">•</span> <span className="muted"><CountUp value={visit?.totalUnits ?? 0} pop /> {t("units")}</span>
+              <b>{amountOf(ml)}</b> <span aria-hidden="true">•</span> <span className="muted"><CountUp value={visit?.totalUnits ?? 0} pop /> {unitWord(visit?.totalUnits ?? 0)}</span>
               {severalBars ? <small>{getString("home.latest_visit.total_units_today")} <b><CountUp value={today?.totalUnits ?? 0} pop /></b></small> : null}
             </p>
           ) : visit ? <p className="today-amount muted">{getString("home.latest_visit.nothing")}</p> : <p className="today-amount today-ready">{say("first.title")}</p>}

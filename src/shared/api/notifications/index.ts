@@ -5,7 +5,7 @@ import { useAuth } from "@/providers/AuthProvider"
 export type Notification = {
 	id: string
 	body: string
-	kind: "follow" | "with" | "nearby" | "review" | "join" | "invite" | "edit_ok" | "edit_no" | null
+	kind: "follow" | "buddies" | "with" | "nearby" | "review" | "join" | "invite" | "edit_ok" | "edit_no" | null
 	actor: string | null
 	place: string | null
 	/** "nearby": the place's id, the drink and how far it was (rounded to 100 m). */

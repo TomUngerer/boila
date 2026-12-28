@@ -1,15 +1,17 @@
 import { useUser } from "@/api/users";
+import { useFriendRelationship } from "@/api/friends";
 import { useAuth } from "@/providers/AuthProvider";
 import { Link, Screen, useLocalSearchParams } from "../../../../../router";
 import { Empty, Loading } from "../../../../../ui/State";
 import { Favourites, ProfileHeader, UserTotals } from "../../../../../ui/profile";
+import Icon from "../../../../../ui/Icon";
 import RecentDays from "../../../../../ui/RecentDays";
 import { t } from "../../../../../ui/i18n";
 
 /** Someone's profile. */
 export default function UserPage() {
   const { userId } = useAuth();
-  const { username } = useLocalSearchParams<{ username: string }>();
+  const { username, ponsh } = useLocalSearchParams<{ username: string; ponsh?: string }>();
   const { data: user, isPending, isError } = useUser(username ?? null);
   return (
     <>
@@ -18,15 +20,26 @@ export default function UserPage() {
         : isPending || !user ? <Loading /> : (
         <div className="page page--wide page--me page--them slab">
           <div className="split split--profile">
-            <aside><ProfileHeader user={user} /></aside>
+            <aside><ProfileHeader user={user} code={ponsh} /></aside>
             <div className="stack">
-              <UserTotals userId={user.user_id} />
-              <Favourites userId={user.user_id} />
-              <RecentDays userId={user.user_id} own={user.user_id === userId} />
+              <Nights id={user.user_id} own={user.user_id === userId} />
             </div>
           </div>
         </div>
       )}
+    </>
+  );
+}
+
+/** Their nights are for their buddies: the server sends nothing to anyone else (convex/lib/buddies.ts). */
+function Nights({ id, own }: { id: string; own: boolean }) {
+  const { state, isPending } = useFriendRelationship(id);
+  const known = own || state === "buddies";
+  return (
+    <>
+      {known ? <UserTotals userId={id} /> : null}
+      <Favourites userId={id} />
+      {known ? <RecentDays userId={id} own={own} /> : isPending ? null : <p className="buddies-only"><Icon name="lock" size={14} /> {t("Only their buddies see their nights out.")}</p>}
     </>
   );
 }

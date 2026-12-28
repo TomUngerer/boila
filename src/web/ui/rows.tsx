@@ -13,6 +13,8 @@ import Avatar from "./Avatar";
 import Icon from "./Icon";
 import Button from "./Button";
 import PressButton from "./PressButton";
+import { friendlyError } from "./errors";
+import { toast } from "./toast";
 import { drinkIcon } from "./drinkIcon";
 import { placeIcon } from "./placeIcon";
 
@@ -121,22 +123,31 @@ export function UserRow({ user, follow = true, ...act }: Act & { user: any; foll
   );
 }
 
-/** Follow / Following / Follow back. */
-export function FollowButton({ userId: friendId, size = "large" }: { userId: string; size?: "small" | "large" }) {
+/** Ask, asked, accept, buddies. `code`: from their invite link, so one tap makes you buddies. */
+export function FollowButton({ userId: friendId, size = "large", code }: { userId: string; size?: "small" | "large"; code?: string }) {
   const { userId } = useAuth();
   const { getString, language } = useStrings();
-  const { isFriend, followsMe, isLoading, toggleFriendship, error } = useFriendRelationship(friendId);
+  const { state, since, isPending, busy, add, remove, refuse, error } = useFriendRelationship(friendId, code);
   if (error || userId === friendId) return null;
-  const label = isFriend ? getString("user.following") : followsMe ? getString("user.follow_back") : getString("user.follow");
+  const run = async (what: () => Promise<unknown>) => { try { await what(); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); } };
+  // Their link is their yes: even if you had only asked before, one tap finishes it.
+  const open = state === "none" || state === "asked" || (state === "sent" && !!code);
+  const label = state === "buddies" ? getString("user.following") : open && (code || state === "asked") ? t("Accept") : state === "sent" ? t("Asked") : getString("user.follow");
+  const large = size === "large";
   return (
     <span className="stack-sm" style={{ alignItems: "center" }}>
-      <Button size={size} variant={isFriend ? "light" : "default"} loading={isLoading} onClick={toggleFriendship} aria-pressed={!!isFriend}>
-        {label}
-        {size === "large" ? <Icon name={isFriend ? "check" : "user-plus"} size={14} /> : null}
-      </Button>
-      {size === "large" && isFriend?.created_at ? (
-        <span className="tiny muted">
-          {getString("user.following_since")} {format(new Date(isFriend.created_at), "PPP", { locale: language === "fr" ? fr : undefined })}
+      <span className="ask">
+        <Button size={size} variant={open ? "default" : "light"} loading={isPending || busy} onClick={() => run(open ? () => add() : () => remove())} aria-pressed={!open}>
+          {label}
+          {large ? <Icon name={state === "buddies" ? "check" : state === "sent" && !open ? "clock" : "user-plus"} size={14} /> : null}
+        </Button>
+        {state === "asked" ? <button type="button" className="icon-btn" disabled={busy} aria-label={t("Refuse")} onClick={() => run(() => refuse())}><Icon name="xmark" /></button> : null}
+      </span>
+      {large ? (
+        <span className="tiny muted ask-note">
+          {state === "buddies" && since ? <>{getString("user.following_since")} {format(new Date(since), "PPP", { locale: language === "fr" ? fr : undefined })}</>
+            : state === "sent" && !open ? t("Waiting for their yes.")
+            : isPending ? null : t("Buddies see where the other one is out, and what they drink.")}
         </span>
       ) : null}
     </span>

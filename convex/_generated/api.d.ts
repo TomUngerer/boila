@@ -14,6 +14,7 @@ import type * as crawls from "../crawls.js";
 import type * as devEmail from "../devEmail.js";
 import type * as edits from "../edits.js";
 import type * as lib_auth from "../lib/auth.js";
+import type * as lib_buddies from "../lib/buddies.js";
 import type * as lib_countries from "../lib/countries.js";
 import type * as lib_ids from "../lib/ids.js";
 import type * as lib_notify from "../lib/notify.js";
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   devEmail: typeof devEmail;
   edits: typeof edits;
   "lib/auth": typeof lib_auth;
+  "lib/buddies": typeof lib_buddies;
   "lib/countries": typeof lib_countries;
   "lib/ids": typeof lib_ids;
   "lib/notify": typeof lib_notify;

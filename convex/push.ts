@@ -42,7 +42,8 @@ export const unregister = mutation({
 function words(n: Doc<"notifications">, fr: boolean) {
   const who = `@${n.actor}`, at = n.place ?? "";
   switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" ? n.kind : undefined) {
-    case "follow": return fr ? `${who} veut trinquer avec toi.` : `${who} buddied up with you.`;
+    case "follow": return fr ? `${who} veut trinquer avec toi.` : `${who} wants to buddy up with you.`;
+    case "buddies": return fr ? `${who} et toi, vous êtes potes !` : `You and ${who} are buddies!`;
     case "with": return fr ? `${who} s'est enregistré avec toi à ${at}.` : `${who} checked in with you at ${at}.`;
     case "join": return fr ? `${who} est en route vers ${at}` : `${who} is on the way to ${at}`;
     case "invite": return fr ? `${who} veut te voir à ${at}` : `${who} wants you at ${at}`;

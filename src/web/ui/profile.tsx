@@ -5,7 +5,7 @@ import { CountUp } from "./motion";
 import { useSwipe } from "./swipe";
 import { addDays, addMonths, addWeeks, differenceInHours, differenceInYears, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, subDays } from "date-fns";
 import { fr } from "date-fns/locale";
-import { useUserRelationships } from "@/api/friends";
+import { useBuddies } from "@/api/friends";
 import { useUserVisitLatest } from "@/api/visits";
 import { useUserVisitCount, useUserVisitStats, useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
 import { useUserFavouriteDrinksList } from "@/api/favourites/drinks";
@@ -61,7 +61,7 @@ function useSlant() {
 }
 
 /** Someone else's header: Me's slanted top and photo, moving the same way, with the button to buddy up. It holds the way back: the page has no bar. */
-export function ProfileHeader({ user }: { user: any }) {
+export function ProfileHeader({ user, code }: { user: any; code?: string }) {
   const { language } = useStrings();
   const { head } = useSlant();
   const name = [user.f_name, user.l_name].filter(Boolean).join(" ");
@@ -75,10 +75,9 @@ export function ProfileHeader({ user }: { user: any }) {
       <h1 className="me-name">{name || user.username}</h1>
       {name ? <p className="me-user">@{user.username}</p> : null}
       <dl className="profile-counts">
-        <Count userId={user.user_id} username={user.username} type="followers" />
         <Count userId={user.user_id} username={user.username} type="friends" />
       </dl>
-      <FollowButton userId={user.user_id} />
+      <FollowButton userId={user.user_id} code={code} />
       <LastSeen userId={user.user_id} />
     </header>
   );
@@ -118,8 +117,8 @@ export function MeHeader({ user }: { user: any }) {
       <p className="me-user">@{user.username}</p>
       {facts.length ? <p className="me-facts">{facts}</p> : null}
       <dl className="profile-counts">
-        <Count userId={user.user_id} type="followers" />
         <Count userId={user.user_id} type="friends" />
+        <Count userId={user.user_id} type="asked" />
       </dl>
     </header>
     </>
@@ -127,13 +126,13 @@ export function MeHeader({ user }: { user: any }) {
 }
 
 /** `username`: someone else's; left out, the count is yours. */
-function Count({ userId, username, type }: { userId: string; username?: string; type: "followers" | "friends" }) {
+function Count({ userId, username, type }: { userId: string; username?: string; type: "asked" | "friends" }) {
   const { getString } = useStrings();
-  const { data } = useUserRelationships(userId, type);
+  const { buddies, asked } = useBuddies(userId);
   return (
     <div>
-      <dt>{getString(type === "followers" ? "user.followers_label" : "user.following_label")}</dt>
-      <dd><Link href={`${username ? `/@${username}` : "/me"}/relationships?type=${type}`} className="count-link">{data?.length ?? 0}</Link></dd>
+      <dt>{type === "asked" ? t("Requests") : getString("user.following_label")}</dt>
+      <dd><Link href={`${username ? `/@${username}` : "/me"}/relationships?type=${type}`} className="count-link">{(type === "asked" ? asked : buddies).length}</Link></dd>
     </div>
   );
 }

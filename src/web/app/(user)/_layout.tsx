@@ -12,8 +12,9 @@ import Logo, { Wordmark } from "../../ui/Logo";
 import { t } from "../../ui/i18n";
 import { FEATURES } from "../../ui/features";
 import { menuOn } from "../../ui/menuOn";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { invitedBy, keepInvite, takeInvite } from "../../ui/invited";
 import { refreshAlerts } from "../../ui/pushOn";
 import { flush } from "../../ui/pendingDrinks";
 import { useStickMan } from "../../ui/stickMan";
@@ -52,6 +53,18 @@ function Alerts() {
   return null;
 }
 
+/** An invite link leads to making an account, and is opened once that's done; anything else, to signing in. */
+function SignedOut() {
+  useState(keepInvite);
+  return <Redirect href={invitedBy() ? "/sign-up" : "/sign-in"} />;
+}
+
+/** Signed in at last: the invite link they came with. */
+function Invited() {
+  useEffect(() => { const to = takeInvite(); if (to) router.replace(to); }, []);
+  return null;
+}
+
 /**
  * The signed-in app: the menu (bottom bar on phones, rail or sidebar on
  * wider screens, where it stays on every screen) and the current screen.
@@ -59,7 +72,7 @@ function Alerts() {
 export default function UserLayout() {
   const { userId } = useAuth();
   const path = useCleanPath();
-  if (!userId) return <Redirect href="/sign-in" />;
+  if (!userId) return <SignedOut />;
   // A switched-off feature's addresses lead back to Today.
   if (!FEATURES.crawls && (path === "/crawls" || path.startsWith("/crawls/"))) return <Redirect href="/" />;
   const withMenu = menuOn(path);
@@ -68,6 +81,7 @@ export default function UserLayout() {
     <div className="shell">
       <PendingSync userId={userId} />
       <Alerts />
+      <Invited />
       <CarriedToast />
       <AppNav path={path} hiddenOnPhone={!withMenu} userId={userId} />
       <main className={`shell-main ${withMenu ? "has-bottombar" : ""}`} id="main">

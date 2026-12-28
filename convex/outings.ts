@@ -6,14 +6,12 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { getMember, requireMember } from "./lib/auth";
+import { areBuddies } from "./lib/buddies";
 import { notify } from "./lib/notify";
 import { iso, mustNum } from "./lib/ids";
 import { expiresAfter } from "./visits";
 
 const MAX_INVITED = 20;
-
-const follows = async (ctx: QueryCtx, who: Id<"users">, whom: Id<"users">) =>
-  !!(await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", who).eq("friendId", whom)).first());
 
 /** Where they're checked in right now, for everyone to see. Hidden visits stay hidden. */
 async function openVisit(ctx: QueryCtx, userId: Id<"users">, now: number) {
@@ -23,7 +21,7 @@ async function openVisit(ctx: QueryCtx, userId: Id<"users">, now: number) {
 
 /** Where to go: the bar agreed on or, if the host has checked in somewhere since, that one. */
 export async function destination(ctx: QueryCtx, o: Doc<"outings">, now: number): Promise<Id<"locations">> {
-  const visit = await openVisit(ctx, o.hostId, now);
+  const visit = (await areBuddies(ctx, o.userId, o.hostId)) ? await openVisit(ctx, o.hostId, now) : null;
   if (!visit || visit.timestamp <= o.at) return o.locationId;
   const place = await ctx.db.get("locations", visit.locationId);
   return place && !place.special ? place._id : o.locationId;
@@ -56,7 +54,7 @@ export const join = mutation({
       if (place) await go(ctx, me, hostId, place, had.expires, had);
       return null;
     }
-    const visit = hostId !== me._id && (await follows(ctx, me._id, hostId)) ? await openVisit(ctx, hostId, now) : null;
+    const visit = hostId !== me._id && (await areBuddies(ctx, me._id, hostId)) ? await openVisit(ctx, hostId, now) : null;
     const place = visit ? await ctx.db.get("locations", visit.locationId) : null;
     if (!visit || !place || place.special) throw new ConvexError({ code: "GONE_HOME", message: "They're not out any more." });
     await go(ctx, me, hostId, place, visit.expires, null);
@@ -76,7 +74,7 @@ export const leave = mutation({
   },
 });
 
-/** Ask people to come to a bar. Only those who made you a buddy, so nobody hears from strangers. Answers how many were asked. */
+/** Ask people to come to a bar. Buddies only, so nobody hears from strangers. Answers how many were asked. */
 export const invite = mutation({
   args: { place: v.number(), userIds: v.array(v.id("users")) },
   returns: v.number(),
@@ -88,7 +86,7 @@ export const invite = mutation({
     const now = Date.now();
     let asked = 0;
     for (const userId of new Set(userIds)) {
-      if (userId === me._id || !(await follows(ctx, userId, me._id))) continue;
+      if (userId === me._id || !(await areBuddies(ctx, userId, me._id))) continue;
       const had = await between(ctx, userId, me._id);
       // Asked already, or coming: not twice for the same bar.
       if (had && had.expires > now && had.locationId === place._id) { asked++; continue; }

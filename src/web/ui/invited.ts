@@ -1,0 +1,27 @@
+/**
+ * An invite link opened signed out: kept while they sign up or in (their email link comes back to this browser), then
+ * the app opens it. Only a username and the link's code; gone once used, or after a week.
+ */
+const KEY = "boila-invited";
+const WEEK = 7 * 86_400_000;
+
+export function keepInvite() {
+  if (!/^\/@[^/]+\/?$/.test(location.pathname) || !new URLSearchParams(location.search).get("ponsh")) return;
+  try { localStorage.setItem(KEY, JSON.stringify({ to: location.pathname + location.search, at: Date.now() })); } catch { /* blocked storage */ }
+}
+
+function read(): string | null {
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEY) ?? "null") as { to: string; at: number } | null;
+    return kept && Date.now() - kept.at < WEEK && kept.to.startsWith("/@") ? kept.to : null;
+  } catch { return null; }
+}
+
+/** Who invited them, for the sign-up page. */
+export const invitedBy = () => read()?.match(/^\/@([^/?]+)/)?.[1] ?? null;
+
+export function takeInvite() {
+  const to = read();
+  try { localStorage.removeItem(KEY); } catch { /* blocked storage */ }
+  return to;
+}

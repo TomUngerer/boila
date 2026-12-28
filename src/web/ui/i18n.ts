@@ -18,12 +18,15 @@ export function t(en: string, params?: Record<string, string | number>) {
 }
 
 /** A number in the reader's locale: "13,5" in French, "13.5" in English. */
+/** "unit" or "units" after a number shown to one decimal, as in units(). */
+export const unitWord = (n: number) => t(Math.round(Math.abs(n) * 10) <= 10 ? "unit" : "units");
+
 export const nf = (n: number, digits = 1) => n.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 
 /** "1 unité" / "2,5 unités": the number in the user's locale, with the right plural. */
 export function units(n: number) {
   // A no-break space keeps "6,6 unités" on one line.
-  return (Math.abs(n) <= 1 ? t("%{n} unit", { n: nf(n) }) : t("%{n} units", { n: nf(n) })).replace(" ", "\u00a0");
+  return (Math.round(Math.abs(n) * 10) <= 10 ? t("%{n} unit", { n: nf(n) }) : t("%{n} units", { n: nf(n) })).replace(" ", "\u00a0");
 }
 
 /** "5,5 %": alcohol strength, with a no-break space before % in French. */
@@ -368,6 +371,24 @@ const FR: Record<string, string> = {
   "Phone notifications": "Notifications du téléphone",
   "Get them on your phone?": "Les recevoir sur ton téléphone ?",
   "Turn on": "Activer",
+  "unit": "unité",
+  "Accept": "Accepter",
+  "Asked": "Demandé",
+  "Waiting for their yes.": "En attente de sa réponse.",
+  "Buddies see where the other one is out, and what they drink.": "Les potes voient où tu sors et ce que tu bois, et toi pareil.",
+  "Requests": "Demandes",
+  "Only their buddies see their nights out.": "Seuls ses potes voient ses sorties.",
+  "%{n} request": "%{n} demande",
+  "%{n} requests": "%{n} demandes",
+  "No requests.": "Aucune demande.",
+  "You can invite your buddies.": "Tu peux inviter tes potes.",
+  "Password must be at least 10 characters long": "Le mot de passe doit faire au moins 10 caractères.",
+  "invites you to Boilà.": "t'invite sur Boilà.",
+  "New link made. The old ones no longer make you buddies.": "Nouveau lien créé. Les anciens ne font plus de vous des potes.",
+  "Friends open this to become your buddy. Buddies see where you're out: share it with people you know.": "Tes potes ouvrent ça pour devenir potes avec toi. Ils verront où tu sors : partage-le avec des gens que tu connais.",
+  "make a new link": "créer un nouveau lien",
+  "wants to buddy up with you.": "veut trinquer avec toi.",
+  "and you are buddies!": "et toi, vous êtes potes !",
   "Tomorrow could be rough": "Demain risque de piquer",
   "That would make %{n} units tonight": "Ça ferait %{n} unités ce soir",
   "Hungover": "Gueule de bois",

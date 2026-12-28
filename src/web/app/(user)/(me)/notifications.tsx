@@ -59,7 +59,8 @@ function Body({ n }: { n: Notification }) {
   if (n.kind === "edit_no") return <>{t("Your change wasn't kept:")} <b>{n.place}</b>{n.reason ? <>. {n.reason}</> : null}</>;
   if (!n.actor || !n.kind) return <>{n.body}</>;
   const who = <b>@{n.actor}</b>;
-  if (n.kind === "follow") return <>{who} {t("buddied up with you.")}</>;
+  if (n.kind === "follow") return <>{who} {t("wants to buddy up with you.")}</>;
+  if (n.kind === "buddies") return <>{who} {t("and you are buddies!")}</>;
   if (n.kind === "join") return <>{who} {t("is on the way to")} <b>{n.place}</b></>;
   if (n.kind === "invite") return <>{who} {t("wants you at")} <b>{n.place}</b></>;
   if (n.kind === "review") return <>{who} {t("suggested a change to")} <b>{n.place}</b></>;

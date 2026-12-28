@@ -10,6 +10,7 @@ import { TextField } from "../../ui/Field";
 import ProfileFields from "../../ui/ProfileFields";
 import { checkProfile, EMPTY_PROFILE, type ProfileInput } from "../../ui/profileInput";
 import { AuthCard, PasswordField } from "../../ui/auth";
+import { invitedBy } from "../../ui/invited";
 import { t } from "../../ui/i18n";
 
 export default function SignUp() {
@@ -21,6 +22,7 @@ export default function SignUp() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
+  const [inviter] = useState(invitedBy);
   const submit = async () => {
     setError("");
     const bad = checkProfile(p);
@@ -47,7 +49,7 @@ export default function SignUp() {
     </AuthCard>
   );
   return (
-    <AuthCard title={getString("auth.sign_up.title")} sub={getString("auth.sign_up.subtitle")}>
+    <AuthCard title={getString("auth.sign_up.title")} sub={inviter ? <><strong>@{inviter}</strong> {t("invites you to Boilà.")} {getString("auth.login.welcome_sub")}</> : getString("auth.sign_up.subtitle")}>
       <form className="stack" onSubmit={(ev) => { ev.preventDefault(); submit(); }} noValidate>
         <ProfileFields value={p} onChange={(x) => setP((o) => ({ ...o, ...x }))} />
         <TextField label={getString("auth.sign_up.email_label")} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(ev) => setEmail(ev.target.value)} placeholder={getString("auth.sign_up.email_placeholder")} required />

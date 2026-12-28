@@ -6,7 +6,7 @@ import { useUserVisitListByPeriod } from "@/api/visits";
 import useStrings from "@/constants/strings";
 import { useAuth } from "@/providers/AuthProvider";
 import { Link } from "../router";
-import { nf, t } from "./i18n";
+import { nf, t, unitWord } from "./i18n";
 
 const MAX = 5;
 
@@ -57,7 +57,7 @@ export default function RecentDays({ userId, own = true }: { userId: string; own
                 <span className="visit-row-name recent-day">{isSameDay(d.at, now) ? t("Today") : isSameDay(d.at, subDays(now, 1)) ? t("Yesterday") : format(d.at, "EEEE", { locale })}{d.withYou ? <span className="recent-with">{t("with you")}</span> : null}</span>
                 <span className="visit-row-sub">{d.places === 1 ? t("1 place") : t("%{n} places", { n: d.places })} • {d.drinks === 1 ? t("1 drink") : t("%{n} drinks", { n: d.drinks })}</span>
               </span>
-              <span className="visit-row-time recent-units"><b>{nf(Math.round(d.units * 10) / 10)}</b>{t("units")}</span>
+              <span className="visit-row-time recent-units"><b>{nf(Math.round(d.units * 10) / 10)}</b>{unitWord(d.units)}</span>
             </Row>
           </li>
         ))}

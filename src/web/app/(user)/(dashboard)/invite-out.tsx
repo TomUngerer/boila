@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useUserRelationships } from "@/api/friends";
+import { useBuddies } from "@/api/friends";
 import { useLocation } from "@/api/locations";
 import { useInviteOut } from "@/api/outings";
 import { useUserVisitCurrent } from "@/api/visits";
@@ -37,11 +37,10 @@ export default function InviteOut() {
 function Who({ id, hidden, onChange }: { id: number; hidden: boolean; onChange: () => void }) {
   const { userId } = useAuth();
   const { data: place } = useLocation(id);
-  // Those who made you a buddy: the server asks nobody else.
-  const { data, isPending } = useUserRelationships(userId, "followers");
+  const { buddies, isPending } = useBuddies(userId);
   const [picked, setPicked] = useState<string[]>([]);
   const invite = useInviteOut();
-  const people = ((data as any[]) ?? []).map((r) => r.user).filter((u) => u?.username);
+  const people = buddies.map((r) => r.user).filter((u) => u?.username);
   const toggle = (u: string) => setPicked((all) => (all.includes(u) ? all.filter((x) => x !== u) : [...all, u]));
   const send = async () => {
     try {
@@ -69,7 +68,7 @@ function Who({ id, hidden, onChange }: { id: number; hidden: boolean; onChange: 
           {rows(t("Invited"), people.filter((u) => picked.includes(u.user_id)), true)}
           {rows(t("Your buddies"), people.filter((u) => !picked.includes(u.user_id)), false)}
         </>
-      ) : <Empty title={t("No one to invite yet")} action={<ButtonLink href="/invite" size="small">{t("Invite friends")}</ButtonLink>}>{t("You can invite people who have you as a buddy.")} <Link href="/explore?tab=people">{t("Find people")}</Link></Empty>}
+      ) : <Empty title={t("No one to invite yet")} action={<ButtonLink href="/invite" size="small">{t("Invite friends")}</ButtonLink>}>{t("You can invite your buddies.")} <Link href="/explore?tab=people">{t("Find people")}</Link></Empty>}
     </Step>
   );
 }
