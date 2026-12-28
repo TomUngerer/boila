@@ -35,7 +35,7 @@ export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep 
         <div className="btn-row">
           <PressButton className="tile" onClick={() => onPick({ id: LOCATION_HOME_ID, name: LOCATION_HOME_NAME })}>
             <i className="fa-solid fa-house" aria-hidden="true" />
-            <span>{t("At home or a shop")}</span>
+            <span><span>{t("At home")}</span> <span className="small muted">{t("or at a shop")}</span></span>
           </PressButton>
           <PressButton className="tile" onClick={() => onPick({ id: LOCATION_AWAY_ID, name: LOCATION_AWAY_NAME })}>
             <i className="fa-solid fa-plane" aria-hidden="true" />
@@ -113,7 +113,8 @@ export function UserPicker({ search: s, inStep, children }: InStep & { search: R
           <ul className="list list--cards list--picked">
             {s.selectedUsers.map((u: any) => (
               <li key={u.user_id}>
-                <UserRow user={u} follow={false} end={<button type="button" className="icon-btn" aria-label={t("Remove %{name}", { name: u.username })} onClick={() => s.handleRemoveUserId(u.user_id)}><i className="fa-solid fa-xmark" aria-hidden="true" /></button>} />
+                {/* The whole row takes them off, not only its cross. */}
+                <UserRow user={u} follow={false} press onClick={() => s.handleRemoveUserId(u.user_id)} end={<span className="icon-btn" role="img" aria-label={t("Remove %{name}", { name: u.username })}><i className="fa-solid fa-xmark" aria-hidden="true" /></span>} />
               </li>
             ))}
           </ul>

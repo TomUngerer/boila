@@ -15,6 +15,7 @@ import { rollAway, useCircle } from "../../../ui/circle";
 import { CountUp } from "../../../ui/motion";
 import { usePendingDrinks } from "../../../ui/pendingDrinks";
 import Icon from "../../../ui/Icon";
+import Mood from "../../../ui/Mood";
 import { useUnreadCount } from "@/api/notifications";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { Loading, ErrorNotice } from "../../../ui/State";
@@ -149,14 +150,9 @@ function MorningAfter() {
   const { data } = useUserVisitListByPeriod(userId, yesterday, "day");
   const { data: mood } = useWellbeing(format(yesterday, "dd/MM/yyyy"));
   const morning = hour >= 6 && hour < 15;
-  if (!morning || !(data as any)?.visits?.length || mood) return null;
-  return (
-    <Link href={`/history?day=${format(yesterday, "yyyy-MM-dd")}`} className="morning-card">
-      <span className="morning-emoji" aria-hidden="true">🥴</span>
-      <span><b>{t("How are you feeling after last night?")}</b><br /><span className="small muted">{t("Tell your Calendar, it takes a second.")}</span></span>
-      <Icon name="angle-right" className="muted" />
-    </Link>
-  );
+  // null: we know there's none yet. Undefined is still loading.
+  if (!morning || !(data as any)?.visits?.length || mood !== null) return null;
+  return <Mood date={yesterday} title={t("How are you feeling after last night?")} className="morning-card" once />;
 }
 
 /** Log the last drink again in one tap. It names what it repeats; the toast can undo it. */

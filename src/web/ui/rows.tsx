@@ -32,6 +32,8 @@ export function Row({ media, title, sub, extra, meta, href, onClick, end, select
       {meta ? <span className="item-meta">{meta}</span> : null}
     </>
   );
+  // All one button, so its `end` is only a mark (a cross), never a button of its own.
+  if (onClick && press) return <PressButton className="item" onClick={onClick} aria-pressed={selected}>{body}{end}</PressButton>;
   // A row with its own button (follow…) can't be one big link: keep them side by side.
   if (end && (href || onClick)) {
     return (
@@ -42,7 +44,6 @@ export function Row({ media, title, sub, extra, meta, href, onClick, end, select
     );
   }
   if (href) return <Link href={href} className="item">{body}</Link>;
-  if (onClick && press) return <PressButton className="item" onClick={onClick} aria-pressed={selected}>{body}{end}</PressButton>;
   if (onClick) return <button type="button" className="item" onClick={onClick} aria-pressed={selected}>{body}{end}</button>;
   return <div className="item">{body}{end ? <span className="item-end">{end}</span> : null}</div>;
 }

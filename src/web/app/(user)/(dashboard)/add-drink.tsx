@@ -106,7 +106,7 @@ export default function AddDrink() {
   };
   if (!drinkId || changing) {
     return (
-      <Step title={getString("home.actions.drink.title")} steps={<Steps at={2} />} cancel list>
+      <Step title={getString("home.actions.drink.title")} steps={<Steps at={2} />} cancel back={drinkId ? () => setChanging(false) : undefined} list>
         <DrinkPicker inStep location={current?.location} onPick={pick} />
         <p className="step-note">{getString("home.actions.drink.not_in_the_list")} <Link href="/drinks/new">{getString("home.actions.drink.add_it")}</Link></p>
       </Step>
@@ -117,7 +117,7 @@ export default function AddDrink() {
     <Step
       title={getString("home.actions.drink.title")}
       steps={<Steps at={2} ml={Number(ml)} />}
-      cancel
+      back={() => queryClient.setQueryData(["selected", "drink"], null)}
       foot={<BigButton loading={isPending} disabled={!(Number(ml) > 0)} onClick={submit}>{getString("home.actions.drink.submit")}</BigButton>}
     >
       <p className="today-amount" aria-live="polite">{Number(ml) > 0 ? <>{fmtSize(Number(ml))} <span aria-hidden="true">•</span> <span className="muted">{nf(units)} {t("units")}</span></> : <span className="muted">{t("How much?")}</span>}</p>

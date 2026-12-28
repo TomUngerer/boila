@@ -4,8 +4,6 @@ import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
-import { useInsertWellbeing, useUpdateWellbeing, useWellbeing } from "@/api/wellbeing";
-import { WELLBEING_STATES } from "@/constants/Data";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../router";
@@ -16,6 +14,7 @@ import SwipeRow from "../../../ui/SwipeRow";
 import { useRemoveDrinks } from "../../../ui/useLogDrink";
 import UnitsInfo from "../../../ui/UnitsInfo";
 import Icon from "../../../ui/Icon";
+import Mood from "../../../ui/Mood";
 import { Empty, SkeletonList } from "../../../ui/State";
 import { t, units, ml, nf, currentLang } from "../../../ui/i18n";
 
@@ -23,9 +22,9 @@ import { t, units, ml, nf, currentLang } from "../../../ui/i18n";
 /** Calendar: one day at a time, with its visits, totals and how you felt. */
 export default function History() {
   const { userId } = useAuth();
-  const { language } = useStrings();
+  const { language, getString } = useStrings();
   const locale = language === "fr" ? fr : undefined;
-  // /history?day=2026-12-25 opens on that day (the morning card on Today links here).
+  // /history?day=2026-12-25 opens on that day.
   const { day } = useLocalSearchParams<{ day?: string }>();
   const [date, setDate] = useState(() => {
     const d = day ? new Date(`${day}T12:00:00`) : new Date();
@@ -80,7 +79,7 @@ export default function History() {
         <div className="split">
           <div className="stack">
             <h2 className="sr-only">{format(date, "EEEE d MMMM", { locale })}</h2>
-            {askFirst ? <Wellbeing date={date} /> : null}
+            {askFirst ? <Mood date={date} title={getString("history.how_did_you_feel_after")} /> : null}
             {isPending ? <SkeletonList rows={2} /> : visits.length === 0 ? (
               <Empty icon={<Icon name="calendar" regular size={28} />} title={t("Nothing logged this day.")}>{t("Forgot to check in? Add the visit below.")}</Empty>
             ) : visits.map((v) => <Visit key={v.id} visit={v} />)}
@@ -93,7 +92,7 @@ export default function History() {
                 <Totals userId={userId} date={date} type="week" />
               </div>
             ) : null}
-            {askLater ? <Wellbeing date={date} /> : null}
+            {askLater ? <Mood date={date} title={getString("history.how_did_you_feel_after")} /> : null}
           </aside>
         </div>
       </div>
@@ -204,39 +203,6 @@ function Totals({ userId, date, type }: { userId: string; date: Date; type: "day
         <div><dt>{getString("history.units").replace(/\s*:\s*$/, "")}{type === "day" ? <UnitsInfo /> : null}</dt><dd>{isPending ? "–" : nf(data?.totalUnits ?? 0)}</dd></div>
         <div><dt>{getString("history.amount").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? "–" : `${nf(litres, 2)}\u00a0L`}</dd></div>
       </dl>
-    </section>
-  );
-}
-
-function Wellbeing({ date }: { date: Date }) {
-  const { getString } = useStrings();
-  const { userId } = useAuth();
-  const queryClient = useQueryClient();
-  const key = format(date, "dd/MM/yyyy");
-  const { data } = useWellbeing(key);
-  const { data: stats } = useUserVisitStatsByPeriod(userId, date, "day");
-  const insert = useInsertWellbeing();
-  const update = useUpdateWellbeing();
-  const busy = insert.isPending || update.isPending;
-  const refresh = () => {
-    queryClient.invalidateQueries({ queryKey: ["wellbeing", key] });
-    queryClient.invalidateQueries({ queryKey: ["wellbeingHistory", userId] });
-  };
-  const pick = (state: number) => {
-    if (busy) return;
-    const row: any = { state, user_id: userId, units: stats?.totalUnits || 0, date: key, ...(data && { id: data.id }) };
-    (data ? update : insert).mutate(row, { onSuccess: refresh });
-  };
-  return (
-    <section className="feel-box stack-sm">
-      <h2 className="feel-title" id="feel">{getString("history.how_did_you_feel_after")}</h2>
-      <div className="feel" role="radiogroup" aria-labelledby="feel">
-        {WELLBEING_STATES.map((s) => (
-          <button key={s.id} type="button" role="radio" aria-checked={data?.state === s.id} className="feel-btn" onClick={() => pick(s.id)} disabled={busy}>
-            <span className="feel-emoji" aria-hidden="true">{s.emoji}</span><span className="feel-label">{t(s.label)}</span>
-          </button>
-        ))}
-      </div>
     </section>
   );
 }

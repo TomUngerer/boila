@@ -45,7 +45,7 @@ const useUserSearch = (userId: string, initial?: string[]) => {
 	}
 
 	const handleRemoveUserId = (id: string) => {
-		setSelectedUserIds(selectedUserIds.filter((uid) => uid !== id))
+		setSelectedUserIds((prev) => prev.filter((uid) => uid !== id))
 	}
 
 	const { searchResults, buddies, suggestions, selectedUsers } = useMemo(() => {

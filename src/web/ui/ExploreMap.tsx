@@ -1,6 +1,6 @@
 /**
  * Explore → Places as a map: every bar as a pin, filter chips on top, and a
- * swipeable row of cards at the bottom (the latest drink at each place).
+ * swipeable row of cards at the bottom (where people are now, then the nearest).
  * Swiping the cards moves the map to that place; tapping a pin brings up its card.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -64,13 +64,12 @@ export default function ExploreMap({ places, me, onList, type, onType }: { place
   const shown = useMemo(() => located.filter((p) => !type || p.type?.name === type), [located, type]);
   const { data: people } = useLastPersonByPlace();
   const personAt = useMemo(() => new Map((people ?? []).map((x) => [x.location_id, x])), [people]);
-  // Cards: places with something recent first (newest first), then the nearest of the rest.
+  // Cards: places where someone is right now (latest check-in first), then all the others, nearest first.
   const cards = useMemo(() => {
-    // Where people are now, then where they were last, then the nearest.
-    const at = (p: Place) => { const x = personAt.get(p.id); return x ? +new Date(x.since) + (x.here ? 1e13 : 0) : 0; };
-    const withNews = shown.filter((p) => personAt.has(p.id)).sort((a, b) => at(b) - at(a));
-    const rest = shown.filter((p) => !personAt.has(p.id)).sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
-    return [...withNews, ...rest];
+    const since = (p: Place) => +new Date(personAt.get(p.id)?.since ?? 0) || 0;
+    const far = (p: Place) => p.distance ?? Number.MAX_VALUE; // not Infinity: two of them subtract to NaN
+    const busy = (p: Place) => !!personAt.get(p.id)?.here;
+    return [...shown.filter(busy).sort((a, b) => since(b) - since(a)), ...shown.filter((p) => !busy(p)).sort((a, b) => far(a) - far(b))];
   }, [shown, personAt]);
 
   // Fill the screen down to the search bar (phones) or the bottom.
@@ -195,7 +194,7 @@ export function PlaceCard({ place: p, person, on }: { place: Place; person?: Pla
           {p.type?.name ?? t("Bar")}{p.address ? ` · ${p.address}` : ""}
         </span>
         {person ? (
-          <span className="map-card-who" data-here={person.here || undefined}><span className="sr-only">{t(person.here ? "There now:" : "Was there:")} </span>{person.username} · {ago(person.since)}</span>
+          <span className="map-card-who" data-here={person.here || undefined}><span className="sr-only">{t(person.here ? "There now:" : "Was there:")} </span>{[person.username, ago(person.since)].filter(Boolean).join(" · ")}</span>
         ) : null}
       </span>
       {far ? <span className="map-card-far">{far}</span> : null}
