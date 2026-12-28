@@ -3997,7 +3997,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 html[data-keyboard] .nav { display: none; }
 html[data-keyboard] .explore-search { bottom: 0; }
 .explore { padding-bottom: calc(var(--s5) + 68px); }
-body:has(astro-island .explore) .toast { bottom: calc(var(--bottombar) + var(--safe-b) + 68px + var(--s4)); }
+body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(var(--bottombar) + var(--safe-b) + 68px + var(--s4)); }
 
 /* ------------------------------------------------ Calendar and profiles, in the same look */
 /* .slab: any page whose tabs, buttons and cards take the logo's lettering, square corners and depth. */
@@ -4377,7 +4377,7 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .people-search { position: fixed; z-index: 30; left: calc(var(--side) + var(--col)); right: var(--col); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
 html[data-keyboard] .people-search { bottom: 0; }
 .people[data-search] { padding-bottom: calc(var(--s5) + 70px); }
-body:has(.people-search) .toast { bottom: calc(var(--bottombar) + var(--safe-b) + 70px + var(--s4)); }
+body:has(.people-search) .toast:not([data-kind="drink"]) { bottom: calc(var(--bottombar) + var(--safe-b) + 70px + var(--s4)); }
 
 /* ------------------------------------------------ Me: your last days out */
 .recent { padding-top: var(--s2); }
