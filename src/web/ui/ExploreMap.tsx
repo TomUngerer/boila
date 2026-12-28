@@ -76,12 +76,12 @@ export default function ExploreMap({ places, me, onList, type, onType }: { place
     return [...shown].sort((a, b) => far(a) - far(b) || here(b) - here(a));
   }, [shown, personAt]);
 
-  // Fill the screen down to the search bar (phones) or the bottom.
+  // Fill the screen down to the search bar.
   useLayoutEffect(() => {
     const fit = () => {
       const el = box.current;
       if (!el) return;
-      const bar = window.matchMedia("(min-width: 700px)").matches ? null : el.closest(".explore")?.querySelector(".explore-search");
+      const bar = el.closest(".explore")?.querySelector(".explore-search");
       const end = bar?.getBoundingClientRect().top || window.innerHeight;
       setHeight(Math.max(360, end - el.getBoundingClientRect().top - window.scrollY));
     };

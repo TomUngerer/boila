@@ -53,8 +53,9 @@
 	--bottombar: 68px;
 	--rail: 96px;
 	--sidebar: 240px;
-	--page: 640px; /* reading and form column */
-	--page-wide: 1080px; /* lists, grids, dashboards */
+	--page: 640px; /* everything but the menu: one centred column, the phone's layout at any width */
+	--side: 0px; /* the menu's width when it's on the side */
+	--col: max(0px, (100% - var(--side) - var(--page)) / 2); /* for fixed bars: from the column's edge to the window's (or the menu's) */
 	/* The gesture bar's full height, even while Chrome on Android slides its own strip over it away: sizes and
 	   paddings made from this stay still. Bars fixed to the bottom follow the strip with their `bottom` only,
 	   written out in full (Chrome moves that exact pattern without a new layout: developer.chrome.com/docs/css-ui/edge-to-edge). */
@@ -277,6 +278,8 @@ button {
 .shell-main {
 	flex: 1;
 	min-width: 0;
+	max-width: var(--page);
+	margin-inline: auto;
 	display: flex;
 	flex-direction: column;
 }
@@ -466,6 +469,9 @@ button {
 }
 
 /* Side rail from 700px, labelled sidebar from 1100px */
+/* The menu on the side: nothing at the bottom any more. */
+@media (min-width: 700px) { :root { --side: var(--rail); --bottombar: 0px; } }
+@media (min-width: 1100px) { :root { --side: var(--sidebar); } }
 @media (min-width: 700px) {
 	.nav,
 	.nav[data-hidden="true"] {
@@ -597,13 +603,6 @@ button {
 .topbar-side--right {
 	justify-content: flex-end;
 }
-@media (min-width: 700px) {
-	.topbar {
-		padding-inline: var(--s4);
-		background: color-mix(in srgb, var(--surface) 92%, transparent);
-		backdrop-filter: saturate(1.4) blur(12px);
-	}
-}
 .screen {
 	position: relative;
 	overflow-x: clip; /* the circles roll in and out past its edges (ui/circle.ts) */
@@ -619,9 +618,6 @@ button {
 	flex-direction: column;
 	gap: var(--s4);
 }
-.page--wide {
-	max-width: var(--page-wide);
-}
 .page--center {
 	justify-content: center;
 	flex: 1;
@@ -629,13 +625,6 @@ button {
 .page--flush {
 	padding: 0;
 }
-@media (min-width: 700px) {
-	.page {
-		padding: var(--s8) var(--s6);
-		gap: var(--s5);
-	}
-}
-
 .stack {
 	display: flex;
 	flex-direction: column;
@@ -702,32 +691,11 @@ button {
 	gap: var(--s3);
 	grid-template-columns: 1fr;
 }
-@media (min-width: 700px) {
-	.grid--2 {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-}
-@media (min-width: 1100px) {
-	.grid--3 {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-}
 /* Two-column page: main + aside on wide screens */
 .split {
 	display: grid;
 	gap: var(--s5);
 }
-@media (min-width: 960px) {
-	.split {
-		grid-template-columns: minmax(0, 1fr) 340px;
-		align-items: start;
-	}
-	.split > aside {
-		position: sticky;
-		top: calc(var(--topbar) + var(--s5));
-	}
-}
-
 .section {
 	display: flex;
 	flex-direction: column;
@@ -1378,7 +1346,7 @@ button.item:hover {
 
 .toast {
 	position: fixed;
-	left: 50%;
+	left: calc(50% + var(--side) / 2);
 	z-index: 1000;
 	bottom: calc(var(--bottombar) + var(--safe-b) + var(--s4));
 	display: flex;
@@ -1781,19 +1749,17 @@ a.today-place:hover {
 	gap: var(--s2);
 	margin-top: var(--s2);
 }
-@media (max-width: 699px) {
-	/* keep the step's main button in reach of the thumb */
-	.flow-foot {
-		position: sticky;
-		bottom: 0;
-		margin: auto calc(-1 * var(--s5)) 0;
-		padding: var(--s3) var(--s5) calc(var(--s3) + var(--safe-b));
-		background: linear-gradient(
-			to bottom,
-			color-mix(in srgb, var(--bg) 0%, transparent),
-			var(--bg) 24%
-		);
-	}
+/* keep the step's main button in reach of the thumb */
+.flow-foot {
+	position: sticky;
+	bottom: 0;
+	margin: auto calc(-1 * var(--s5)) 0;
+	padding: var(--s3) var(--s5) calc(var(--s3) + var(--safe-b));
+	background: linear-gradient(
+		to bottom,
+		color-mix(in srgb, var(--bg) 0%, transparent),
+		var(--bg) 24%
+	);
 }
 .ink {
 	color: var(--ink);
@@ -2033,23 +1999,6 @@ button.item[aria-pressed="true"],
 	background: var(--bg);
 	box-shadow: 0 1px 0 var(--hairline);
 }
-@media (min-width: 700px) {
-	.explore-bar {
-		flex-direction: row;
-		align-items: center;
-		margin: 0;
-		padding: 0 0 var(--s2);
-		position: static;
-		box-shadow: none;
-	}
-	.explore-search {
-		flex: 1;
-	}
-	.explore-bar .segmented {
-		width: 380px;
-	}
-}
-
 /* ----------------------------------------------------------- detail pages */
 .hero {
 	position: relative;
@@ -2127,24 +2076,12 @@ button.item[aria-pressed="true"],
 	background: var(--green);
 	color: #10240f; /* 7.6:1 on the green */
 }
-@media (min-width: 700px) {
-	.hero {
-		height: 280px;
-	}
-}
-
 .detail {
 	margin-top: -40px;
 	position: relative;
 	background: var(--bg);
 	border-radius: var(--r-lg) var(--r-lg) 0 0;
 	padding-top: var(--s6);
-}
-@media (min-width: 1100px) {
-	.detail {
-		margin-top: -64px;
-		border-radius: var(--r-lg);
-	}
 }
 .detail-head {
 	display: flex;
@@ -2272,10 +2209,8 @@ button.item[aria-pressed="true"],
 }
 
 /* Phones: a place's opening and happy hours come first (the side column on wide screens). */
-@media (max-width: 959px) {
-	.split--place > aside {
-		order: -1;
-	}
+.split--place > aside {
+	order: -1;
 }
 .found-at {
 	margin: 0;
@@ -2419,18 +2354,6 @@ button.item[aria-pressed="true"],
 	font-size: 13px;
 	font-weight: 600;
 	color: var(--muted);
-}
-@media (min-width: 960px) {
-	.split--profile {
-		grid-template-columns: 320px minmax(0, 1fr);
-	}
-	.split--profile > aside {
-		order: -1;
-	}
-	/* Me has no bar: the profile column sticks at the top of the page. */
-	.page--me .split--profile > aside {
-		top: var(--s5);
-	}
 }
 .btn-row .btn {
 	white-space: nowrap;
@@ -2882,8 +2805,6 @@ button.item[aria-pressed="true"],
 .crawl-card-excerpt { font-size: 15px; opacity: 0.9; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .skeleton.crawl-card { background: var(--line); box-shadow: none; }
 .slot--card { width: 100%; min-height: 140px; flex-direction: column; text-decoration: none; }
-@media (min-width: 1100px) { .shelf-track { margin: 0; padding-inline: 0; } }
-
 .crawl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--s3); }
 .crawl-row { display: flex; gap: var(--s3); align-items: center; padding: var(--s2); background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); text-decoration: none; height: 100%; }
 @media (hover: hover) and (pointer: fine) {
@@ -2919,7 +2840,7 @@ button.item[aria-pressed="true"],
 .stop-num--sm { width: 32px; height: 32px; font-size: 15px; flex: none; }
 .stops-edit .item { gap: var(--s2); }
 .flow-foot.btn-row { flex-direction: row; justify-content: flex-end; }
-@media (max-width: 699px) { .flow-foot.btn-row .btn { flex: 1; } }
+.flow-foot.btn-row .btn { flex: 1; }
 .avatar-pick { display: flex; flex-direction: column; align-items: center; gap: var(--s3); cursor: pointer; align-self: center; }
 .avatar-pick img.avatar { border-radius: 50%; object-fit: cover; }
 .avatar-pick:focus-within .btn { outline: 3px solid var(--tint); outline-offset: 2px; }
@@ -3241,13 +3162,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	margin-left: calc(-1 * var(--s5));
 	margin-right: calc(-1 * var(--s5));
 }
-@media (min-width: 700px) {
-	.visit-head {
-		margin-left: 0;
-		margin-right: 0;
-	}
-}
-
 .count-link {
 	display: inline-flex;
 	align-items: center;
@@ -3366,10 +3280,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .bell .bell-dot { top: 8px; right: 8px; }
 
 /* Shown only below 700px, where the menu has no Notifications or Crawls. */
-@media (min-width: 700px) {
-	.phone-only { display: none !important; }
-}
-
 /* Stat tiles inside a card: no second card, just columns split by hairlines. */
 .card .stats {
 	gap: 0;
@@ -3455,24 +3365,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 /* Phones: the Drinks / Locations / Users bar is solid with a line under it, like the bars at the bottom.
    Wider, the bar's background fades out from the middle of the switch down, so the map, which runs up to that
    point, fades out there. --fade is that distance: the bar's bottom padding plus half the switch. */
-@media (min-width: 700px) {
-	.explore {
-		--fade: calc(var(--s2) + 30px); /* the page gap above the map is 4px wider here */
-	}
-	.explore .explore-bar {
-		background: linear-gradient(to bottom, var(--bg) calc(100% - var(--fade)), transparent);
-	}
-	.explore[data-over-map] .explore-map {
-		margin-top: calc(-1 * var(--s4) - var(--fade));
-	}
-	.explore[data-over-map] .map-chips {
-		top: calc(var(--s3) + var(--fade));
-	}
-	.explore[data-over-map] .explore-bar {
-		position: relative;
-		z-index: 5;
-	}
-}
 .hero-map { background: #efe4d4; }
 /* The OSM tiles, warmed to the mockup's sand: roads pale, blocks beige. */
 /* Both maps (Explore and a place's hero) share the warmed tiles; pins keep their colour. */
@@ -3578,9 +3470,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .map-card-text { font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .map-card-meta { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-@media (min-width: 700px) {
-	.explore-map { margin: 0; border-radius: var(--r-lg); }
-}
 @media (prefers-color-scheme: dark) {
 	.explore-map-canvas, .hero-map { background: #1b1a18; }
 	.explore-map .leaflet-tile-pane,
@@ -3612,10 +3501,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 }
 .place-strip::-webkit-scrollbar { display: none; }
 .place-strip .map-card-li { scroll-snap-align: start; }
-@media (min-width: 700px) {
-	.place-strip { margin: 0; padding: 2px 0 var(--s2); scroll-padding: 0; }
-}
-
 /* Amenities on a place's page: one line you slide, edge to edge, rather than wrapping. */
 .amenities.row-wrap {
 	flex-wrap: nowrap;
@@ -3630,11 +3515,8 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .amenities.row-wrap::-webkit-scrollbar { display: none; }
 .amenities.row-wrap > li { flex: none; scroll-snap-align: start; }
 .amenities .chip { white-space: nowrap; }
-@media (min-width: 700px) {
-	.amenities.row-wrap { margin: 0; padding: 2px 0; scroll-padding: 0; }
-}
 /* Grid and flex columns must not grow to fit a sliding row; the row scrolls inside them. */
-@media (max-width: 959px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.split { grid-template-columns: minmax(0, 1fr); }
 .split > *, .stack > * { min-width: 0; }
 
 /* ------------------------------------------------------- grouped menus (after LMAB) */
@@ -3958,13 +3840,11 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .step--list .step-body .big { width: 270px; align-self: center; }
 .step-groups { display: flex; flex-direction: column; gap: 14px; }
 .step--list .step-body .big--group { width: 100%; }
-@media (max-width: 699px) {
-	/* The shadow covers the page's last pixels under the bar while the list slides. */
-	.step--list .step-foot, .vf-foot { box-shadow: 0 40px 0 var(--bg); border-top: 1px solid var(--hairline); background: var(--bg); }
-	.step--list[data-searching] { padding-top: var(--s2); }
-	.step--list[data-searching] .steps { display: none; }
-	.step--list[data-searching] .step-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-}
+/* The shadow covers the page's last pixels under the bar while the list slides. */
+.step--list .step-foot, .vf-foot { box-shadow: 0 40px 0 var(--bg); border-top: 1px solid var(--hairline); background: var(--bg); }
+.step--list[data-searching] { padding-top: var(--s2); }
+.step--list[data-searching] .steps { display: none; }
+.step--list[data-searching] .step-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 .step-foot .big { flex: none; width: 270px; max-width: 100%; margin-bottom: var(--lip); }
 .step-cancel { min-width: 120px; min-height: 44px; font-size: 18px; color: var(--muted); }
 .big--group { flex-direction: row; justify-content: space-between; gap: var(--s3); }
@@ -3973,7 +3853,6 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .pours .big small { font-size: 13px; }
 .pour-other { display: flex; align-items: center; justify-content: center; gap: var(--s2); font-size: 15px; color: var(--muted); }
 .pour-other .input { width: 84px; min-height: 44px; text-align: center; border-color: transparent; border-radius: 5px; }
-@media (min-width: 700px) { .step-foot { margin-top: var(--s4); } }
 /* The small glass on Me: it fills a touch too far and settles, in step with the number under it. Draining, it just goes down. */
 .stat-liquid:not([data-empty]) { transition: transform 0.7s cubic-bezier(0.34, 1.45, 0.64, 1); }
 @media (prefers-reduced-motion: reduce) { .steps-item, .steps-art, .step-art, .step-liquid.step-liquid { transition: none; animation: none; } }
@@ -4100,13 +3979,11 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .search:has(input:placeholder-shown) .search-go { --face: #5c5c5c; --edge-c: #2e2e2e; }
 @media (prefers-color-scheme: dark) { .search:has(input:placeholder-shown) .search-go { --face: #5e626c; --edge-c: #1a1b1e; } }
 @media (prefers-reduced-motion: reduce) { .search-cursor { animation: none; } .search-go { transition: none; } }
-@media (max-width: 699px) {
-	.explore-search { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
-	html[data-keyboard] .nav { display: none; }
-	html[data-keyboard] .explore-search { bottom: 0; }
-	.explore { padding-bottom: calc(var(--s5) + 68px); }
-	body:has(astro-island .explore) .toast { bottom: calc(var(--bottombar) + var(--safe-b) + 68px + var(--s4)); }
-}
+.explore-search { position: fixed; left: calc(var(--side) + var(--col)); right: var(--col); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
+html[data-keyboard] .nav { display: none; }
+html[data-keyboard] .explore-search { bottom: 0; }
+.explore { padding-bottom: calc(var(--s5) + 68px); }
+body:has(astro-island .explore) .toast { bottom: calc(var(--bottombar) + var(--safe-b) + 68px + var(--s4)); }
 
 /* ------------------------------------------------ Calendar and profiles, in the same look */
 /* .slab: any page whose tabs, buttons and cards take the logo's lettering, square corners and depth. */
@@ -4185,16 +4062,14 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
    (display: contents) so they stay for the whole page, not just the header. */
 .me-corners { position: absolute; z-index: 20; top: 108px; left: var(--s5); right: var(--s5); display: flex; justify-content: space-between; pointer-events: none; }
 .me-corners .me-round { pointer-events: auto; }
-@media (max-width: 959.98px) {
-	.page--me .split--profile, .page--me .split--profile > aside { display: contents; }
-	.me-corners { position: sticky; top: calc(var(--safe-t) + 8px - var(--drop)); left: auto; right: auto; flex: none; height: 56px; margin: calc(var(--safe-t) + 104px) 0 calc(-1 * (var(--safe-t) + 160px + var(--me-gap))); container-type: inline-size; }
-	.page--me { --me-gap: var(--s4); gap: var(--me-gap); }
-	/* "Last seen at" and "Joined in" are gone before they reach the edge. */
-	.me-top { opacity: calc(1 - 2.6 * var(--p, 0)); }
-	.me-photo .avatar { transform-origin: 50% 100%; scale: calc(1 - 0.55 * var(--p, 0)); }
-	.me-corners .me-round { position: absolute; top: 4px; left: calc((100cqw - 232px) / 4); translate: calc(var(--p, 0) * -1 * ((100cqw - 232px) / 4 + 2.4px)) calc(var(--p, 0) * var(--drop)); scale: calc(1 - 0.1 * var(--p, 0)); }
-	.me-corners .me-round:last-child { left: auto; right: calc((100cqw - 232px) / 4); translate: calc(var(--p, 0) * ((100cqw - 232px) / 4 + 2.4px)) calc(var(--p, 0) * var(--drop)); }
-}
+.page--me .split--profile, .page--me .split--profile > aside { display: contents; }
+.me-corners { position: sticky; top: calc(var(--safe-t) + 8px - var(--drop)); left: auto; right: auto; flex: none; height: 56px; margin: calc(var(--safe-t) + 104px) 0 calc(-1 * (var(--safe-t) + 160px + var(--me-gap))); container-type: inline-size; }
+.page--me { --me-gap: var(--s4); gap: var(--me-gap); }
+/* "Last seen at" and "Joined in" are gone before they reach the edge. */
+.me-top { opacity: calc(1 - 2.6 * var(--p, 0)); }
+.me-photo .avatar { transform-origin: 50% 100%; scale: calc(1 - 0.55 * var(--p, 0)); }
+.me-corners .me-round { position: absolute; top: 4px; left: calc((100cqw - 232px) / 4); translate: calc(var(--p, 0) * -1 * ((100cqw - 232px) / 4 + 2.4px)) calc(var(--p, 0) * var(--drop)); scale: calc(1 - 0.1 * var(--p, 0)); }
+.me-corners .me-round:last-child { left: auto; right: calc((100cqw - 232px) / 4); translate: calc(var(--p, 0) * ((100cqw - 232px) / 4 + 2.4px)) calc(var(--p, 0) * var(--drop)); }
 @media (prefers-reduced-motion: reduce) { .me-head::before, .me-head::after { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 104px), 0 calc(100% - 60px)); } .me-head::before { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 101px), 0 calc(100% - 63px)); } .me-photo .avatar { scale: none; } .page--me { --drop: 0px; } }
 .me-name { margin: 18px 0 0; font: 400 28px/1.1 var(--font); text-transform: uppercase; }
 .me-user { margin: 0; color: var(--muted); }
@@ -4204,7 +4079,6 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .page--me .btn-row { justify-content: center; flex-wrap: nowrap; gap: 8px; }
 .page--me .btn-row .btn { flex: 1 1 auto; gap: 6px; padding: 0 8px; }
 @media (max-width: 374px) { .page--me .btn-row .btn :is(i, svg) { display: none; } } /* only room for the words */
-@media (min-width: 960px) { .me-round { width: 48px; height: 48px; } .me-head { margin: 0; border-radius: 5px; overflow: hidden; } .page--me { padding-top: var(--s5); } }
 @media (prefers-color-scheme: dark) {
 	.slab .btn--light { --face: #34363b; --edge-c: #1f2023; }
 	.cal .total h2:not(.total--day h2) { background: #4a4d55; }
@@ -4314,11 +4188,9 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .cal .visit-expand { min-height: 36px; color: var(--muted); font-size: 18px; }
 @media (prefers-color-scheme: dark) { .visit-row { --face: #34363b; --edge-c: #1f2023; --line: #50535c; } }
 /* Phones: the day's and week's totals come first, over the visits. */
-@media (max-width: 959px) {
-	.cal .split { display: flex; flex-direction: column; align-items: stretch; }
-	.cal .split > aside { display: contents; }
-	.cal .cal-totals { order: -1; }
-}
+.cal .split { display: flex; flex-direction: column; align-items: stretch; }
+.cal .split > aside { display: contents; }
+.cal .cal-totals { order: -1; }
 @media (max-width: 359px) {
 	.visit-row-time { width: 58px; }
 	.visit-row-edit { width: 46px; }
@@ -4343,7 +4215,6 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 @media (prefers-color-scheme: dark) { .list--stack { --hollow: #000000; } }
 .list--stack .item--more { justify-content: center; min-height: 48px; font: 400 16px/1.15 var(--font); }
 /* A drink's places: first on a phone, on the right when there's room. */
-@media (min-width: 960px) { .split--drink > aside { order: 1; } .split--drink:not(:has(> aside)) { grid-template-columns: minmax(0, 1fr); } }
 /* Explore's drinks: a long list, so shorter rows, closer together. */
 .explore[data-tab="drinks"] .list--panel { gap: 8px; }
 .explore[data-tab="drinks"] .list--panel .item.item { min-height: 0; height: 50px; }
@@ -4447,7 +4318,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .invite-more { display: flex; gap: 12px; width: 100%; max-width: 320px; margin: 4px 0 var(--s5); }
 .invite-more .big { --lip: 4px; flex: 1 1 0; min-height: 52px; padding: 8px 4px; font-size: 17px; }
 .invite-more .big > span, .invite-foot .big > span { display: inline-flex; align-items: center; gap: 8px; }
-@media (max-width: 699px) { .invite-foot { box-shadow: 0 40px 0 var(--bg); border-top: 1px solid var(--hairline); background: var(--bg); } }
+.invite-foot { box-shadow: 0 40px 0 var(--bg); border-top: 1px solid var(--hairline); background: var(--bg); }
 @media (prefers-color-scheme: dark) { .qr-card { --edge-c: #8f9396; } }
 /* Your stats: a wide block for what you've had, two small ones for likes and dislikes. */
 .tallies { gap: var(--s6) var(--s5); font-family: var(--font); }
@@ -4470,7 +4341,6 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .stat-list { gap: 20px; font-family: var(--font); }
 .stat-list > .tally { min-height: 0; padding: 16px; }
 .stat-list > .big { flex: none; align-self: center; width: 270px; max-width: 100%; margin-bottom: 6px; }
-@media (min-width: 700px) { .stat-list .list--cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .stat-list > .tally { margin-bottom: 2px; box-shadow: 0 2px 0 var(--edge-c); } /* only read, not pressed */
 .stat-list a.item:is(:active, [data-down]) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); transition-duration: 0.04s; }
 
@@ -4485,14 +4355,11 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .people .item-end .btn { min-width: 84px; }
 .people .item--split:has(.item-main:is(:active, [data-down])) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .people .item { --line: #50535c; } }
-@media (min-width: 700px) { .people .list--cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Their search box: at the bottom on phones, above the menu, like Explore's. */
-@media (max-width: 699px) {
-	.people-search { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
-	html[data-keyboard] .people-search { bottom: 0; }
-	.people[data-search] { padding-bottom: calc(var(--s5) + 70px); }
-	body:has(.people-search) .toast { bottom: calc(var(--bottombar) + var(--safe-b) + 70px + var(--s4)); }
-}
+.people-search { position: fixed; z-index: 30; left: calc(var(--side) + var(--col)); right: var(--col); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
+html[data-keyboard] .people-search { bottom: 0; }
+.people[data-search] { padding-bottom: calc(var(--s5) + 70px); }
+body:has(.people-search) .toast { bottom: calc(var(--bottombar) + var(--safe-b) + 70px + var(--s4)); }
 
 /* ------------------------------------------------ Me: your last days out */
 .recent { padding-top: var(--s2); }
@@ -4575,7 +4442,7 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .form .row-wrap { gap: 12px 8px; padding-bottom: 4px; }
 .form .vf-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .form .vf-list .visit-row-body { cursor: default; }
-@media (max-width: 699px) { .page.form > .vf-foot { margin-inline: calc(-1 * var(--s5)); } }
+.page.form > .vf-foot { margin-inline: calc(-1 * var(--s5)); }
 @media (prefers-color-scheme: dark) { .form .chip:not([aria-pressed="true"]) { --face: #34363b; --edge-c: #1f2023; } }
 
 /* Signed out: one white block on the orange. */
@@ -4643,7 +4510,7 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 /* The way back goes up with the page; only the date fades. */
 .page--them .me-top { opacity: 1; }
 .page--them .me-top .icon-btn { margin: -3px 0 -5px -11px; }
-@media (max-width: 959px) { .page--them .me-top p { opacity: calc(1 - 2.6 * var(--p, 0)); } }
+.page--them .me-top p { opacity: calc(1 - 2.6 * var(--p, 0)); }
 .page--them .me-head > .btn { margin: 6px 0 4px; }
 
 /* Explore, "Mates out now": the same joined rows as recent activity. */
@@ -4762,7 +4629,7 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .ask-note { max-width: 270px; text-align: center; text-wrap: balance; }
 .buddies-only { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 24px; color: var(--muted); font: 400 15px/1.3 var(--font); }
 /* Invite has the menu too: its button sits just above it. */
-@media (max-width: 699px) { .flow-foot.invite-foot { bottom: calc(var(--bottombar) + var(--safe-b)); padding-bottom: var(--s3); } }
+.flow-foot.invite-foot { bottom: calc(var(--bottombar) + var(--safe-b)); padding-bottom: var(--s3); }
 
 /* Someone else's: their buddies only, in the middle. */
 .page--them .profile-counts > :only-child { grid-column: 1 / -1; }

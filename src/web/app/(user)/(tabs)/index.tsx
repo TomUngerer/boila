@@ -199,7 +199,7 @@ function SameAgain({ visit }: { visit: any }) {
 function Bell() {
   const unread = useUnreadCount();
   return (
-    <Link href="/notifications" className="icon-btn bell phone-only" aria-label={unread ? t("Notifications, %{n} unread", { n: unread }) : t("Notifications")}>
+    <Link href="/notifications" className="icon-btn bell" aria-label={unread ? t("Notifications, %{n} unread", { n: unread }) : t("Notifications")}>
       <Icon name="bell" />
       {unread ? <span className="bell-dot" aria-hidden="true" /> : null}
     </Link>
