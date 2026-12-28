@@ -4040,10 +4040,10 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { bottom: calc(v
 .face { display: block; flex: none; }
 .face-skin { fill: var(--skin, none); }
 .face-teeth { fill: var(--teeth, none); }
-:is(.cal, .morning-card) .feel-emoji { --skin: var(--surface); width: min(54px, 100%); height: auto; aspect-ratio: 1; padding: 8px; border: 0; background: var(--line); color: var(--ink); }
-:is(.cal, .morning-card) .feel-btn[aria-checked="true"] .feel-emoji { background: color-mix(in srgb, var(--tint) 35%, transparent); }
-/* In colour (picked, and Me's list), the faces drain from orange (great) to grey (awful). */
-:is(.feel-btn[aria-checked="true"], .felt) .face { --skin: #1f1f1f; --teeth: #fff; color: color-mix(in srgb, var(--tint) var(--cheer), #a3a7a9); }
+:is(.cal, .morning-card) .feel-emoji { width: min(54px, 100%); height: auto; aspect-ratio: 1; padding: 8px; border: 0; background: var(--line); color: var(--ink); }
+:is(.cal, .morning-card) .feel-btn[aria-checked="true"] .feel-emoji { background: var(--tint); }
+/* The faces drain from orange (great) to grey (awful). */
+:is(.feel-emoji, .felt) .face { --skin: color-mix(in srgb, var(--tint) var(--cheer), #a3a7a9); --teeth: #fff; color: #1f1f1f; }
 .face--1 { --cheer: 100%; }
 .face--2 { --cheer: 75%; }
 .face--3 { --cheer: 50%; }
