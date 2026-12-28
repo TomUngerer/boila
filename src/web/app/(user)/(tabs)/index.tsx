@@ -59,6 +59,9 @@ export default function Today() {
   const drunk = drinks.length > 0 || (!!lastDrink && (today?.totalUnits ?? 0) > 0);
   // "One more" is judged on another of it.
   const lastUnits = lastDrink?.units ?? 0;
+  // Different bars today, this one included; home and away aren't bars. Said from the second on.
+  const bars = new Set(((todays?.visits as any[] | undefined) ?? []).map((v) => v.location?.id).filter((id) => id != null && id !== LOCATION_HOME_ID && id !== LOCATION_AWAY_ID)).size;
+  const places = bars > 1 ? <> <span aria-hidden="true">•</span> <span className="today-places">{t("%{n} places", { n: bars })}</span></> : null;
   const severalBars = (today?.totalLocations ?? 0) > 1;
 
   const select = (key: string, value: unknown) => queryClient.setQueryData(["selected", key], value);
@@ -118,6 +121,7 @@ export default function Today() {
             {visit ? <Link href={`/places/${visit.location.id}`} className="today-place">{visit.location.name}</Link>
               // Between two bars, or after the last one: what today adds up to.
               : <p className="today-place">{today ? amountOf(today.totalMl ?? 0) || getString("home.latest_visit.nothing") : "\u00a0"}</p>}
+            {!visit && (today?.totalUnits ?? 0) > 0 ? <p className="today-none">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</p> : null}
             {visit && !(ml > 0) ? <p className="today-none">{t((today?.totalUnits ?? 0) > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
           </div>
           {visit?.is_private ? <p className="today-private"><Icon name="user-secret" size={14} /> {t("Private visit")}</p> : null}
@@ -125,13 +129,13 @@ export default function Today() {
           {ml > 0 ? (
             <p className="today-amount">
               <b>{amountOf(ml)}</b> <span aria-hidden="true">•</span> <span className="muted"><CountUp value={visit?.totalUnits ?? 0} pop /> {unitWord(visit?.totalUnits ?? 0)}</span>
-              {severalBars ? <small>{getString("home.latest_visit.total_units_today")} <b><CountUp value={today?.totalUnits ?? 0} pop /></b></small> : null}
+              {severalBars ? <small>{getString("home.latest_visit.total_units_today")} <b><CountUp value={today?.totalUnits ?? 0} pop /></b>{places}</small> : null}
             </p>
           ) : visit && (today?.totalUnits ?? 0) > 0 ? (
             // A new bar, but not the first of the day: what's already been drunk stays in sight.
             <p className="today-amount">
               <small>{t("So far:")}</small>
-              <b>{amountOf(today?.totalMl ?? 0)}</b> <span aria-hidden="true">•</span> <span className="muted">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}</span>
+              <b>{amountOf(today?.totalMl ?? 0)}</b> <span aria-hidden="true">•</span> <span className="muted">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</span>
             </p>
           ) : visit ? null : <p className="today-amount today-ready">{say("first.title")}</p>}
           <PendingNote />

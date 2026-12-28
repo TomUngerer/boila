@@ -3789,7 +3789,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .today-amount b { font-weight: 400; }
 .today-amount small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
 .today-amount small:first-child { margin: 0 0 4px; }
-.today-amount small b { color: var(--ink); }
+.today-amount small b, .today-places { color: var(--ink); }
 .today-go { display: flex; flex-direction: column; gap: 16px; width: 270px; max-width: 100%; }
 .today-row { display: flex; align-items: stretch; gap: 10px; }
 .today-near { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 15px; text-wrap: balance; color: var(--muted); }
@@ -3871,8 +3871,8 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 @media (prefers-reduced-motion: reduce) { .steps-item, .steps-art, .step-art, .step-liquid.step-liquid { transition: none; animation: none; } }
 /* Small phones: everything closer, so the sizes aren't under the last button. */
 @media (max-height: 700px) and (max-width: 699px) {
-	.page.today { gap: 16px; padding-top: 0; }
-	.page.today > :first-child:not(.today-glass) { margin-top: 14px; } /* a card, clear of the header */
+	.page.today { gap: 16px; padding-top: 8px; }
+	.page.today > :first-child:not(.today-glass) { margin-top: 6px; } /* a card, clear of the header */
 	.today-where { margin-bottom: 8px; }
 	.today-hi + .today-where { margin-top: 4px; }
 	.today-amount { margin-top: 8px; }
