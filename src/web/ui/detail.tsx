@@ -136,10 +136,11 @@ export function Amenities({ ids }: { ids: number[] }) {
     <Sheet open={!!open} onClose={() => setOpen(null)}>
       {open ? (
         <div className="amenity">
+          <button type="button" className="icon-btn" aria-label={t("Close")} onClick={() => setOpen(null)}><Icon name="xmark" /></button>
           <i className={`fa-solid fa-${open.icon || "question"}`} aria-hidden="true" />
           <h2 className="detail-title" id="sheet-title">{t(open.name)}</h2>
           {open.description ? <p className="muted">{t(open.description)}</p> : null}
-          <Button variant="light" onClick={() => setOpen(null)}>{t("Go back")}</Button>
+          <Button variant="light" onClick={() => setOpen(null)}>{t("OK")}</Button>
         </div>
       ) : null}
     </Sheet>

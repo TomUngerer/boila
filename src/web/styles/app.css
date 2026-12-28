@@ -4772,6 +4772,7 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .sheet-panel .amenity .btn--light { --face: var(--surface); }
 .amenity { display: flex; flex-direction: column; align-items: center; gap: var(--s4); padding: var(--s3) 0 var(--s2); font-family: var(--font); text-align: center; }
 .amenity > i { font-size: 72px; }
+.amenity > .icon-btn { position: absolute; top: var(--s4); right: var(--s4); }
 .amenity .detail-title { font-family: var(--font); font-weight: 400; }
 .amenity p { margin: 0; }
 @media (prefers-color-scheme: dark) { .sheet-panel .amenity .btn--light { --face: #34363b; } }
