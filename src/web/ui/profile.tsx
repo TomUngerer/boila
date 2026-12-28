@@ -80,8 +80,15 @@ export function MeHeader({ user }: { user: any }) {
       // A page a little too short to scroll that far finishes at its end instead.
       const room = document.documentElement.scrollHeight - tallest;
       const travel = room > 60 ? Math.min(ME_TRAVEL, room) : ME_TRAVEL;
-      const p = String(Math.min(Math.max(-head.current.getBoundingClientRect().top / travel, 0), 1));
-      for (const el of [head.current, corners.current]) if (el && el.style.getPropertyValue("--p") !== p) el.style.setProperty("--p", p);
+      const far = Math.max(-head.current.getBoundingClientRect().top / travel, 0);
+      // --p stops with the buttons in their corners; --q goes on, so the slant turns until it's out of sight.
+      const set = (el: HTMLElement | null, name: string, max: number) => {
+        const to = String(Math.min(far, max));
+        if (el && el.style.getPropertyValue(name) !== to) el.style.setProperty(name, to);
+      };
+      set(head.current, "--p", 1);
+      set(corners.current, "--p", 1);
+      set(head.current, "--q", 2.5);
     };
     update();
     addEventListener("scroll", update, { passive: true });
@@ -90,8 +97,8 @@ export function MeHeader({ user }: { user: any }) {
   return (
     <>
     <nav className="me-corners" ref={corners} aria-label={t("Me")}>
+      <Link href="/stats" className="me-round" aria-label={t("Stats")}><Icon name="chart-simple" size={20} /></Link>
       <Link href="/settings" className="me-round" aria-label={t("Settings")}><Icon name="gear" size={22} /></Link>
-      <Link href={{ pathname: `/users/${user.username}/relationships`, params: { id: user.user_id, username: user.username, type: "friends" } }} className="me-round" aria-label={t("Your buddies")}><Icon name="users" size={22} /></Link>
     </nav>
     <header className="me-head" ref={head}>
       <div className="me-top">

@@ -10,6 +10,7 @@ import Icon from "../../ui/Icon";
 import Logo, { Wordmark } from "../../ui/Logo";
 import { t } from "../../ui/i18n";
 import { FEATURES } from "../../ui/features";
+import { menuOn } from "../../ui/menuOn";
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { flush } from "../../ui/pendingDrinks";
@@ -33,9 +34,6 @@ function PendingSync({ userId }: { userId: string }) {
   return null;
 }
 
-/** The tab screens. On phones the menu shows only on these, as in the APK. */
-const TAB_PATHS = ["/", "/explore", "/history", "/me", ...(FEATURES.crawls ? ["/crawls"] : [])];
-
 /**
  * The signed-in app: the menu (bottom bar on phones, rail or sidebar on
  * wider screens, where it stays on every screen) and the current screen.
@@ -46,14 +44,14 @@ export default function UserLayout() {
   if (!userId) return <Redirect href="/sign-in" />;
   // A switched-off feature's addresses lead back to Today.
   if (!FEATURES.crawls && (path === "/crawls" || path.startsWith("/crawls/"))) return <Redirect href="/" />;
-  const onTab = TAB_PATHS.includes(path);
+  const withMenu = menuOn(path);
   return (
     <ShellContext.Provider value={true}>
     <div className="shell">
       <PendingSync userId={userId} />
       <CarriedToast />
-      <AppNav path={path} hiddenOnPhone={!onTab} userId={userId} />
-      <main className={`shell-main ${onTab ? "has-bottombar" : ""}`} id="main">
+      <AppNav path={path} hiddenOnPhone={!withMenu} userId={userId} />
+      <main className={`shell-main ${withMenu ? "has-bottombar" : ""}`} id="main">
         <OfflineBar />
         <Slot />
       </main>
@@ -94,7 +92,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
           </Link>
         </li> : null}
         <li>
-          <Link href="/me" replace className="nav-item nav-item--me" aria-current={is("/me") ? "page" : undefined} aria-label={me?.username ? `${t("Me")}, @${me.username}` : t("Me")}>
+          <Link href="/me" replace className="nav-item nav-item--me" aria-current={is("/me") ? "page" : is("/stats") ? "true" : undefined} aria-label={me?.username ? `${t("Me")}, @${me.username}` : t("Me")}>
             <span className="nav-icon"><Avatar userId={userId} size={44} /></span>
             <span className="nav-label">{t("Me")}</span>
           </Link>

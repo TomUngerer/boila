@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useDeleteFriendGroup, useFriendGroup, useUpdateFriendGroup } from "@/api/groups";
-import { router, useLocalSearchParams } from "../../../router";
+import { router, Screen, useLocalSearchParams } from "../../../router";
 import Button from "../../../ui/Button";
 import GroupForm from "../../../ui/GroupForm";
+import Icon from "../../../ui/Icon";
 import Sheet from "../../../ui/Sheet";
 import { Empty, Loading } from "../../../ui/State";
 import { toast } from "../../../ui/toast";
@@ -18,15 +19,15 @@ export default function EditGroup() {
   if (!group) return <div className="page"><Empty title={t("This group doesn't exist any more.")} /></div>;
   return (
     <>
+      <Screen options={{ headerRight: () => <button type="button" className="icon-btn" onClick={() => setConfirm(true)} aria-label={t("Delete group")}><Icon name="trash" /></button> }} />
       <GroupForm
         draftKey={`group-${id}`}
         initial={{ title: group.title ?? "", friend_ids: group.friend_ids ?? [] }}
         submitLabel={t("Save changes")}
         busy={update.isPending}
         onSubmit={(d) => update.mutate(d, { onSuccess: () => { toast(t("Group updated")); router.back(); } })}
-        danger={<Button variant="danger" onClick={() => setConfirm(true)}>{t("Delete group")}</Button>}
       />
-      <Sheet open={confirm} onClose={() => setConfirm(false)} title={`Delete “${group.title}”?`}>
+      <Sheet open={confirm} onClose={() => setConfirm(false)} title={t("Delete group")}>
         <p>{t("The people in it stay your friends.")}</p>
         <div className="btn-row">
           <Button variant="light" onClick={() => setConfirm(false)}>{t("Cancel")}</Button>

@@ -17,7 +17,7 @@ import { drinkIcon } from "./drinkIcon";
 import { placeIcon } from "./placeIcon";
 
 /** `press`: the row sinks and springs back before acting (the pickers). */
-type Act = { href?: string; onClick?: () => void; end?: ReactNode; selected?: boolean; press?: boolean };
+type Act = { href?: string; onClick?: () => void; end?: ReactNode; selected?: boolean; press?: boolean | "main" };
 
 /** `meta`: a short value on the right of the row (a strength, a distance), as a pill. */
 export function Row({ media, title, sub, extra, meta, href, onClick, end, selected, press }: Act & { media: ReactNode; title: ReactNode; sub?: ReactNode; extra?: ReactNode; meta?: ReactNode }) {
@@ -33,12 +33,12 @@ export function Row({ media, title, sub, extra, meta, href, onClick, end, select
     </>
   );
   // All one button, so its `end` is only a mark (a cross), never a button of its own.
-  if (onClick && press) return <PressButton className="item" onClick={onClick} aria-pressed={selected}>{body}{end}</PressButton>;
+  if (onClick && press === true) return <PressButton className="item" onClick={onClick} aria-pressed={selected}>{body}{end}</PressButton>;
   // A row with its own button (follow…) can't be one big link: keep them side by side.
   if (end && (href || onClick)) {
     return (
       <div className="item item--split">
-        {href ? <Link href={href} className="item-main">{body}</Link> : <button type="button" className="item-main" onClick={onClick} aria-pressed={selected}>{body}</button>}
+        {href ? <Link href={href} className="item-main">{body}</Link> : press && onClick ? <PressButton className="item-main" onClick={onClick}>{body}</PressButton> : <button type="button" className="item-main" onClick={onClick} aria-pressed={selected}>{body}</button>}
         <span className="item-end">{end}</span>
       </div>
     );

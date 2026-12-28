@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useMe } from "@/api/me";
-import Button from "../../../ui/Button";
+import BigButton from "../../../ui/BigButton";
 import Icon from "../../../ui/Icon";
 import QRCode from "../../../ui/QRCode";
 import { qrSvg } from "../../../ui/qrSvg";
@@ -27,17 +27,21 @@ export default function Invite() {
     URL.revokeObjectURL(a.href);
   };
   return (
-    <div className="page stack center invite">
+    <div className="page invite">
       <div className="qr-card">
-        <QRCode value={url} label={`QR code for @${me.username}'s profile`} />
+        <QRCode value={url} label={t("QR code for @%{u}'s profile", { u: me.username ?? "" })} />
         <p className="invite-name">@{me.username}</p>
       </div>
       <p className="muted">{t("Friends scan this to open your profile and follow you.")}</p>
-      <div className="btn-row" style={{ justifyContent: "center" }}>
-        {"share" in navigator ? <Button onClick={share}><Icon name="share-nodes" size={14} /> {t("Share")}</Button> : null}
-        <Button variant="light" onClick={copy}><Icon name="link" size={14} /> {t("Copy link")}</Button>
-        <Button variant="light" onClick={download}><Icon name="download" size={14} /> {t("Download")}</Button>
+      <div className="invite-more">
+        <BigButton tone="grey" onClick={copy}><Icon name="link" size={15} /> {t("Copy link")}</BigButton>
+        <BigButton tone="grey" onClick={download}><Icon name="download" size={15} /> {t("Download")}</BigButton>
       </div>
+      {"share" in navigator ? (
+        <div className="flow-foot step-foot invite-foot">
+          <BigButton onClick={share}><Icon name="share-nodes" size={17} /> {t("Share")}</BigButton>
+        </div>
+      ) : null}
     </div>
   );
 }

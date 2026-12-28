@@ -12,6 +12,7 @@ import DayWheel from "../../../ui/DayWheel";
 import SwipeRow from "../../../ui/SwipeRow";
 import { useRemoveDrinks } from "../../../ui/useLogDrink";
 import UnitsInfo from "../../../ui/UnitsInfo";
+import PressButton from "../../../ui/PressButton";
 import Icon from "../../../ui/Icon";
 import Mood from "../../../ui/Mood";
 import { useSwipe } from "../../../ui/swipe";
@@ -65,20 +66,27 @@ export default function History() {
     return () => removeEventListener("keydown", onKey);
   }, [date]);
 
+  // Opened on a day from another screen (Me's recent activity): a way back, where the week arrows usually are.
+  const opened = !!day && router.canGoBack();
+  const dayBefore = <button type="button" className="icon-btn" aria-label={t("Previous day")} onClick={() => go(subDays(date, 1))}><Icon name="angle-left" /></button>;
+
   return (
     <>
       <Screen options={{ headerShown: false, title: "Calendar" }} />
       <div className="cal-head">
         <div className="cal-bar">
-          <div className="cal-nav page page--wide">
-            <button type="button" className="icon-btn" aria-label={t("Previous week")} onClick={() => go(subWeeks(date, 1))}><Icon name="angles-left" /></button>
-            <button type="button" className="icon-btn" aria-label={t("Previous day")} onClick={() => go(subDays(date, 1))}><Icon name="angle-left" /></button>
+          <div className="cal-nav page page--wide" data-opened={opened || undefined}>
+            {opened
+              ? <button type="button" className="icon-btn" aria-label={t("Back")} onClick={router.back}><Icon name="arrow-left" /></button>
+              : <button type="button" className="icon-btn" aria-label={t("Previous week")} onClick={() => go(subWeeks(date, 1))}><Icon name="angles-left" /></button>}
+            {opened ? <span /> : dayBefore}
             <button type="button" className="cal-month" onClick={() => go(new Date())} disabled={isToday(date)} title={t("Back to today")}>
               <h1>{format(date, isThisYear(date) ? "MMMM" : "MMM y", { locale })}</h1>
               {!isToday(date) ? <span className="cal-today-pill">{t("Back to today")}</span> : null}
             </button>
+            {opened ? dayBefore : null}
             <button type="button" className="icon-btn" aria-label={t("Next day")} onClick={() => go(addDays(date, 1))} disabled={isToday(date)}><Icon name="angle-right" /></button>
-            <button type="button" className="icon-btn" aria-label={t("Next week")} onClick={() => go(addWeeks(date, 1))} disabled={isToday(date)}><Icon name="angles-right" /></button>
+            {opened ? null : <button type="button" className="icon-btn" aria-label={t("Next week")} onClick={() => go(addWeeks(date, 1))} disabled={isToday(date)}><Icon name="angles-right" /></button>}
           </div>
         </div>
         <div className="page page--wide">
@@ -194,7 +202,7 @@ function AddVisit({ date }: { date: Date }) {
     queryClient.setQueryData(["selected", "date"], start.toString());
     router.push("/visits/new");
   };
-  return <button type="button" className="slot cal-add" onClick={add}><Icon name="plus" /> {t("Add a visit")}</button>;
+  return <PressButton className="slot cal-add" onClick={add}><Icon name="plus" /> {t("Add a visit")}</PressButton>;
 }
 
 function Totals({ userId, date, type }: { userId: string; date: Date; type: "day" | "week" }) {

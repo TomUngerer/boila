@@ -3,10 +3,11 @@ import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import useStrings from "@/constants/strings";
 import { router } from "../router";
-import AvatarGroup from "./AvatarGroup";
 import BigButton from "./BigButton";
 import { Checkbox } from "./Field";
+import PressButton from "./PressButton";
 import Icon from "./Icon";
+import PeopleRow from "./PeopleRow";
 import SwipeRow from "./SwipeRow";
 import { fromLocalInput, toLocalInput } from "./dates";
 import { t, ml } from "./i18n";
@@ -52,10 +53,10 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
   return (
     <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
       <div className="vf-row vf-place-row">
-        <button type="button" className="vf-place" onClick={() => router.push("/searchLocations")} aria-label={getString("edit_visit.location.label")}>
+        <PressButton className="vf-place" onClick={() => router.push("/searchLocations")} aria-label={getString("edit_visit.location.label")}>
           <span className={location ? "" : "muted"}>{location?.name ?? getString("edit_visit.location.placeholder")}</span>
           <Icon name="caret-down" />
-        </button>
+        </PressButton>
       </div>
 
       <div className="vf-row vf-when">
@@ -69,11 +70,7 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
         </label>
       </div>
 
-      <div className="vf-row vf-who">
-        <h2 id="vf-who-title">{t("Add people")}</h2>
-        {attendeeIds.length ? <button type="button" className="plain" onClick={() => router.push("/searchUsers")} aria-label={t("Change who was there")}><AvatarGroup userIds={attendeeIds} size={36} max={attendeeIds.length > 6 ? 5 : 6} /></button> : null}
-        <button type="button" className="slot slot--round" onClick={() => router.push("/searchUsers")} aria-labelledby="vf-who-title"><Icon name="plus" size={15} /></button>
-      </div>
+      <PeopleRow userIds={attendeeIds} changeLabel={t("Change who was there")} />
 
       <div className="vf-drinks">
         {drinks.length ? (
@@ -87,10 +84,10 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
                   remove={{ label: t("Delete"), name: t("Remove %{name}", { name }), icon: "trash", run: () => removeDrink(d.id) }}>
                   <div className="visit-row">
                     <span className="visit-row-time">{d.date ? <time>{format(new Date(d.date), "HH:mm")}</time> : null}</span>
-                    <button type="button" className="visit-row-body" onClick={() => openDrink(d.id)}>
+                    <PressButton className="visit-row-body" onClick={() => openDrink(d.id)}>
                       <span className="visit-row-name">{name}</span>
                       <span className="visit-row-sub">{ml(d.amount)}</span>
-                    </button>
+                    </PressButton>
                     <button type="button" className="visit-row-edit" aria-label={t("Remove %{name}", { name })} onClick={() => removeDrink(d.id)}><Icon name="trash" size={14} /></button>
                   </div>
                 </SwipeRow>
@@ -98,7 +95,7 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
             })}
           </ul>
         ) : null}
-        <button type="button" className="slot" onClick={() => openDrink()}><Icon name="plus" /> {t("Add a drink")}</button>
+        <PressButton className="slot" onClick={() => openDrink()}><Icon name="plus" /> {t("Add a drink")}</PressButton>
       </div>
 
       <div className="vf-private">

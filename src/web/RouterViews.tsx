@@ -22,6 +22,7 @@ import {
   type ReactNode,
 } from "react";
 import { t } from "./ui/i18n";
+import { usePress } from "./ui/usePress";
 import Skeleton from "./ui/Skeleton";
 import { useLate, useOnline } from "./offline/online";
 import { savedSession } from "./offline/saved";
@@ -47,18 +48,25 @@ export function Redirect({ href }: { href: Href }) {
   return null;
 }
 
+/** Links drawn as a button or a block: they sink, and spring back, before the page changes (their :active styles in app.css also
+ *  take [data-down]). Text links and the menu go at once. */
+const SOLID = /(^| )(btn|item|item-main|tally|visit-row|visit-row-body|me-round|slot|out-now-item|map-card|menu-row)( |$)/;
+
 export function Link({ href, asChild, children, replace, style, className, onPress: _p, ...rest }: { href: Href; asChild?: boolean; children: ReactNode; replace?: boolean; style?: any; className?: string; [k: string]: any }) {
+  const go = () => (replace ? router.replace(href) : router.push(href));
+  const solid = SOLID.test(className ?? "");
+  const press = usePress(go);
   const onClick = (e?: { preventDefault?: () => void; metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean }) => {
     if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; // let the browser open a new tab
     e?.preventDefault?.();
-    replace ? router.replace(href) : router.push(href);
+    solid ? press.onClick() : go();
   };
   if (asChild && isValidElement(children)) {
     const child = children as ReactElement<any>;
     return { ...child, props: { ...child.props, onPress: onClick, onClick } } as ReactElement;
   }
   return (
-    <a href={resolveHref(href)} onClick={onClick} className={className} style={Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : style} {...rest}>
+    <a href={resolveHref(href)} onClick={onClick} onPointerDown={solid ? press.onPointerDown : undefined} data-down={solid ? press["data-down"] : undefined} className={className} style={Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : style} {...rest}>
       {children}
     </a>
   );

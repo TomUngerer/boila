@@ -149,16 +149,16 @@ button,
 .today-place {
 	transition: transform 120ms var(--ease), background-color 120ms, opacity 120ms;
 }
-.item:active,
+.item:is(:active, [data-down]),
 .link-row:active,
 .chip:active,
-.slot:active,
-.vf-place:active,
+.slot:is(:active, [data-down]),
+.vf-place:is(:active, [data-down]),
 .vf-pick:active,
 .picker-btn:active,
 .shelf:active,
 .size:active,
-.out-now-item:active {
+.out-now-item:is(:active, [data-down]) {
 	transform: scale(0.97);
 }
 .icon-btn,
@@ -414,6 +414,7 @@ button {
 	/* Both bottom bars go on below the screen: while a phone browser's own bars slide, it can draw ours a few
 	   pixels high for a moment, and the page would show through underneath. */
 	.nav::after,
+	.people-search::after,
 	.explore-search::after {
 		content: "";
 		position: absolute;
@@ -461,7 +462,8 @@ button {
 	.nav-item--me[aria-current="page"] .avatar {
 		box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--ink);
 	}
-	.nav-item--me[aria-current="page"] .avatar {
+	/* "true": on a page of Me's, like the stats. */
+	.nav-item--me[aria-current] .avatar {
 		box-shadow: 0 0 0 3px var(--ink);
 	}
 }
@@ -793,7 +795,7 @@ button {
 	background: #000;
 }
 }
-.btn:active {
+.btn:is(:active, [data-down]) {
 	transform: translateY(1px);
 }
 .btn:disabled,
@@ -2507,6 +2509,7 @@ button.item[aria-pressed="true"],
 	width: 1px;
 	background: rgba(255, 255, 255, 0.35);
 }
+.cal-nav[data-opened] .icon-btn:first-child::after { content: none; } /* a back arrow: nothing beside it */
 @media (hover: hover) and (pointer: fine) {
 .cal-nav .icon-btn:hover:not(:disabled) {
 	background: rgba(255, 255, 255, 0.12);
@@ -2949,14 +2952,8 @@ button.item[aria-pressed="true"],
 .avatar-pick:focus-within .btn { outline: 3px solid var(--tint); outline-offset: 2px; }
 .prose p { line-height: 1.55; max-width: 62ch; }
 fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
-.stat-summary { font-size: 16px; }
-.stat-big { font-size: 28px; font-weight: 800; }
 .attribute { align-items: center; padding-top: var(--s8, 48px); }
-.invite { align-items: center; }
-.qr-card { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: var(--s5); display: flex; flex-direction: column; align-items: center; gap: var(--s3); }
-.qr { display: block; line-height: 0; }
 .qr svg { width: 100%; height: 100%; }
-.invite-name { font-size: 22px; font-weight: 800; }
 .chip[aria-pressed="true"] { background: var(--solid); color: var(--white); border-color: var(--solid); }
 .chip:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -3671,7 +3668,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .map-card[data-on] { box-shadow: 0 0 0 2px var(--tint), 0 2px 10px rgba(0, 0, 0, 0.12); }
-.map-card:active { transform: scale(0.98); }
+.map-card:is(:active, [data-down]) { transform: scale(0.98); }
 .map-card .avatar, .map-card-icon { flex: none; }
 .map-card-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--fill, #ffffff); color: var(--ink); }
 .map-card-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -3795,9 +3792,9 @@ button.menu-row,
 label.menu-row {
 	cursor: pointer;
 }
-a.menu-row:active,
-button.menu-row:active,
-label.menu-row:active {
+a.menu-row:is(:active, [data-down]),
+button.menu-row:is(:active, [data-down]),
+label.menu-row:is(:active, [data-down]) {
 	background-color: color-mix(in srgb, var(--ink) 5%, var(--surface));
 }
 @media (hover: hover) and (pointer: fine) {
@@ -4164,7 +4161,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .explore .out-now-title { font-size: 15px; }
 /* Same depth as the rows; the chosen one stays sunk. */
 .slab .segmented button, .explore .map-chip, .explore .map-card, .explore .out-now-item, .slab .btn { --lip: 4px; --face: var(--surface); --edge-c: #cdd4d6; border: 0; border-radius: 5px; background: var(--face); color: var(--ink); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
-.slab .segmented button:active, .slab .segmented button[aria-pressed="true"], .explore .map-chip:active, .explore .map-chip[aria-pressed="true"], .explore .map-card:active, .explore .out-now-item:active, .slab .btn:active { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
+.slab .segmented button:active, .slab .segmented button[aria-pressed="true"], .explore .map-chip:active, .explore .map-chip[aria-pressed="true"], .explore .map-card:is(:active, [data-down]), .explore .out-now-item:is(:active, [data-down]), .slab .btn:is(:active, [data-down]) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 /* On a white card (Me, a profile): light grey, so the buttons stand out from it. */
 .slab .period-card .segmented button { --face: var(--bg); }
 .slab .segmented button[aria-pressed="true"] { --face: var(--key); color: #ffffff; }
@@ -4175,12 +4172,12 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .explore .map-cards { padding-bottom: 6px; bottom: 10px; }
 .explore .map-card[data-on] { --edge-c: var(--tint); }
 .slab .btn { --face: var(--key); --edge-c: #000000; min-height: 40px; padding: 0 14px; color: #ffffff; }
-.slab .btn[aria-pressed="true"] { --face: #737577; --edge-c: #4a4c4e; }
+.slab .btn[aria-pressed="true"] { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; }
 /* Rows stand apart instead of sharing one panel. */
 .explore .list--panel { gap: 14px; padding-bottom: 6px; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .explore .list--panel > li + li { border-top: 0; }
 .explore .list--panel .item { border-radius: 5px; background: var(--face); }
-.explore .item--split:has(.item-main:active) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
+.explore .item--split:has(.item-main:is(:active, [data-down])) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) {
 	.slab .segmented button:not([aria-pressed="true"]), .explore .map-chip:not([aria-pressed="true"]), .explore .map-card, .explore .out-now-item { --face: #34363b; --edge-c: #1f2023; }
 	.explore .map-card[data-on] { --edge-c: var(--tint); }
@@ -4198,18 +4195,23 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .search input { flex: 1; min-width: 0; height: 46px; padding-top: 0; padding-bottom: 0; border: 0; background: none; font: 400 18px/1.15 var(--font); }
 .search input::placeholder { color: #5a5a5a; }
 .search input:focus { outline: none; }
-.search-cursor { flex: none; width: 3px; height: 24px; background: var(--ink); pointer-events: none; animation: cursor-blink 1.1s steps(1) infinite; }
+/* Only while the field is active. It takes no room (3px + the 6px gap - 9px), so the words never move. */
+.search:not(:focus-within) .search-cursor { visibility: hidden; }
+.search-cursor { flex: none; width: 3px; height: 24px; margin: 0 -4px 0 -5px; background: var(--ink); pointer-events: none; animation: cursor-blink 1.1s steps(1) infinite; }
 @keyframes cursor-blink { 50% { opacity: 0; } }
 /* While it's empty our cursor stands in for the browser's own. */
 .search input { caret-color: var(--ink); }
 .search input:placeholder-shown { caret-color: transparent; }
-.search-go { --lip: 4px; --face: var(--key); --edge-c: #000000; flex: none; align-self: flex-start; display: grid; place-items: center; width: 48px; height: 40px; margin: 4px 6px 0 0; padding: 0; border: 0; border-radius: 5px; background: var(--face); color: #ffffff; font-size: 17px; box-shadow: 0 var(--lip) 0 var(--edge-c); cursor: pointer; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.search-go { --lip: 4px; --face: var(--key); --edge-c: #000000; flex: none; align-self: flex-start; display: grid; place-items: center; width: 48px; height: 40px; margin: 4px 6px 0 0; padding: 0; border: 0; border-radius: 5px; background: var(--face); color: #ffffff; font-size: 17px; box-shadow: 0 var(--lip) 0 var(--edge-c); cursor: pointer; transition: background-color 0.15s, transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 .search-go:active { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) {
 	.search { --floor: #1d1e21; --wall: #000000; --rim: #34363b; }
 	.search input::placeholder { color: #a6a8ab; }
 }
 @media (prefers-color-scheme: dark) { .search-go { --face: #4a4d55; --edge-c: #000000; color: #ececee; } }
+/* Nothing typed yet: a little lighter. */
+.search:has(input:placeholder-shown) .search-go { --face: #5c5c5c; --edge-c: #2e2e2e; }
+@media (prefers-color-scheme: dark) { .search:has(input:placeholder-shown) .search-go { --face: #5e626c; --edge-c: #1a1b1e; } }
 @media (prefers-reduced-motion: reduce) { .search-cursor { animation: none; } .search-go { transition: none; } }
 @media (max-width: 699px) {
 	.explore-search { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
@@ -4222,6 +4224,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 /* ------------------------------------------------ Calendar and profiles, in the same look */
 /* .slab: any page whose tabs, buttons and cards take the logo's lettering, square corners and depth. */
 .slab .btn--light { --face: var(--surface); --edge-c: #cdd4d6; color: var(--ink); }
+@media (prefers-color-scheme: light) { .slab .btn--grey { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; } } /* dark: like the others */
 .slab .btn .icon, .slab .btn i { font-size: 14px; }
 .slab .card, .slab .stat { border-radius: 5px; box-shadow: none; }
 .slab .card-title, .slab .stat dd, .slab .stat dt, .slab .period-label, .slab .hours, .slab .found-at a, .slab .empty-title,
@@ -4230,6 +4233,9 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .slab .period-label { font-size: 20px; }
 .slab .found-at a { font-size: 17px; }
 .slab .count-link { font-size: 22px; }
+/* The 44px tap area reaches over the label, so the number sits right under it. */
+.profile-counts .count-link { margin: -10px 0; }
+.profile-counts { padding-bottom: 10px; }
 
 .cal-month h1, .day-name, .day-num, .cal-today-pill, .cal .visit-name, .cal .visit-edit, .cal .visit-expand, .cal .total h2, .cal .total dt, .cal .total dd, .cal .feel-title, .cal .feel-label, .morning-card .feel-title, .morning-card .feel-label { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
 .cal-month h1 { font-size: 23px; text-transform: none; }
@@ -4265,9 +4271,14 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 /* The slant, the two icons and the photo share one centre line, 132px down. As the photo shrinks to 45%
    (from its bottom edge, so it stays by the name) its centre drops by 68px * 0.55 = --drop, and the others follow it. */
 .page--me { --drop: 37.4px; }
-.me-head::before, .me-head::after { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--safe-t) + 154px + var(--drop) * var(--p, 0)); background: var(--surface); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px + 22px * var(--p, 0)), 0 calc(100% - 22px * var(--p, 0))); }
-/* Its 1px edge, same as the icons': the line colour behind, the white 1px higher on top. */
-.me-head::before { background: var(--hairline); }
+/* --tilt: how far each end is from that centre line. It goes past flat and keeps turning until
+   the slant is off the screen (--q, see MeHeader). The shape is 60px taller than it shows, for its low end. */
+.me-head { --tilt: calc(22px - 30px * var(--q, 0)); }
+.me-head::before, .me-head::after { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--safe-t) + 214px + var(--drop) * var(--p, 0)); background: var(--surface); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 82px - var(--tilt)), 0 calc(100% - 82px + var(--tilt))); }
+/* Its lip: the same shape behind, 4px lower than the white on top. Cut at an angle that follows the tilt (--cut): from 1px
+   on the left to 7px on the right, even when flat, then a touch thicker on the left. */
+.me-head::before { --cut: calc(var(--tilt) * 0.136); top: 3px; background: #cdd4d6; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 82px - var(--tilt) + var(--cut)), 0 calc(100% - 82px + var(--tilt) - var(--cut))); }
+@media (prefers-color-scheme: dark) { .me-head::before { background: #34363b; } }
 .me-head::after { top: -1px; }
 .me-top { display: flex; justify-content: space-between; gap: var(--s4); width: 100%; min-height: 42px; }
 .me-top p { display: grid; align-content: start; min-width: 0; margin: 0; font-size: 14px; line-height: 1.35; text-align: left; color: var(--muted); }
@@ -4276,7 +4287,12 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .me-photo { display: flex; align-items: center; justify-content: space-evenly; width: 100%; }
 .me-photo .avatar { flex: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 7px var(--ink); }
 .me-round { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); text-decoration: none; }
-.me-round:active { transform: scale(0.94); }
+.me-round:is(:active, [data-down]) { transform: scale(0.94); }
+/* Round, but buttons like the others: a face on a lip, that sinks. */
+.me-corners .me-round { --lip: 4px; --face: #ecf0f1; --edge-c: #cdd4d6; width: 48px; height: 48px; background: var(--face); box-shadow: inset 0 0 0 1px var(--edge-c), 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.me-corners .me-round:is(:active, [data-down]) { transform: translateY(var(--lip)); box-shadow: inset 0 0 0 1px var(--edge-c), 0 0 0 var(--edge-c); }
+@media (prefers-color-scheme: dark) { .me-corners .me-round { --face: #34363b; --edge-c: #1f2023; } }
+@media (prefers-reduced-motion: reduce) { .me-corners .me-round { transition: none; } }
 /* The two buttons, either side of the photo. On phones they climb with the page, stop at the top
    and slide out to the corners (--p: see MeHeader). The columns around them step aside
    (display: contents) so they stay for the whole page, not just the header. */
@@ -4289,10 +4305,10 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 	/* "Last seen at" and "Joined in" are gone before they reach the edge. */
 	.me-top { opacity: calc(1 - 2.6 * var(--p, 0)); }
 	.me-photo .avatar { transform-origin: 50% 100%; scale: calc(1 - 0.55 * var(--p, 0)); }
-	.me-corners .me-round { position: absolute; left: calc((100cqw - 248px) / 4); translate: calc(var(--p, 0) * -1 * ((100cqw - 248px) / 4 + 13.6px)) calc(var(--p, 0) * var(--drop)); scale: calc(1 - 0.2 * var(--p, 0)); }
-	.me-corners .me-round:last-child { left: auto; right: calc((100cqw - 248px) / 4); translate: calc(var(--p, 0) * ((100cqw - 248px) / 4 + 13.6px)) calc(var(--p, 0) * var(--drop)); }
+	.me-corners .me-round { position: absolute; top: 4px; left: calc((100cqw - 232px) / 4); translate: calc(var(--p, 0) * -1 * ((100cqw - 232px) / 4 + 2.4px)) calc(var(--p, 0) * var(--drop)); scale: calc(1 - 0.1 * var(--p, 0)); }
+	.me-corners .me-round:last-child { left: auto; right: calc((100cqw - 232px) / 4); translate: calc(var(--p, 0) * ((100cqw - 232px) / 4 + 2.4px)) calc(var(--p, 0) * var(--drop)); }
 }
-@media (prefers-reduced-motion: reduce) { .me-head::before, .me-head::after { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 0 100%); } .me-photo .avatar { scale: none; } .page--me { --drop: 0px; } }
+@media (prefers-reduced-motion: reduce) { .me-head::before, .me-head::after { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 104px), 0 calc(100% - 60px)); } .me-head::before { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 101px), 0 calc(100% - 63px)); } .me-photo .avatar { scale: none; } .page--me { --drop: 0px; } }
 .me-name { margin: 18px 0 0; font: 400 28px/1.1 var(--font); text-transform: uppercase; }
 .me-user { margin: 0; color: var(--muted); }
 .me-facts { display: flex; align-items: center; justify-content: center; margin: 4px 0; font-size: 17px; font-weight: 700; }
@@ -4300,6 +4316,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .me-head .profile-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 240px; }
 .page--me .btn-row { justify-content: center; flex-wrap: nowrap; gap: 8px; }
 .page--me .btn-row .btn { flex: 1 1 auto; gap: 6px; padding: 0 8px; }
+@media (max-width: 374px) { .page--me .btn-row .btn :is(i, svg) { display: none; } } /* only room for the words */
 @media (min-width: 960px) { .me-round { width: 48px; height: 48px; } .me-head { margin: 0; border-radius: 5px; overflow: hidden; } .page--me { padding-top: var(--s5); } }
 @media (prefers-color-scheme: dark) {
 	.slab .btn--light { --face: #34363b; --edge-c: #1f2023; }
@@ -4354,11 +4371,11 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 
 /* ------------------------------------------------ Drink and place rows on Explore and the detail pages */
 /* Three columns with a thin line between them: the plain icon, the text, and the strength or distance. */
-:is(.explore, .place) .item:has(.item-media--tile) { --tile: transparent; gap: 0; min-height: 68px; padding: 0; }
-:is(.explore, .place) .item-media--tile { flex: none; width: 56px; height: 36px; border-radius: 0; border-right: 1px solid var(--line); }
-:is(.explore, .place) .item:has(.item-media--tile) .item-body { padding: 12px 12px 12px 16px; }
-:is(.explore, .place) .item:has(.item-media--tile) .item-sub { font: 400 14px/1.25 var(--font); color: var(--muted); }
-:is(.explore, .place) .item:has(.item-media--tile) .item-meta { display: grid; place-items: center; flex: none; min-width: 60px; height: 36px; margin: 0; padding: 0 10px; border-left: 1px solid var(--line); border-radius: 0; }
+:is(.explore, .place, .stat-list) .item:has(.item-media--tile) { --tile: transparent; gap: 0; min-height: 68px; padding: 0; }
+:is(.explore, .place, .stat-list) .item-media--tile { flex: none; width: 56px; height: 36px; border-radius: 0; border-right: 1px solid var(--line); }
+:is(.explore, .place, .stat-list) .item:has(.item-media--tile) .item-body { padding: 12px 12px 12px 16px; }
+:is(.explore, .place, .stat-list) .item:has(.item-media--tile) .item-sub { font: 400 14px/1.25 var(--font); color: var(--muted); }
+:is(.explore, .place, .stat-list) .item:has(.item-media--tile) .item-meta { display: grid; place-items: center; flex: none; min-width: 60px; height: 36px; margin: 0; padding: 0 10px; border-left: 1px solid var(--line); border-radius: 0; }
 /* The cards on the map: the same three columns. */
 .explore .map-card { align-items: center; gap: 0; min-height: 68px; padding: 0; }
 .explore .map-card-icon { width: 56px; height: 36px; border-right: 1px solid var(--line); border-radius: 0; background: none; }
@@ -4367,7 +4384,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .explore .map-card-meta { font: 400 14px/1.25 var(--font); }
 .explore .map-card-far { display: grid; place-items: center; flex: none; min-width: 60px; height: 36px; padding: 0 10px; border-left: 1px solid var(--line); color: var(--muted); font: 400 16px/1 var(--font); white-space: nowrap; }
 @media (prefers-color-scheme: dark) {
-	:is(.explore, .place) .item:has(.item-media--tile), .explore .map-card { --line: #50535c; }
+	:is(.explore, .place, .stat-list) .item:has(.item-media--tile), .explore .map-card { --line: #50535c; }
 }
 /* Who's there (green dot), or who was there last (orange). */
 .map-card-who { display: block; margin-top: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font: 400 12px/1.25 var(--font); }
@@ -4442,7 +4459,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .slot { width: 100%; min-height: 64px; padding-top: 4px; }
 .slot--card { min-height: 140px; }
 .row > .slot { flex: 1; width: auto; min-height: 48px; } /* its floor goes under the plus */
-.slot:active { transform: none; box-shadow: inset 0 7px 0 var(--wall); }
+.slot:is(:active, [data-down]) { transform: none; box-shadow: inset 0 7px 0 var(--wall); }
 @media (hover: hover) and (pointer: fine) {.slot:hover { --floor: #dfe5e7; background: var(--floor); } .slot:hover { color: #737577; } }
 @media (prefers-color-scheme: dark) {.slot, .photo-pick:has(.photo-empty) { --floor: #18191b; --wall: #08090a; border-color: #4a4d53; }
 .slot, .photo-pick .photo-empty { color: #8e9095; }
@@ -4462,7 +4479,8 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .vf-list .visit-row-edit::before, .vf-place > i::after { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 26px; margin-top: -13px; background: var(--line); }
 .vf-list .swipe-action { bottom: 4px; }
 .vf-list .swipe-action > span { flex-direction: row; }
-.vf-list .visit-row:has(.visit-row-body:active) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+:is(.vf-list, .cal) .visit-row { transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+:is(.vf-list, .cal) .visit-row:has(.visit-row-body:is(:active, [data-down])) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 @media (max-width: 359px) {
 	.vf-list .visit-row-time { width: 48px; font-size: 15px; }
 	.vf-list .visit-row-body { gap: var(--s2); padding: 0 4px 0 10px; }
@@ -4472,7 +4490,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 }
 /* The bar: a block with depth, like its drinks. Pressed, it sinks. */
 .vf-place { --face: var(--surface); --edge-c: #cdd4d6; margin-bottom: 4px; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
-.vf-place:active { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+.vf-place:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .vf-place { --face: #34363b; --edge-c: #1f2023; --line: #50535c; } }
 @media (prefers-reduced-motion: reduce) { .vf-place { transition: none; } }
 .vf-place { padding-right: 0; }
@@ -4480,7 +4498,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 /* One left and right edge for the place, the people and the drinks. */
 .visit-form .vf-place-row { padding: 16px 20px 15px; }
 .visit-form .vf-who { flex-flow: row wrap; justify-content: center; gap: 10px 12px; padding: 14px 20px; }
-.vf-who h2 { flex: 0 0 100%; margin: 0; text-align: center; color: var(--muted); font: 400 16px/1.15 var(--font); }
+.vf-who h2, .vf-name label { flex: 0 0 100%; margin: 0; text-align: center; color: var(--muted); font: 400 16px/1.15 var(--font); }
 .visit-form .vf-drinks { padding: 20px 20px 0; }
 .visit-form .slot { min-height: 44px; }
 /* As round and as big as a face; the ring around it can be tapped too. */
@@ -4496,3 +4514,105 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .cal > .swipe-zone { flex: 1; display: grid; gap: var(--s5); align-content: start; }
 .cal .swipe-move { min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .cal-day { animation: none !important; } }
+/* A group's name: a field sunk into the page, like .search. */
+.vf-name { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 20px 20px; }
+.vf-name label { flex: none; }
+.vf-name input { --floor: #dce2e4; --wall: #b3bcbf; --rim: #ffffff; width: 100%; height: 52px; padding: 2px 16px 0; border: 0; border-radius: 5px; background: var(--floor); box-shadow: inset 0 2px 0 var(--wall), 0 1px 0 var(--rim); color: var(--ink); font: 400 20px/1.15 var(--font); text-align: center; }
+.vf-name input::placeholder { color: #5a5a5a; opacity: 1; }
+.vf-name input:focus { --wall: var(--tint); outline: none; }
+@media (prefers-color-scheme: dark) { .vf-name input { --floor: #1d1e21; --wall: #000000; --rim: #34363b; } .vf-name input:focus { --wall: var(--tint); } .vf-name input::placeholder { color: #9a9ca0; } }
+.visit-form .vf-who[data-big] { gap: 14px 12px; padding: 18px 20px 22px; }
+.vf-who[data-big] .slot--round { width: 56px; height: 56px; box-shadow: inset 0 3px 0 var(--wall); }
+.vf-who[data-big] .avatar-stack .avatar + .avatar { margin-left: -9px; }
+/* Saved groups: the Calendar's blocks, with the faces; "New group" is the next one's empty place. */
+.groups { gap: var(--s4); font-family: var(--font); }
+.groups > p { margin: 0; text-align: center; text-wrap: balance; }
+.group-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.group-list:empty { display: none; }
+.group-row { width: 100%; margin-bottom: 4px; padding: 0; border: 0; text-align: left; cursor: pointer; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.group-row:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+.group-row .avatar-stack { flex: none; margin-right: 12px; }
+.group-row .avatar-stack .avatar + .avatar { margin-left: -6px; box-shadow: 0 0 0 2px var(--face); }
+.group-row .visit-row-edit { width: 46px; }
+.group-row .visit-row-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+@media (prefers-color-scheme: dark) { .group-row .avatar { background: #17181a; } }
+.groups .slot { min-height: 72px; } /* as tall as a group with its edge */
+@media (prefers-reduced-motion: reduce) { .group-row { transition: none; } }
+/* Invite: the code on a block, white in the dark too (phones scan dark on light). */
+.invite { flex: 1; align-items: center; padding-bottom: 0; font-family: var(--font); text-align: center; }
+.invite > p { max-width: 300px; margin: 0; text-wrap: balance; }
+.qr-card { --edge-c: #cdd4d6; display: flex; flex-direction: column; align-items: center; gap: var(--s2); width: 100%; max-width: 320px; margin-bottom: 2px; padding: 14px 14px 16px; border-radius: 5px; background: #ffffff; box-shadow: 0 2px 0 var(--edge-c); color: #222222; }
+.qr { display: block; width: 100%; aspect-ratio: 1; line-height: 0; }
+.invite-name { margin: 0; font: 400 26px/1.15 var(--font); overflow-wrap: anywhere; }
+.invite-more { display: flex; gap: 12px; width: 100%; max-width: 320px; margin: 4px 0 var(--s5); }
+.invite-more .big { --lip: 4px; flex: 1 1 0; min-height: 52px; padding: 8px 4px; font-size: 17px; }
+.invite-more .big > span, .invite-foot .big > span { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 699px) { .invite-foot { box-shadow: 0 40px 0 var(--bg); border-top: 1px solid var(--hairline); background: var(--bg); } }
+@media (prefers-color-scheme: dark) { .qr-card { --edge-c: #8f9396; } }
+/* Your stats: a wide block for what you've had, two small ones for likes and dislikes. */
+.tallies { gap: var(--s6) var(--s5); font-family: var(--font); }
+.tallies section { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 14px 12px; }
+.tallies h2 { grid-column: 1 / -1; margin: 0 0 -4px; text-align: center; color: var(--muted); font: 400 16px/1.15 var(--font); }
+.tally { --face: var(--surface); --edge-c: #cdd4d6; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 84px; margin-bottom: 4px; padding: 12px 16px; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: var(--ink); text-decoration: none; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+.tally--wide { grid-column: 1 / -1; min-height: 104px; padding-bottom: 16px; }
+.tallies h2 .sk { margin-inline: auto; }
+.tally-label { font-size: 17px; line-height: 1.15; }
+.tally-n { display: flex; align-items: center; gap: 10px; font-size: 30px; line-height: 1; }
+.tally-n i, .tally-n .ico { color: var(--muted); }
+.tally-n small { align-self: flex-end; color: var(--muted); font-size: 15px; line-height: 1.35; }
+.tally-bar { height: 10px; overflow: hidden; border-radius: 3px; background: #dce2e4; box-shadow: inset 0 2px 0 #b3bcbf; }
+.tally-bar > span { display: block; height: 100%; border-radius: 3px 0 0 3px; background: var(--tint); transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-color-scheme: dark) { .tally { --face: #34363b; --edge-c: #1f2023; } .tally-bar { background: #1d1e21; box-shadow: inset 0 2px 0 #000000; } }
+@media (prefers-reduced-motion: reduce) { .tally, .tally-bar > span { transition: none; } }
+.tally-percent { margin-left: auto; }
+/* The lists behind them. */
+.stat-list { gap: 20px; font-family: var(--font); }
+.stat-list > .tally { min-height: 0; padding: 16px; }
+.stat-list > .big { flex: none; align-self: center; width: 270px; max-width: 100%; margin-bottom: 6px; }
+@media (min-width: 700px) { .stat-list .list--cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat-list > .tally { margin-bottom: 2px; box-shadow: 0 2px 0 var(--edge-c); } /* only read, not pressed */
+.stat-list a.item:is(:active, [data-down]) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); transition-duration: 0.04s; }
+
+/* ------------------------------------------------ Followers and buddies */
+.people { gap: 20px; font-family: var(--font); }
+.people .segmented button { min-height: 44px; padding: 0 6px; }
+@media (max-width: 359px) { .people .segmented { gap: 6px; } .people .segmented button { padding: 0 2px; font-size: 14px; white-space: nowrap; } }
+.people .item--split { gap: 0; min-height: 68px; padding: 0; }
+.people .item--split .item-main { padding: 10px 12px; }
+/* The thin line before the button, as in the other rows. */
+.people .item-end { min-height: 36px; padding: 0 12px; border-left: 1px solid var(--line); }
+.people .item-end .btn { min-width: 84px; }
+.people .item--split:has(.item-main:is(:active, [data-down])) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
+@media (prefers-color-scheme: dark) { .people .item { --line: #50535c; } }
+@media (min-width: 700px) { .people .list--cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Their search box: at the bottom on phones, like Explore's, with no menu under it. */
+@media (max-width: 699px) {
+	.people-search { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) - var(--safe-b)); padding: 7px var(--s5) calc(7px + var(--safe-b)); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
+	html[data-keyboard] .people-search { bottom: 0; padding-bottom: 7px; }
+	.people[data-search] { padding-bottom: calc(var(--s5) + 70px + var(--safe-b)); }
+	body:has(.people-search) .toast { bottom: calc(var(--safe-b) + 70px + var(--s4)); }
+}
+
+/* ------------------------------------------------ Me: your last days out */
+.recent { padding-top: var(--s2); }
+.recent h2 { margin: 0 0 14px; text-align: center; color: var(--muted); font: 400 16px/1.15 var(--font); }
+/* Joined into one block, like the lists on a place (.list--stack): a pressed row sinks into its place, under the next. */
+.recent ul { margin: 0; padding: 0 0 4px; list-style: none; }
+.recent li { --edge-c: #cdd4d6; background: #b3bcbf; }
+.recent li + li { border-top: 1px solid var(--line); }
+.recent li:not(:last-child) { overflow: clip; }
+.recent .visit-row { margin: 0; border-radius: 0; box-shadow: none; }
+.recent li:first-child { background: none; }
+.recent li:first-child, .recent li:first-child .visit-row { border-radius: 5px 5px 0 0; }
+.recent li:last-child, .recent li:last-child .visit-row { border-radius: 0 0 5px 5px; }
+.recent li:only-child, .recent li:only-child .visit-row { border-radius: 5px; }
+.recent li:last-child .visit-row:not(:active, [data-down]) { box-shadow: 0 4px 0 var(--edge-c); }
+@media (prefers-color-scheme: dark) { .recent li { --edge-c: #1f2023; --line: #50535c; background: #000000; } }
+.recent .visit-row { color: var(--ink); text-decoration: none; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.recent .visit-row:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+.recent .visit-row-time { font-size: 14px; line-height: 1.15; }
+.recent .recent-units { border-right: 0; border-left: 1px solid var(--line); }
+.recent-day::first-letter { text-transform: uppercase; } /* French days have no capital */
+.recent .visit-row-time b { color: var(--ink); font-weight: 400; font-size: 20px; }
+@media (prefers-reduced-motion: reduce) { .recent .visit-row { transition: none; } }

@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useMemo, useState } from "react";
 import { useDrinkList } from "@/api/drinks";
 import { useLocationList } from "@/api/locations";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
@@ -13,6 +13,7 @@ import { DrinkRow, LocationRow, UserRow } from "../../../ui/rows";
 import { Empty, ErrorNotice, Section, SkeletonList } from "../../../ui/State";
 import Avatar from "../../../ui/Avatar";
 import BigButton from "../../../ui/BigButton";
+import { useAboveKeyboard } from "../../../ui/aboveKeyboard";
 import { useFriendsOut } from "@/api/visits";
 import { nearMiss } from "@/api/searches/drinkSearch";
 import { abvRange } from "../../../ui/abvQuery";
@@ -47,46 +48,6 @@ function loadRecent(): Recent {
   } catch {
     return { drinks: [], locations: [], users: [] };
   }
-}
-
-/**
- * On phones the search box sits at the bottom, above the tab bar. While the keyboard is open the tab bar goes
- * (html[data-keyboard]) and the box sits on the keyboard. Android shrinks the page for its keyboard; an iPhone covers
- * the page instead, so there the box is moved up by what is covered. A keyboard is more than 200px: Chrome on
- * Android's own two bars take 136px as they slide, and nothing must move for those.
- */
-function useAboveKeyboard() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const vv = window.visualViewport;
-    const root = document.documentElement;
-    if (!vv) return;
-    let up = false;
-    let width = 0;
-    let tallest = 0;
-    const update = () => {
-      const box = ref.current;
-      if (!box) return;
-      tallest = innerWidth === width ? Math.max(tallest, innerHeight) : innerHeight;
-      width = innerWidth;
-      const covered = vv.scale > 1.01 ? 0 : Math.round(innerHeight - vv.height - vv.offsetTop);
-      // Opens while typing; then stays until the keyboard has gone, so nothing flashes on the way down.
-      up = (covered > 200 || tallest - innerHeight > 200) && (up || box.contains(document.activeElement)) && matchMedia("(max-width: 699px)").matches;
-      box.style.bottom = up && covered > 200 ? `${covered}px` : "";
-      root.toggleAttribute("data-keyboard", up);
-    };
-    update();
-    addEventListener("resize", update);
-    vv.addEventListener("resize", update);
-    vv.addEventListener("scroll", update);
-    return () => {
-      removeEventListener("resize", update);
-      vv.removeEventListener("resize", update);
-      vv.removeEventListener("scroll", update);
-      root.removeAttribute("data-keyboard");
-    };
-  }, []);
-  return ref;
 }
 
 /** Explore: search drinks, places and people; what you opened lately first. */
@@ -264,7 +225,7 @@ function Users(p: PaneProps) {
     <Pane {...p} all={others} isPending={isPending} error={error} idKey="user_id" rank={rank}
       recentTitle={getString("explore.recent_users")} suggestedTitle={getString("explore.suggested_users")}
       matches={(u, q) => [u.username, u.f_name, u.l_name, `${u.f_name} ${u.l_name}`].some((s) => normalizeString(s ?? "").includes(q))}
-      row={(u) => <UserRow user={u} onClick={() => p.open(u)} />} />
+      row={(u) => <UserRow user={u} press="main" onClick={() => p.open(u)} />} />
   );
 }
 

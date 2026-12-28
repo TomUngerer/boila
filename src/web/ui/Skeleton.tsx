@@ -3,9 +3,10 @@
  * so the content replaces them without a jump. No words, no data and no browser needed: the same ones
  * are written into each page's HTML at build time (src/layouts/AppPage.astro) for the first paint.
  */
+import { menuOn } from "./menuOn";
 import type { ReactNode } from "react";
 
-type Kind = "today" | "explore" | "calendar" | "me" | "profile" | "menu" | "detail" | "form" | "step" | "list";
+type Kind = "today" | "explore" | "calendar" | "me" | "profile" | "menu" | "tallies" | "detail" | "form" | "step" | "list";
 
 /** Which shape an address loads as. Add a line here when a new screen isn't a plain list. */
 function kindOf(pathname: string): Kind {
@@ -18,7 +19,8 @@ function kindOf(pathname: string): Kind {
   if (s[0] === "history") return "calendar";
   if (s[0] === "me") return "me";
   if (s[0] === "invite" || (s[0] === "users" && s.length === 2)) return "profile";
-  if (s[0] === "settings" || pathname === "/stats") return "menu";
+  if (pathname === "/stats") return "tallies";
+  if (s[0] === "settings") return "menu";
   if (["drinks", "locations", "attributes", "crawls"].includes(s[0]) && s.length === 2) return "detail";
   return "list";
 }
@@ -94,6 +96,13 @@ const BODY: Record<Kind, () => ReactNode> = {
       ))}
     </div>
   ),
+  tallies: () => (
+    <div className="page page--wide">
+      <div className="grid grid--2 tallies">
+        {times(2, (g) => <section key={g}><h2><Bar w={24} /></h2><div className="tally tally--wide"><Bar w={48} /><Bar w={62} strong /><Box h={10} /></div>{times(2, (i) => <div key={i} className="tally"><Bar w={80} /><Bar w={36} strong /></div>)}</section>)}
+      </div>
+    </div>
+  ),
   detail: () => (
     <>
       <div className="dt-hero"><div className="dt-media" /></div>
@@ -133,14 +142,14 @@ export default function Skeleton({ path, part = "body", whole, label = "Loading"
     </div>
   );
   if (part !== "app") return inner;
-  const onTab = TABS.includes(path);
+  const withMenu = menuOn(path);
   return (
     <div className="shell">
-      <div className="nav" data-hidden={!onTab} aria-hidden="true">
+      <div className="nav" data-hidden={!withMenu} aria-hidden="true">
         <span className="nav-brand" />
         <ul className="nav-list">{TABS.map((p) => <li key={p}><span className="nav-item"><span className="nav-icon"><Box h={24} w={24} round /></span></span></li>)}</ul>
       </div>
-      <div className={`shell-main ${onTab ? "has-bottombar" : ""}`}>{inner}</div>
+      <div className={`shell-main ${withMenu ? "has-bottombar" : ""}`}>{inner}</div>
     </div>
   );
 }

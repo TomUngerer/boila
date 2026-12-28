@@ -388,12 +388,23 @@ const FAKE_USERS = [
   { username: "jo_pastaga", firstName: "Joseph", lastName: "Rossi", dob: "1985-07-21", likes: ["Ricard", "Pastis 51", "Pastis Henri Bardouin"], ml: 20 },
   { username: "ines.hops", firstName: "Inès", lastName: "Garcia", dob: "1997-01-30", likes: ["Punk IPA", "La Chouffe", "Goose IPA"], ml: 500 },
   { username: "sam_stout", firstName: "Sam", lastName: "Walker", dob: "1992-09-08", likes: ["Guinness Draught", "Leffe Blonde", "Jameson"], ml: 500 },
+  { username: "manon.blanche", firstName: "Manon", lastName: "Dubois", dob: "1996-05-17", likes: ["Hoegaarden", "1664 Blanc", "Paulaner Hefe-Weissbier"], ml: 250 },
+  { username: "yanis_vp", firstName: "Yanis", lastName: "Haddad", dob: "1998-10-04", likes: ["Desperados", "Corona Extra"], ml: 330 },
+  { username: "chloe.bulles", firstName: "Chloé", lastName: "Fabre", dob: "1993-12-21", likes: ["Champagne brut", "Prosecco", "Crémant de Bourgogne"], ml: 120 },
+  { username: "nico_rhum", firstName: "Nicolas", lastName: "Perez", dob: "1988-02-09", likes: ["Havana Club 3 Años", "Jack Daniel's Old No. 7"], ml: 40 },
+  { username: "fatou.d", firstName: "Fatou", lastName: "Diallo", dob: "1995-08-28", likes: ["Loïc Raison Brut", "Mort Subite Kriek"], ml: 330 },
+  { username: "hugo_duvel", firstName: "Hugo", lastName: "Lefèvre", dob: "1991-04-15", likes: ["Duvel", "La Chouffe", "Affligem Blonde"], ml: 330 },
+  { username: "camille.rouge", firstName: "Camille", lastName: "Roux", dob: "1987-09-30", likes: ["Bandol rouge", "Côtes du Rhône rouge", "Bordeaux rouge"], ml: 120 },
+  { username: "theo.panier", firstName: "Théo", lastName: "Marchetti", dob: "1999-06-11", likes: ["Heineken", "Carlsberg", "1664"], ml: 500 },
+  { username: "sofia_gt", firstName: "Sofia", lastName: "Nunes", dob: "1994-01-23", likes: ["Bombay Sapphire"], ml: 40 },
+  { username: "max.joliette", firstName: "Maxime", lastName: "Olivier", dob: "1989-11-19", likes: ["Grimbergen Blonde", "Pelforth Blonde", "Goose IPA"], ml: 500 },
 ];
 
 /**
- * Five made-up people with a month of visits to bars around the Vieux-Port, for trying the app: two are out right now,
- * the others were earlier today or last night. Dev backends only. `buddyOf` makes them buddies with that username, both
- * ways. No notifications are sent. To bring them up to now, remove them (see removeTestUsers) and run it again.
+ * Fifteen made-up people with a month of visits to bars around the Vieux-Port, for trying the app: a few are out right
+ * now, the others were earlier today or last night. Dev backends only. `buddyOf` makes them buddies with that username,
+ * both ways. No notifications are sent. Those already there are left alone; to bring them up to now, remove them (see
+ * removeTestUsers) and run it again.
  *   npx convex run seed:fakeUsers '{"buddyOf":"…"}'
  */
 export const fakeUsers = internalMutation({
@@ -401,7 +412,8 @@ export const fakeUsers = internalMutation({
   handler: async (ctx, { buddyOf }) => {
     if (env.DEV_EMAIL_INBOX !== "1") throw new Error("Made-up people are for dev backends only.");
     const byName = (username: string) => ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", username)).first();
-    for (const f of FAKE_USERS) if (await byName(f.username)) return `@${f.username} is already there.`;
+    const there = await Promise.all(FAKE_USERS.map((f) => byName(f.username)));
+    if (there.every(Boolean)) return "They're all there already.";
     const buddy = buddyOf ? await byName(buddyOf) : null;
     if (buddyOf && !buddy) throw new Error(`No user @${buddyOf}.`);
 
@@ -413,23 +425,32 @@ export const fakeUsers = internalMutation({
     const MIN = 60_000, HOUR = 60 * MIN, now = Date.now();
     const num = Math.max(0, ...(await ctx.db.query("users").take(5000)).map((u) => u.userNumber ?? 0));
     const ids: Id<"users">[] = [];
-    for (const [i, { likes: _l, ml: _m, ...who }] of FAKE_USERS.entries()) ids.push(await ctx.db.insert("users", { ...who, language: "fr", city: "mrs", userNumber: num + i + 1 }));
+    const added = new Set<Id<"users">>();
+    for (const [i, { likes: _l, ml: _m, ...who }] of FAKE_USERS.entries()) {
+      const id = there[i]?._id ?? await ctx.db.insert("users", { ...who, language: "fr", city: "mrs", userNumber: num + added.size + 1 });
+      if (!there[i]) added.add(id);
+      ids.push(id);
+    }
+    // All buddies with each other; those already there have each other.
     for (const id of ids) {
-      for (const other of [...ids, ...(buddy ? [buddy._id] : [])]) {
-        if (other === id) continue;
-        await ctx.db.insert("friends", { userId: id, friendId: other });
-        if (buddy && other === buddy._id) await ctx.db.insert("friends", { userId: other, friendId: id });
+      for (const other of ids) if (other !== id && (added.has(id) || added.has(other))) await ctx.db.insert("friends", { userId: id, friendId: other });
+      if (buddy && added.has(id)) {
+        await ctx.db.insert("friends", { userId: id, friendId: buddy._id });
+        await ctx.db.insert("friends", { userId: buddy._id, friendId: id });
       }
     }
 
     let visits = 0, logged = 0;
+    const out: string[] = [];
     const visit = async (i: number, bar: number, start: number, rounds: number, open: boolean, withWho?: number) => {
+      if (!added.has(ids[i])) return;
       const { likes, ml } = FAKE_USERS[i];
       const place = bars[bar % bars.length];
       const attendeeIds = withWho === undefined ? [] : [ids[withWho]];
       const visitId = await ctx.db.insert("visits", { userId: ids[i], locationId: place._id, timestamp: start, expires: open ? expiresAfter(start) : Math.min(expiresAfter(start), start + 3 * HOUR), isPrivate: false, attendeeIds });
       for (const userId of attendeeIds) await ctx.db.insert("visitAttendees", { visitId, userId });
       visits++;
+      if (open) out.push(`@${FAKE_USERS[i].username} at ${place.name}`);
       for (let n = 0; n < rounds; n++) {
         const drink = drinkOf.get(likes[(n + bar) % likes.length]);
         if (!drink) continue;
@@ -447,6 +468,10 @@ export const fakeUsers = internalMutation({
     await visit(1, 2, now - 5 * HOUR, 2, false);
     await visit(2, 3, now - 7 * HOUR, 1, false);
     await visit(4, 4, evening(1, 90), 3, false, 1);
-    return `${ids.length} people, ${visits} visits, ${logged} drinks${buddy ? `, buddies with @${buddy.username}` : ""}. Out now: @${FAKE_USERS[0].username} at ${bars[0].name}, @${FAKE_USERS[3].username} at ${bars[1].name}.`;
+    await visit(5, 5, now - 25 * MIN, 1, true);
+    await visit(10, 6, now - 70 * MIN, 2, true, 12);
+    for (const i of [6, 8, 11, 13]) await visit(i, i + 2, now - (3 + i / 2) * HOUR, 2, false);
+    for (const i of [7, 9, 12, 14]) await visit(i, i + 1, evening(1, i * 8), 2, false);
+    return `${added.size} people, ${visits} visits, ${logged} drinks${buddy ? `, buddies with @${buddy.username}` : ""}. Out now: ${out.join(", ") || "nobody"}.`;
   },
 });
