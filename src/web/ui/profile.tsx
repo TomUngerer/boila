@@ -3,7 +3,7 @@ import { thisDay } from "@/helpers/night";
 import { useMemo, useRef, useState } from "react";
 import { CountUp } from "./motion";
 import { useSwipe } from "./swipe";
-import { addDays, addMonths, addWeeks, differenceInHours, differenceInYears, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, subDays } from "date-fns";
+import { addDays, addMonths, addWeeks, differenceInHours, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, subDays } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useBuddies } from "@/api/friends";
 import { useUserVisitLatest } from "@/api/visits";
@@ -49,8 +49,6 @@ export function ProfileHeader({ user, code }: { user: any; code?: string }) {
   );
 }
 
-const SIGN: Record<string, string> = { male: "mars", female: "venus", "non-binary": "genderless" };
-
 /**
  * Me: a white top cut on a slant, your photo across it, Settings and your buddies either side.
  * Scrolling down levels the slant and takes the two buttons to the top corners, where they stay (--p, 0 to 1).
@@ -59,11 +57,6 @@ export function MeHeader({ user }: { user: any }) {
   const { getString, language } = useStrings();
   const { data: last } = useUserVisitLatest(user.user_id);
   const locale = language === "fr" ? fr : undefined;
-  const age = user.dob ? differenceInYears(new Date(), new Date(user.dob)) : null;
-  const facts = [
-    SIGN[user.gender] ? <Icon key="sign" name={SIGN[user.gender]} label={t(user.gender === "male" ? "Male" : user.gender === "female" ? "Female" : "Non-binary")} /> : null,
-    age ? <span key="age">{age}</span> : null,
-  ].filter(Boolean);
   const { head, corners } = useSlant();
   return (
     <>
@@ -81,7 +74,6 @@ export function MeHeader({ user }: { user: any }) {
       </div>
       <h1 className="me-name">{[user.f_name, user.l_name].filter(Boolean).join(" ") || user.username}</h1>
       <p className="me-user">@{user.username}</p>
-      {facts.length ? <p className="me-facts">{facts}</p> : null}
       <dl className="profile-counts">
         <Count userId={user.user_id} type="friends" />
         <Count userId={user.user_id} type="asked" />
