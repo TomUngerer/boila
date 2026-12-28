@@ -102,7 +102,8 @@ export default function LocationPage() {
             {location.address ? <p className="me-user">{[location.address, [location.postcode, location.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</p> : null}
             <EditWaiting kind="place" num={num} />
           </header>
-          {hereNow ? <BigButton className="place-go" onClick={() => router.push("/check-in/drink")}>{t("Add a drink")}</BigButton> : <BigButton className="place-go" onClick={checkIn}>{getString("location.check_in")}</BigButton>}
+          {/* Already here: drinks are logged on Today. */}
+          {hereNow ? null : <BigButton className="place-go" onClick={checkIn}>{getString("location.check_in")}</BigButton>}
           {location.website || (location as any).phone || location.instagram || location.wifi || (lat && lng) ? (
             <div className="btn-row place-links">
               {lat && lng ? <a className="btn btn--light btn--small" href={mapsUrl(location.name, lat, lng)} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={14} /> {t("Map")}</a> : null}
