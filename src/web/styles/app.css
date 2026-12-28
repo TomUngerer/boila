@@ -4213,8 +4213,8 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 }
 
 /* ------------------------------------------------ Drink and place pages; a place has its map on top, cut on a slant */
-.dt-hero { position: relative; flex: none; height: calc(var(--safe-t) + 250px); isolation: isolate; }
-/* The slant turns as Me's does (.me-head), with the same lip, thin on the left. Its middle is 228px down; the box goes 24px further for its low end. */
+.dt-hero { position: relative; flex: none; height: calc(var(--safe-t) + 190px); isolation: isolate; }
+/* The slant turns as Me's does (.me-head), with the same lip, thin on the left. Its middle is 22px above the bottom; the box goes 24px further for its low end. */
 .dt-hero { --tilt: calc(22px - 30px * var(--q, 0)); --cut: calc(var(--tilt) * 0.136); }
 .dt-hero::before, .dt-media { content: ""; position: absolute; inset: 0 0 -24px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px - var(--tilt)), 0 calc(100% - 46px + var(--tilt))); }
 .dt-hero::before { top: 3px; bottom: -27px; background: #cdd4d6; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px - var(--tilt) + var(--cut)), 0 calc(100% - 46px + var(--tilt) - var(--cut))); }
@@ -4248,8 +4248,13 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .place-head .open-now::before { color: var(--ink); }
 .place { --open: #2c7a2a; }
 .place-go { flex: none; align-self: center; width: 270px; max-width: 100%; margin-bottom: 6px; }
-.place-links { justify-content: center; flex-wrap: wrap; gap: 10px 8px; }
-.place-links .btn { flex: 0 1 auto; gap: 6px; padding: 0 12px; }
+.place-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 12px; }
+.link-tile { --face: var(--surface); --edge-c: #cdd4d6; display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; padding: 0; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: var(--ink); text-decoration: none; cursor: pointer; }
+.link-tile:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+@media (prefers-color-scheme: dark) { .link-tile { --face: #34363b; --edge-c: #1f2023; } }
+/* The kind of place, between two lines. */
+.place-kind { display: flex; align-items: center; gap: 12px; width: 300px; max-width: 100%; margin: 2px 0; color: var(--muted); font: 400 16px/1.15 var(--font); }
+.place-kind::before, .place-kind::after { content: ""; flex: 1; min-width: 16px; height: 1px; background: var(--hairline); }
 .place .stat { padding: var(--s3) var(--s2); }
 .place .hours { gap: 10px; }
 .place .hours dd { font-weight: 400; }

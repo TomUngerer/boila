@@ -27,7 +27,7 @@ export async function locationShape(ctx: QueryCtx, l: Doc<"locations">, language
     attributes: attrs,
     type: type ? { id: type.num, name: nameIn(type, language) } : null,
     favourite_count: l.favouriteCount,
-    ...(full ? { wifi: l.wifi ?? null, website: l.website ?? null, instagram: l.instagram ?? null } : {}),
+    ...(full ? { wifi: l.wifi ?? null, website: l.website ?? null, instagram: l.instagram ?? null, phone: l.phone ?? null } : {}),
   };
 }
 
