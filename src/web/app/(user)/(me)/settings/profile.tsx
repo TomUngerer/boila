@@ -12,7 +12,7 @@ import { SelectField } from "../../../../ui/Picks";
 import Icon from "../../../../ui/Icon";
 import { Loading } from "../../../../ui/State";
 import { toast } from "../../../../ui/toast";
-import { MAX_IMAGE_BYTES, uploadSquareImage } from "../../../../ui/upload";
+import { AVATAR_SIZE, MAX_IMAGE_BYTES, uploadSquareImage } from "../../../../ui/upload";
 import { t } from "../../../../ui/i18n";
 import { friendlyError } from "../../../../ui/errors";
 
@@ -47,7 +47,7 @@ export default function Profile() {
     if (height !== null && (height < 60 || height > 251)) return setError(t("Enter a height between 60 and 251 cm."));
     const updates: any = { f_name: f.first.trim(), l_name: f.last.trim(), gender: f.gender || undefined, height, weight: f.weightKg ? Math.round(Number(f.weightKg)) : null };
     try {
-      if (photo) { setUploading(true); updates.image = await uploadSquareImage(photo); }
+      if (photo) { setUploading(true); updates.image = await uploadSquareImage(photo, AVATAR_SIZE); }
       await update.mutateAsync({ updates });
       toast(getString("settings.profile_updated"));
       router.back();
