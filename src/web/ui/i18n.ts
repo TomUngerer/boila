@@ -35,6 +35,9 @@ export const abv = (n: number | null | undefined) => (n == null || isNaN(Number(
 /** "500 ml", written the same way everywhere. */
 export const ml = (n: number) => `${Math.round(n)}\u00a0ml`;
 
+/** "320 m", "1.2 km", as the lists write it. */
+export const howFar = (m: number) => (m <= 500 ? `${Math.round(m)} m` : `${nf(m / 1000)} km`);
+
 /** "à 512 m" / "512 m away"; kilometres from 1000 m. */
 export function distance(m: number) {
   return t("%{d} away", { d: m >= 1000 ? `${nf(m / 1000)} km` : `${Math.round(m)} m` });
@@ -373,7 +376,6 @@ const FR: Record<string, string> = {
   "No one to invite yet": "Personne à inviter pour l'instant",
   "You can invite people who have you as a buddy.": "Tu peux inviter ceux qui t'ont en pote.",
   "Invite mates out": "Inviter des potes à sortir",
-  "They know you're coming": "C'est dit, tu arrives",
   "on the way": "en route",
   "Join": "Rejoindre",
   "They're not out any more.": "La soirée est finie de leur côté.",
@@ -527,6 +529,10 @@ const FR: Record<string, string> = {
   "Beer, brewery, style…": "Bière, brasserie, style…",
   "Beer, brewery, style, 5%…": "Bière, brasserie, style, 5 %…",
   "Search drinks": "Chercher une boisson",
+  "Welcome to": "Bienvenue à",
+  "So far:": "Jusqu'ici :",
+  "nothing drunk here yet": "rien bu ici pour l'instant",
+  "nothing drunk yet!": "rien bu pour l'instant !",
   "At home": "À la maison",
   "or at a shop": "ou au magasin",
   "Away": "Ailleurs",

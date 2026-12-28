@@ -20,7 +20,7 @@ const FR: Record<string, string> = {
   Lager: "Blonde (lager)", "Pale ale": "Pale ale", IPA: "IPA", Stout: "Stout", Wheat: "Blanche", Sour: "Sour",
   Red: "Rouge", White: "Blanc", "Rosé": "Rosé", Sparkling: "Pétillant", Dry: "Brut", Sweet: "Doux",
   Pastis: "Pastis", Whisky: "Whisky", Gin: "Gin", Rum: "Rhum",
-  Bar: "Bar", Pub: "Pub", "Irish pub": "Pub irlandais", "Craft beer bar": "Bar à bières", "Wine bar": "Bar à vin", Brewery: "Brasserie artisanale",
+  Bar: "Bar", Pub: "Pub", "Irish pub": "Pub irlandais", "Music venue": "Salle de concert", "Craft beer bar": "Bar à bières", "Wine bar": "Bar à vin", Brewery: "Brasserie artisanale",
   Restaurant: "Restaurant", Club: "Boîte de nuit", Café: "Café", "Wine shop": "Cave",
 };
 
@@ -31,7 +31,7 @@ const DRINK_TYPES: Record<string, string[]> = {
   Spirits: ["Pastis", "Whisky", "Gin", "Rum"],
 };
 
-const LOCATION_TYPES = ["Bar", "Pub", "Irish pub", "Craft beer bar", "Wine bar", "Brewery", "Restaurant", "Club", "Café", "Wine shop"];
+const LOCATION_TYPES = ["Bar", "Pub", "Irish pub", "Craft beer bar", "Wine bar", "Brewery", "Restaurant", "Club", "Music venue", "Café", "Wine shop"];
 
 /** Font Awesome 5 names, as the app's attribute icons. */
 const ATTRIBUTES: { type: "location" | "drink"; name: string; icon: string; description: string }[] = [
@@ -109,11 +109,24 @@ export const all = internalMutation({
   },
 });
 
-/** The "Irish pub" place type, added to databases seeded before it existed. */
-async function irishPubType(ctx: MutationCtx) {
-  const old = (await ctx.db.query("locationTypes").take(100)).find((ty) => ty.name === "Irish pub");
-  return old?._id ?? await ctx.db.insert("locationTypes", { num: await nextNum(ctx, "locationTypes"), name: "Irish pub", nameFr: FR["Irish pub"] });
+/** A place type, added to databases seeded before it existed. */
+async function placeType(ctx: MutationCtx, name: "Irish pub" | "Music venue") {
+  const old = (await ctx.db.query("locationTypes").take(100)).find((ty) => ty.name === name);
+  return old?._id ?? await ctx.db.insert("locationTypes", { num: await nextNum(ctx, "locationTypes"), name, nameFr: FR[name] });
 }
+
+/**
+ * Adds the "Music venue" type and touches no place. Safe to run twice.
+ *
+ *   npx convex run seed:musicVenueType
+ */
+export const musicVenueType = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    await placeType(ctx, "Music venue");
+    return (await ctx.db.query("locationTypes").take(100)).map((ty) => ty.name).join(", ");
+  },
+});
 
 /**
  * Gives Marseille's Irish pubs their own type and touches nothing else about them (seed:marseille would rewrite every bar).
@@ -123,7 +136,7 @@ async function irishPubType(ctx: MutationCtx) {
 export const irishPubs = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const typeId = await irishPubType(ctx);
+    const typeId = await placeType(ctx, "Irish pub");
     const done: string[] = [];
     for (const b of marseilleData.bars) {
       if (b.type !== "Irish pub") continue;
@@ -154,7 +167,7 @@ export const marseille = internalMutation({
     const types = new Map((await ctx.db.query("locationTypes").take(100)).map((t) => [t.name, t._id]));
     const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
     if (!types.size) throw new Error("No place types yet: run seed:all first.");
-    types.set("Irish pub", await irishPubType(ctx));
+    types.set("Irish pub", await placeType(ctx, "Irish pub"));
     let added = 0, updated = 0, hours = 0;
     for (const b of marseilleData.bars) {
       const fields = {

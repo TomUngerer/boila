@@ -13,10 +13,10 @@ const LETTERS = [
   "M40.56,3.7l-3.1-3.7h2.91l3.09,3.7H40.56ZM43.34,20.38v-5.38h-2.73v5.38h-3.1V7.27c0-1.13,1.01-2.28,2.14-2.28h4.73c1.15,0,2.08,1.13,2.08,2.28v13.11H43.34ZM43.44,7.75h-2.83v4.28h2.83V7.75Z",
 ];
 
-/** The word alone, in the text colour. `height` is the letters' with the accent. */
+/** The word alone, in the text colour. `height` is with the accent, but the box is the letters' own: the accent sticks out above, so centring it centres the letters. */
 export function Wordmark({ height }: { height: number }) {
   return (
-    <svg className="wordmark" viewBox="0 0 46.46 20.38" height={height} width={(height * 46.46) / 20.38} fill="currentColor" role="img" aria-label="Boilà">
+    <svg className="wordmark" viewBox="0 4.99 46.46 15.39" height={(height * 15.39) / 20.38} width={(height * 46.46) / 20.38} fill="currentColor" role="img" aria-label="Boilà">
       {LETTERS.map((d, i) => <path key={i} d={d} style={{ animationDelay: `${i * 0.12}s` }} />)}
     </svg>
   );

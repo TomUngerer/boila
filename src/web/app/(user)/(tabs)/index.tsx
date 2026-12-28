@@ -2,6 +2,7 @@ import { thisDay } from "@/helpers/night";
 import { useEffect, useState } from "react";
 import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
+import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
 import { useFriendsOut, useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
 import { useWellbeing } from "@/api/wellbeing";
 import { format, startOfDay, subDays } from "date-fns";
@@ -26,7 +27,7 @@ import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { Loading, ErrorNotice } from "../../../ui/State";
 import { toast } from "../../../ui/toast";
 import { haptic } from "../../../ui/haptics";
-import { currentLang, t, ml as fmtMl, unitWord } from "../../../ui/i18n";
+import { nf, currentLang, t, ml as fmtMl, unitWord } from "../../../ui/i18n";
 import { useLogDrink } from "../../../ui/useLogDrink";
 
 /** Today: what you've had at this bar, and the next thing to do. */
@@ -37,6 +38,7 @@ export default function Today() {
   const { data: me } = useMe();
   const { data: visit, isPending, isError, error, refetch } = useUserVisitCurrent(userId);
   const { data: today } = useUserVisitStatsByPeriod(userId, thisDay(), "day");
+  const { data: todays } = useUserVisitListByPeriod(userId, thisDay(), "day");
   const { data: nearby, isDefault } = useNearbyLocations(2, false);
 
   // Who's out goes first, so give it a moment: arriving late, it would push the buttons down under your thumb.
@@ -51,13 +53,17 @@ export default function Today() {
   const drinks: any[] = visit?.drinks ?? [];
   const attendees: any[] = visit?.attendees ?? [];
   const ml = visit?.totalMl ?? 0;
-  // "One more" is judged on another of the last one.
-  const lastUnits = [...drinks].sort((a, b) => (a.timestamp > b.timestamp ? 1 : -1)).at(-1)?.units ?? 0;
+  // The last one: here, or at the bar before if nothing's been drunk here yet.
+  const latest = (list: any[]) => [...list].sort((a, b) => (a.timestamp > b.timestamp ? 1 : -1)).at(-1);
+  const lastDrink: any = latest(drinks) ?? latest(((todays?.visits as any[] | undefined) ?? []).flatMap((v) => v.drinks ?? []));
+  const drunk = drinks.length > 0 || (!!lastDrink && (today?.totalUnits ?? 0) > 0);
+  // "One more" is judged on another of it.
+  const lastUnits = lastDrink?.units ?? 0;
   const severalBars = (today?.totalLocations ?? 0) > 1;
 
   const select = (key: string, value: unknown) => queryClient.setQueryData(["selected", key], value);
   const logDrink = () => {
-    const last = drinks.at(-1);
+    const last = drinks.at(-1) ?? lastDrink;
     select("drink", last ? { id: last.drink_id, name: last.name } : null);
     select("location", visit!.location);
     rollAway(() => router.push("/check-in/drink"));
@@ -89,6 +95,11 @@ export default function Today() {
       rest ? `${rest} ml` : "",
     ].filter(Boolean).join(" + ");
   };
+  // Just got to a bar, nothing drunk there yet ("Welcome to Home / Shop" would be odd).
+  const arrived = !!visit && !drinks.length && !(ml > 0) && visit.location.id !== LOCATION_HOME_ID && visit.location.id !== LOCATION_AWAY_ID;
+  const canGoHome = (today?.totalUnits ?? 0) > 0 || ml > 0;
+  const out = !!visit || canGoHome;
+  const invite = <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite mates out")}</Link>;
   const say = (key: string) => getString(`home.action_buttons.${key}`);
   const withWho = attendees.length === 0 ? say("no_users.title") : attendees.length === 1 ? say("users.title") : (getString as any)("home.action_buttons.users.title_plural", { count: attendees.length });
 
@@ -103,10 +114,11 @@ export default function Today() {
         <section className="today-glass" aria-label={getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}>
           {!visit && me?.f_name ? <p className="today-hi">{t("Hi %{name}!", { name: me.f_name })}</p> : null}
           <div className="today-where">
-            <p>{getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}</p>
+            <p>{arrived ? t("Welcome to") : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}</p>
             {visit ? <Link href={`/places/${visit.location.id}`} className="today-place">{visit.location.name}</Link>
               // Between two bars, or after the last one: what today adds up to.
               : <p className="today-place">{today ? amountOf(today.totalMl ?? 0) || getString("home.latest_visit.nothing") : "\u00a0"}</p>}
+            {visit && !(ml > 0) ? <p className="today-none">{t((today?.totalUnits ?? 0) > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
           </div>
           {visit?.is_private ? <p className="today-private"><Icon name="user-secret" size={14} /> {t("Private visit")}</p> : null}
           <TodayGlass ml={ml} />
@@ -115,10 +127,18 @@ export default function Today() {
               <b>{amountOf(ml)}</b> <span aria-hidden="true">•</span> <span className="muted"><CountUp value={visit?.totalUnits ?? 0} pop /> {unitWord(visit?.totalUnits ?? 0)}</span>
               {severalBars ? <small>{getString("home.latest_visit.total_units_today")} <b><CountUp value={today?.totalUnits ?? 0} pop /></b></small> : null}
             </p>
-          ) : visit ? <p className="today-amount muted">{getString("home.latest_visit.nothing")}</p> : <p className="today-amount today-ready">{say("first.title")}</p>}
+          ) : visit && (today?.totalUnits ?? 0) > 0 ? (
+            // A new bar, but not the first of the day: what's already been drunk stays in sight.
+            <p className="today-amount">
+              <small>{t("So far:")}</small>
+              <b>{amountOf(today?.totalMl ?? 0)}</b> <span aria-hidden="true">•</span> <span className="muted">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}</span>
+            </p>
+          ) : visit ? null : <p className="today-amount today-ready">{say("first.title")}</p>}
           <PendingNote />
           <NightLimit next={lastUnits} />
-          {(today?.totalUnits ?? 0) > 0 || ml > 0 ? <GetHome /> : null}
+          {/* Past your usual limit, the way home is right by the warning; otherwise it comes last. */}
+          {canGoHome ? <GetHome /> : null}
+          {out ? invite : null}
           <Coming />
         </section>
 
@@ -127,8 +147,8 @@ export default function Today() {
             <>
               <div className="today-row">
                 {/* Orange for the first one; after that, orange is "again". */}
-                <BigButton tone={drinks.length ? "ink" : "tint"} className="today-log" onClick={logDrink}>{say(drinks.length ? "drinks.title" : "no_drinks.title")}</BigButton>
-                {drinks.length ? <SameAgain visit={visit} /> : null}
+                <BigButton tone={drunk ? "ink" : "tint"} className="today-log" onClick={logDrink}>{say(drunk ? "drinks.title" : "no_drinks.title")}</BigButton>
+                {drunk ? <SameAgain visit={visit} last={lastDrink} /> : null}
               </div>
               {/* Black while it's the next thing to do: just arrived, nobody added yet. */}
               <BigButton tone={attendees.length || drinks.length ? "grey" : "ink"} onClick={addPeople} sub={attendees.length ? say("users.subtitle") : undefined}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
@@ -143,7 +163,8 @@ export default function Today() {
             </button>
           ) : null}
         </div>
-        <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite mates out")}</Link>
+        {out ? null : invite}
+        {canGoHome ? <GetHome /> : null}
         {visit ? <FriendsOut except={attendees.map(String)} at={visit.location?.id} /> : null}
       </div>
     </>
@@ -176,10 +197,9 @@ function MorningAfter() {
 }
 
 /** Log the last drink again in one tap. It names what it repeats; the toast can undo it. */
-function SameAgain({ visit }: { visit: any }) {
+function SameAgain({ visit, last }: { visit: any; last: any }) {
   const { getString } = useStrings();
   const { log, isPending } = useLogDrink();
-  const last = [...(visit.drinks ?? [])].sort((a: any, b: any) => (a.timestamp > b.timestamp ? 1 : -1)).at(-1);
   // The icon turns once per tap.
   const [turns, setTurns] = useState(0);
   const again = () => {

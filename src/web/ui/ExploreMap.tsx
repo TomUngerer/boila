@@ -30,12 +30,14 @@ const ME = L.divIcon({ className: "map-me-wrap", html: '<span class="map-me"></s
  * The row over the map (and above the list): the switch to the other view, then All and
  * one chip per place type. The type lives in the page address, so it survives the switch.
  */
-export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, counts }: { counts?: Record<string, number>; types: string[]; type: string | null; onType: (t: string | null) => void; switchTo: "list" | "map"; onSwitch: () => void; floating?: boolean }) {
+export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, counts }: { counts?: Record<string, number>; types: string[]; type: string | null; onType: (t: string | null) => void; switchTo: "list" | "map"; onSwitch?: () => void; floating?: boolean }) {
   return (
     <div className={floating ? "map-chips" : "map-chips map-chips--static"} role="group" aria-label={t("Filter places")}>
-      <button type="button" className="map-chip map-chip--switch" onClick={onSwitch}>
-        <Icon name={switchTo === "list" ? "list" : "map"} size={14} /> {switchTo === "list" ? t("List") : t("Map")}
-      </button>
+      {onSwitch ? (
+        <button type="button" className="map-chip map-chip--switch" onClick={onSwitch}>
+          <Icon name={switchTo === "list" ? "list" : "map"} size={14} /> {switchTo === "list" ? t("List") : t("Map")}
+        </button>
+      ) : null}
       {types.length > 1 ? (
         <>
           <button type="button" className="map-chip" aria-pressed={!type} onClick={() => { haptic("tick"); onType(null); }}>{t("All")}{counts ? <span className="map-chip-n">{Object.values(counts).reduce((a, b) => a + b, 0)}</span> : null}</button>

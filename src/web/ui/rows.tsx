@@ -1,4 +1,4 @@
-import { nf, abv, t } from "./i18n";
+import { nf, abv, howFar, t } from "./i18n";
 /** The app's list rows: drinks, places, people. Pass `href` or `onClick` to make one tappable. */
 import type { ReactNode } from "react";
 import { format } from "date-fns";
@@ -54,10 +54,6 @@ const round = (icon: ReactNode) => <span className="item-media item-media--round
 /** A rounded tile for a kind of thing (a drink, a type of place), quieter than the round black disc. */
 const tile = (icon: ReactNode) => <span className="item-media item-media--tile">{icon}</span>;
 
-function distance(m: number) {
-  return m <= 500 ? `${Math.round(m)} m` : `${nf(m / 1000)} km`;
-}
-
 export function LocationRow({ location, ...act }: Act & { location: any }) {
   if (!location) return null;
   const special = location.id === LOCATION_HOME_ID || location.id === LOCATION_AWAY_ID;
@@ -69,7 +65,7 @@ export function LocationRow({ location, ...act }: Act & { location: any }) {
       media={tile(<Icon name={placeIcon(location.type?.name)} size={18} />)}
       title={location.name}
       sub={[location.type?.name, location.address].filter(Boolean).join(" · ") || undefined}
-      meta={location.distance ? distance(location.distance) : undefined}
+      meta={location.distance ? howFar(location.distance) : undefined}
     />
   );
 }

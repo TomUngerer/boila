@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useFriendsOut } from "@/api/visits";
 import { plansShown, useJoin, useOutings } from "@/api/outings";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
+import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { useAuth } from "@/providers/AuthProvider";
 import { Link } from "../router";
 import Avatar from "./Avatar";
 import PressButton from "./PressButton";
 import { friendlyError } from "./errors";
-import { t } from "./i18n";
+import { howFar, t } from "./i18n";
+import { reducedMotion } from "./motionPrefs";
 import { toast } from "./toast";
 
 /** "35 min", "2 h": how long they've been there. */
@@ -16,7 +18,7 @@ function since(at: any) {
   return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h`;
 }
 
-/** Your buddies who are out right now, and where: one tap to their bar. `except`: whoever is with you already. `at`: the bar you're in. */
+/** Your buddies who are out right now, where, and how far that is: one tap to their bar. `except`: whoever is with you already. `at`: the bar you're in. */
 export default function FriendsOut({ except = [], at, max = 3 }: { except?: string[]; at?: any; max?: number }) {
   const { data: outings } = useOutings();
   const goingTo = outings?.plans.find((p) => p.going)?.host_id;
@@ -26,6 +28,12 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
   const cards = plansShown(outings?.plans, at).map((p) => p.host_id);
   const data = out.filter((f) => !except.includes(String(f.user_id)) && !cards.includes(f.user_id));
   const [all, setAll] = useState(false);
+  // Every place with its street, and how far it is when the phone already says where it is.
+  const { data: near, isDefault } = useNearbyLocations(Infinity, false);
+  const where = (id: unknown) => {
+    const p = ((near ?? []) as any[]).find((l) => Number(l.id) === Number(id));
+    return p ? [isDefault || p.distance == null || Number(id) === Number(at) ? null : howFar(p.distance), p.address].filter(Boolean).join(" · ") : "";
+  };
   if (!data.length) return null;
   // A few at most, so what's below stays in sight.
   const shown = all || data.length <= max + 1 ? data : data.slice(0, max);
@@ -41,6 +49,7 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
                 <span className="visit-row-body">
                   <span className="visit-row-name">{f.location.name}</span>
                   <span className="visit-row-sub">@{f.username} · {since(f.since)}</span>
+                  {where(f.location.id) ? <span className="visit-row-sub">{where(f.location.id)}</span> : null}
                 </span>
               </Link>
               {Number(f.location.id) === Number(at) || f.location.id === LOCATION_HOME_ID || f.location.id === LOCATION_AWAY_ID ? null : <Join id={f.user_id} on={goingTo === f.user_id} />}
@@ -53,11 +62,11 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
   );
 }
 
-/** "I'm coming": they're told, and Today shows the way there. */
+/** "I'm coming": they're told, and Today shows the way there, in a card at the top. */
 function Join({ id, on }: { id: string; on: boolean }) {
   const join = useJoin();
   const go = async () => {
-    try { await join.mutateAsync(id); toast(t("They know you're coming"), "success"); }
+    try { await join.mutateAsync(id); scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }); }
     catch (e) { toast(friendlyError(e, t("Couldn't send. Try again.")), "error"); }
   };
   return on ? <span className="out-now-join" data-on>{t("on the way")}</span> : <PressButton className="out-now-join" disabled={join.isPending} onClick={go}>{t("Join")}</PressButton>;

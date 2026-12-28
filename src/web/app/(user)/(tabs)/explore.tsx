@@ -11,8 +11,8 @@ import { router, useLocalSearchParams } from "../../../router";
 import { SearchInput, Segmented } from "../../../ui/Field";
 import { DrinkRow, LocationRow, UserRow } from "../../../ui/rows";
 import { Empty, ErrorNotice, Section, SkeletonList } from "../../../ui/State";
-import FriendsOut from "../../../ui/FriendsOut";
 import BigButton from "../../../ui/BigButton";
+import { useComputer } from "../../../ui/computer";
 import { useAboveKeyboard } from "../../../ui/aboveKeyboard";
 import { nearMiss } from "@/api/searches/drinkSearch";
 import { abvRange } from "../../../ui/abvQuery";
@@ -38,6 +38,11 @@ type Tab = "drinks" | "locations" | "users";
 /** The tabs' names in the address. */
 const ADDRESS: Record<Tab, string> = { drinks: "drinks", locations: "places", users: "people" };
 const KEY = "@recent_items";
+/** List or map, as last chosen on this phone. */
+const VIEW_KEY = "@places_view";
+function savedView() {
+  try { return localStorage.getItem(VIEW_KEY) ?? undefined; } catch { return undefined; }
+}
 const MAX_RECENT = 5;
 const MAX_SUGGESTED = 12;
 
@@ -54,11 +59,13 @@ function loadRecent(): Recent {
 /** Explore: search drinks, places and people; what you opened lately first. */
 export default function Explore() {
   const { getString } = useStrings();
-  const { tab: tabParam, view } = useLocalSearchParams<{ tab?: string; view?: string }>();
+  const { tab: tabParam, view = savedView() } = useLocalSearchParams<{ tab?: string; view?: string }>();
   const tab: Tab = tabParam === "places" ? "locations" : tabParam === "people" ? "users" : "drinks";
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<Recent>(loadRecent);
   const searchBox = useAboveKeyboard();
+  // Places open as a list, or as whichever of list and map was last chosen; a computer has no map.
+  const map = !useComputer() && tab === "locations" && view === "map";
 
   const open = (kind: Tab, item: any, href: string) => {
     const next = { ...recent, [kind]: [item, ...recent[kind].filter((x) => idOf(kind, x) !== idOf(kind, item))].slice(0, MAX_RECENT) };
@@ -79,7 +86,7 @@ export default function Explore() {
   return (
     <>
       {/* Over the map, the bar fades out into it (from the middle of the tabs down). */}
-      <div className="page page--wide explore picker slab" data-tab={tab} data-over-map={tab === "locations" && !query.trim() && view !== "list" ? "true" : undefined}>
+      <div className="page page--wide explore picker slab" data-tab={tab} data-over-map={map && !query.trim() ? "true" : undefined}>
         <div className="explore-bar">
           <div className="explore-search" ref={searchBox}>
             <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
@@ -95,7 +102,6 @@ export default function Explore() {
             ]}
           />
         </div>
-        {!query && !(tab === "locations" && view !== "list") ? <FriendsOut /> : null}
         {tab === "drinks" ? <Drinks query={query} recent={recent.drinks} open={(d) => open("drinks", d, `/drinks/${d.id}`)} clear={clearRecent} /> : null}
         {tab === "locations" ? <Locations query={query} recent={recent.locations} open={(l) => open("locations", l, `/places/${l.id}`)} clear={clearRecent} /> : null}
         {tab === "users" ? <Users query={query} recent={recent.users} open={(u) => open("users", u, `/@${u.username}`)} clear={clearRecent} /> : null}
@@ -107,13 +113,15 @@ export default function Explore() {
 type PaneProps = { query: string; recent: any[]; open: (x: any) => void; clear: () => void };
 
 /** The shared shape of the three panes: results when searching; recent + suggested otherwise. */
-function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order }: PaneProps & {
+function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, max = MAX_SUGGESTED }: PaneProps & {
   all: any[] | undefined; matches: (x: any, q: string) => boolean; row: (x: any) => ReactElement; isPending: boolean; error: unknown;
   recentTitle: string; suggestedTitle: string; idKey?: string; newHref?: string;
   /** Puts the list in suggestion order; without it the section is honestly "everything". */
   rank?: (list: any[]) => any[];
   /** Puts search results in an order for this search (drinks by strength for "5%"). */
   order?: (results: any[], q: string) => any[];
+  /** How many to list when not searching. */
+  max?: number;
 }) {
   const { getString } = useStrings();
   const list = all ?? [];
@@ -127,7 +135,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
     const found = list.filter((x) => matches(x, q));
     return (order ? order(found, q) : found).slice(0, 30);
   }, [list, query]);
-  const suggested = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey]))).slice(0, MAX_SUGGESTED);
+  const suggested = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey]))).slice(0, max);
   const grid = (items: any[]) => <ul className="list list--cards list--panel grid grid--2 grid--3">{items.map((x) => <li key={String(x[idKey])}>{row(x)}</li>)}</ul>;
 
   if (error) return <ErrorNotice error={error} />;
@@ -180,12 +188,17 @@ function Locations(p: PaneProps) {
     coords && l.latitude != null && l.longitude != null ? { ...l, distance: metres(coords as any, { latitude: Number(l.latitude), longitude: Number(l.longitude) }) } : l,
   ), [data, coords]);
   const near = places.some((l: any) => l.distance != null);
-  // Not searching: the places as a map (the list is one tap away).
-  const { view, type: typeParam } = useLocalSearchParams<{ view?: string; type?: string }>();
+  // The places as a list, or on a phone as a map (`view=map`).
+  const computer = useComputer();
+  const { view = savedView(), type: typeParam } = useLocalSearchParams<{ view?: string; type?: string }>();
   // The type filter is in the address, so switching between map and list keeps it.
   const type = typeParam || null;
   const types = useMemo(() => [...new Set(places.map((l: any) => l.type?.name).filter(Boolean) as string[])].sort(), [places]);
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const l of places as any[]) if (l.type?.name) c[l.type.name] = (c[l.type.name] ?? 0) + 1; return c; }, [places]);
+  const show = (v: "list" | "map") => {
+    try { localStorage.setItem(VIEW_KEY, v); } catch { /* blocked storage: it just isn't remembered */ }
+    go({ view: v });
+  };
   const go = (params: { view?: string; type?: string | null }) => {
     const next: Record<string, string> = { tab: ADDRESS.locations };
     const v = "view" in params ? params.view : view;
@@ -196,16 +209,16 @@ function Locations(p: PaneProps) {
   };
   const onType = (ty: string | null) => go({ type: ty });
   const me = coords && (coords as any).accuracy > 0 ? { latitude: Number((coords as any).latitude), longitude: Number((coords as any).longitude) } : null;
-  if (!p.query.trim() && view !== "list") {
+  if (!p.query.trim() && view === "map" && !computer) {
     if (isPending) return <SkeletonList rows={4} />;
     if (error) return <ErrorNotice error={error} />;
-    return <ExploreMap places={places} me={me} type={type} onType={onType} onList={() => go({ view: "list" })} />;
+    return <ExploreMap places={places} me={me} type={type} onType={onType} onList={() => show("list")} />;
   }
   const rank = near ? (list: any[]) => [...list].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity)) : undefined;
   return (
     <>
-    {!p.query.trim() ? <PlaceChips types={types} counts={counts} type={type} onType={onType} switchTo="map" onSwitch={() => go({ view: undefined })} /> : null}
-    <Pane {...p} recent={p.recent.filter(real)} all={!p.query.trim() && type ? places.filter((l: any) => l.type?.name === type) : places} isPending={isPending} error={error} newHref="/places/new?from=explore" rank={rank}
+    {!p.query.trim() ? <PlaceChips types={types} counts={counts} type={type} onType={onType} switchTo="map" onSwitch={computer ? undefined : () => show("map")} /> : null}
+    <Pane {...p} recent={p.recent.filter(real)} all={!p.query.trim() && type ? places.filter((l: any) => l.type?.name === type) : places} isPending={isPending} error={error} newHref="/places/new?from=explore" rank={rank} max={Infinity}
       recentTitle={getString("explore.recent_locations")} suggestedTitle={near ? t("Near you") : t("All places")}
       matches={(l, q) => [l.name, l.address, l.type?.name].some((s) => normalizeString(s ?? "").includes(q))}
       row={(l) => <LocationRow location={l} press onClick={() => p.open(l)} />} />

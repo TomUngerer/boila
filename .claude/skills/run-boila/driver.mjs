@@ -144,6 +144,15 @@ async function run(line) {
       // Done = the "Check your email" card, or the form's error notice.
       const done = page.getByText("Check your email").or(page.locator(".notice--error"));
       await done.first().waitFor({ timeout: 20000 });
+      // Several test accounts in a few minutes hit the sign-up limit: wait as long as it says, then send it again.
+      for (let i = 0; i < 3; i++) {
+        const [, n, unit] = (await done.first().innerText()).match(/Try again in (\d+) (second|minute)/) ?? [];
+        if (!n) break;
+        await page.waitForTimeout((+n + 2) * (unit === "minute" ? 60_000 : 1000));
+        await page.locator("form button[type=submit]").click();
+        await page.waitForTimeout(1500);
+        await done.first().waitFor({ timeout: 20000 });
+      }
       return (await done.first().innerText()).trim();
     }
     case "verify": {

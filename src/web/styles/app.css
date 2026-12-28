@@ -55,7 +55,7 @@
 	--sidebar: 240px;
 	--page: 640px; /* everything but the menu: one centred column, the phone's layout at any width */
 	--side: 0px; /* the menu's width when it's on the side */
-	--col: max(0px, (100% - var(--side) - var(--page)) / 2); /* for fixed bars: from the column's edge to the window's (or the menu's) */
+	--col: max(0px, (100% - var(--side) - var(--page)) / 2); /* for fixed bars: what's left on each side of the menu and the column */
 	/* The gesture bar's full height, even while Chrome on Android slides its own strip over it away: sizes and
 	   paddings made from this stay still. Bars fixed to the bottom follow the strip with their `bottom` only,
 	   written out in full (Chrome moves that exact pattern without a new layout: developer.chrome.com/docs/css-ui/edge-to-edge). */
@@ -270,9 +270,11 @@ button {
 }
 
 /* ------------------------------------------------------------------ shell */
+/* The menu and the page side by side, together in the middle of the window. */
 .shell {
 	flex: 1;
 	display: flex;
+	justify-content: center;
 	min-height: 100dvh;
 }
 /* Either side of the column, darker than the page. */
@@ -283,7 +285,6 @@ button {
 	flex: 1;
 	min-width: 0;
 	max-width: var(--page);
-	margin-inline: auto;
 	display: flex;
 	flex-direction: column;
 }
@@ -476,6 +477,12 @@ button {
 /* The menu on the side: nothing at the bottom any more. */
 @media (min-width: 700px) { :root { --side: var(--rail); --bottombar: 0px; } }
 @media (min-width: 1100px) { :root { --side: var(--sidebar); } }
+/* The scrollbar's strip is kept on every page, or the ones that scroll would sit a little to the left; it's the sides' colour. */
+@media (min-width: 700px) {
+	html { scrollbar-gutter: stable; }
+	html:has(.shell) { background: #cdd4d6; }
+}
+@media (min-width: 700px) and (prefers-color-scheme: dark) { html:has(.shell) { background: #060707; } }
 @media (min-width: 700px) {
 	.nav,
 	.nav[data-hidden="true"] {
@@ -1565,7 +1572,7 @@ button.item:hover {
 }
 @media (min-width: 700px) {
 	.sheet-panel {
-		left: 50%;
+		left: calc(50% + var(--side) / 2);
 		top: 50%;
 		bottom: auto;
 		right: auto;
@@ -1613,10 +1620,10 @@ button.item:hover {
 	gap: 14px;
 }
 .logo { display: block; flex: none; object-fit: contain; }
-/* The accent sits above the letters: lift the word so the letters themselves look centred. */
-.wordmark { display: block; flex: none; margin-top: -4px; }
+/* Its box is the letters'; the accent sticks out above (ui/Logo.tsx). */
+.wordmark { display: block; flex: none; overflow: visible; }
 .topbar-title h1 { display: grid; justify-items: center; }
-.topbar-title .wordmark { margin-top: 0; } /* the bar cuts off what sticks out */
+.topbar-title:has(.wordmark) { overflow: visible; }
 .splash-word {
 	display: flex;
 	font-size: 40px;
@@ -3769,17 +3776,19 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .today-hi, .today-where p, .today-place, .today-amount, .today-near, .step-title, .step-note, .step-cancel, .step .check, .pour-other, .big { font: 400 20px/1.1 var(--font); }
 .today-glass { display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
 .today-glass { text-align: center; text-wrap: balance; }
-.today-where { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 0 24px; }
+.today-where { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 0 12px; }
 .today-hi + .today-where { margin-top: 16px; }
+.today-where .today-none { margin-top: 1px; font-size: 15px; color: var(--muted); }
 .today-where p:first-child { font-size: 15px; color: var(--muted); }
 /* A little air under the label (the name's own padding, for a thumb, is mostly taken back). */
 .today-where .today-place { margin-top: -4px; }
 /* The bar's name is a link: room for a thumb, without pushing the lines apart. */
 .today-glass .today-place { display: block; padding: 4px 12px 16px; margin-bottom: -16px; }
 .today-private { display: inline-flex; align-items: center; gap: 6px; margin: -16px 0 8px; font: 400 15px/1.1 var(--font); color: var(--muted); }
-.today-amount { margin-top: 20px; text-align: center; }
+.today-amount { margin-top: 10px; text-align: center; }
 .today-amount b { font-weight: 400; }
 .today-amount small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
+.today-amount small:first-child { margin: 0 0 4px; }
 .today-amount small b { color: var(--ink); }
 .today-go { display: flex; flex-direction: column; gap: 16px; width: 270px; max-width: 100%; }
 .today-row { display: flex; align-items: stretch; gap: 10px; }
@@ -3863,6 +3872,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 /* Small phones: everything closer, so the sizes aren't under the last button. */
 @media (max-height: 700px) and (max-width: 699px) {
 	.page.today { gap: 16px; padding-top: 0; }
+	.page.today > :first-child:not(.today-glass) { margin-top: 14px; } /* a card, clear of the header */
 	.today-where { margin-bottom: 8px; }
 	.today-hi + .today-where { margin-top: 4px; }
 	.today-amount { margin-top: 8px; }
@@ -4593,14 +4603,15 @@ body:has(.people-search) .toast { bottom: calc(var(--bottombar) + var(--safe-b) 
 .review .btn-row { margin-top: 16px; }
 .reviews.slab .btn--light { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; }
 @media (prefers-color-scheme: dark) { .review { box-shadow: 0 2px 0 #1f2023; } }
-/* On Today they're a side note: narrower than on Explore, and lower. */
-.today .out-now { max-width: 270px; }
+/* On Today: wide enough for the bar's whole name, how far it is and its street. */
+.today .out-now { max-width: 360px; }
+.out-now .visit-row-name { white-space: normal; overflow-wrap: anywhere; }
 .today .out-now h2 { margin-bottom: 10px; font-size: 15px; }
 .today .out-now .visit-row, .today .out-now .visit-row-body { min-height: 50px; }
 .today .out-now .visit-row-body { padding: 6px 10px; }
 .today .out-now .visit-row-time { width: 50px; height: 30px; }
-.today .out-now .visit-row-name { font-size: 16px; }
-.today .out-now .visit-row-sub { margin-top: 2px; font-size: 13px; }
+.today .out-now .visit-row-name { font-size: 17px; }
+.today .out-now .visit-row-sub { margin-top: 2px; font-size: 14px; }
 .today .out-now .recent-units { min-width: 0; font-size: 14px; }
 .today .out-now .avatar { width: 28px !important; height: 28px !important; font-size: 11px !important; }
 
@@ -4615,11 +4626,12 @@ body:has(.people-search) .toast { bottom: calc(var(--bottombar) + var(--safe-b) 
 .outing small { display: block; margin-top: 4px; font-size: 14px; }
 .outing .today-row { width: 270px; max-width: 100%; }
 .outing .today-row .big { flex: 1; min-width: 0; }
-.outing-map { display: grid; place-items: center; flex: none; width: 62px; border-radius: 5px; background: var(--key); box-shadow: 0 6px 0 #000000; margin-bottom: 6px; color: #ffffff; }
+.outing-map { display: grid; place-items: center; flex: none; width: 62px; border-radius: 5px; background: var(--key); box-shadow: 0 6px 0 #000000; color: #ffffff; }
 .outing-map:active { transform: translateY(6px); box-shadow: none; }
 .coming { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; font: 400 15px/1.2 var(--font); }
 .get-home, .invite-out { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: 400 15px/1.1 var(--font); text-decoration: none; cursor: pointer; }
 /* Once your own past mornings say so, the way home stands out. */
+.today-glass > :not(.limit) + .get-home, .today:has(.limit) > .get-home { display: none; }
 .limit + .get-home { min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 5px; background: var(--surface); box-shadow: 0 4px 0 #cdd4d6; color: var(--ink); }
 .limit + .get-home:active { transform: translateY(4px); box-shadow: none; }
 .step-title + .step-body { margin-top: 14px; }
