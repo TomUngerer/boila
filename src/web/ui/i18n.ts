@@ -200,6 +200,7 @@ const FR: Record<string, string> = {
   "Organic": "Bio",
   "Gluten free": "Sans gluten",
   "Local": "Local",
+  "Maps © OpenStreetMap contributors": "Cartes © les contributeurs d'OpenStreetMap",
   "OK": "OK",
   "Seats outside.": "Des tables dehors.",
   "Free Wi-Fi for customers.": "Wi-Fi gratuit pour les clients.",

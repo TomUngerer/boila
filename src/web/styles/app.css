@@ -2074,10 +2074,6 @@ button.item[aria-pressed="true"],
 	background: var(--fill, #e8e4dc);
 	z-index: 0;
 }
-.hero-map .leaflet-control-attribution {
-	font-size: 13px;
-	margin-bottom: 44px;
-}
 .hero-marker {
 	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
@@ -3482,7 +3478,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 /* Both maps (Explore and a place's hero) share the warmed tiles; pins keep their colour. */
 .explore-map .leaflet-tile-pane,
 .hero-map .leaflet-tile-pane { filter: grayscale(1) sepia(0.55) saturate(1.1) brightness(1.06) contrast(0.82); }
-.explore-map .leaflet-control-attribution { font-size: 13px; margin-bottom: 128px; background: rgba(255, 255, 255, 0.7); }
 
 .map-pin { display: block; width: 28px; height: 38px; transform-origin: 50% 100%; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); }
 .map-pin svg { width: 100%; height: 100%; display: block; }
@@ -3590,10 +3585,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	.explore-map-canvas, .hero-map { background: #1b1a18; }
 	.explore-map .leaflet-tile-pane,
 	.hero-map .leaflet-tile-pane { filter: grayscale(1) invert(1) sepia(0.35) brightness(0.72) contrast(0.95); }
-	.explore-map .leaflet-control-attribution,
-	.hero-map .leaflet-control-attribution { background: rgba(0, 0, 0, 0.5); color: #bbb; }
-	.explore-map .leaflet-control-attribution a,
-	.hero-map .leaflet-control-attribution a { color: #ddd; }
 	/* The place's own pin turns light on the dark map, like Explore's pins. */
 	.hero-marker { filter: invert(1) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
 	.map-pin path { fill: #ececee; }
@@ -4229,7 +4220,6 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 /* No picture (a drink): only room for the buttons. */
 .dt-bare { flex: none; height: calc(var(--safe-t) + 68px); }
 /* The credit stays readable: above the slant. */
-.dt-media .leaflet-control-attribution { margin-bottom: 46px; }
 .icon-btn.hero-pill { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; min-width: 44px; padding: 0 14px 0 12px; border-radius: 999px; font: 400 15px/1 var(--font); transition: padding 0.2s ease, gap 0.2s ease; }
 .hero-pill span { display: inline-block; max-width: 9em; overflow: hidden; white-space: nowrap; line-height: 1.3; transition: max-width 0.2s ease, opacity 0.15s ease; }
 /* Scrolled, or once chosen, the pills fold to their icon; the words come back at the top of the page. */
@@ -4325,6 +4315,8 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 }
 /* The map's credit and buttons, in the app's lettering (Leaflet sets its own). */
 .leaflet-container { font-family: var(--font); }
+/* The maps' credit is at the bottom of Settings: OpenStreetMap's licence asks for one. */
+.leaflet-control-attribution.leaflet-control { display: none; }
 /* Rows joined into one block: a line between them, round corners and the depth only at its ends. A pressed row sinks into
    its place: the hollow's edge shows above it, and its foot goes under the next row. */
 .list--stack { --hollow: #b3bcbf; gap: 0; padding-bottom: 4px; }
