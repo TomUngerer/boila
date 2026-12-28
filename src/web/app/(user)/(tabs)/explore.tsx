@@ -27,7 +27,9 @@ import { isMine, useMine, type Mine } from "../../../ui/mine";
 import ExploreMap, { PlaceChips } from "../../../ui/ExploreMap";
 import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
 import { useCoordinates } from "@/api/geolocalisation/coords";
-import { useUserRelationships } from "@/api/friends";
+import { useBuddies } from "@/api/friends";
+import { CountUp } from "../../../ui/motion";
+import { haptic } from "../../../ui/haptics";
 
 /** Straight-line metres between two points. */
 function metres(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
@@ -217,7 +219,9 @@ function Locations(p: PaneProps) {
   const type = typeParam || null;
   const mine = isMine(mineParam) ? mineParam : null;
   const ids = useMine("locations");
-  const yours = useMemo(() => tally(places, ids), [places, ids]);
+  const total = useMemo(() => tally(places, ids), [places, ids]);
+  // Each filter counts what the other leaves.
+  const yours = useMemo(() => (type ? tally(places.filter((l: any) => l.type?.name === type), ids) : total), [places, ids, type, total]);
   const shown = useMemo(() => (mine ? places.filter((l: any) => ids[mine].has(Number(l.id))) : places), [places, ids, mine]);
   const types = useMemo(() => [...new Set(places.map((l: any) => l.type?.name).filter(Boolean) as string[])].sort(), [places]);
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const l of shown as any[]) if (l.type?.name) c[l.type.name] = (c[l.type.name] ?? 0) + 1; return c; }, [shown]);
@@ -236,12 +240,12 @@ function Locations(p: PaneProps) {
     router.replace({ pathname: "/explore", params: next });
   };
   const onType = (ty: string | null) => go({ type: ty });
-  const filter = { counts: yours, value: mine, onChange: (m: Mine | null) => go({ mine: m }), done: t("You've been here") };
+  const filter = { counts: yours, total, value: mine, onChange: (m: Mine | null) => go({ mine: m }), done: t("You've been here") };
   const me = coords && (coords as any).accuracy > 0 ? { latitude: Number((coords as any).latitude), longitude: Number((coords as any).longitude) } : null;
   if (!p.query.trim() && view === "map" && !computer) {
     if (isPending) return <SkeletonList rows={4} />;
     if (error) return <ErrorNotice error={error} />;
-    return <ExploreMap places={shown} mine={filter} me={me} type={type} onType={onType} onList={() => show("list")} />;
+    return <ExploreMap types={types} places={shown} mine={filter} me={me} type={type} onType={onType} onList={() => show("list")} />;
   }
   const rank = near ? (list: any[]) => [...list].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity)) : undefined;
   return (
@@ -259,15 +263,34 @@ function Users(p: PaneProps) {
   const { getString } = useStrings();
   const { userId } = useAuth();
   const { data, isPending, error } = useUserList();
-  // Suggestions are people you don't follow yet.
-  const { data: following } = useUserRelationships(userId, "friends");
-  const followed = useMemo(() => new Set(((following as any[]) ?? []).map((f: any) => String(f.user_id))), [following]);
+  // Everyone, your buddies, or the others (someone you've only asked isn't one yet). In the address, for the way back.
+  const { buddies, isPending: buddiesPending } = useBuddies(userId);
+  const { people } = useLocalSearchParams<{ people?: string }>();
+  const show = people === "buddies" || people === "others" ? people : "all";
+  const mates = useMemo(() => new Set(buddies.map((b) => String(b.user_id))), [buddies]);
+  const isMate = (u: any) => mates.has(String(u.user_id));
   const others = useMemo(() => (data ?? []).filter((u: any) => u.user_id !== userId), [data, userId]);
-  const rank = (list: any[]) => list.filter((u: any) => !followed.has(String(u.user_id)));
+  const n = others.filter(isMate).length;
+  const chips: [typeof show, string, number][] = [["all", t("All"), others.length], ["buddies", t("Buddies"), n], ["others", t("Not buddies yet"), others.length - n]];
+  const searching = !!p.query.trim();
+  const listed = searching || show === "all" ? others : others.filter((u: any) => isMate(u) === (show === "buddies"));
+  // New faces first.
+  const rank = (list: any[]) => [...list].sort((a, b) => Number(isMate(a)) - Number(isMate(b)));
   return (
-    <Pane {...p} all={others} isPending={isPending} error={error} idKey="user_id" rank={rank}
-      recentTitle={getString("explore.recent_users")} suggestedTitle={getString("explore.suggested_users")}
+    <>
+    {!searching && !isPending && !buddiesPending && (n || show !== "all") ? (
+      <div className="map-chips map-chips--static" role="group" aria-label={t("Filter people")}>
+        {chips.map(([k, label, count]) => (
+          <button key={k} type="button" className="map-chip" aria-pressed={show === k} disabled={!count && show !== k} onClick={() => { haptic("tick"); router.replace({ pathname: "/explore", params: k === "all" ? { tab: ADDRESS.users } : { tab: ADDRESS.users, people: k } }); }}>
+            {label}<span className="map-chip-n"><CountUp value={count} ms={350} /></span>
+          </button>
+        ))}
+      </div>
+    ) : null}
+    <Pane {...p} recent={searching || show === "all" ? p.recent : []} all={listed} isPending={isPending || buddiesPending} error={error} idKey="user_id" rank={rank} max={Infinity}
+      recentTitle={getString("explore.recent_users")} suggestedTitle={show === "buddies" ? t("Your buddies") : show === "others" ? t("Not buddies yet") : t("Everyone")}
       matches={(u, q) => [u.username, u.f_name, u.l_name, `${u.f_name} ${u.l_name}`].some((s) => normalizeString(s ?? "").includes(q))}
       row={(u) => <UserRow user={u} press="main" onClick={() => p.open(u)} />} />
+    </>
   );
 }

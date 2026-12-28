@@ -4162,6 +4162,11 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .visit-name .place-mark { font-size: 16px; vertical-align: 2px; }
 :is([aria-current="true"], [aria-pressed="true"]) .place-mark { color: inherit; }
 .map-chip .place-mark { font-size: 15px; }
+.map-chip-sep { display: none; }
+.map-chip:has(.place-mark) + .map-chip-sep { display: block; flex: none; align-self: center; width: 1px; height: 24px; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.map-chip:disabled { cursor: default; }
+.map-chip:disabled > * { opacity: 0.35; }
+.map-chip:disabled { color: color-mix(in srgb, var(--ink) 40%, transparent) !important; }
 .explore .map-card-text.marked { display: flex; }
 .hero-bar--light .icon-btn--dark { box-shadow: none; }
 

@@ -11,6 +11,7 @@ import { ago } from "./ago";
 import Icon from "./Icon";
 import { placeIcon } from "./placeIcon";
 import PlaceMark from "./PlaceMark";
+import { CountUp } from "./motion";
 import MineChips, { type MineFilter } from "./MineChips";
 import { currentLang, t } from "./i18n";
 import { haptic } from "./haptics";
@@ -44,9 +45,11 @@ export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, 
       {mine ? <MineChips {...mine} /> : null}
       {types.length > 1 || type ? (
         <>
-          <button type="button" className="map-chip" aria-pressed={!type} onClick={() => { haptic("tick"); onType(null); }}>{t("All")}{counts ? <span className="map-chip-n">{Object.values(counts).reduce((a, b) => a + b, 0)}</span> : null}</button>
+          {/* Your marks | kinds of place: only drawn after a mark. */}
+          <span className="map-chip-sep" aria-hidden="true" />
+          <button type="button" className="map-chip" aria-pressed={!type} onClick={() => { haptic("tick"); onType(null); }}>{t("All")}{counts ? <span className="map-chip-n"><CountUp value={Object.values(counts).reduce((a, b) => a + b, 0)} ms={350} /></span> : null}</button>
           {types.map((ty) => (
-            <button key={ty} type="button" className="map-chip" aria-pressed={type === ty} onClick={() => { haptic("tick"); onType(type === ty ? null : ty); }}>{ty}{counts?.[ty] ? <span className="map-chip-n">{counts[ty]}</span> : null}</button>
+            <button key={ty} type="button" className="map-chip" aria-pressed={type === ty} disabled={!!counts && !counts[ty] && type !== ty} onClick={() => { haptic("tick"); onType(type === ty ? null : ty); }}>{ty}{counts ? <span className="map-chip-n"><CountUp value={counts[ty] ?? 0} ms={350} /></span> : null}</button>
           ))}
         </>
       ) : null}
@@ -54,7 +57,7 @@ export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, 
   );
 }
 
-export default function ExploreMap({ places, me, onList, type, onType, mine }: { mine?: MineFilter; places: Place[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
+export default function ExploreMap({ places, me, onList, type, onType, mine, types }: { types: string[]; mine?: MineFilter; places: Place[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const mapEl = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLUListElement>(null);
@@ -69,7 +72,6 @@ export default function ExploreMap({ places, me, onList, type, onType, mine }: {
   const chosen = useRef(false);
 
   const located = useMemo(() => places.filter((p) => p.latitude != null && p.longitude != null), [places]);
-  const types = useMemo(() => [...new Set(located.map((p) => p.type?.name).filter(Boolean) as string[])].sort(), [located]);
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const p of located) if (p.type?.name) c[p.type.name] = (c[p.type.name] ?? 0) + 1; return c; }, [located]);
   const shown = useMemo(() => located.filter((p) => !type || p.type?.name === type), [located, type]);
   const { data: people } = useLastPersonByPlace();
