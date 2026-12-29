@@ -11,6 +11,7 @@
 import type * as account from "../account.js";
 import type * as auth from "../auth.js";
 import type * as catalog from "../catalog.js";
+import type * as cheers from "../cheers.js";
 import type * as crawls from "../crawls.js";
 import type * as devEmail from "../devEmail.js";
 import type * as edits from "../edits.js";
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   account: typeof account;
   auth: typeof auth;
   catalog: typeof catalog;
+  cheers: typeof cheers;
   crawls: typeof crawls;
   devEmail: typeof devEmail;
   edits: typeof edits;

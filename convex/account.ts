@@ -39,7 +39,7 @@ export const deleteAccount = mutation({
 
 /** One batch of what's theirs. True once there's nothing left. */
 async function purgeBatch(ctx: MutationCtx, userId: Id<"users">, username: string) {
-  for (const table of ["favouriteDrinks", "dislikedDrinks", "favouriteLocations", "dislikedLocations", "beenLocations", "favouriteCrawls", "userCrawls", "friendGroups", "friends", "notifications", "pushDevices", "outings", "edits"] as const) {
+  for (const table of ["favouriteDrinks", "dislikedDrinks", "favouriteLocations", "dislikedLocations", "beenLocations", "favouriteCrawls", "userCrawls", "friendGroups", "friends", "cheers", "notifications", "pushDevices", "outings", "edits"] as const) {
     const rows = await ctx.db.query(table).withIndex("by_user", (q: any) => q.eq("userId", userId)).take(BATCH);
     for (const r of rows) await ctx.db.delete(table, r._id as any);
     if (rows.length) return false;
@@ -61,6 +61,9 @@ async function purgeBatch(ctx: MutationCtx, userId: Id<"users">, username: strin
   const fans = await ctx.db.query("friends").withIndex("by_friend", (q) => q.eq("friendId", userId)).take(BATCH);
   for (const r of fans) await ctx.db.delete("friends", r._id);
   if (fans.length) return false;
+  const toasted = await ctx.db.query("cheers").withIndex("by_friend", (q) => q.eq("friendId", userId)).take(BATCH);
+  for (const r of toasted) await ctx.db.delete("cheers", r._id);
+  if (toasted.length) return false;
   const guests = await ctx.db.query("outings").withIndex("by_host", (q) => q.eq("hostId", userId)).take(BATCH);
   for (const r of guests) await ctx.db.delete("outings", r._id);
   if (guests.length) return false;

@@ -562,6 +562,8 @@ export const removeTestUsers = internalMutation({
       }
       for (const row of await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("friends", row._id);
       for (const row of await ctx.db.query("friends").withIndex("by_friend", (q) => q.eq("friendId", u._id)).take(1000)) await del("friends", row._id);
+      for (const row of await ctx.db.query("cheers").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("cheers", row._id);
+      for (const row of await ctx.db.query("cheers").withIndex("by_friend", (q) => q.eq("friendId", u._id)).take(1000)) await del("cheers", row._id);
       for (const row of await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("notifications", row._id);
       for (const row of await ctx.db.query("pushDevices").withIndex("by_user", (q) => q.eq("userId", u._id)).take(100)) await del("pushDevices", row._id);
       for (const row of await ctx.db.query("outings").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("outings", row._id);

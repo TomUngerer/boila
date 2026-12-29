@@ -83,12 +83,17 @@ export default defineSchema({
     friendIds: v.array(v.id("users")),
   }).index("by_user", ["userId"]).index("by_num", ["num"]),
 
+  /** Glasses raised to buddies (cheers.ts): one row per direction, `at` is the last time. */
+  cheers: defineTable({ userId: v.id("users"), friendId: v.id("users"), at: v.number() })
+    .index("by_user", ["userId", "friendId"])
+    .index("by_friend", ["friendId"]),
+
   notifications: defineTable({
     userId: v.id("users"),
     body: v.string(),
     readAt: v.optional(v.number()),
     // What happened, so the app can phrase it in the reader's language.
-    kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"))),
+    kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"), v.literal("cheers"), v.literal("cheers_back"))),
     actor: v.optional(v.string()),
     place: v.optional(v.string()),
     // "nearby": the place's number, the drink, how far it was, and the visit (one alert per visit).

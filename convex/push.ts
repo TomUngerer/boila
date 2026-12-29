@@ -44,6 +44,8 @@ function words(n: Doc<"notifications">, fr: boolean) {
   switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" ? n.kind : undefined) {
     case "follow": return fr ? `${who} veut trinquer avec toi.` : `${who} wants to buddy up with you.`;
     case "buddies": return fr ? `${who} et toi, vous êtes potes !` : `You and ${who} are buddies!`;
+    case "cheers": return fr ? `${who} te dit santé !` : `${who} says cheers!`;
+    case "cheers_back": return fr ? `${who} te répond santé !` : `${who} says cheers back!`;
     case "with": return fr ? `${who} s'est enregistré avec toi à ${at}.` : `${who} checked in with you at ${at}.`;
     case "join": return fr ? `${who} est en route vers ${at}` : `${who} is on the way to ${at}`;
     case "invite": return fr ? `${who} veut te voir à ${at}` : `${who} wants you at ${at}`;
@@ -57,7 +59,7 @@ function words(n: Doc<"notifications">, fr: boolean) {
 
 /** What it opens. */
 const opens = (n: Doc<"notifications">) =>
-  n.kind === "invite" || n.kind === "join" ? "/" : n.kind === "review" ? "/settings/review" : n.drinkNum ? `/drinks/${n.drinkNum}` : n.kind !== "follow" && n.placeNum ? `/places/${n.placeNum}` : "/notifications";
+  n.kind === "invite" || n.kind === "join" ? "/" : n.kind === "review" ? "/settings/review" : n.kind === "cheers" || n.kind === "cheers_back" ? `/@${n.actor}` : n.drinkNum ? `/drinks/${n.drinkNum}` : n.kind !== "follow" && n.placeNum ? `/places/${n.placeNum}` : "/notifications";
 
 export const toSend = internalQuery({
   args: { id: v.id("notifications") },

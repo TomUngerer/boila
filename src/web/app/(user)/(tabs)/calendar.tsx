@@ -3,12 +3,13 @@ import { useEffect, useState, useMemo, type PointerEvent } from "react";
 import { addDays, addWeeks, format, isSameDay, isThisYear, startOfDay, startOfWeek, subDays, subWeeks, setHours, setMinutes } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
-import { useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
+import { useUserVisitCurrent, useUserVisitLatest, useUserVisitListByPeriod } from "@/api/visits";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../router";
 import AvatarLinks from "../../../ui/AvatarLinks";
+import CalendarIntro from "../../../ui/CalendarIntro";
 import DayWheel from "../../../ui/DayWheel";
 import SwipeRow from "../../../ui/SwipeRow";
 import { useRemoveDrinks } from "../../../ui/useLogDrink";
@@ -41,6 +42,9 @@ export default function History() {
   const { data: monthBefore } = useUserVisitListByPeriod(userId, subDays(date, 9), "month");
   const { data: monthAfter } = useUserVisitListByPeriod(userId, addDays(date, 9), "month");
   const logged = useMemo(() => new Set([...(monthBefore?.visits ?? []), ...(monthAfter?.visits ?? [])].map((v: any) => format(dayOf(v.timestamp), "yyyy-MM-dd"))), [monthBefore, monthAfter]);
+  // Nothing logged, ever: how it works, instead of an empty day. (`latest` leaves out visits at home, hence the months.)
+  const { data: latest } = useUserVisitLatest(userId);
+  const isNew = !!latest && !latest.id && !logged.size;
   // Which side the new day comes in from.
   const [dir, setDir] = useState<"prev" | "next" | "none">("none");
   const go = (d: Date) => {
@@ -104,7 +108,7 @@ export default function History() {
           <div className="stack cal-day" key={date.toDateString()} data-dir={dir}>
             <h2 className="sr-only">{format(date, "EEEE d MMMM", { locale })}</h2>
             {askFirst ? <Mood date={date} title={getString("history.how_did_you_feel_after")} /> : null}
-            {isPending ? <SkeletonList rows={2} /> : visits.length === 0 ? (
+            {isPending ? <SkeletonList rows={2} /> : visits.length === 0 ? isNew ? <CalendarIntro /> : (
               <Empty icon={<Icon name="calendar" regular size={28} />} title={t("Nothing logged this day.")}>{t("Forgot to check in? Add the visit below.")}</Empty>
             ) : visits.map((v) => <Visit key={v.id} visit={v} />)}
             <AddVisit date={date} />

@@ -4,13 +4,14 @@ import type { ReactNode } from "react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
-import { useFriendRelationship } from "@/api/friends";
+import { useCheers, useFriendRelationship } from "@/api/friends";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link } from "../router";
 import { ago } from "./ago";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
+import { Cheers } from "./StepArt";
 import Button from "./Button";
 import PressButton from "./PressButton";
 import { friendlyError } from "./errors";
@@ -121,6 +122,18 @@ export function UserRow({ user, follow = true, photo = 48, ...act }: Act & { use
 }
 
 /** Ask, asked, accept, buddies. `code`: from their invite link, so one tap makes you buddies. */
+/** Raise a glass to a buddy: they're told, and can raise theirs back. Then it's their turn. */
+function CheersButton({ userId }: { userId: string }) {
+  const { state, busy, send } = useCheers(userId);
+  const sent = state === "sent";
+  const run = async () => { try { await send(); } catch (e) { toast(friendlyError(e, t("Couldn't send it. Try again.")), "error"); } };
+  return (
+    <Button variant={sent ? "light" : "primary"} className="cheers" loading={busy} disabled={!state || sent} data-sent={sent || undefined} onClick={run}>
+      <Cheers />{sent ? t("Cheers sent") : state === "back" ? t("Cheers back") : t("Cheers")}
+    </Button>
+  );
+}
+
 export function FollowButton({ userId: friendId, size = "large", code }: { userId: string; size?: "small" | "large"; code?: string }) {
   const { userId } = useAuth();
   const { getString, language } = useStrings();
@@ -138,6 +151,7 @@ export function FollowButton({ userId: friendId, size = "large", code }: { userI
           {label}
           {large ? <Icon name={state === "buddies" ? "check" : state === "sent" && !open ? "clock" : "user-plus"} size={14} /> : null}
         </Button>
+        {large && state === "buddies" ? <CheersButton userId={friendId} /> : null}
         {state === "asked" ? <button type="button" className="icon-btn" disabled={busy} aria-label={t("Refuse")} onClick={() => run(() => refuse())}><Icon name="xmark" /></button> : null}
       </span>
       {large ? (

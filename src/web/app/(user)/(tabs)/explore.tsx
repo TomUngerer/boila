@@ -48,10 +48,10 @@ type Tab = "drinks" | "locations" | "users";
 /** The tabs' names in the address. */
 const ADDRESS: Record<Tab, string> = { drinks: "drinks", locations: "places", users: "people" };
 const KEY = "@recent_items";
-/** List or map, as last chosen on this phone. */
-const VIEW_KEY = "@places_view";
+/** Map or list, as last chosen on this phone. The map until then. (Was "@places_view" when the list came first.) */
+const VIEW_KEY = "@places_view_2";
 function savedView() {
-  try { return localStorage.getItem(VIEW_KEY) ?? undefined; } catch { return undefined; }
+  try { return localStorage.getItem(VIEW_KEY) ?? "map"; } catch { return "map"; }
 }
 const MAX_RECENT = 5;
 
@@ -69,7 +69,7 @@ function loadRecent(): Recent {
 export default function Explore() {
   const { getString } = useStrings();
   const { tab: tabParam, view = savedView(), q: asked } = useLocalSearchParams<{ tab?: string; view?: string; q?: string }>();
-  const tab: Tab = tabParam === "places" ? "locations" : tabParam === "people" ? "users" : "drinks";
+  const tab: Tab = tabParam === "drinks" ? "drinks" : tabParam === "people" ? "users" : "locations";
   // A drink's country opens this with a search already made (`q`), until it's changed.
   const [query, setText] = useState(asked ?? "");
   const setQuery = (x: string) => {
@@ -79,7 +79,7 @@ export default function Explore() {
   const [recent, setRecent] = useState<Recent>(loadRecent);
   const searchBox = useAboveKeyboard();
   const away = useAwayOnScroll<HTMLDivElement>();
-  // Places open as a list, or as whichever of list and map was last chosen; a computer has no map.
+  // Places open as a map, or as whichever of map and list was last chosen; a computer has no map.
   const map = !useComputer() && tab === "locations" && view === "map";
 
   const open = (kind: Tab, item: any, href: string) => {
@@ -112,8 +112,8 @@ export default function Explore() {
             value={tab}
             onChange={(k) => router.replace({ pathname: "/explore", params: { tab: ADDRESS[k] } })}
             options={[
-              { value: "drinks", label: getString("explore.drinks") },
               { value: "locations", label: getString("explore.locations") },
+              { value: "drinks", label: getString("explore.drinks") },
               { value: "users", label: getString("explore.users") },
             ]}
           />

@@ -62,6 +62,8 @@ function Body({ n }: { n: Notification }) {
   const who = <b>@{n.actor}</b>;
   if (n.kind === "follow") return <>{who} {t("wants to buddy up with you.")}</>;
   if (n.kind === "buddies") return <>{who} {t("and you are buddies!")}</>;
+  if (n.kind === "cheers") return <>{who} {t("says cheers!")}</>;
+  if (n.kind === "cheers_back") return <>{who} {t("says cheers back!")}</>;
   if (n.kind === "join") return <>{who} {t("is on the way to")} <b>{n.place}</b></>;
   if (n.kind === "invite") return <>{who} {t("wants you at")} <b>{n.place}</b></>;
   if (n.kind === "review") return <>{who} {t("suggested a change to")} <b>{n.place}</b></>;

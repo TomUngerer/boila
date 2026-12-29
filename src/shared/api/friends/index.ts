@@ -47,3 +47,16 @@ export const useFriendRelationship = (friendId: string, code?: string) => {
 	const refuse = useMutation({ mutationFn: () => m(api.people.decline, { friendId: friendId as any }), onSettled })
 	return { state, since: buddy?.created_at, isPending, busy: add.isPending || remove.isPending || refuse.isPending, add: add.mutateAsync, remove: remove.mutateAsync, refuse: refuse.mutateAsync, error }
 }
+
+/** Raising a glass to a buddy (convex/cheers.ts). "back": theirs is waiting for yours. "sent": yours is waiting for theirs. */
+export const useCheers = (friendId: string) => {
+	const queryClient = useQueryClient()
+	const key = ["cheers", friendId]
+	const { data } = useQuery({ queryKey: key, queryFn: () => q(api.cheers.state, { friendId: friendId as any, now: Date.now() }), refetchInterval: 60_000 })
+	const send = useMutation({
+		mutationFn: () => m(api.cheers.send, { friendId: friendId as any }),
+		onSuccess: () => queryClient.setQueryData(key, "sent"),
+		onError: () => queryClient.invalidateQueries({ queryKey: key }),
+	})
+	return { state: data, busy: send.isPending, send: send.mutateAsync }
+}

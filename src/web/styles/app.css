@@ -81,7 +81,7 @@
 		--surface: #1d1e21;
 		--solid: #2e3035;
 		--line: #2f3136;
-		--muted: #a4a6ab;
+		--muted: #f3e3c8; /* cream, not gray */
 		--card: #24262a;
 		--tint-ink: #fdbb63;
 		--red-ink: #ff7a90;
@@ -3759,7 +3759,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* .slab: any page whose tabs, buttons and cards take the logo's lettering, square corners and depth. */
 .slab .btn--light { --face: var(--surface); --edge-c: #cdd4d6; color: var(--ink); }
 .slab .btn--danger { --face: #b3203c; --edge-c: #7a1127; color: #ffffff; }
-@media (prefers-color-scheme: light) { .slab .btn--grey { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; } } /* dark: like the others */
+.slab .btn--grey { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; } /* dark: like the others (.btn--light, below) */
 .slab .btn .icon, .slab .btn i { font-size: 14px; }
 .slab .card, .slab .stat { border-radius: 5px; box-shadow: none; }
 .slab .card-title, .slab .stat dd, .slab .stat dt, .slab .period-label, .slab .hours, .slab .found-at a, .slab .empty-title, .slab .profile-counts, .slab .count-link { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
@@ -4554,3 +4554,22 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 
 /* In the dark, a light button on a person's card was the card's own color: one step lighter. */
 @media (prefers-color-scheme: dark) { .item .btn--light.btn--small { --face: #4a4d55; --edge-c: #232529; } }
+
+/* Cheers, beside a buddy's button. Once sent, the glasses clink. */
+.ask:has(> .cheers) { gap: 10px; }
+.cheers[data-sent] { opacity: 1; color: var(--muted); }
+.cheers[data-sent] svg { animation: clink 0.5s var(--ease); }
+@keyframes clink { 0% { transform: none; } 35% { transform: scale(1.25) rotate(-8deg); } 60% { transform: scale(0.95) rotate(5deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cheers[data-sent] svg { animation: none; } }
+.slab .cheers:not([data-sent]) { --face: var(--tint); --edge-c: #b8742a; color: #222222; }
+@media (prefers-color-scheme: dark) { .slab .cheers:not([data-sent]) { --face: var(--tint); --edge-c: #b8742a; color: #222222; } } /* the dark rules win otherwise */
+/* In the dark, second-line text is cream; the menu's other tabs stay gray, or they'd outshine the one you're on. */
+@media (prefers-color-scheme: dark) { .nav-item:not([aria-current]) { color: #a4a6ab; } }
+
+/* The calendar before the first visit: how it works. */
+.cal-intro { padding: 20px 18px; border-radius: 5px; background: var(--surface); }
+.cal-intro h3 { margin: 0 0 18px; font: 400 20px/1.2 var(--font); letter-spacing: 0; text-align: center; text-wrap: balance; }
+.cal-intro ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.cal-intro li { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 14px; font: 400 16px/1.3 var(--font); color: var(--muted); }
+.cal-intro li > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--key); color: #ffffff; }
+@media (prefers-color-scheme: dark) { .cal-intro li > span { background: #34363b; } }
