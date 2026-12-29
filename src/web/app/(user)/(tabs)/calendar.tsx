@@ -12,7 +12,6 @@ import AvatarLinks from "../../../ui/AvatarLinks";
 import DayWheel from "../../../ui/DayWheel";
 import SwipeRow from "../../../ui/SwipeRow";
 import { useRemoveDrinks } from "../../../ui/useLogDrink";
-import UnitsInfo from "../../../ui/UnitsInfo";
 import PressButton from "../../../ui/PressButton";
 import Icon from "../../../ui/Icon";
 import Mood from "../../../ui/Mood";
@@ -223,7 +222,7 @@ function Totals({ userId, date, type }: { userId: string; date: Date; type: "day
     <section className={`total total--${type}`}>
       <h2>{title}</h2>
       <dl>
-        <div><dt>{getString("history.units").replace(/\s*:\s*$/, "")}{type === "day" ? <UnitsInfo /> : null}</dt><dd>{isPending ? "–" : nf(data?.totalUnits ?? 0)}</dd></div>
+        <div><dt>{getString("history.units").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? "–" : nf(data?.totalUnits ?? 0)}</dd></div>
         <div><dt>{getString("history.amount").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? "–" : `${nf(litres, 2)}\u00a0L`}</dd></div>
       </dl>
     </section>

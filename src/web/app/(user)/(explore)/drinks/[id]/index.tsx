@@ -21,6 +21,7 @@ import { Empty, Loading, Section } from "../../../../../ui/State";
 import { t, abv, ml, units as fmtUnits } from "../../../../../ui/i18n";
 import { useUserVisitCurrent } from "@/api/visits";
 import BigButton from "../../../../../ui/BigButton";
+import UnitsInfo from "../../../../../ui/UnitsInfo";
 import { LocationRow } from "../../../../../ui/rows";
 import { useLogDrink } from "../../../../../ui/useLogDrink";
 import { fmtSize, kindOf, lastMl, SIZES, type Kind } from "../../../../../ui/drinkSizes";
@@ -166,6 +167,7 @@ function Units({ abv: drinkAbv, kind }: { abv: number; kind: Kind }) {
           </button>
         ))}
       </div>
+      <UnitsInfo />
     </Card>
   );
 }

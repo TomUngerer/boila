@@ -153,8 +153,7 @@ button,
 	transition: transform 120ms var(--ease), background-color 120ms;
 }
 .icon-btn:active,
-.cal-nav button:active,
-.units-info:active {
+.cal-nav button:active {
 	background-color: rgba(0, 0, 0, 0.08);
 	border-radius: 999px;
 }
@@ -2514,7 +2513,7 @@ button.item[aria-pressed="true"],
 	overflow: hidden;
 	background: var(--fill, #d5dcdf);
 }
-.total h2 {
+.total > h2 {
 	background: var(--solid);
 	color: var(--white);
 	font-size: 15px;
@@ -2528,7 +2527,7 @@ button.item[aria-pressed="true"],
 	border-color: var(--tint);
 	background: color-mix(in srgb, var(--tint) 22%, var(--bg));
 }
-.total--day h2 {
+.total--day > h2 {
 	background: var(--tint);
 	color: var(--ink); /* white on the orange is 1.95:1 */
 }
@@ -2540,7 +2539,7 @@ button.item[aria-pressed="true"],
 	grid-template-columns: 1fr 1fr;
 	gap: var(--s2);
 }
-.total dl div {
+.total > dl > div {
 	display: flex;
 	flex-direction: column-reverse;
 	align-items: center;
@@ -3025,28 +3024,8 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	background: rgba(255, 255, 255, 0.26);
 }
 
-/* ⓘ beside a units figure: small on screen, a full 44px to tap. */
-.units-info {
-	position: relative;
-	display: inline-grid;
-	place-items: center;
-	width: 18px;
-	height: 18px;
-	margin: 0 2px 0 4px;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: inherit;
-	opacity: 0.7;
-	font-size: 13px;
-	vertical-align: -1px;
-}
-.units-info::before {
-	content: "";
-	position: absolute;
-	inset: -13px;
-}
-/* .sheet: the sheet sits inside the Calendar totals in the page, whose `.total dl div` rule would win. */
+/* "What's a unit?", a quiet link under the units calculator. */
+.units-info { display: block; min-height: 44px; margin: 4px auto -12px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: 400 15px/1.1 var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sheet .units-sheet { gap: var(--s4); }
 .units-sheet p { margin: 0; }
 /* The note reads as an aside to the two facts; the button stands apart from all three. */
@@ -3151,7 +3130,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	.vf-row { border-bottom-color: var(--line); }
 	::placeholder { color: #8d8f94; }
 	/* On orange, text stays the APK's dark ink (white on the orange fails contrast). */
-	.btn--primary, .badge--tint, .crawl-stops, .day[aria-current][data-today] .day-name, .total--day h2 { color: #222222; }
+	.btn--primary, .badge--tint, .crawl-stops, .day[aria-current][data-today] .day-name, .total--day > h2 { color: #222222; }
 	/* The logo's dark outline needs light behind it. */
 	.logo { padding: 6%; border-radius: 50%; background: #f3f3f3; }
 	/* Dropdown arrow: the light ink on dark fields (the light theme's arrow is #222). */
@@ -3779,7 +3758,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .profile-counts .count-link { margin: -10px 0; }
 .profile-counts { padding-bottom: 10px; }
 
-.cal-month h1, .day-name, .day-num, .cal-today-pill, .cal .visit-name, .cal .visit-edit, .cal .visit-expand, .cal .total h2, .cal .total dt, .cal .total dd, .cal .feel-title, .cal .feel-label, .morning-card .feel-title, .morning-card .feel-label { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
+.cal-month h1, .day-name, .day-num, .cal-today-pill, .cal .visit-name, .cal .visit-edit, .cal .visit-expand, .cal .total > h2, .cal .total dt, .cal .total dd, .cal .feel-title, .cal .feel-label, .morning-card .feel-title, .morning-card .feel-label { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
 .cal-month h1 { font-size: 23px; text-transform: none; }
 /* Month and pill together fit the bar's 44px, so the day band below stays in line. */
 .cal-month:not(:disabled) h1 { font-size: 20px; line-height: 1; }
@@ -3797,8 +3776,8 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .cal .visit-edit { margin-top: -12px; font-size: 18px; }
 .cal .cal-add { flex: none; min-height: 72px; margin: 6px 0 var(--s3); } /* as tall as a drink with its edge */
 .cal .total { border: 0; border-radius: 5px; background: var(--surface); }
-.cal .total h2 { font-size: 17px; text-transform: none; background: #2b2b2b; }
-.cal .total--day h2 { background: var(--tint); }
+.cal .total > h2 { font-size: 17px; text-transform: none; background: #2b2b2b; }
+.cal .total--day > h2 { background: var(--tint); }
 .cal .total dd { font-size: 26px; line-height: 1.1; }
 .cal .total dt { font-size: 15px; color: var(--muted); }
 :is(.cal, .morning-card) .feel-title { font-size: 18px; }
@@ -3872,7 +3851,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 @media (prefers-color-scheme: dark) {
 	.slab .btn--light { --face: #34363b; --edge-c: #1f2023; }
 	.slab .btn--danger { --face: #b3203c; --edge-c: #6b0f22; color: #ffffff; }
-	.cal .total h2:not(.total--day h2) { background: #4a4d55; }
+	.cal .total > h2:not(.total--day > h2) { background: #4a4d55; }
 	.day:disabled { color: #5c5f66; }
 	.day[data-today]:not([aria-current]) .day-name { color: #ffe3bf; }
 }
