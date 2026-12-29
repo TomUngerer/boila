@@ -1,3 +1,4 @@
+import PressButton from "./PressButton";
 import { useState } from "react";
 import type { Attribute } from "@/api/attributes/attributes";
 import { amenityGroups } from "./amenityGroups";
@@ -25,9 +26,9 @@ export default function LabelFilter({ kind, options, value, onChange, list, all 
   const n = left.length;
   return (
     <>
-      <button type="button" className="map-chip" aria-haspopup="dialog" aria-expanded={open} aria-pressed={value.length > 0} onClick={() => { haptic("tick"); setOpen(true); }}>
+      <PressButton className="map-chip" aria-haspopup="dialog" aria-expanded={open} aria-pressed={value.length > 0} onClick={() => setOpen(true)}>
         <Icon name="sliders" size={14} /> {t("Filter")}{value.length ? <span className="map-chip-n">{value.length}</span> : null}
-      </button>
+      </PressButton>
       <Sheet open={open} onClose={() => setOpen(false)} title={t(kind === "places" ? "Places with" : "Drinks that are")}>
         <div className="form amenity-groups label-filter">
           {groups.map((g) => (

@@ -3156,7 +3156,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
    Wider, the bar's background fades out from the middle of the switch down, so the map, which runs up to that
    point, fades out there. --fade is that distance: the bar's bottom padding plus half the switch. */
 .hero-map, .dt-media:has(.hero-map) { background: #e7d9bf; }
-.topbar-mark { display: grid; place-items: center; width: 44px; height: 44px; }
 /* The OSM tiles, warmed to the mockup's sand: roads pale, blocks beige. */
 /* Both maps (Explore and a place's hero) share the warmed tiles; pins keep their colour. */
 .explore-map .leaflet-tile-pane,
@@ -3711,11 +3710,12 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .explore .map-card-text b { font-weight: 400; }
 /* Same depth as the rows; the chosen one stays sunk. */
 .slab .segmented button, .explore .map-chip, .explore .map-card, .slab .btn { --lip: 4px; --face: var(--surface); --edge-c: #cdd4d6; border: 0; border-radius: 5px; background: var(--face); color: var(--ink); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
-.slab .segmented button:active, .slab .segmented button[aria-pressed="true"], .explore .map-chip:active, .explore .map-chip[aria-pressed="true"], .explore .map-card:is(:active, [data-down]), .slab .btn:is(:active, [data-down]) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
+.slab .segmented button:active, .slab .segmented button[aria-pressed="true"], .explore .map-chip:is(:active, [data-down]), .explore .map-chip[aria-pressed="true"], .explore .map-card:is(:active, [data-down]), .slab .btn:is(:active, [data-down]) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 /* On a white card (Me, a profile): light grey, so the buttons stand out from it. */
 .slab .period-card .segmented button { --face: var(--bg); }
 .slab .segmented button[aria-pressed="true"] { --face: var(--key); color: #ffffff; }
 .explore .map-chip { min-height: 40px; padding: 0 14px; }
+.explore .map-chip:is(:active, [data-down]) { transition-duration: 0.04s; }
 .explore .map-chip[aria-pressed="true"] { --face: var(--tint); color: #222222; }
 .explore .map-chip-n { font-weight: 400; font-size: 14px; }
 .explore .map-chips { top: 8px; gap: 10px; padding-bottom: 6px; }
@@ -3955,9 +3955,14 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .place-head .open-now::before { color: var(--ink); }
 .place { --open: #2c7a2a; }
 .place-go { flex: none; align-self: center; width: 270px; max-width: 100%; margin-bottom: 6px; }
+.place-top { display: flex; justify-content: center; align-items: stretch; gap: 12px; margin-bottom: 6px; }
+.place-top .place-go { flex: 0 1 270px; min-width: 0; margin-bottom: 0; }
+.place-top .link-tile { flex: none; width: 60px; height: auto; margin-bottom: 0; }
 .place-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 12px; }
 .link-tile { --face: var(--surface); --edge-c: #cdd4d6; display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; padding: 0; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: var(--ink); text-decoration: none; cursor: pointer; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .link-tile:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+.place-top .link-tile { box-shadow: 0 6px 0 var(--edge-c); } /* as deep as the big button beside it */
+.place-top .link-tile:is(:active, [data-down]) { transform: translateY(6px); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .link-tile { --face: #34363b; --edge-c: #1f2023; } }
 /* The kind of place, between two lines. */
 .place-kind { display: flex; align-items: center; gap: 12px; width: 300px; max-width: 100%; margin: 2px 0; color: var(--muted); font: 400 16px/1.15 var(--font); }

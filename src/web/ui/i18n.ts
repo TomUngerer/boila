@@ -654,6 +654,7 @@ const FR: Record<string, string> = {
   "nothing drunk yet!": "T'as rien bu pour l'instant !",
   "At home": "À la maison",
   "or at a shop": "ou au magasin",
+  "Start your visit here": "Commence ta sortie ici",
   "New version": "Nouvelle version",
   "Refresh": "Actualiser",
   "Away": "Ailleurs",

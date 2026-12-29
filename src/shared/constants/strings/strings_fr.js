@@ -332,7 +332,7 @@ const strings_fr = {
 		},
 	},
 	location: {
-		check_in: "Indiquer ma présence",
+		check_in: "J'y suis !",
 		wifi: "Mot de passe wifi :",
 		total_visits: "Nombre total de sorties",
 		unique_visitors: "Visiteurs",

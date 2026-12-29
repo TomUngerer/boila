@@ -1,5 +1,4 @@
 /** Add or correct a drink in the catalogue. */
-import Icon from "./Icon";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import useStrings from "@/constants/strings";
@@ -58,7 +57,7 @@ export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, o
   };
   return (
     <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <Screen options={{ title, headerTitleAlign: "center", headerRight: isNew ? undefined : () => <span className="topbar-mark"><Icon name="pen" size={20} /></span> }} />
+      <Screen options={{ title, headerTitleAlign: "center" }} />
       <TextField label={t("Name")} value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder={t("Drink name")} autoComplete="off" required />
       <TextField label={t("Brewery or producer")} hint={t("Optional")} value={d.brewery} onChange={(e) => set({ brewery: e.target.value })} placeholder={t("Brewery")} autoComplete="off" />
       <PickerField label={t("Country")} value={c?.name ? countryName(c.name, language) : undefined} placeholder={t("Select country")} onClick={() => router.push("/search/countries")} />

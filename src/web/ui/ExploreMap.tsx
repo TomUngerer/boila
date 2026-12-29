@@ -3,6 +3,7 @@
  * swipeable row of cards at the bottom, nearest first. It opens on the streets around you.
  * Swiping the cards moves the map to that place; tapping a pin brings up its card.
  */
+import PressButton from "./PressButton";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import { MAP_CREDIT } from "./mapCredit";
@@ -39,9 +40,9 @@ export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, 
   return (
     <div className={floating ? "map-chips" : "map-chips map-chips--static"} role="group" aria-label={t("Filter places")}>
       {onSwitch ? (
-        <button type="button" className="map-chip map-chip--switch" onClick={onSwitch}>
+        <PressButton className="map-chip map-chip--switch" onClick={onSwitch}>
           <Icon name={switchTo === "list" ? "list" : "map"} size={14} /> {switchTo === "list" ? t("List") : t("Map")}
-        </button>
+        </PressButton>
       ) : null}
       {labels ? <LabelFilter {...labels} /> : null}
       {mine ? <MineChips {...mine} /> : null}

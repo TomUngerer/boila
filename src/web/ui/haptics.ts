@@ -9,7 +9,7 @@ let last = 0;
 
 export function haptic(kind: "tick" | "thud" = "tick") {
   const now = performance.now();
-  if (now - last < 35) return; // don't buzz continuously
+  if (kind === "tick" && now - last < 35) return; // don't buzz continuously
   last = now;
   if (typeof navigator !== "undefined" && "vibrate" in navigator) {
     try { if (navigator.vibrate(kind === "thud" ? 14 : 6)) return; } catch { /* not allowed */ }
@@ -36,4 +36,13 @@ export function knocks(beats: { at: number; ms: number }[]) {
   const pattern = [0]; // on, off, on, off…: nothing first, then the wait
   for (const { at, ms } of beats) { pattern.push(Math.max(0, Math.round(at - now)), ms); now = at + ms; }
   try { navigator.vibrate(beats.length ? pattern : 0); } catch { /* not allowed */ }
+}
+
+/** Every button, link and box to tick is felt, so none has to ask for it. Only a finger's own taps: iPhones' tick is a click made here. */
+export function feelTaps() {
+  const tapped = (e: MouseEvent) => {
+    if (e.isTrusted && (e.target as Element | null)?.closest?.("button, a[href], summary, [role=button], input[type=checkbox], input[type=radio]")) haptic();
+  };
+  document.addEventListener("click", tapped, true);
+  return () => document.removeEventListener("click", tapped, true);
 }
