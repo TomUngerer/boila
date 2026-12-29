@@ -162,12 +162,12 @@ export default function Today() {
             <>
               <div className="today-row">
                 {/* Orange for the first one; after that, orange is "again". */}
-                <BigButton tone={drunk ? "ink" : "tint"} className="today-log" onClick={logDrink}>{say(drunk ? "drinks.title" : "no_drinks.title")}</BigButton>
+                <BigButton tone={drunk ? "ink" : "tint"} className="today-log" onClick={logDrink} sub={say("drinks.subtitle")}>{say(drunk ? "drinks.title" : "no_drinks.title")}</BigButton>
                 {drunk ? <SameAgain visit={visit} last={lastDrink} /> : null}
               </div>
               {/* Black while it's the next thing to do: just arrived, nobody added yet. */}
-              <BigButton tone={attendees.length || drinks.length ? "grey" : "ink"} onClick={addPeople} sub={attendees.length ? say("users.subtitle") : undefined}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
-              <BigButton tone="grey" onClick={() => moveOn()}>{say("location.title")}</BigButton>
+              <BigButton tone={attendees.length || drinks.length ? "grey" : "ink"} onClick={addPeople} sub={say(attendees.length ? "users.subtitle" : "no_users.subtitle")}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
+              <BigButton tone="grey" onClick={() => moveOn()} sub={say("location.subtitle")}>{say("location.title")}</BigButton>
             </>
           ) : (
             <BigButton className="today-checkin" onClick={() => moveOn()}>{say("first.subtitle")}</BigButton>

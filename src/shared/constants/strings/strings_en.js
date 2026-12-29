@@ -119,11 +119,11 @@ const strings_en = {
 			},
 			location: {
 				title: "Moved on?",
-				subtitle: "Update your location",
+				subtitle: "Check in somewhere new",
 			},
 			no_users: {
-				title: "Drinking solo?",
-				subtitle: "Add attendees",
+				title: "With mates?",
+				subtitle: "Add who you're with",
 			},
 			users: {
 				title: "Currently with 1 friend",
@@ -132,6 +132,7 @@ const strings_en = {
 			},
 			drinks: {
 				title: "Had another?",
+				subtitle: "Log your drink",
 			},
 			no_drinks: {
 				title: "Had a beer?",

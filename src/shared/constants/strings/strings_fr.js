@@ -119,11 +119,11 @@ const strings_fr = {
 			},
 			location: {
 				title: "T'as bougé ?",
-				subtitle: "Mets à jour ta position",
+				subtitle: "Enregistre-toi au nouvel endroit",
 			},
 			no_users: {
-				title: "En solo ?",
-				subtitle: "Ajoute tes potes",
+				title: "Avec des potes ?",
+				subtitle: "Ajoute ceux qui sont avec toi",
 			},
 			users: {
 				title: "T'es avec 1 pote",
@@ -132,6 +132,7 @@ const strings_fr = {
 			},
 			drinks: {
 				title: "Un autre ?",
+				subtitle: "Note ton verre",
 			},
 			no_drinks: {
 				title: "Ton premier verre ?",

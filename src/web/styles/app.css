@@ -3547,7 +3547,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .big b { font-weight: 400; color: var(--tint); }
 .big[data-small] { flex: 0 0 72px; padding: 6px; }
 .big[data-tone="grey"] { --face: #737577; --edge-c: #4a4c4e; }
-.big[data-tone="grey"] small { color: #b9c1c4; }
+.big[data-tone="grey"] small { color: #eceff0; }
 .big[data-tone="tint"] { --face: var(--tint); --edge-c: #b8742a; color: #222222; }
 .big[data-tone="tint"] small { color: #222222; }
 .big[data-tone="paper"] { --face: #ffffff; --edge-c: #cdd4d6; color: #222222; }
