@@ -4,8 +4,10 @@ import { lifeLeft, useNight } from "./useNight";
 
 const COLS = 40;
 const MAX_SLOPE = 0.55;
-/** The head's depth at the start of the night; it thins as the glass goes down. */
+/** The head's depth at the start of the night; it thins as the glass empties. */
 const FOAM = 46;
+/** The biggest bubble of the head. */
+const BIG = 18;
 /** How much of the beer shows. */
 const BEER = 0.5;
 /** How long it keeps fizzing after it last moved. */
@@ -18,10 +20,10 @@ type Froth = { at: number; deep: number; r: number };
 const between = (a: number, b: number) => a + Math.random() * (b - a);
 /** The same colour, gone: fading to "transparent" goes through black and muddies the gold. */
 const faded = (rgba: string) => rgba.replace(/[\d.]+\)$/, "0)");
-/** Colours by theme: beer from the top down, then the head, its shade and its little rings. */
+/** Colours by theme: beer from the top down, then the head. */
 const LOOK = {
-  light: { beer: ["#ffc93c", "#f6a81c", "#dd7f0a"], edge: "rgba(140, 66, 0, 0.38)", glow: "rgba(255, 240, 150, 0.6)", back: "rgba(190, 104, 6, 0.45)", head: "#fffdf7", shade: "#e6cb95", ring: "rgba(196, 160, 100, 0.5)", foam: 1, bubble: 0.9 },
-  dark: { beer: ["#b06a0c", "#8a4a06", "#4f2502"], edge: "rgba(20, 8, 0, 0.55)", glow: "rgba(255, 176, 60, 0.28)", back: "rgba(40, 18, 0, 0.5)", head: "#d9bd90", shade: "#a47d47", ring: "rgba(80, 48, 12, 0.45)", foam: 0.5, bubble: 0.5 },
+  light: { beer: ["#ffc93c", "#f6a81c", "#dd7f0a"], edge: "rgba(140, 66, 0, 0.38)", glow: "rgba(255, 240, 150, 0.6)", back: "rgba(190, 104, 6, 0.45)", head: "#ffffff", foam: 1, bubble: 0.9 },
+  dark: { beer: ["#b06a0c", "#8a4a06", "#4f2502"], edge: "rgba(20, 8, 0, 0.55)", glow: "rgba(255, 176, 60, 0.28)", back: "rgba(40, 18, 0, 0.5)", head: "#ffffff", foam: 0.3, bubble: 0.5 },
 };
 
 /**
@@ -57,15 +59,18 @@ export default function BeerBackdrop() {
       for (const c of [el, head]) { c.width = W * dpr; c.height = H * dpr; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       foam.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const bar = el.closest(".screen")?.querySelector(".topbar") ?? document.querySelector(".topbar");
-      full = H - Math.max(0, bar?.getBoundingClientRect().bottom ?? 0) - 30; // room for the top of the head
-      // Big bubbles on top, small ones packed under them where the head meets the beer.
-      const n = Math.round(W / 3.2);
-      froth = Array.from({ length: n }, (_, i) => { const deep = (i % 4) / 3; return { at: (i + Math.random()) / n, deep: Math.min(1, deep + between(-0.12, 0.12)), r: between(7, 14) * (1 - 0.6 * deep) }; }).sort((a, b) => b.deep - a.deep);
+      // Full, the top of the head is halfway up the line under the life bar.
+      const line = el.parentElement?.querySelector(".life p")?.getBoundingClientRect();
+      full = H - (line?.height ? line.top + line.height / 2 + scrollY : 134) - BIG;
+      // Four rows of big bubbles, packed tight enough to leave no gaps.
+      const n = Math.round(W / 4);
+      froth = Array.from({ length: n }, (_, i) => ({ at: (i + Math.random()) / n, deep: Math.min(1, Math.max(0, (i % 4) / 3 + between(-0.12, 0.12))), r: between(BIG / 2, BIG) }));
       const spots = Math.max(6, Math.round(W / 40));
       springs = Array.from({ length: spots }, (_, i) => ((i + between(0.2, 0.8)) / spots) * W);
     };
-    const goal = () => H * 0.07 + (full - H * 0.07) * level.current;
+    const goal = () => full * level.current;
+    /** The head shrinks with the last of the beer, to a line of tiny bubbles at the very bottom. */
+    const thick = () => 0.1 + 0.9 * Math.min(1, Math.max(0, height / full) / 0.7);
     const top = (x: number) => { const c = Math.min(COLS, Math.max(0, (x / W) * COLS)), i = Math.min(COLS - 1, Math.floor(c)); return H - height + y[i] + (y[i + 1] - y[i]) * (c - i); };
 
     const step = (dt: number) => {
@@ -93,7 +98,7 @@ export default function BeerBackdrop() {
         ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
       };
       ctx.clearRect(0, 0, W, H);
-      const depth = FOAM * (0.45 + 0.55 * level.current);
+      const k = thick(), depth = FOAM * k;
 
       const g = ctx.createLinearGradient(0, surface, 0, H);
       look.beer.forEach((c, i) => g.addColorStop(i / 2, c));
@@ -133,26 +138,20 @@ export default function BeerBackdrop() {
       ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = "source-over";
 
+      // The head: white right through, its bubbles only showing along the edges.
       foam.clearRect(0, 0, W, H);
-      const line = (up: number) => { for (let i = 0; i <= COLS; i++) { const x = (i / COLS) * W; foam.lineTo(x, at(x) + up); } };
-      foam.fillStyle = look.shade;
-      foam.beginPath();
-      line(0);
-      for (let i = COLS; i >= 0; i--) { const x = (i / COLS) * W; foam.lineTo(x, at(x) + depth * 0.8); }
-      foam.fill();
-      const blob = (f: Froth, dx: number, dy: number, r: number) => { const x = f.at * W; foam.moveTo(x + dx + r, at(x) + f.deep * depth + dy); foam.arc(x + dx, at(x) + f.deep * depth + dy, r, 0, 7); };
-      foam.beginPath();
-      for (const f of froth) blob(f, 0, 1.6, f.r);
-      foam.fill();
       foam.fillStyle = look.head;
       foam.beginPath();
-      for (const f of froth) if (f.deep < 0.8) blob(f, -0.3, 0.2, f.r - 1.1); // a thin rim round each
+      for (let i = 0; i <= COLS; i++) { const x = (i / COLS) * W; foam.lineTo(x, at(x)); }
+      for (let i = COLS; i >= 0; i--) { const x = (i / COLS) * W; foam.lineTo(x, at(x) + depth); }
       foam.fill();
-      foam.strokeStyle = look.ring;
-      foam.lineWidth = 0.7;
       foam.beginPath();
-      froth.forEach((f, i) => { if (i % 3 === 0) blob(f, 1, 2, f.r * 0.42); });
-      foam.stroke();
+      for (const f of froth) { const x = f.at * W, up = at(x) + f.deep * depth; foam.moveTo(x + f.r * k, up); foam.arc(x, up, f.r * k, 0, 7); }
+      foam.fill();
+      // Cut out of the beer first: seen through, the beer would draw a line across it.
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.drawImage(head, 0, 0, W, H);
+      ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = look.foam;
       ctx.drawImage(head, 0, 0, W, H);
       ctx.globalAlpha = 1;
@@ -173,7 +172,7 @@ export default function BeerBackdrop() {
         b.y -= b.v * dt;
         b.v += 16 * dt; // faster and a little bigger on the way up
         b.r += 0.1 * dt;
-        if (b.y < top(b.x) + FOAM * 0.5) bubbles.splice(i, 1);
+        if (b.y < top(b.x) + FOAM * 0.5 * thick()) bubbles.splice(i, 1);
       }
       draw(now);
       frame = moving || bubbles.length || now < busyUntil ? requestAnimationFrame(tick) : 0;
