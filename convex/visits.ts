@@ -27,6 +27,19 @@ export function expiresAfter(t: number) {
   return next.getTime();
 }
 
+const OUT_MS = 60 * 60_000;
+
+/**
+ * Still there, as far as anyone can tell: checked in, or logged a drink there, within the hour. People rarely say when
+ * they leave, and a visit itself stays open until 8 AM so that its owner can go on adding to it.
+ */
+async function stillOut(ctx: QueryCtx, visit: Doc<"visits">, now: number) {
+  if (visit.expires <= now) return false;
+  if (visit.timestamp > now - OUT_MS) return true;
+  const drink = await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).order("desc").first();
+  return !!drink && drink.timestamp > now - OUT_MS;
+}
+
 type Viewer = Awaited<ReturnType<typeof viewer>>;
 
 async function visitShape(ctx: QueryCtx, visit: Doc<"visits">, who: Viewer) {
@@ -200,7 +213,7 @@ async function notifyNearbyBuddies(ctx: MutationCtx, visitRow: Doc<"visits">, dr
     if (metres == null || metres > NEAR_M) {
       // Or checked in at a bar nearby right now.
       const theirs = await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", them._id)).order("desc").first();
-      if (theirs && theirs.expires > now && theirs._id !== visitRow._id) {
+      if (theirs && theirs._id !== visitRow._id && (await stillOut(ctx, theirs, now))) {
         const bar = await ctx.db.get("locations", theirs.locationId);
         if (bar && !bar.special && bar.latitude != null && bar.longitude != null) {
           const d = metresBetween({ lat: bar.latitude, lng: bar.longitude }, at);
@@ -643,7 +656,7 @@ export const recentActivityByPlace = query({
 
 /**
  * Who is at each place, or was there last, for the Explore map's cards: someone still there first, then the latest
- * visit. Only visits the caller may see. "There" is a person's newest visit, still open; `now` comes from the client.
+ * visit. Only visits the caller may see. "There" is a person's newest visit, if they checked in or drank there within the hour; `now` comes from the client.
  */
 export const lastPersonByPlace = query({
   args: { now: v.number() },
@@ -659,7 +672,7 @@ export const lastPersonByPlace = query({
         const last = await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", r.userId)).order("desc").first();
         newest.set(r.userId, last?._id);
       }
-      const here = r.expires > args.now && newest.get(r.userId) === r._id;
+      const here = newest.get(r.userId) === r._id && (await stillOut(ctx, r, args.now));
       const had = best.get(r.locationId);
       if (!had || (here && !had.here) || (here === had.here && r.timestamp > had.visit.timestamp)) best.set(r.locationId, { visit: r, here });
     }
@@ -676,7 +689,7 @@ export const lastPersonByPlace = query({
 // ------------------------------------------------------------ friends out now
 
 /**
- * Your buddies who are out right now: their open, non-private visit,
+ * Your buddies who are out right now: their non-private visit, if they checked in or drank there within the hour,
  * with where and since when. Newest first.
  */
 export const friendsOut = query({
@@ -693,7 +706,7 @@ export const friendsOut = query({
         .withIndex("by_user_time", (q) => q.eq("userId", f.friendId))
         .order("desc")
         .first();
-      if (!visitRow || visitRow.isPrivate || visitRow.expires <= args.now) continue;
+      if (!visitRow || visitRow.isPrivate || !(await stillOut(ctx, visitRow, args.now))) continue;
       const [user, place] = await Promise.all([ctx.db.get("users", f.friendId), ctx.db.get("locations", visitRow.locationId)]);
       if (!user?.username || user.ninja || !place) continue;
       out.push({ user_id: user._id, username: user.username, location: { id: place.num, name: place.name }, since: iso(visitRow.timestamp) });

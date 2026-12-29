@@ -134,7 +134,7 @@ export const useDeleteUserVisit = () => {
 
 export type FriendOut = { user_id: string; username: string; location: { id: number; name: string }; since: string }
 
-/** Friends with an open, non-private visit; refreshed every two minutes. */
+/** Friends who checked in or drank somewhere within the hour, not privately; refreshed every two minutes. */
 export const useFriendsOut = (userId: string | null) => {
 	const minute = Math.floor(Date.now() / 60_000) * 60_000
 	return useQuery({
