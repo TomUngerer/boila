@@ -17,6 +17,7 @@ import type * as edits from "../edits.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_buddies from "../lib/buddies.js";
 import type * as lib_countries from "../lib/countries.js";
+import type * as lib_emails from "../lib/emails.js";
 import type * as lib_ids from "../lib/ids.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_units from "../lib/units.js";
@@ -47,6 +48,7 @@ declare const fullApi: ApiFromModules<{
   "lib/auth": typeof lib_auth;
   "lib/buddies": typeof lib_buddies;
   "lib/countries": typeof lib_countries;
+  "lib/emails": typeof lib_emails;
   "lib/ids": typeof lib_ids;
   "lib/notify": typeof lib_notify;
   "lib/units": typeof lib_units;
