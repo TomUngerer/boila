@@ -4,6 +4,8 @@ import { lifeLeft, useNight } from "./useNight";
 
 const COLS = 40;
 const MAX_SLOPE = 0.55;
+/** How quickly the beer swings back level, and how soon it calms down (1: no swinging at all). */
+const SWING = 6.5, CALM = 0.55;
 /** The head's depth at the start of the night; it thins as the glass empties. */
 const FOAM = 84;
 /** The head's edges are a soft, uneven wave, this high at most. It's the foam's shape: it moves with the beer, not by itself. */
@@ -54,7 +56,7 @@ export default function BeerBackdrop() {
     // The head is drawn apart and laid on in one go: see-through bubbles would show where they overlap.
     const head = document.createElement("canvas"), foam = head.getContext("2d")!;
     let W = 0, H = 0, full = 0, dpr = 1, frame = 0, last = 0, fedUntil = 0, slope = 0, aim = 0, height = -1;
-    const y = new Float32Array(COLS + 1), v = new Float32Array(COLS + 1), push = new Float32Array(COLS + 1); // the surface, away from its flat height
+    let lean = 0, sway = 0; // how far the surface leans now, and how fast that's changing
     const bubbles: Bubble[] = [];
     let springs: number[] = [];
 
@@ -76,18 +78,15 @@ export default function BeerBackdrop() {
     const thick = () => room() * pint.head;
     /** A head that sinks comes down onto the beer: the beer itself stays where it was. */
     const sunk = () => FOAM * (room() - thick());
-    const top = (x: number) => { const c = Math.min(COLS, Math.max(0, (x / W) * COLS)), i = Math.min(COLS - 1, Math.floor(c)); return H - height + y[i] + (y[i + 1] - y[i]) * (c - i); };
+    /** The surface: one smooth line, bending only a little while it swings. */
+    const top = (x: number) => { const u = x / W - 0.5; return H - height - W * (lean * u + 0.01 * sway * Math.sin(2 * Math.PI * u)); };
 
-    /** Real sloshing: the glass leans, the beer piles up against one side, and the wave runs across and back until it dies. */
+    /** The beer follows the tilt as one: a little past it, back, and still. */
     const step = (dt: number) => {
       height += (goal() - height) * Math.min(1, dt * 1.6);
-      let moving = Math.abs(goal() - height) > 0.5, mean = 0;
-      const lean = (slope * W) / COLS; // the drop from one point to the next, once level
-      const pull = (a: Float32Array, i: number, end: number) => (i ? a[i - 1] - a[i] - end : 0) + (i < COLS ? a[i + 1] - a[i] + end : 0);
-      for (let i = 0; i <= COLS; i++) push[i] = pull(y, i, lean) * 4200 + pull(v, i, 0) * 26;
-      for (let i = 0; i <= COLS; i++) { v[i] = (v[i] + push[i] * dt) * Math.exp(-1.1 * dt); y[i] += v[i] * dt; mean += y[i] / (COLS + 1); }
-      for (let i = 0; i <= COLS; i++) { y[i] -= mean; if (Math.abs(v[i]) > 1.5) moving = true; }
-      return moving;
+      sway += ((slope - lean) * SWING * SWING - 2 * CALM * SWING * sway) * dt;
+      lean += sway * dt;
+      return Math.abs(goal() - height) > 0.5 || Math.abs(sway) > 0.008 || Math.abs(slope - lean) > 0.001;
     };
 
     const draw = (now: number) => {
@@ -188,7 +187,7 @@ export default function BeerBackdrop() {
       if (height < 0) height = goal();
       if (calm) { height = goal(); pint.head = FLAT; draw(0); return; }
       // A drink gone: the rest rocks.
-      if (knock) for (let i = 0; i <= COLS; i++) v[i] += 150 * Math.cos((i / COLS) * Math.PI);
+      if (knock) sway += 0.5;
       if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
     };
     const tilt = (e: DeviceMotionEvent) => {
