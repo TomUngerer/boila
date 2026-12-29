@@ -8,7 +8,7 @@ const between = (a: number, b: number) => a + Math.random() * (b - a);
  * The bar from `from` to `to` (0 to 1) cracks, then falls to pieces. Drawn on `canvas`, which starts at the bar's top left
  * corner and reaches below it for them to fall in. Answers how to stop it.
  */
-export function crumble(canvas: HTMLCanvasElement, bar: { w: number; h: number }, from: number, to: number, color: string) {
+export function crumble(canvas: HTMLCanvasElement, bar: { w: number; h: number }, from: number, to: number, paint: { face: string; edge: string; lip: number }) {
   const ctx = canvas.getContext("2d");
   if (!ctx || reducedMotion() || from <= to) return () => {};
   const W = canvas.clientWidth, H = canvas.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
@@ -48,7 +48,11 @@ export function crumble(canvas: HTMLCanvasElement, bar: { w: number; h: number }
       ctx.beginPath();
       p.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.closePath();
-      ctx.fillStyle = color;
+      // The bar's face and the lip under it, wherever this piece was cut from.
+      const seam = bar.h - paint.lip - p.y, fill = ctx.createLinearGradient(0, seam, 0, seam + 0.01);
+      fill.addColorStop(0, paint.face);
+      fill.addColorStop(1, paint.edge);
+      ctx.fillStyle = fill;
       ctx.fill();
       // The cracks, which open before anything moves.
       ctx.strokeStyle = `rgba(20, 20, 20, ${0.75 * Math.min(1, t / CRACK)})`;
