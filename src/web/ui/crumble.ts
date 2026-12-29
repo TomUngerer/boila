@@ -8,7 +8,7 @@ const between = (a: number, b: number) => a + Math.random() * (b - a);
  * The bar from `from` to `to` (0 to 1) cracks, then falls to pieces. Drawn on `canvas`, which starts at the bar's top left
  * corner and reaches below it for them to fall in. Answers how to stop it.
  */
-export function crumble(canvas: HTMLCanvasElement, bar: { w: number; h: number }, from: number, to: number, paint: { face: string; edge: string; lip: number }) {
+export function crumble(canvas: HTMLCanvasElement, bar: { w: number; h: number }, from: number, to: number, paint: { steps: [face: string, edge: string][]; lip: number }) {
   const ctx = canvas.getContext("2d");
   if (!ctx || reducedMotion() || from <= to) return () => {};
   const W = canvas.clientWidth, H = canvas.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
@@ -31,6 +31,18 @@ export function crumble(canvas: HTMLCanvasElement, bar: { w: number; h: number }
       pieces.push({ pts: tri.map(([px, py]) => [px - x, py - y]), x, y, vx: between(-45, 65), vy: between(-70, 10), spin: between(-8, 8), at });
     }
   }
+  // The bar as it was, for each piece to be cut from: its colours, and the lip under them.
+  const whole = document.createElement("canvas"), art = whole.getContext("2d")!;
+  whole.width = Math.ceil(bar.w * dpr);
+  whole.height = Math.ceil(bar.h * dpr);
+  paint.steps.forEach(([face, edge], i) => {
+    const x = (i * whole.width) / paint.steps.length, w = whole.width - x, lip = paint.lip * dpr;
+    art.fillStyle = face;
+    art.fillRect(x, 0, w, whole.height);
+    art.fillStyle = edge;
+    art.fillRect(x, whole.height - lip, w, lip);
+  });
+  const cut = ctx.createPattern(whole, "repeat")!;
   const start = performance.now();
   let frame = requestAnimationFrame(function draw(now) {
     const t = now - start;
@@ -48,11 +60,8 @@ export function crumble(canvas: HTMLCanvasElement, bar: { w: number; h: number }
       ctx.beginPath();
       p.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.closePath();
-      // The bar's face and the lip under it, wherever this piece was cut from.
-      const seam = bar.h - paint.lip - p.y, fill = ctx.createLinearGradient(0, seam, 0, seam + 0.01);
-      fill.addColorStop(0, paint.face);
-      fill.addColorStop(1, paint.edge);
-      ctx.fillStyle = fill;
+      cut.setTransform(new DOMMatrix().translate(-p.x, -p.y).scale(1 / dpr));
+      ctx.fillStyle = cut;
       ctx.fill();
       // The cracks, which open before anything moves.
       ctx.strokeStyle = `rgba(20, 20, 20, ${0.75 * Math.min(1, t / CRACK)})`;
