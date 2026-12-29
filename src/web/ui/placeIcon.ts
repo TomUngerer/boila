@@ -7,7 +7,7 @@ export function placeIcon(type: string | undefined) {
   if (/irish|irlandais/.test(s)) return "clover";
   if (/pub/.test(s)) return "beer-glass-full";
   if (/music venue|concert/.test(s)) return "guitar";
-  if (/club|boîte/.test(s)) return "music";
+  if (/club|boîte/.test(s)) return "person-dancing";
   if (/caf/.test(s)) return "mug-hot";
   if (/restau/.test(s)) return "utensils";
   return "cocktail";
