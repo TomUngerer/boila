@@ -1,4 +1,4 @@
-import type { ReactElement, Ref } from "react";
+import type { CSSProperties, ReactElement, Ref } from "react";
 import useStrings from "@/constants/strings";
 import { CountUp } from "../motion";
 import { useMounted } from "../motionPrefs";
@@ -12,7 +12,7 @@ export function BeerGlass({ ml = 0, size = 80, bg = false, ref, onClick }: { ml?
   const on = useMounted();
   const drink = (
     <>
-      {bg ? <span className="glass-shadow" style={{ width: size * 0.66, height: size * 0.047, left: size * 0.36, top: size * 1.275 }} /> : null}
+      <span className="glass-shadow" style={{ width: size * 0.66, height: size * 0.047, left: size * 0.36, top: size * 1.275 }} />
       <span className="glass-liquid" style={{ width: size * 0.46, height: `${(on ? fill : 0) * size * 0.95}px`, left: "50%", transform: "translateX(-50%)" }} />
       <img src="/assets/images/glass.svg" alt="" style={{ height: size, marginLeft: size * 0.14 }} />
       <img className="glass-foam" data-on={(on && ml >= PINT) || undefined} src="/assets/images/foam.svg" alt="" style={{ height: size * 0.64, bottom: size * 0.635 }} />
@@ -29,8 +29,11 @@ export function BeerGlass({ ml = 0, size = 80, bg = false, ref, onClick }: { ml?
 export function Keg({ size = 80 }: { size?: number }) {
   const box = { width: size * 1.3, height: size * 1.3 };
   return (
-    <span className="glass glass--disc glass--bare" data-empty style={box} aria-hidden="true">
-      <span className="glass glass-in" style={box}><img src="/assets/images/keg.svg" alt="" style={{ height: size }} /></span>
+    <span className="glass glass--disc glass--bare" style={box} aria-hidden="true">
+      <span className="glass glass-in" style={box}>
+        <span className="glass-shadow" style={{ width: size * 0.84, height: size * 0.047, left: size * 0.27, top: size * 1.275 }} />
+        <img src="/assets/images/keg.svg" alt="" style={{ height: size }} />
+      </span>
     </span>
   );
 }
@@ -54,7 +57,7 @@ export default function BeerAmount({ ml = 0, size = 80 }: { ml: number; size?: n
     );
   }
   return (
-    <div className="amount" role="img" aria-label={said}>
+    <div className="amount" role="img" aria-label={said} style={{ "--around": `${size * 0.28}px` } as CSSProperties}>
       {parts.map((p, i) => (
         <span key={p.key} className="row" style={{ gap: 0 }}>
           {i > 0 ? <span className="amount-plus" aria-hidden="true">+</span> : null}

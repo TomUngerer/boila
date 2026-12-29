@@ -1629,11 +1629,17 @@ button.item:hover {
 	font-size: 16px;
 	font-weight: 700;
 }
+/* Between the words: "1 keg + 18 pints", with the same space either side of each +. The words set the widths, and
+   each drawing is centered over its own, taking no room of its own. */
 .amount-plus {
-	font-size: 20px;
+	align-self: flex-end;
+	font-size: 16px;
 	font-weight: 700;
-	margin: 0 -6px 28px;
+	margin: 0 var(--around, 20px);
 }
+.amount-part > .glass { margin-inline: -80px; }
+.amount-part figcaption { white-space: nowrap; }
+.amount-part .tabular { font-variant-numeric: normal; }
 
 /* ------------------------------------------------------------------ today */
 .today {
@@ -4412,7 +4418,8 @@ p.small .link { font-size: inherit; }
 .today-glass .glass { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 /* The glass on its circle. With beer behind it, the circle is a shadow of the beer's own colour. */
 .glass--disc { background: var(--line); }
-.glass--bare { background: none; } /* in a day's or a drink's total: a circle in the dark only */
+.glass--bare { background: none; } /* in a day's or a drink's total: a circle and a shadow in the dark only */
+.glass--bare .glass-shadow { display: none; }
 .today:has(> .beer-backdrop) .glass--disc { background: rgba(0, 0, 0, 0.08); }
 /* In the dark the circle is light, so the glass keeps its black drawing, and all of it stands inside: black on black
    wouldn't show. Empty, it's in the middle; it comes down with the first drink, leaving room for the foam. */
@@ -4420,9 +4427,8 @@ p.small .link { font-size: inherit; }
 @media (prefers-color-scheme: dark) {
 	.glass--disc, .today:has(> .beer-backdrop) .glass--disc { background: rgba(236, 240, 241, 0.75); }
 	.amount-part { gap: 8px; }
+	.glass--bare .glass-shadow { display: block; }
 	.amount:has(.amount-plus) .glass--disc { zoom: 0.8; } /* two or three in a row: room for the + */
-	.amount-plus { margin: 0 14px 28px; }
-	.amount:has(> :nth-child(3)) .amount-plus { margin-inline: 8px; } /* three have to fit across a small phone */
 	.glass-in { transform: translateY(-10%) scale(0.8125); transform-origin: 50% 100%; }
 	.glass--disc[data-empty] > .glass-in { transform: translateY(-18.75%) scale(0.8125); }
 }
