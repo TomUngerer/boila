@@ -4388,7 +4388,6 @@ p.small .link { font-size: inherit; }
 /* The warning from your past mornings: orange once the next drink would take you there, a quiet line before. */
 .limit { display: flex; align-items: center; gap: 12px; width: 270px; max-width: 100%; margin: 14px auto 0; padding: 10px 14px; border-radius: 5px; background: #f5ac56; box-shadow: 0 2px 0 #b8752a; color: #222; text-align: left; }
 .today-glass { max-width: 100%; }
-.today .limit { width: 360px; } /* as wide as the mates' card (.out-now) */
 .limit p { margin: 0; font: 400 16px/1.15 var(--font); }
 .limit b { display: block; font-weight: 400; }
 .limit small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.2; color: #222; }
@@ -4397,8 +4396,26 @@ p.small .link { font-size: inherit; }
 .limit-hint { max-width: 270px; margin: 10px auto 0; font: 400 14px/1.2 var(--font); text-align: center; text-wrap: balance; color: var(--muted); }
 .today .out-now { width: 100%; max-width: 420px; padding-bottom: var(--s3); }
 
+/* Your life tonight, at the top of Today: a drink breaks a piece off its end (crumble.ts). */
+.page.today { padding-top: 12px; } /* right under the top bar; the air that was there goes below it */
+.life { position: relative; z-index: 1; width: 100%; margin-bottom: max(0px, 10vh - 68px); text-align: center; }
+.life-row { display: flex; align-items: center; gap: 10px; }
+.life-face { flex: none; width: 30px; height: 30px; }
+.life-face .face { display: block; --skin: color-mix(in srgb, var(--tint) var(--cheer), #a3a7a9); --teeth: #fff; color: #1f1f1f; }
+.life-bar { position: relative; flex: 1; height: 20px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 13%, transparent); }
+.life-fill { position: absolute; inset: 0; border-radius: 5px; background: color-mix(in srgb, var(--tint) calc(35% + var(--life) * 0.65), #8f9395); clip-path: inset(0 calc(100% - var(--life)) 0 0 round 5px); }
+.life-fill[data-broken] { clip-path: polygon(0 0, calc(var(--life) + 1px) 0, calc(var(--life) - 4px) 24%, calc(var(--life) + 2px) 47%, calc(var(--life) - 3px) 71%, calc(var(--life) - 1px) 100%, 0 100%); }
+.life-bits { position: absolute; top: 0; left: 0; width: 100%; height: 190px; pointer-events: none; }
+.life p { margin: 7px 0 0; font: 400 15px/1.15 var(--font); color: var(--muted); text-wrap: balance; }
+/* The beer behind Today, being tried out. Under everything, over the page's own background. */
+.today:has(> .beer-backdrop) { isolation: isolate; }
+.beer-backdrop { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: calc(100% - var(--bottombar) - var(--safe-b)); pointer-events: none; --beer-dark: 0; }
+@media (prefers-color-scheme: dark) { .beer-backdrop { --beer-dark: 1; } }
+
 /* A logged drink's message comes down from the top, off Today's buttons (and any message there). */
 .toast[data-kind="drink"], body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 72px); bottom: auto; }
+/* Clear of the life bar, which is losing a piece just then. */
+body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 134px); }
 .toast[data-kind="drink"]:not([data-show="true"]), body:has(.today) .toast:not([data-show="true"]) { transform: translate(-50%, -24px) scale(0.92); }
 
 /* Suggested changes: the note on the page, and the admins' list. */
@@ -4447,12 +4464,12 @@ p.small .link { font-size: inherit; }
 .coming { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; font: 400 15px/1.2 var(--font); }
 .get-home, .invite-out { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: 400 15px/1.1 var(--font); text-decoration: none; cursor: pointer; }
 /* Once your own past mornings say so, the way home stands out. */
-.today-glass > :not(.limit) + .get-home, .today:has(.limit) > .get-home { display: none; }
-.limit + .get-home { min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 5px; background: var(--surface); box-shadow: 0 4px 0 #cdd4d6; color: var(--ink); }
-.limit + .get-home:active { transform: translateY(4px); box-shadow: none; }
+.today:not(:has(.life[data-over])) .today-glass > .get-home, .today:has(.life[data-over]) > .get-home { display: none; }
+.today-glass > .get-home { min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 5px; background: var(--surface); box-shadow: 0 4px 0 #cdd4d6; color: var(--ink); }
+.today-glass > .get-home:active { transform: translateY(4px); box-shadow: none; }
 .step-title + .step-body { margin-top: 14px; }
 .invite-place { flex: none; width: 270px; max-width: 100%; align-self: center; margin: 0 auto 6px; }
-@media (prefers-color-scheme: dark) { .outing { box-shadow: 0 2px 0 #1f2023; } .limit + .get-home { background: #34363b; box-shadow: 0 4px 0 #1f2023; } }
+@media (prefers-color-scheme: dark) { .outing { box-shadow: 0 2px 0 #1f2023; } .today-glass > .get-home { background: #34363b; box-shadow: 0 4px 0 #1f2023; } }
 .out-now .visit-row-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .alerts-offer { margin: 0 auto 18px; padding-bottom: 18px; }
 .alerts-offer .big { width: 270px; max-width: 100%; }

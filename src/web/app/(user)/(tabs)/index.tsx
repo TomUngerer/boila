@@ -21,7 +21,9 @@ import Icon from "../../../ui/Icon";
 import FriendsOut from "../../../ui/FriendsOut";
 import GetHome from "../../../ui/GetHome";
 import Outings, { Coming } from "../../../ui/Outings";
-import NightLimit from "../../../ui/NightLimit";
+import LifeBar from "../../../ui/LifeBar";
+import BeerBackdrop from "../../../ui/BeerBackdrop";
+import { beerOn } from "../../../ui/beerTest";
 import Mood from "../../../ui/Mood";
 import { useUnreadCount } from "@/api/notifications";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
@@ -111,6 +113,8 @@ export default function Today() {
     <>
       {header}
       <div className="page today">
+        {beerOn() ? <BeerBackdrop /> : null}
+        <LifeBar next={lastUnits} />
         {!visit ? <MorningAfter /> : null}
         <Outings visit={visit} />
         {/* Not out yet: where your mates are helps you choose. At a bar, your glass comes first. */}
@@ -140,8 +144,7 @@ export default function Today() {
             </p>
           ) : visit ? null : <p className="today-amount today-ready">{say("first.title")}</p>}
           <PendingNote />
-          <NightLimit next={lastUnits} />
-          {/* Past your usual limit, the way home is right by the warning; otherwise it comes last. */}
+          {/* With no life left, the way home is right by the glass; otherwise it comes last. */}
           {canGoHome ? <GetHome /> : null}
           {out ? invite : null}
           <Coming />
