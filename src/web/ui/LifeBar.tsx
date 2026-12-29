@@ -15,7 +15,7 @@ const STRIPES = `linear-gradient(90deg, ${STEPS.map((c, i) => `${c} ${i * 20}% $
 let shown: { night: number; had: number } | null = null;
 
 /**
- * Your life tonight: full at the amount that has left you groggy before, less a piece for every drink. Never a sign that
+ * Your life tonight: full at the amount that has left you groggy or worse before, less a piece for every drink. Never a sign that
  * it's fine to drive or to have more: it only ever says what's gone and what tomorrow could be like.
  * `next`: the units of one more of the last drink.
  */
@@ -54,9 +54,9 @@ export default function LifeBar({ next = 0 }: { next?: number }) {
   const says = own
     ? life <= 0 ? t("Tomorrow could be rough")
       : units && next && left <= next ? t("One more could be too many")
-      : t("Units before a groggy morning")
-    : life <= 0 ? t("Past the units advised a day")
-      : t("Units advised a day");
+      : t("Units before a rough morning")
+    : life <= 0 ? t("That's a heavy night")
+      : t("Units before a heavy night");
   const score = `${nf(Math.max(0, left))}/${nf(full)}`;
   return (
     <div className="life" data-over={life <= 0 || undefined}>
