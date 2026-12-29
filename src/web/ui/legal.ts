@@ -171,6 +171,7 @@ export const TERMS: Both = {
     { title: "What you add", body: [
       "Your photo and everything you log stay yours. You let Boilà store them and show them as the privacy policy says, for as long as you have an account.",
       "Places, drinks and corrections you add are for everyone. Boilà can keep, change or remove them, even after you leave. Only add what's true and what you have the right to share.",
+      "If what you add is wrong or made up, Boilà can stop you adding and correcting places and drinks. The rest of the app keeps working.",
     ] },
     { title: "Bars and drinks", body: [
       "Opening hours, happy hours, strengths and addresses come from people and can be wrong or out of date. Check with the bar if it matters. Places come from OpenStreetMap contributors (ODbL), and some addresses from the French Base Adresse Nationale and business register (Licence Ouverte). Boilà isn't connected with the places and brands it lists.",
@@ -209,6 +210,7 @@ export const TERMS: Both = {
     { title: "Ce que tu ajoutes", body: [
       "Ta photo et tout ce que tu ajoutes restent à toi. Tu permets à Boilà de les garder et de les montrer comme le dit la politique de confidentialité, tant que tu as un compte.",
       "Les lieux, boissons et corrections que tu ajoutes sont pour tout le monde. Boilà peut les garder, les modifier ou les retirer, même après ton départ. N'ajoute que ce qui est vrai et que tu as le droit de partager.",
+      "Si ce que tu ajoutes est faux ou inventé, Boilà peut t'empêcher d'ajouter et de corriger des lieux et des boissons. Le reste de l'appli continue de marcher.",
     ] },
     { title: "Les bars et les boissons", body: [
       "Horaires, happy hours, degrés et adresses viennent des gens et peuvent être faux ou dépassés. Vérifie auprès du bar si c'est important. Les lieux viennent des contributeurs d'OpenStreetMap (ODbL), et certaines adresses de la Base Adresse Nationale et du registre des entreprises (Licence Ouverte). Boilà n'a pas de lien avec les lieux et marques affichés.",

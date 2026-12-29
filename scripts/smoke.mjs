@@ -179,6 +179,7 @@ const steps = [
   ...screen("/settings/privacy-policy", "privacy"),
   ...screen("/settings/terms-and-conditions", "terms"),
   ...screen("/settings/review", "settings-review", "Only admins can see this."),
+  ...screen("/settings/stopped", "settings-stopped", "Only admins can see this."),
   ...screen("/settings/password", "settings-password"),
   ...screen("/notifications", "notifications"),
   ...screen("/invite", "invite"),

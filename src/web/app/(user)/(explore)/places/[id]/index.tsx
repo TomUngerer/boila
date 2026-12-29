@@ -20,6 +20,7 @@ import formatOpeningDays from "@/helpers/formatOpeningDays";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../../../router";
+import { useCanEdit } from "../../../../../ui/editing";
 import EditWaiting from "../../../../../ui/EditWaiting";
 import StackList from "../../../../../ui/StackList";
 import Avatar from "../../../../../ui/Avatar";
@@ -51,6 +52,7 @@ export default function LocationPage() {
   const { isFavourited, isLoading: favBusy } = useIsLocationFavourited(num);
   const { isDisliked, isLoading: disBusy } = useIsLocationDisliked(num);
   const { data: isAdmin } = useIsAdmin();
+  const canEdit = useCanEdit();
   const { data: current } = useUserVisitCurrent(userId);
   const hereNow = current?.location && String(current.location.id) === String(num);
   const fav = useToggleUserFavouriteLocation();
@@ -106,7 +108,7 @@ export default function LocationPage() {
                   toast(t("Unticked: not been here"), "success", { action: { label: t("Undo"), run: () => been.mutate({ locationId: num, isBeen: false }) } });
                 }} />
             ) : null}
-            <HeroAction icon="pen" label={t(isAdmin ? "Edit place" : "Suggest a change")} onClick={edit} />
+            {canEdit ? <HeroAction icon="pen" label={t(isAdmin ? "Edit place" : "Suggest a change")} onClick={edit} /> : null}
           </>
         ) : null}
       />
@@ -191,6 +193,7 @@ function Hours({ locationId, kind }: { locationId: number; kind: "opening" | "ha
 function Drinks({ locationId }: { locationId: number }) {
   const { data = [], isPending } = useDrinkListByLocation(locationId);
   const [editing, setEditing] = useState(false);
+  const canEdit = useCanEdit();
   const gone = useSetGone();
   const drinks = data as any[];
   const set = async (d: any, isGone: boolean) => {
@@ -201,10 +204,10 @@ function Drinks({ locationId }: { locationId: number }) {
       toast(friendlyError(e, t("Couldn't save. Try again.")), "error");
     }
   };
-  if (isPending) return null;
-  const edit = editing && drinks.length > 0;
+  if (isPending || (!drinks.length && !canEdit)) return null;
+  const edit = canEdit && editing && drinks.length > 0;
   return (
-    <Section title={t("What they serve")} link={drinks.length ? <button type="button" className="section-link" aria-pressed={edit} onClick={() => setEditing(!edit)}>{t(edit ? "Done" : "Edit")}</button> : null}>
+    <Section title={t("What they serve")} link={canEdit && drinks.length ? <button type="button" className="section-link" aria-pressed={edit} onClick={() => setEditing(!edit)}>{t(edit ? "Done" : "Edit")}</button> : null}>
       {edit ? <p className="muted">{t("Not there any more? Take it off the list.")}</p> : null}
       {drinks.length ? (
         <StackList items={drinks} row={(d) => (
@@ -212,7 +215,7 @@ function Drinks({ locationId }: { locationId: number }) {
             end={edit ? <button type="button" className="icon-btn" disabled={gone.isPending} aria-label={t("%{name} isn't there any more", { name: d.name })} onClick={() => set(d, true)}><Icon name="xmark" /></button> : undefined} />
         )} />
       ) : <p className="muted">{t("Nobody has said yet. Seen the taps?")}</p>}
-      <Button variant="light" className="menu-add" press={() => router.push(`/search/menu?place=${locationId}`)}><Icon name="plus" size={14} /> {t("Add what they serve")}</Button>
+      {canEdit ? <Button variant="light" className="menu-add" press={() => router.push(`/search/menu?place=${locationId}`)}><Icon name="plus" size={14} /> {t("Add what they serve")}</Button> : null}
     </Section>
   );
 }

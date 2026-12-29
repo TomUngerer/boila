@@ -15,6 +15,7 @@ import { SearchInput } from "./Field";
 import { DrinkRow, LocationRow, UserRow } from "./rows";
 import { Empty, ErrorNotice, Section, SkeletonList } from "./State";
 import { t } from "./i18n";
+import { useCanEdit } from "./editing";
 import { useDrinkRank } from "./mine";
 
 /** `inStep`: the list is part of a check-in step, so the keyboard waits for a tap and "add it" can come back here. */
@@ -23,6 +24,7 @@ const add = (href: string, inStep?: boolean) => () => (inStep ? router.push(href
 
 /** Bars: the nearest first, with how far they are, then yours, then the rest. `exclude`: the one you're leaving. */
 export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep & { onPick: (l: { id: number; name: string }) => void; home?: boolean; exclude?: number }) {
+  const canEdit = useCanEdit();
   const { getString } = useStrings();
   const { query, setQuery, searchResults, nearby, locating, been, suggestions, isLoading, error } = useLocationSearch({ exclude });
   const list = (items: any[]) => (
@@ -47,7 +49,7 @@ export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep 
       ) : null}
       {error ? <ErrorNotice error={error} /> : isLoading ? <SkeletonList /> : query ? (
         searchResults.length ? <Section title={getString("search.search_results")}>{list(searchResults)}</Section> : (
-          <Empty title={getString("search.no_results")} action={<BigButton onClick={add("/places/new", inStep)}>{t("Add “%{q}”", { q: query })}</BigButton>} />
+          <Empty title={getString("search.no_results")} action={canEdit ? <BigButton onClick={add("/places/new", inStep)}>{t("Add “%{q}”", { q: query })}</BigButton> : undefined} />
         )
       ) : (
         <>
@@ -64,6 +66,7 @@ export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep 
 
 /** Drinks: what you've had tonight, what this bar pours, then others. Ones you like lead, then ones you've had. */
 export function DrinkPicker({ location, onPick, inStep }: InStep & { location?: { id: any; name?: string } | null; onPick: (d: { id: any; name: string }) => void }) {
+  const canEdit = useCanEdit();
   const { getString } = useStrings();
   const { rank, isLoading: rankLoading } = useDrinkRank();
   const { query, setQuery, searchResults, local, suggestions, isLoading: listLoading, error } = useDrinkSearch(location?.id, 8, rank);
@@ -86,7 +89,7 @@ export function DrinkPicker({ location, onPick, inStep }: InStep & { location?: 
       <SearchInput value={query} onChange={setQuery} placeholder={t("Beer, brewery, style…")} autoFocus={!inStep} label={t("Search drinks")} />
       {error ? <ErrorNotice error={error} /> : isLoading ? <SkeletonList /> : query ? (
         searchResults.length ? <Section title={getString("search.search_results")}>{list(searchResults)}</Section> : (
-          <Empty title={getString("search.no_results")} action={<BigButton onClick={add("/drinks/new", inStep)}>{t("Add “%{q}”", { q: query })}</BigButton>} />
+          <Empty title={getString("search.no_results")} action={canEdit ? <BigButton onClick={add("/drinks/new", inStep)}>{t("Add “%{q}”", { q: query })}</BigButton> : undefined} />
         )
       ) : (
         <>

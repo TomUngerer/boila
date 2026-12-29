@@ -1,3 +1,4 @@
+import { useCanEdit } from "../../../../ui/editing";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDrink, useDrinkList } from "@/api/drinks";
@@ -22,6 +23,7 @@ import { useLogDrink } from "../../../../ui/useLogDrink";
 /** Step 3: what you're drinking, and how much. */
 export default function AddDrink() {
   const { userId } = useAuth();
+  const canEdit = useCanEdit();
   const { getString } = useStrings();
   const queryClient = useQueryClient();
   const { data: selected } = useSelectedDrinkQuery();
@@ -74,7 +76,7 @@ export default function AddDrink() {
     return (
       <Step title={getString("home.actions.drink.title")} steps={<Steps at={2} />} cancel back={drinkId ? () => setChanging(false) : undefined} list>
         <DrinkPicker inStep location={current?.location} onPick={pick} />
-        <p className="step-note">{getString("home.actions.drink.not_in_the_list")} <Link href="/drinks/new">{getString("home.actions.drink.add_it")}</Link></p>
+        {canEdit ? <p className="step-note">{getString("home.actions.drink.not_in_the_list")} <Link href="/drinks/new">{getString("home.actions.drink.add_it")}</Link></p> : null}
       </Step>
     );
   }

@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import useStrings from "@/constants/strings"
 import { Stack } from "../../../router"
 import { IconButton } from "../../../ui/Button"
+import { useCanEdit } from "../../../ui/editing"
 import Icon from "../../../ui/Icon"
 import { router } from "../../../router"
 import { t } from "../../../ui/i18n"
@@ -9,6 +10,7 @@ import { t } from "../../../ui/i18n"
 /** Pickers: a titled header with a back arrow. */
 export default function SearchLayout() {
 	const { getString } = useStrings()
+	const canEdit = useCanEdit()
 	return (
 		<Stack
 			screenOptions={{
@@ -25,7 +27,7 @@ export default function SearchLayout() {
 				name="drinks"
 				options={{
 					title: getString("search.drinks.title"),
-					headerRight: () => (
+					headerRight: () => canEdit && (
 						<IconButton
 							label={t("New drink")}
 							icon={<Icon name="plus" />}
@@ -50,7 +52,7 @@ export default function SearchLayout() {
 				name="places"
 				options={{
 					title: getString("search.locations.title"),
-					headerRight: () => (
+					headerRight: () => canEdit && (
 						<IconButton
 							label={t("New location")}
 							icon={<Icon name="plus" />}

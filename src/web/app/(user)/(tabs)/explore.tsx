@@ -33,6 +33,7 @@ import { isMine, useMine, type Mine } from "../../../ui/mine";
 import ExploreMap, { PlaceChips } from "../../../ui/ExploreMap";
 import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
 import { usePlaceCounts } from "@/api/menus";
+import { useCanEdit } from "../../../ui/editing";
 import { useCoordinates } from "@/api/geolocalisation/coords";
 import { useBuddies } from "@/api/friends";
 import { CountUp } from "../../../ui/motion";
@@ -151,6 +152,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   /** Some to list first, under a title of their own. */
   first?: { title: string; has: (x: any) => boolean };
 }) {
+  const canEdit = useCanEdit();
   const { getString } = useStrings();
   const list = all ?? [];
   // Recent items that still exist, as they are now
@@ -176,7 +178,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   if (isPending) return <SkeletonList rows={6} />;
   if (searching) {
     return results.length ? <Section title={getString("explore.search_results")}>{grid(results.slice(0, n))}{tail}</Section> : (
-      <Empty title={getString("explore.no_results")} action={newHref ? <BigButton onClick={() => router.push(newHref)}>{t("Add “%{q}”", { q: query.trim() })}</BigButton> : undefined} />
+      <Empty title={getString("explore.no_results")} action={newHref && canEdit ? <BigButton onClick={() => router.push(newHref)}>{t("Add “%{q}”", { q: query.trim() })}</BigButton> : undefined} />
     );
   }
   return (

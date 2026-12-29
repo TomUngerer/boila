@@ -46,6 +46,8 @@ export default defineSchema({
     city: v.optional(v.string()), // CURRENT_CITIES value
     userNumber: v.optional(v.number()),
     isAdmin: v.optional(v.boolean()), // profiles.group === "admin"
+    // An admin stopped their additions and corrections to places and drinks (edits.setStopped).
+    noEdits: v.optional(v.boolean()),
     // "A buddy is drinking near you" alerts. Off: false (unset is on).
     nearbyAlerts: v.optional(v.boolean()),
     // A new account that hasn't seen the welcome screens yet.
@@ -61,6 +63,7 @@ export default defineSchema({
     lastPos: v.optional(v.object({ lat: v.number(), lng: v.number(), at: v.number() })),
   })
     .index("by_username", ["username"])
+    .index("by_no_edits", ["noEdits"])
     .index("by_email", ["email"])
     .index("by_admin", ["isAdmin"])
     .index("by_invite", ["inviteCode"])

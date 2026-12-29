@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { formatDistance } from "date-fns";
 import { fr } from "date-fns/locale";
-import { useReview, useToReview, type EditValue, type ToReview } from "@/api/edits";
+import { useReview, useSetStopped, useToReview, type EditValue, type ToReview } from "@/api/edits";
 import { useAttributes } from "@/api/attributes/attributes";
 import { useIsAdmin } from "@/api/me";
 import useStrings from "@/constants/strings";
@@ -31,6 +31,7 @@ export default function Review() {
 function Card({ e }: { e: ToReview }) {
   const { language } = useStrings();
   const review = useReview();
+  const stop = useSetStopped();
   const [asking, setAsking] = useState<"refuse" | "remove" | null>(null);
   const [reason, setReason] = useState("");
   const page = `/${e.kind === "place" ? "places" : "drinks"}/${e.num}`;
@@ -43,6 +44,22 @@ function Card({ e }: { e: ToReview }) {
     }
     setAsking(null);
   };
+  /** Stopped first: what they added may have to stay (someone has been there since), but they add no more. */
+  const stopToo = async (x: Parameters<typeof review.mutateAsync>[0]) => {
+    try {
+      await stop.mutateAsync({ user: e.user_id, stopped: true });
+    } catch (err) {
+      return toast(friendlyError(err, t("Couldn't save. Try again.")), "error");
+    }
+    await run(x, t("Done. @%{name} can't edit any more", { name: e.username ?? "" }));
+  };
+  const busy = review.isPending || stop.isPending;
+  const stopButton = (x: Parameters<typeof review.mutateAsync>[0], label: string) => e.canStop ? (
+    <>
+      <Button variant="danger" block disabled={busy} onClick={() => stopToo(x)}>{label}</Button>
+      <p className="muted small">{t("Their edit and add buttons disappear. They aren't told.")}</p>
+    </>
+  ) : null;
   // Shown as one line: where the address now puts it on the map.
   const to = Object.fromEntries(e.changes.map((c) => [c.field, c.to]));
   const moved = typeof to.latitude === "number" || typeof to.longitude === "number";
@@ -91,6 +108,7 @@ function Card({ e }: { e: ToReview }) {
           <Button variant="light" press={() => setAsking(null)}>{t("Cancel")}</Button>
           <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "refuse", reason }, t("Change rejected"))}>{t("Refuse")}</Button>
         </div>
+        {stopButton({ id: e.id, act: "refuse" }, t("Refuse and stop their edits"))}
       </Sheet>
       <Sheet open={asking === "remove"} onClose={() => setAsking(null)} title={e.menu ? t("Undo these changes?") : t("Remove %{name}?", { name: e.name ?? "" })}>
         <p>{t(e.menu ? "The list goes back to what it was. The place stays." : "It disappears for everyone. This can't be undone.")}</p>
@@ -98,6 +116,7 @@ function Card({ e }: { e: ToReview }) {
           <Button variant="light" press={() => setAsking(null)}>{t("Cancel")}</Button>
           <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "remove" }, t(e.menu ? "Undone" : "Removed"))}>{t(e.menu ? "Undo" : "Remove")}</Button>
         </div>
+        {stopButton({ id: e.id, act: "remove" }, t(e.menu ? "Undo and stop their edits" : "Remove and stop their edits"))}
       </Sheet>
     </article>
   );

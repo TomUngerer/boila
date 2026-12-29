@@ -2,7 +2,7 @@ import { version } from "../../../../../../package.json";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useIsAdmin, useMe, useUpdateMe } from "@/api/me";
-import { useToReviewCount } from "@/api/edits";
+import { useStopped, useToReviewCount } from "@/api/edits";
 import { LANGUAGES } from "@/constants/Data";
 import { MenuGroup, MenuRow, MenuSwitch } from "../../../../ui/Menu";
 import { getTheme } from "../../../../ui/theme";
@@ -22,6 +22,7 @@ export default function Settings() {
   const update = useUpdateMe();
   const { data: isAdmin } = useIsAdmin();
   const { data: toReview } = useToReviewCount();
+  const { data: stopped = [] } = useStopped(!!isAdmin);
   const online = useOnline();
   const waiting = usePendingDrinks().length;
   // What Preferences holds, at a glance: "System · English".
@@ -52,6 +53,7 @@ export default function Settings() {
       {isAdmin ? (
         <MenuGroup title={t("Admin")}>
           <MenuRow href="/settings/review" icon="pen" label={t("To review")} value={toReview || undefined} />
+          {stopped.length ? <MenuRow href="/settings/stopped" icon="user-slash" label={t("Stopped edits")} value={stopped.length} /> : null}
         </MenuGroup>
       ) : null}
       <MenuGroup title={t("About")}>

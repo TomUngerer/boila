@@ -6,7 +6,7 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx } from "./_generated/server";
 import { drinkShape } from "./catalog";
-import { requireMember } from "./lib/auth";
+import { requireEditor } from "./lib/auth";
 import { byNum, iso, mustNum } from "./lib/ids";
 import { loggedThere, onMenu } from "./lib/menu";
 import { locationShape } from "./places";
@@ -98,7 +98,7 @@ export const add = mutation({
   args: { place: v.number(), drinks: v.array(v.number()) },
   returns: v.null(),
   handler: async (ctx, { place, drinks }) => {
-    const me = await requireMember(ctx);
+    const me = await requireEditor(ctx);
     const l = await bar(ctx, place);
     if (drinks.length > MAX_AT_ONCE) throw new ConvexError({ code: "TOO_MANY", message: "Too many drinks at once." });
     const added = [];
@@ -119,7 +119,7 @@ export const setGone = mutation({
   args: { place: v.number(), drink: v.number(), gone: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { place, drink, gone }) => {
-    const me = await requireMember(ctx);
+    const me = await requireEditor(ctx);
     const l = await bar(ctx, place);
     const d = await mustNum(ctx, "drinks", drink);
     const row = await onMenu(ctx, l._id, d._id);

@@ -6,7 +6,7 @@ import { ConvexError, v, type Infer } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { drinkFields } from "./catalog";
-import { getMember, requireAdmin, requireMember } from "./lib/auth";
+import { getMember, requireAdmin, requireEditor } from "./lib/auth";
 import { notify } from "./lib/notify";
 import { byNum, iso, nameIn } from "./lib/ids";
 import { editKind, editValue } from "./schema";
@@ -129,7 +129,7 @@ export const submit = mutation({
   args: { kind: editKind, num: v.number(), data: v.record(v.string(), editValue) },
   returns: v.union(v.literal("applied"), v.literal("waiting"), v.literal("same")),
   handler: async (ctx, { kind, num, data }) => {
-    const me = await requireMember(ctx);
+    const me = await requireEditor(ctx);
     const now = await valuesOf(ctx, kind, num);
     const row = await find(ctx, kind, num);
     if (!now || !row) throw new ConvexError({ code: "NOT_FOUND", message: "Not found." });
@@ -232,7 +232,7 @@ export const toReview = query({
         const d = await ctx.db.get("drinks", m.drinkId);
         if (d) menu.push({ num: d.num, name: d.name, gone: m.gone });
       }
-      out.push({ id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added, name: row?.name ?? null, username: user?.username ?? null, created_at: iso(e.at), changes, ...(e.menu ? { menu } : {}) });
+      out.push({ id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added, name: row?.name ?? null, username: user?.username ?? null, user_id: e.userId, canStop: !!user && !user.isAdmin && !user.noEdits, created_at: iso(e.at), changes, ...(e.menu ? { menu } : {}) });
     }
     return out;
   },
@@ -248,6 +248,8 @@ async function waitingEdit(ctx: MutationCtx, id: Id<"edits">) {
 async function tell(ctx: MutationCtx, e: Doc<"edits">, ok: boolean, reason?: string) {
   const row = await find(ctx, e.kind, e.num);
   if (!row || e.added) return;
+  // Someone who was stopped isn't told of it, so not of a refusal either.
+  if (!ok && (await ctx.db.get("users", e.userId))?.noEdits) return;
   await notify(ctx, {
     userId: e.userId, kind: ok ? "edit_ok" : "edit_no", place: row.name, reason,
     body: ok ? `Your change to ${row.name} is live. Thanks!` : `Your change to ${row.name} wasn't kept.${reason ? ` ${reason}` : ""}`,
@@ -321,5 +323,29 @@ export const removeAdded = mutation({
     }
     await ctx.db.patch("edits", id, { status: "refused", reviewedBy: me._id });
     return null;
+  },
+});
+
+/** Stop someone adding and correcting places and drinks, or let them again. They aren't told. Drinks and visits aren't touched. */
+export const setStopped = mutation({
+  args: { user: v.id("users"), stopped: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { user, stopped }) => {
+    await requireAdmin(ctx);
+    const u = await ctx.db.get("users", user);
+    if (!u) throw new ConvexError({ code: "NOT_FOUND", message: "Not found." });
+    if (u.isAdmin && stopped) throw bad("An admin can't be stopped.");
+    await ctx.db.patch("users", user, { noEdits: stopped || undefined });
+    return null;
+  },
+});
+
+export const stopped = query({
+  args: {},
+  returns: v.array(v.object({ user_id: v.id("users"), username: v.string(), f_name: v.string(), l_name: v.string() })),
+  handler: async (ctx) => {
+    if (!(await getMember(ctx))?.isAdmin) return [];
+    const rows = await ctx.db.query("users").withIndex("by_no_edits", (q) => q.eq("noEdits", true)).take(200);
+    return rows.map((u) => ({ user_id: u._id, username: u.username ?? "", f_name: u.firstName ?? "", l_name: u.lastName ?? "" }));
   },
 });

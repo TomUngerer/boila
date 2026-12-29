@@ -7,7 +7,7 @@
 import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
-import { getMember, requireAdmin, requireMember } from "./lib/auth";
+import { getMember, requireAdmin, requireEditor } from "./lib/auth";
 import { byNum, iso, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
 
 const lang = v.optional(v.string());
@@ -120,7 +120,7 @@ export async function drinkFields(ctx: QueryCtx, a: Record<string, unknown>) {
 export const insertDrink = mutation({
   args: drinkInput,
   handler: async (ctx, args) => {
-    const me = await requireMember(ctx);
+    const me = await requireEditor(ctx);
     const f = await drinkFields(ctx, args);
     if (!f.name) throw new ConvexError({ code: "NAME", message: "A drink needs a name." });
     const num = await nextNum(ctx, "drinks");
@@ -170,7 +170,7 @@ export const drinkSubtypeList = query({
 export const insertDrinkSubtype = mutation({
   args: { name: v.string(), name_fr: nul(v.string()), drink_type: v.optional(v.union(v.number(), v.null())), language: lang },
   handler: async (ctx, args) => {
-    await requireMember(ctx);
+    await requireEditor(ctx);
     const type = await mustNum(ctx, "drinkTypes", args.drink_type);
     const num = await nextNum(ctx, "drinkSubtypes");
     const doc = { num, typeId: type._id, name: args.name.trim(), nameFr: args.name_fr?.trim() || undefined };

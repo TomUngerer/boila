@@ -28,3 +28,10 @@ export async function requireAdmin(ctx: QueryCtx): Promise<Member> {
   if (!me.isAdmin) throw new ConvexError({ code: "NOT_ADMIN", message: "Only admins can change this." });
   return me;
 }
+
+/** Adding to or correcting what everyone shares. The app hides all of it from someone who's been stopped, so only an old page gets here. */
+export async function requireEditor(ctx: QueryCtx): Promise<Member> {
+  const me = await requireMember(ctx);
+  if (me.noEdits && !me.isAdmin) throw new ConvexError({ code: "NO_EDITS", message: "Couldn't save this." });
+  return me;
+}

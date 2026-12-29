@@ -1,4 +1,5 @@
 /** Add or correct a drink in the catalogue. */
+import { useEditorsOnly } from "./editing";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import useStrings from "@/constants/strings";
@@ -17,6 +18,7 @@ import { friendlyError } from "./errors";
 export type DrinkInput = { name: string; brewery: string; alcohol_percentage: number; type: number; country: number; attributes: number[] };
 
 export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, onSubmit }: { draftKey: string; drink?: any; title: string; submitLabel: string; busy: boolean; onSubmit: (d: DrinkInput) => Promise<void> }) {
+  useEditorsOnly();
   const queryClient = useQueryClient();
   const { language } = useStrings();
   const [d, set, clear] = useDraft(draftKey, () => ({ name: "", brewery: "", abv: "", labels: [] as number[], loaded: false }));

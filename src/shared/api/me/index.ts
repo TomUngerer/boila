@@ -25,6 +25,8 @@ export type Me = {
 	welcome?: boolean
 	/** Signed up with Google: there's no password. */
 	googleOnly?: boolean
+	/** Can add and correct places and drinks. */
+	canEdit?: boolean
 }
 
 export const useMe = () => {

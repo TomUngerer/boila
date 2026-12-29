@@ -16,6 +16,9 @@ export type ToReview = {
 	added: boolean
 	name: string | null
 	username: string | null
+	user_id: string
+	/** Their edits can be stopped: not an admin, not stopped already. */
+	canStop: boolean
 	created_at: string
 	/** What a place serves: drinks added, or taken off (`gone`). The place itself isn't new. */
 	menu?: { num: number; name: string; gone: boolean }[]
@@ -74,5 +77,18 @@ export const useReview = () => {
 		},
 		// Also when it failed: someone else may have dealt with it.
 		onSettled: refresh,
+	})
+}
+
+/** Admins: who can't add or correct places and drinks. */
+export const useStopped = (on = true) =>
+	useQuery({ queryKey: ["edits", "stopped"], queryFn: () => q(api.edits.stopped, {}), enabled: on })
+
+export const useSetStopped = () => {
+	const queryClient = useQueryClient()
+	return useMutation({
+		networkMode: "always",
+		mutationFn: (x: { user: string; stopped: boolean }) => mNow(api.edits.setStopped, { user: x.user as any, stopped: x.stopped }),
+		onSettled: () => queryClient.invalidateQueries({ queryKey: ["edits"] }),
 	})
 }

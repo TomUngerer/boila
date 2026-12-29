@@ -1,3 +1,4 @@
+import { useEditorsOnly } from "../../../ui/editing";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
 import { useAddToMenu } from "@/api/menus";
@@ -19,6 +20,7 @@ type Picked = { id: number; name: string };
 
 /** What a bar serves: tick as many drinks as you can see on its taps, without logging any. */
 export default function SearchMenu() {
+  useEditorsOnly();
   const { getString } = useStrings();
   const queryClient = useQueryClient();
   const place = Number(useLocalSearchParams<{ place?: string }>().place);

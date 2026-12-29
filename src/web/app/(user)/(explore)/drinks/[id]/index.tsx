@@ -15,6 +15,7 @@ import { countryName } from "@/helpers/countries";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../../../router";
+import { useCanEdit } from "../../../../../ui/editing";
 import EditWaiting from "../../../../../ui/EditWaiting";
 import StackList from "../../../../../ui/StackList";
 import Avatar from "../../../../../ui/Avatar";
@@ -46,6 +47,7 @@ export default function DrinkPage() {
   const { isFavourited, isLoading: favBusy } = useIsDrinkFavourited(num);
   const { isDisliked, isLoading: disBusy } = useIsDrinkDisliked(num);
   const { data: isAdmin } = useIsAdmin();
+  const canEdit = useCanEdit();
   const fav = useToggleUserFavouriteDrink();
   const dis = useToggleUserDislikedDrink();
   // Checked in somewhere: log this drink there in one tap, at the size you last had it.
@@ -82,7 +84,7 @@ export default function DrinkPage() {
           <>
             <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" gone={isDisliked && !isFavourited} disabled={favBusy} onClick={() => { if (!fav.isPending) fav.mutate({ drinkId: num, isFavourite: isFavourited }); }} />
             <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" gone={isFavourited} disabled={disBusy} onClick={() => { if (!dis.isPending) dis.mutate({ drinkId: num, isDisliked }); }} />
-            <HeroAction icon="pen" label={t(isAdmin ? "Edit drink" : "Suggest a change")} onClick={edit} />
+            {canEdit ? <HeroAction icon="pen" label={t(isAdmin ? "Edit drink" : "Suggest a change")} onClick={edit} /> : null}
           </>
         ) : null}
       />
@@ -140,18 +142,19 @@ export default function DrinkPage() {
 
 /** The places that serve it, nearest first with how far they are; by name when the phone doesn't say where it is. */
 function FoundAt({ drink }: { drink: number }) {
+  const canEdit = useCanEdit();
   const { data: places = [], isPending } = usePlacesWith(drink);
   const { data: near, isDefault } = useNearbyLocations(Infinity);
   const list = useMemo(() => {
     const far = new Map((near as any[]).map((l) => [l.id, l.distance]));
     return places.map((p) => (isDefault ? p : { ...p, distance: far.get(p.id) })).sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || 0);
   }, [places, near, isDefault]);
-  if (isPending) return null;
+  if (isPending || (!list.length && !canEdit)) return null;
   return (
     <Section title={t("Where to find it")}>
       {list.length ? <StackList items={list} row={(p) => <LocationRow location={p} note={p.confirmed_at ? t("Last seen %{when}", { when: ago(p.confirmed_at) }) : undefined} press onClick={() => router.push(`/places/${p.id}`)} />} />
         : <p className="muted">{t("Nobody has said yet. Seen it somewhere?")}</p>}
-      <Button variant="light" className="menu-add" press={() => router.push(`/search/places?includeHome=isFalse&drink=${drink}`)}><Icon name="plus" size={14} /> {t("Add a place")}</Button>
+      {canEdit ? <Button variant="light" className="menu-add" press={() => router.push(`/search/places?includeHome=isFalse&drink=${drink}`)}><Icon name="plus" size={14} /> {t("Add a place")}</Button> : null}
     </Section>
   );
 }

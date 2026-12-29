@@ -1,3 +1,4 @@
+import { useCanEdit } from "../../../../ui/editing";
 import { useMe } from "@/api/me";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -20,6 +21,7 @@ import { LocationPicker } from "../../../../ui/pickers";
 /** Step 1 of a check-in: where you are. */
 export default function AddLocation() {
   const { userId } = useAuth();
+  const canEdit = useCanEdit();
   const { getString } = useStrings();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
@@ -112,7 +114,7 @@ export default function AddLocation() {
         <>
           {hideBox}
           <LocationPicker inStep exclude={here ? Number(here.id) : undefined} onPick={pick} />
-          <p className="step-note">{getString("home.actions.location.not_in_the_list")} <Link href="/places/new">{getString("home.actions.location.add_it")}</Link></p>
+          {canEdit ? <p className="step-note">{getString("home.actions.location.not_in_the_list")} <Link href="/places/new">{getString("home.actions.location.add_it")}</Link></p> : null}
         </>
       )}
     </Step>

@@ -1,3 +1,4 @@
+import { useEditorsOnly } from "../../../../ui/editing";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useInsertDrinkSubtype } from "@/api/drinks/drink_type";
@@ -10,6 +11,7 @@ import { t } from "../../../../ui/i18n";
 import { friendlyError } from "../../../../ui/errors";
 
 export default function NewDrinkSubtype() {
+  useEditorsOnly();
   const queryClient = useQueryClient();
   const { data: type } = useSelectedDrinkTypeQuery();
   const [d, set, clear] = useDraft("new-subtype", () => ({ name: "", nameFr: "" }));

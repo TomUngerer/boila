@@ -44,6 +44,7 @@ export const me = query({
       city: u.city ?? "mrs",
       needsProfile: u.username === undefined,
       isAdmin: !!u.isAdmin,
+      canEdit: !u.noEdits || !!u.isAdmin,
       nearbyAlerts: u.nearbyAlerts !== false,
       ninja: !!u.ninja,
       welcome: !!u.welcome,
@@ -152,16 +153,17 @@ async function hailFromFounder(ctx: MutationCtx, id: Id<"users">, username: stri
 
 /**
  * Staff changes to an account, from the CLI only: admin on/off (edit drinks, places,
- * featured crawls), a new username, a new name.
+ * featured crawls), their edits stopped or not (noEdits), a new username, a new name.
  * `npx convex run people:setAccount '{"username":"…","isAdmin":true,"newUsername":"…","f_name":"…","l_name":"…"}'`
  */
 export const setAccount = internalMutation({
-  args: { username: v.string(), isAdmin: v.optional(v.boolean()), newUsername: v.optional(v.string()), f_name: v.optional(v.string()), l_name: v.optional(v.string()) },
+  args: { username: v.string(), isAdmin: v.optional(v.boolean()), noEdits: v.optional(v.boolean()), newUsername: v.optional(v.string()), f_name: v.optional(v.string()), l_name: v.optional(v.string()) },
   handler: async (ctx, a) => {
     const u = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", a.username.trim().toLowerCase())).first();
     if (!u) throw new ConvexError({ code: "NOT_FOUND", message: `No user @${a.username}.` });
     const patch: Partial<Doc<"users">> = {};
     if (a.isAdmin !== undefined) patch.isAdmin = a.isAdmin;
+    if (a.noEdits !== undefined) patch.noEdits = a.noEdits || undefined;
     if (a.newUsername !== undefined) {
       const name = a.newUsername.trim().toLowerCase();
       if (!USERNAME.test(name)) throw new ConvexError({ code: "USERNAME", message: "Usernames are 3–20 letters, numbers, dots or underscores." });

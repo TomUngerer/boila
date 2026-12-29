@@ -4,7 +4,7 @@
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { requireAdmin, requireMember } from "./lib/auth";
+import { requireAdmin, requireEditor } from "./lib/auth";
 import { byNum, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
 
 const lang = v.optional(v.string());
@@ -108,7 +108,7 @@ const hoursInput = v.array(
 export const insertLocation = mutation({
   args: { data: v.any(), opening: v.optional(hoursInput), happy: v.optional(hoursInput), language: lang },
   handler: async (ctx, args) => {
-    const me = await requireMember(ctx);
+    const me = await requireEditor(ctx);
     const f = await locationFields(ctx, args.data ?? {});
     if (!f.name) throw new ConvexError({ code: "NAME", message: "A place needs a name." });
     const n = await nextNum(ctx, "locations");

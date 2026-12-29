@@ -1,4 +1,5 @@
 /** Add or correct a place: details, then opening hours and happy hours. */
+import { useEditorsOnly } from "./editing";
 import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
@@ -31,6 +32,7 @@ const EMPTY: Info = { name: "", address: "", postcode: "13001", city: "Marseille
 const hhmm = (s: string) => format(new Date(`1991-06-09T${s}`), "HH:mm");
 
 export default function LocationForm({ locationId = null }: { locationId?: number | null }) {
+  useEditorsOnly();
   const isNew = locationId === null;
   const queryClient = useQueryClient();
   const { getString } = useStrings();
