@@ -4660,3 +4660,5 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 @media (prefers-reduced-motion: reduce) { .cap-pick button { transition: none; } }
 /* The black one would sink into the dark. */
 @media (prefers-color-scheme: dark) { .cap[data-colour="black"] img { filter: brightness(1.45); } }
+.review-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; }
+.review-acts .btn { min-width: 0; padding-inline: 6px; }

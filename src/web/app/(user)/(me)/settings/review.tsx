@@ -34,7 +34,7 @@ function Card({ e }: { e: ToReview }) {
   const { language } = useStrings();
   const review = useReview();
   const stop = useSetStopped();
-  const [asking, setAsking] = useState<"refuse" | "remove" | null>(null);
+  const [asking, setAsking] = useState<"refuse" | "remove" | "ban" | null>(null);
   const [reason, setReason] = useState("");
   // They already have one for it that day: only a better one counts, so nothing else can be picked.
   const least = e.had ? CAPS[e.had] : 0;
@@ -59,12 +59,6 @@ function Card({ e }: { e: ToReview }) {
     await run(x, t("Done. @%{name} can't edit any more", { name: e.username ?? "" }));
   };
   const busy = review.isPending || stop.isPending;
-  const stopButton = (x: Parameters<typeof review.mutateAsync>[0], label: string) => e.canStop ? (
-    <>
-      <Button variant="danger" block disabled={busy} onClick={() => stopToo(x)}>{label}</Button>
-      <p className="muted small">{t("Their edit and add buttons disappear. They aren't told.")}</p>
-    </>
-  ) : null;
   // Shown as one line: where the address now puts it on the map.
   const to = Object.fromEntries(e.changes.map((c) => [c.field, c.to]));
   const moved = typeof to.latitude === "number" || typeof to.longitude === "number";
@@ -112,9 +106,10 @@ function Card({ e }: { e: ToReview }) {
           <p className="muted small">{e.had ? t("They already have a %{p}-point cap for this. A better one replaces it.", { p: least }) : cap ? t("Tap to change it, tap again for none.") : t("No cap")}</p>
         </div>
       ) : null}
-      <div className="btn-row">
-        <Button variant="light" disabled={review.isPending} onClick={() => setAsking(e.added ? "remove" : "refuse")}>{t(e.menu ? "Undo" : e.added ? "Remove" : "Refuse")}</Button>
-        <Button loading={review.isPending && !asking} onClick={() => run({ id: e.id, act: "approve", at: e.at, cap }, t(e.added ? "Kept" : "Change approved"))}>{t(e.added ? "Keep" : "Approve")}</Button>
+      <div className="review-acts">
+        {e.canStop ? <Button variant="danger" disabled={busy} onClick={() => setAsking("ban")}>{t("Ban")}</Button> : null}
+        <Button variant="light" disabled={busy} onClick={() => setAsking(e.added ? "remove" : "refuse")}>{t("Refuse")}</Button>
+        <Button loading={review.isPending && !asking} disabled={busy} onClick={() => run({ id: e.id, act: "approve", at: e.at, cap }, t("Approved"))}>{t("Approve")}</Button>
       </div>
       <Sheet open={asking === "refuse"} onClose={() => setAsking(null)} title={t("Reject this change?")}>
         <TextField label={t("Why?")} hint={t("Optional")} value={reason} maxLength={200} onChange={(x) => setReason(x.target.value)} autoComplete="off" />
@@ -123,7 +118,6 @@ function Card({ e }: { e: ToReview }) {
           <Button variant="light" press={() => setAsking(null)}>{t("Cancel")}</Button>
           <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "refuse", reason }, t("Change rejected"))}>{t("Refuse")}</Button>
         </div>
-        {stopButton({ id: e.id, act: "refuse" }, t("Refuse and stop their edits"))}
       </Sheet>
       <Sheet open={asking === "remove"} onClose={() => setAsking(null)} title={e.menu ? t("Undo these changes?") : t("Remove %{name}?", { name: e.name ?? "" })}>
         <p>{t(e.menu ? "The list goes back to what it was. The place stays." : "It disappears for everyone. This can't be undone.")}</p>
@@ -131,7 +125,14 @@ function Card({ e }: { e: ToReview }) {
           <Button variant="light" press={() => setAsking(null)}>{t("Cancel")}</Button>
           <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "remove" }, t(e.menu ? "Undone" : "Removed"))}>{t(e.menu ? "Undo" : "Remove")}</Button>
         </div>
-        {stopButton({ id: e.id, act: "remove" }, t(e.menu ? "Undo and stop their edits" : "Remove and stop their edits"))}
+      </Sheet>
+      <Sheet open={asking === "ban"} onClose={() => setAsking(null)} title={t("Ban @%{name}?", { name: e.username ?? "" })}>
+        <p>{t("They can't add or correct places and drinks any more, and this one is refused. They can still log drinks, and they aren't told.")}</p>
+        <p className="muted small">{t("You can undo it in Settings, under Stopped edits.")}</p>
+        <div className="btn-row">
+          <Button variant="light" press={() => setAsking(null)}>{t("Cancel")}</Button>
+          <Button variant="danger" loading={busy} onClick={() => stopToo({ id: e.id, act: e.added ? "remove" : "refuse" })}>{t("Ban")}</Button>
+        </div>
       </Sheet>
     </article>
   );

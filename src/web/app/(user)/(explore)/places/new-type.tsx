@@ -19,8 +19,8 @@ export default function NewLocationType() {
   return (
     <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <Screen options={{ title: t("New place type"), headerTitleAlign: "center" }} />
-      <TextField label={t("Name (English)")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Wine bar")} required />
-      <TextField label={t("Name (French)")} value={nameFr} onChange={(e) => setNameFr(e.target.value)} placeholder="Bar à vin" required />
+      <TextField label={t("Name (English)")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Wine bar")} autoComplete="off" required />
+      <TextField label={t("Name (French)")} value={nameFr} onChange={(e) => setNameFr(e.target.value)} placeholder="Bar à vin" autoComplete="off" required />
       <FormFoot error={error} label={t("Add place type")} busy={insert.isPending} />
     </form>
   );

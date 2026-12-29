@@ -31,8 +31,8 @@ export default function NewDrinkSubtype() {
     <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <Screen options={{ title: t("New drink subtype"), headerTitleAlign: "center" }} />
       <PickerField label={t("Type")} value={ty?.name} placeholder={t("Select type")} onClick={() => router.push("/search/drink-types")} />
-      <TextField label={t("Name (English)")} value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder="IPA" required />
-      <TextField label={t("Name (French)")} value={d.nameFr} onChange={(e) => set({ nameFr: e.target.value })} placeholder="IPA" required />
+      <TextField label={t("Name (English)")} value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder="IPA" autoComplete="off" required />
+      <TextField label={t("Name (French)")} value={d.nameFr} onChange={(e) => set({ nameFr: e.target.value })} placeholder="IPA" autoComplete="off" required />
       <FormFoot error={error} label={t("Add subtype")} busy={insert.isPending} />
     </form>
   );

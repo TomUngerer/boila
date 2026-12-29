@@ -1,4 +1,5 @@
 /** Name, username and date of birth: shared by sign-up and "One last step". */
+import { EXACT } from "./exact";
 import { useMemo } from "react";
 import useStrings from "@/constants/strings";
 import { TextField } from "./Field";
@@ -12,10 +13,10 @@ export default function ProfileFields({ value, onChange }: { value: ProfileInput
   return (
     <>
       <div className="grid grid--2">
-        <TextField label={getString("auth.sign_up.first_name_label")} value={value.firstName} onChange={(e) => onChange({ firstName: e.target.value })} placeholder={getString("auth.sign_up.first_name_placeholder")} autoComplete="given-name" autoCapitalize="words" required />
-        <TextField label={getString("auth.sign_up.last_name_label")} value={value.lastName} onChange={(e) => onChange({ lastName: e.target.value })} placeholder={getString("auth.sign_up.last_name_placeholder")} autoComplete="family-name" autoCapitalize="words" required />
+        <TextField label={getString("auth.sign_up.first_name_label")} value={value.firstName} onChange={(e) => onChange({ firstName: e.target.value })} placeholder={getString("auth.sign_up.first_name_placeholder")} spellCheck={false} autoComplete="given-name" autoCapitalize="words" required />
+        <TextField label={getString("auth.sign_up.last_name_label")} value={value.lastName} onChange={(e) => onChange({ lastName: e.target.value })} placeholder={getString("auth.sign_up.last_name_placeholder")} spellCheck={false} autoComplete="family-name" autoCapitalize="words" required />
       </div>
-      <TextField label={getString("auth.sign_up.username_label")} hint={t("Letters, numbers, dots and underscores")} value={value.username} onChange={(e) => onChange({ username: e.target.value.toLowerCase().replace(/\s/g, "") })} placeholder={getString("auth.sign_up.username_placeholder")} autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+      <TextField label={getString("auth.sign_up.username_label")} hint={t("Letters, numbers, dots and underscores")} value={value.username} onChange={(e) => onChange({ username: e.target.value.toLowerCase().replace(/\s/g, "") })} placeholder={getString("auth.sign_up.username_placeholder")} autoComplete="username" {...EXACT} required />
       <DateField label={getString("auth.sign_up.dob_label")} hint={getString("auth.sign_up.dob_instructions")} value={value.dob} max={max} min="1920-01-01" start="1995-06-15" onChange={(dob) => onChange({ dob })} />
     </>
   );

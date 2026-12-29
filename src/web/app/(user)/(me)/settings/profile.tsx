@@ -36,7 +36,7 @@ export default function Profile() {
   }, [me]);
   if (!me) return <Loading />;
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => { setF((x) => ({ ...x, [k]: e.target.value })); setError(""); };
-  const num = (s: string) => s.replace(/[^0-9.]/g, "");
+  const num = (s: string) => s.replace(",", ".").replace(/[^0-9.]/g, ""); // "72,5" is 72.5
   const weightShown = units.weight === "kg" ? f.weightKg : f.weightKg ? String(Math.round(Number(f.weightKg) * 2.20462)) : "";
 
   const save = async () => {
@@ -65,8 +65,8 @@ export default function Profile() {
         <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const file = e.target.files?.[0]; if (!file) return; if (file.size > MAX_IMAGE_BYTES) return setError(t("That picture is over 20 MB.")); setPhoto(URL.createObjectURL(file)); }} />
       </label>
       <div className="grid grid--2">
-        <TextField label={getString("settings.first_name_label")} value={f.first} onChange={set("first")} autoComplete="given-name" required />
-        <TextField label={getString("settings.last_name_label")} value={f.last} onChange={set("last")} autoComplete="family-name" required />
+        <TextField label={getString("settings.first_name_label")} value={f.first} onChange={set("first")} autoComplete="given-name" autoCapitalize="words" spellCheck={false} required />
+        <TextField label={getString("settings.last_name_label")} value={f.last} onChange={set("last")} autoComplete="family-name" autoCapitalize="words" spellCheck={false} required />
       </div>
       <SelectField label={t("Gender")} value={f.gender} onChange={(gender) => { setF((x) => ({ ...x, gender })); setError(""); }}
         options={[{ value: "", label: t("Not set") }, ...GENDERS.map((g) => ({ value: g.value, label: t(g.label) }))]} />
@@ -83,7 +83,7 @@ export default function Profile() {
       </fieldset>
       <fieldset className="field">
         <legend className="field-label spread grow">{t("Weight")} <button type="button" className="link small" onClick={() => setUnits((u) => ({ ...u, weight: u.weight === "kg" ? "lbs" : "kg" }))}>{t(units.weight === "kg" ? "Use pounds" : "Use kilograms")}</button></legend>
-        <span className="input-group"><input className="input" inputMode="numeric" aria-label={t("Weight in %{u}", { u: units.weight })} value={weightShown} onChange={(e) => { const v = num(e.target.value); setF((x) => ({ ...x, weightKg: units.weight === "kg" ? v : v ? String(Number(v) / 2.20462) : "" })); }} /><span className="input-suffix">{units.weight}</span></span>
+        <span className="input-group"><input className="input" inputMode="decimal" aria-label={t("Weight in %{u}", { u: units.weight })} value={weightShown} onChange={(e) => { const v = num(e.target.value); setF((x) => ({ ...x, weightKg: units.weight === "kg" ? v : v ? String(Number(v) / 2.20462) : "" })); }} /><span className="input-suffix">{units.weight}</span></span>
         <span className="field-hint">{t("Used only to estimate how drinks affect you.")}</span>
       </fieldset>
       <FormFoot error={error} label={getString("settings.button")} busy={update.isPending || uploading} />

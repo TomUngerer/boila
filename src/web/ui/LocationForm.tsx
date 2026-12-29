@@ -1,4 +1,5 @@
 /** Add or correct a place: details, then opening hours and happy hours. */
+import { EXACT, instagramHandle } from "./exact";
 import { useEditorsOnly } from "./editing";
 import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
@@ -147,16 +148,17 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
       <Screen options={{ title: isNew ? t("New place") : t(isAdmin ? "Edit place" : "Suggest a change"), headerTitleAlign: "center" }} />
       <div className="split">
         <div className="stack">
-          <TextField label={t("Name")} value={d.name} onChange={f("name")} placeholder={t("Place name")} autoComplete="off" required />
+          <TextField label={t("Name")} value={d.name} onChange={f("name")} placeholder={t("Place name")} autoComplete="off" autoCapitalize="words" required />
           <PickerField label={t("Kind of place")} value={ty?.name} placeholder={t("Select type")} onClick={() => router.push("/search/place-types")} />
-          <TextField label={t("Street address")} value={d.address} onChange={f("address")} placeholder="1 Quai du Port" autoComplete="street-address" required />
+          <TextField label={t("Street address")} value={d.address} onChange={f("address")} placeholder="1 Quai du Port" autoComplete="off" autoCapitalize="words" required />
           <div className="grid grid--2">
-            <TextField label={t("Postcode")} value={d.postcode} onChange={f("postcode")} inputMode="numeric" autoComplete="postal-code" />
-            <TextField label={t("City")} value={d.city} onChange={f("city")} autoComplete="address-level2" />
+            <TextField label={t("Postcode")} value={d.postcode} onChange={f("postcode")} inputMode="numeric" autoComplete="off" />
+            <TextField label={t("City")} value={d.city} onChange={f("city")} autoComplete="off" autoCapitalize="words" />
           </div>
-          <TextField label={t("Wifi password")} hint={t("Optional")} value={d.wifi} onChange={f("wifi")} autoComplete="off" />
-          <TextField label={t("Website")} hint={t("Optional")} value={d.website} onChange={f("website")} type="url" placeholder="https://example.com" />
-          <TextField label="Instagram" hint={t("Optional")} value={d.instagram} onChange={f("instagram")} placeholder="handle" autoComplete="off" />
+          <TextField label={t("Wifi password")} hint={t("Optional")} value={d.wifi} onChange={f("wifi")} autoComplete="off" {...EXACT} />
+          <TextField label={t("Website")} hint={t("Optional")} value={d.website} onChange={f("website")} type="url" autoComplete="off" placeholder="https://example.com"
+            onBlur={() => { const w = d.website.trim(); if (w && !/^https?:/i.test(w)) set({ website: `https://${w}` }); }} />
+          <TextField label="Instagram" hint={t("Optional")} value={d.instagram} onChange={(e) => f("instagram")({ target: { value: instagramHandle(e.target.value) } })} placeholder="handle" autoComplete="off" {...EXACT} />
         </div>
         <div className="stack">
           {amenities.length ? (

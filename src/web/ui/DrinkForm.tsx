@@ -60,8 +60,8 @@ export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, o
   return (
     <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <Screen options={{ title, headerTitleAlign: "center" }} />
-      <TextField label={t("Name")} value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder={t("Drink name")} autoComplete="off" required />
-      <TextField label={t("Brewery or producer")} hint={t("Optional")} value={d.brewery} onChange={(e) => set({ brewery: e.target.value })} placeholder={t("Brewery")} autoComplete="off" />
+      <TextField label={t("Name")} value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder={t("Drink name")} autoComplete="off" autoCapitalize="words" required />
+      <TextField label={t("Brewery or producer")} hint={t("Optional")} value={d.brewery} onChange={(e) => set({ brewery: e.target.value })} placeholder={t("Brewery")} autoComplete="off" autoCapitalize="words" />
       <PickerField label={t("Country")} value={c?.name ? countryName(c.name, language) : undefined} placeholder={t("Select country")} onClick={() => router.push("/search/countries")} />
       <div className="grid grid--2">
         <PickerField label={t("Type")} value={dt?.name} placeholder={t("Select type")} onClick={() => router.push("/search/drink-types")} />
@@ -69,7 +69,7 @@ export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, o
       </div>
       <label className="field">
         <span className="field-label">{t("Alcohol")}</span>
-        <span className="input-group"><input className="input" inputMode="decimal" value={d.abv} onChange={(e) => set({ abv: e.target.value.replace(/[^0-9.,]/g, "") })} placeholder="5" required /><span className="input-suffix">%</span></span>
+        <span className="input-group"><input className="input" inputMode="decimal" value={d.abv} onChange={(e) => set({ abv: e.target.value.replace(/[^0-9.,]/g, "") })} placeholder="5" autoComplete="off" required /><span className="input-suffix">%</span></span>
       </label>
       {labels.length ? (
         <fieldset className="field">

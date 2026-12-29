@@ -1,3 +1,4 @@
+import { EXACT } from "../../../../ui/exact";
 import { useState } from "react";
 import { api, m } from "@/lib/convex";
 import { passwordMessage } from "@/lib/supabase";
@@ -32,8 +33,8 @@ export default function UpdatePassword() {
   const toggle = <button type="button" className="icon-btn" aria-label={show ? t("Hide passwords") : t("Show passwords")} onClick={() => setShow((s) => !s)}><i className={`fa-solid fa-${show ? "eye-slash" : "eye"}`} aria-hidden="true" /></button>;
   return (
     <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <TextField label={t("Current password")} type={show ? "text" : "password"} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required action={toggle} />
-      <TextField label={t("New password")} type={show ? "text" : "password"} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required />
+      <TextField label={t("Current password")} type={show ? "text" : "password"} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} {...EXACT} required action={toggle} />
+      <TextField label={t("New password")} type={show ? "text" : "password"} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} {...EXACT} required />
       <p className="field-hint center">{t("Forgot it? Sign out and use “Forgot password” on the sign-in screen.")}</p>
       <FormFoot error={error} label={t("Change password")} busy={busy} />
     </form>

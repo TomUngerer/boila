@@ -2,13 +2,14 @@ import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, ty
 import { describedBy } from "./describedBy";
 import { Frame, type Wrap } from "./Frame";
 import PressButton from "./PressButton";
+import { EXACT } from "./exact";
 import { t } from "./i18n";
 
 /** A labelled text input. `suffix` sits inside on the right ("ml", "%"). */
 export function TextField({ label, hint, error, className, suffix, action, ...input }: Wrap & { suffix?: ReactNode; action?: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
   const auto = useId();
   const id = input.id ?? auto;
-  const el = <input id={id} className="input" aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint, error)} {...input} />;
+  const el = <input id={id} className="input" aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint, error)} {...(input.type === "email" || input.type === "url" ? EXACT : {})} {...input} />;
   return (
     <Frame id={id} label={label} hint={hint} error={error} className={className}>
       {suffix || action ? (
@@ -70,7 +71,7 @@ export function SearchInput({ value, onChange, placeholder = t("Search"), autoFo
   return (
     <div className="search" role="search" ref={box}>
       {!value ? <span className="search-cursor" aria-hidden="true" /> : null}
-      <input type="search" name="q" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={label} autoFocus={autoFocus} enterKeyHint="search" autoComplete="off" />
+      <input type="search" name="q" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={label} autoFocus={autoFocus} enterKeyHint="search" autoComplete="off" {...EXACT} />
       {value ? (
         <button type="button" className="icon-btn" aria-label={t("Clear search")} onClick={() => onChange("")}>
           <i className="fa-solid fa-xmark" aria-hidden="true" />
