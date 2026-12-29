@@ -5,19 +5,20 @@ import { lifeLeft, useNight } from "./useNight";
 const COLS = 40;
 const MAX_SLOPE = 0.55;
 /** The head's depth at the start of the night; it thins as the glass empties. */
-const FOAM = 46;
-/** The biggest bubble of the head. */
-const BIG = 18;
+const FOAM = 84;
+/** The head's edges are a soft, uneven wave, this high at most. It's the foam's shape: it moves with the beer, not by itself. */
+const WAVE = 6;
+/** Where it sits on the beer it's nearly flat. */
+const LOWER = 0.25;
+const wave = (x: number, shift: number) => WAVE * (0.62 * Math.sin(x / 21 + shift) + 0.38 * Math.sin(x / 12.5 + shift * 2.3));
 /** How much of the beer shows. */
 const BEER = 0.5;
-/** Left alone, the fizz dies down and the head sinks to this much of itself, over this many seconds. */
-const FLAT = 0.55, FIZZ_FOR = 5, SINK_FOR = 7;
+/** The fizz dies down over this many seconds. Bubbles that reach the head make it grow; after the last one it sinks to FLAT. */
+const FIZZ_FOR = 5, FLAT = 0.5, GROW_FOR = 4, SINK_FOR = 4;
 /** The pint as it was when Today was last open: coming back to it doesn't pour a new one. */
-const pint: { level: number | null; fizz: number; head: number } = { level: null, fizz: 1, head: 1 };
+const pint: { level: number | null; fizz: number; head: number } = { level: null, fizz: 1, head: 0.65 };
 
 type Bubble = { x: number; y: number; r: number; v: number; phase: number };
-/** One bubble of the head: where along it (0 to 1), how deep in it (0 top, 1 bottom), and its size. */
-type Froth = { at: number; deep: number; r: number };
 
 const between = (a: number, b: number) => a + Math.random() * (b - a);
 /** The same colour, gone: fading to "transparent" goes through black and muddies the gold. */
@@ -30,7 +31,7 @@ const LOOK = {
 
 /**
  * A pint behind Today: up to the top bar at the start of the night, lower with every drink. It stays level as the phone
- * tilts, sloshes, and settles: the fizz stops, the head sinks a little, and then it's dead still and draws nothing.
+ * tilts, sloshes, and settles: the head grows while it fizzes, sinks once that stops, and then it's dead still and draws nothing.
  * A drink or a good shake stirs it up again.
  */
 export default function BeerBackdrop() {
@@ -42,7 +43,7 @@ export default function BeerBackdrop() {
     if (life === null) return;
     const before = pint.level;
     pint.level = life;
-    if (before !== null && before !== life) pint.fizz = pint.head = 1;
+    if (before !== null && before !== life) pint.fizz = 1;
     wake.current(before !== null && life < before);
   }, [life]);
 
@@ -52,10 +53,10 @@ export default function BeerBackdrop() {
     const calm = reducedMotion();
     // The head is drawn apart and laid on in one go: see-through bubbles would show where they overlap.
     const head = document.createElement("canvas"), foam = head.getContext("2d")!;
-    let W = 0, H = 0, full = 0, dpr = 1, frame = 0, last = 0, slope = 0, aim = 0, height = -1;
+    let W = 0, H = 0, full = 0, dpr = 1, frame = 0, last = 0, fedUntil = 0, slope = 0, aim = 0, height = -1;
     const y = new Float32Array(COLS + 1), v = new Float32Array(COLS + 1), push = new Float32Array(COLS + 1); // the surface, away from its flat height
     const bubbles: Bubble[] = [];
-    let froth: Froth[] = [], springs: number[] = [];
+    let springs: number[] = [];
 
     const size = () => {
       dpr = Math.min(devicePixelRatio || 1, 2);
@@ -63,12 +64,9 @@ export default function BeerBackdrop() {
       for (const c of [el, head]) { c.width = W * dpr; c.height = H * dpr; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       foam.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // Full, the top of the head is halfway up the line under the life bar.
-      const line = el.parentElement?.querySelector(".life p")?.getBoundingClientRect();
-      full = H - (line?.height ? line.top + line.height / 2 + scrollY : 134) - BIG;
-      // Four rows of big bubbles, packed tight enough to leave no gaps.
-      const n = Math.round(W / 4);
-      froth = Array.from({ length: n }, (_, i) => ({ at: (i + Math.random()) / n, deep: Math.min(1, Math.max(0, (i % 4) / 3 + between(-0.12, 0.12))), r: between(BIG / 2, BIG) }));
+      // A full glass with its head at its highest touches the life bar.
+      const bar = el.parentElement?.querySelector(".life-bar")?.getBoundingClientRect();
+      full = H - (bar?.height ? bar.bottom + scrollY : 118) - WAVE;
       const spots = Math.max(6, Math.round(W / 40));
       springs = Array.from({ length: spots }, (_, i) => ((i + between(0.2, 0.8)) / spots) * W);
     };
@@ -101,8 +99,8 @@ export default function BeerBackdrop() {
         ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
       };
       ctx.clearRect(0, 0, W, H);
-      // Its bubbles go before it does: under a quarter of a glass, it's a plain band.
-      const k = thick(), depth = FOAM * k, at = (x: number) => top(x) + sunk(), bump = k * Math.min(1, Math.max(0, height / full - 0.25) / 0.15);
+      // Its waves go before it does: under a quarter of a glass, it's a plain band.
+      const depth = FOAM * thick(), at = (x: number) => top(x) + sunk(), bump = room() * pint.head * Math.min(1, Math.max(0, height / full - 0.25) / 0.15);
 
       const g = ctx.createLinearGradient(0, surface, 0, H);
       look.beer.forEach((c, i) => g.addColorStop(i / 2, c));
@@ -142,15 +140,13 @@ export default function BeerBackdrop() {
       ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = "source-over";
 
-      // The head: white right through, its bubbles only showing along the edges.
+      // The head: white right through, between two waves that aren't the same.
       foam.clearRect(0, 0, W, H);
       foam.fillStyle = look.head;
       foam.beginPath();
-      for (let i = 0; i <= COLS; i++) { const x = (i / COLS) * W; foam.lineTo(x, at(x)); }
-      for (let i = COLS; i >= 0; i--) { const x = (i / COLS) * W; foam.lineTo(x, at(x) + depth); }
-      foam.fill();
-      foam.beginPath();
-      if (bump) for (const f of froth) { const x = f.at * W, up = at(x) + f.deep * depth; foam.moveTo(x + f.r * bump, up); foam.arc(x, up, f.r * bump, 0, 7); }
+      for (let x = 0; x < W + 3; x += 3) foam.lineTo(x, at(x) + bump * wave(x, 0.6));
+      for (let x = W; x >= 0; x -= 3) foam.lineTo(x, at(x) + depth + bump * LOWER * wave(x, 3.9));
+      foam.lineTo(0, at(0) + depth + bump * LOWER * wave(0, 3.9));
       foam.fill();
       // Cut out of the beer first: seen through, the beer would draw a line across it.
       ctx.globalCompositeOperation = "destination-out";
@@ -168,8 +164,10 @@ export default function BeerBackdrop() {
       for (let k = 0; k < 4; k++) moving = step(dt / 4) || moving; // small steps: the waves stay steady
       pint.fizz *= Math.exp(-dt / FIZZ_FOR);
       if (pint.fizz < 0.04) pint.fizz = 0;
-      pint.head += (FLAT - pint.head) * (1 - Math.exp(-dt / SINK_FOR));
-      const sinking = pint.head - FLAT > 0.02;
+      // Bubbles reaching the head feed it. It holds while they're on their way up, and sinks after the last one.
+      const fizzing = pint.fizz > 0 || bubbles.length > 0;
+      if (now < fedUntil) pint.head += (1 - pint.head) * (1 - Math.exp(-dt / GROW_FOR));
+      else if (!fizzing) pint.head += (FLAT - pint.head) * (1 - Math.exp(-dt / SINK_FOR));
       if (pint.fizz) {
         // Strings of small ones from the same few spots, as from scratches in a glass, and the odd bigger one.
         for (const x of springs) if (Math.random() < dt * 5 * pint.fizz) bubbles.push({ x: x + between(-2, 2), y: H + 3, r: between(0.8, 1.7), v: between(48, 66), phase: Math.random() * 7 });
@@ -180,10 +178,10 @@ export default function BeerBackdrop() {
         b.y -= b.v * dt;
         b.v += 16 * dt; // faster and a little bigger on the way up
         b.r += 0.1 * dt;
-        if (b.y < top(b.x) + sunk() + FOAM * 0.5 * thick()) bubbles.splice(i, 1);
+        if (b.y < top(b.x) + sunk() + FOAM * 0.5 * thick()) { bubbles.splice(i, 1); fedUntil = now + 700; }
       }
       draw(now);
-      frame = moving || sinking || bubbles.length || pint.fizz ? requestAnimationFrame(tick) : 0;
+      frame = moving || fizzing || pint.head - FLAT > 0.01 ? requestAnimationFrame(tick) : 0;
     };
     wake.current = (knock) => {
       if (pint.level === null) return; // tonight's drinks aren't in yet
@@ -202,7 +200,7 @@ export default function BeerBackdrop() {
       if (Math.abs(to - aim) > 0.02) aim = to;
       // Shaken well past its own weight.
       const shaken = Math.hypot(a.x, a.y, a.z ?? 0) > 16;
-      if (shaken) { pint.fizz = Math.min(1, pint.fizz + 0.12); pint.head = Math.min(1, pint.head + 0.06); }
+      if (shaken) pint.fizz = Math.min(1, pint.fizz + 0.12);
       const off = aim - slope;
       if (Math.abs(off) < 0.002 && !shaken) return;
       slope += off * 0.25;
