@@ -8,7 +8,7 @@ import { useSelectedCountryQuery, useSelectedDrinkSubTypeQuery, useSelectedDrink
 import { router, Screen } from "../router";
 import FormFoot from "./FormFoot";
 import LabelChips from "./LabelChips";
-import { BEER } from "./labels";
+import { labelFits } from "./labels";
 import { useDrinkAttributes } from "@/api/attributes/attributes";
 import { PickerField, TextField } from "./Field";
 import { useDraft } from "./draft";
@@ -36,9 +36,9 @@ export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, o
     queryClient.setQueryData(["selected", "drink_sub_type"], drink?.subtype ?? null);
   }, [drink]);
   const c: any = country, dt: any = type, s: any = sub; // not `t`: that's the translator
-  // Rice is only for beers.
+  // Only those that suit the type: rice is for beers, natural for wines.
   const { data: all = [] } = useDrinkAttributes();
-  const labels = all.filter((a) => a.name !== "Rice beer" || dt?.id === BEER);
+  const labels = all.filter((a) => labelFits(a.name, dt?.id));
   const subOk = s && (!dt || !s.type?.id || s.type.id === dt.id);
   const reset = () => { clear(); for (const k of ["country", "drink_type", "drink_sub_type"]) queryClient.setQueryData(["selected", k], null); };
   const submit = async () => {

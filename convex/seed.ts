@@ -60,7 +60,10 @@ const ATTRIBUTES: { type: "location" | "drink"; name: string; icon: string; desc
   { type: "location", name: "Late-night food", icon: "burger", description: "The kitchen's still open after 11 pm." },
   { type: "drink", name: "Rice beer", icon: "bowl-rice", description: "Brewed with rice as well as malt." },
   { type: "drink", name: "Organic", icon: "leaf", description: "Certified organic." },
-  { type: "drink", name: "Gluten free", icon: "bread-slice", description: "Made without gluten." },
+  { type: "drink", name: "Gluten free", icon: "bread-slice", description: "Says gluten free on the label." },
+  { type: "drink", name: "Unfiltered", icon: "filter-circle-xmark", description: "Left cloudy, not filtered clear." },
+  { type: "drink", name: "Barrel aged", icon: "database", description: "Spent time in a wooden barrel." },
+  { type: "drink", name: "Natural wine", icon: "seedling", description: "Made with next to nothing added." },
   { type: "drink", name: "Local", icon: "map-marker-alt", description: "Brewed or made in Provence." },
 ];
 
@@ -339,10 +342,18 @@ const DEAD_SITES = /lamerveilleuse\.org|vertigobarfood\.com|lamaisonhantee\.net|
 export const labels = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const has = new Set((await ctx.db.query("attributes").take(200)).map((a) => a.name));
+    const has = new Map((await ctx.db.query("attributes").take(200)).map((a) => [a.name, a]));
     const missing = ATTRIBUTES.filter((a) => !has.has(a.name));
+    // One whose explanation was reworded here gets the new words.
+    const reworded: string[] = [];
+    for (const { name, description } of ATTRIBUTES) {
+      const old = has.get(name);
+      if (!old || old.description === description) continue;
+      await ctx.db.patch("attributes", old._id, { description });
+      reworded.push(name);
+    }
     for (const a of missing) await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...a });
-    return `Added: ${missing.map((a) => a.name).join(", ") || "none, all there"}.`;
+    return `Added: ${missing.map((a) => a.name).join(", ") || "none, all there"}. Reworded: ${reworded.join(", ") || "none"}.`;
   },
 });
 

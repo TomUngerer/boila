@@ -25,7 +25,7 @@ import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useAwayOnScroll, useMoreRows } from "../../../ui/scrolling";
-import { BEER, labelIds, labelWords, withLabels } from "../../../ui/labels";
+import { BEER, labelIds, labelWords, STRENGTHS, withLabels, withStrength } from "../../../ui/labels";
 import LabelFilter, { type Labels } from "../../../ui/LabelFilter";
 import MineChips from "../../../ui/MineChips";
 import TypeChips from "../../../ui/TypeChips";
@@ -199,7 +199,8 @@ function Drinks(p: PaneProps) {
   const barId = current?.location?.id;
   const { data: atBar } = useDrinkListByLocation(barId ? Number(barId) : undefined);
   const served = useMemo(() => new Set(((atBar as any[]) ?? []).map((d: any) => String(d.id))), [atBar]);
-  const { data: labels = [] } = useDrinkAttributes();
+  const { data: stored = [] } = useDrinkAttributes();
+  const labels = [...stored, ...STRENGTHS];
   const labelled = new Map(labels.map((a) => [a.id, labelWords(a.name)]));
   // "asian beer", "bière de riz", "local bio": each word its own way, small ones left out, one of several without its s.
   const words = p.query.split(/\s+/).map(normalizeString).filter((w) => w.length > 2 || /\d/.test(w)).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
@@ -218,7 +219,7 @@ function Drinks(p: PaneProps) {
   const { mine: mineParam, type: typeParam, has: hasParam } = useLocalSearchParams<{ mine?: string; type?: string; has?: string }>();
   const has = useMemo(() => labelIds(hasParam), [hasParam]);
   const mine = isMine(mineParam) ? mineParam : null;
-  const all = useMemo(() => (data as any[]) ?? [], [data]);
+  const all = useMemo(() => ((data as any[]) ?? []).map(withStrength), [data]);
   // Beer first, as they were added. By number: the names change with the language.
   const types = useMemo(() => [...new Map<number, string>(all.filter((d) => d.type).map((d) => [d.type.id, d.type.name]))].sort((a, b) => a[0] - b[0]).map(([id, name]): [string, string] => [String(id), name]), [all]);
   const type = types.some(([id]) => id === typeParam) ? typeParam! : null;
