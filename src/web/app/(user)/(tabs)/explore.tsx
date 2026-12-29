@@ -25,6 +25,7 @@ import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useAwayOnScroll, useMoreRows } from "../../../ui/scrolling";
+import { labelWords } from "../../../ui/labelWords";
 import MineChips from "../../../ui/MineChips";
 import TypeChips from "../../../ui/TypeChips";
 import { isMine, useMine, type Mine } from "../../../ui/mine";
@@ -197,12 +198,12 @@ function Drinks(p: PaneProps) {
   const { data: atBar } = useDrinkListByLocation(barId ? Number(barId) : undefined);
   const served = useMemo(() => new Set(((atBar as any[]) ?? []).map((d: any) => String(d.id))), [atBar]);
   const { data: labels = [] } = useDrinkAttributes();
-  const rice = labels.find((a) => a.name === "Rice beer")?.id;
-  // "asian beer", "bière de riz": each word its own way, small ones left out, one of several without its s.
+  const labelled = new Map(labels.map((a) => [a.id, labelWords(a.name)]));
+  // "asian beer", "bière de riz", "local bio": each word its own way, small ones left out, one of several without its s.
   const words = p.query.split(/\s+/).map(normalizeString).filter((w) => w.length > 2 || /\d/.test(w)).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
   const says = (d: any) => {
     const has = [d.name, d.brewery, d.type?.name, d.subtype?.name, ...(d.type?.id === BEER ? ["beer", "biere"] : [])].map((x) => normalizeString(x ?? ""));
-    const starts = [...(d.country ? countryWords(d.country.name) : []), ...(rice && d.attributes?.includes(rice) ? ["rice", "riz"] : [])].map(normalizeString);
+    const starts = [...(d.country ? countryWords(d.country.name) : []), ...(d.attributes ?? []).flatMap((id: number) => labelled.get(id) ?? [])].map(normalizeString);
     return words.length > 0 && words.every((w) => has.some((x) => x.includes(w)) || starts.some((x) => x.startsWith(w) || x.startsWith(nationStem(w))));
   };
   const exact = (d: any, q: string) => {
