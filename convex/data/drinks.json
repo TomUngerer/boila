@@ -2231,6 +2231,1191 @@
    "country": "United States",
    "subtype": "IPA",
    "abv": 0.5
+  },
+  {
+   "name": "Duvel 6,66",
+   "brewery": "Duvel Moortgat",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 6.6
+  },
+  {
+   "name": "Duvel Tripel Hop Citra",
+   "brewery": "Duvel Moortgat",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 9.5
+  },
+  {
+   "name": "Vedett Extraordinary IPA",
+   "brewery": "Duvel Moortgat",
+   "country": "Belgium",
+   "subtype": "IPA",
+   "abv": 5.5
+  },
+  {
+   "name": "La Chouffe Lite",
+   "brewery": "Brasserie d'Achouffe",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 4
+  },
+  {
+   "name": "La Chouffe sans alcool",
+   "brewery": "Brasserie d'Achouffe",
+   "country": "Belgium",
+   "subtype": "Alcohol-free",
+   "abv": 0.4
+  },
+  {
+   "name": "N'ice Chouffe",
+   "brewery": "Brasserie d'Achouffe",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 10
+  },
+  {
+   "name": "Chouffe Framboise",
+   "brewery": "Brasserie d'Achouffe",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 7
+  },
+  {
+   "name": "Maredsous Blonde",
+   "brewery": "Maredsous",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 6
+  },
+  {
+   "name": "Maredsous Brune",
+   "brewery": "Maredsous",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 8
+  },
+  {
+   "name": "Maredsous Triple",
+   "brewery": "Maredsous",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 10
+  },
+  {
+   "name": "Triple d'Anvers",
+   "brewery": "De Koninck",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8
+  },
+  {
+   "name": "Liefmans Peach",
+   "brewery": "Liefmans",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 3.8
+  },
+  {
+   "name": "Chimay Dorée",
+   "brewery": "Chimay",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 4.8
+  },
+  {
+   "name": "Chimay 150",
+   "brewery": "Chimay",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 10
+  },
+  {
+   "name": "Rochefort Triple Extra",
+   "brewery": "Rochefort",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8.1
+  },
+  {
+   "name": "Westmalle Extra",
+   "brewery": "Westmalle",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 4.8
+  },
+  {
+   "name": "Achel Blonde",
+   "brewery": "Achel",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8
+  },
+  {
+   "name": "La Trappe Blond",
+   "brewery": "La Trappe",
+   "country": "Netherlands",
+   "subtype": "Pale ale",
+   "abv": 6.5
+  },
+  {
+   "name": "La Trappe Witte Trappist",
+   "brewery": "La Trappe",
+   "country": "Netherlands",
+   "subtype": "Wheat",
+   "abv": 5.5
+  },
+  {
+   "name": "Zundert 8",
+   "brewery": "De Kievit",
+   "country": "Netherlands",
+   "subtype": "Amber",
+   "abv": 8
+  },
+  {
+   "name": "Zundert 10",
+   "brewery": "De Kievit",
+   "country": "Netherlands",
+   "subtype": "Brown",
+   "abv": 10
+  },
+  {
+   "name": "St Bernardus Abt 12",
+   "brewery": "St Bernardus",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 10
+  },
+  {
+   "name": "St Bernardus Prior 8",
+   "brewery": "St Bernardus",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 8
+  },
+  {
+   "name": "St Bernardus Tripel",
+   "brewery": "St Bernardus",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8
+  },
+  {
+   "name": "St Bernardus Extra 4",
+   "brewery": "St Bernardus",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 4.8
+  },
+  {
+   "name": "St Bernardus Christmas Ale",
+   "brewery": "St Bernardus",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 10
+  },
+  {
+   "name": "St-Feuillien Blonde",
+   "brewery": "St-Feuillien",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 7.5
+  },
+  {
+   "name": "St-Feuillien Brune",
+   "brewery": "St-Feuillien",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 8.5
+  },
+  {
+   "name": "St-Feuillien Triple",
+   "brewery": "St-Feuillien",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8.5
+  },
+  {
+   "name": "St-Feuillien Grand Cru",
+   "brewery": "St-Feuillien",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 9.5
+  },
+  {
+   "name": "St-Feuillien Cuvée de Noël",
+   "brewery": "St-Feuillien",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 9
+  },
+  {
+   "name": "Grisette Triple",
+   "brewery": "St-Feuillien",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8,
+   "attrs": [
+    "Organic"
+   ]
+  },
+  {
+   "name": "Grisette Fruits des Bois",
+   "brewery": "St-Feuillien",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 3.8,
+   "attrs": [
+    "Organic"
+   ]
+  },
+  {
+   "name": "Gouden Carolus Tripel",
+   "brewery": "Het Anker",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 9
+  },
+  {
+   "name": "Gouden Carolus Ambrio",
+   "brewery": "Het Anker",
+   "country": "Belgium",
+   "subtype": "Amber",
+   "abv": 8
+  },
+  {
+   "name": "Gouden Carolus Imperial Dark",
+   "brewery": "Het Anker",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 11
+  },
+  {
+   "name": "Gouden Carolus Imperial Blond",
+   "brewery": "Het Anker",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 10
+  },
+  {
+   "name": "Gouden Carolus Whisky Infused",
+   "brewery": "Het Anker",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 11.7
+  },
+  {
+   "name": "Averbode",
+   "brewery": "Huyghe",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 7.5
+  },
+  {
+   "name": "St-Idesbald Blonde",
+   "brewery": "Huyghe",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 6.5
+  },
+  {
+   "name": "St-Idesbald Ambrée",
+   "brewery": "Huyghe",
+   "country": "Belgium",
+   "subtype": "Amber",
+   "abv": 7
+  },
+  {
+   "name": "Kasteel Donker",
+   "brewery": "Van Honsebrouck",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 11
+  },
+  {
+   "name": "Kasteel Tripel",
+   "brewery": "Van Honsebrouck",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 11
+  },
+  {
+   "name": "Kasteel Rubus",
+   "brewery": "Van Honsebrouck",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 7
+  },
+  {
+   "name": "Brigand",
+   "brewery": "Van Honsebrouck",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 9
+  },
+  {
+   "name": "Kwak Blonde",
+   "brewery": "Bosteels",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 7.4
+  },
+  {
+   "name": "Kwak Rouge",
+   "brewery": "Bosteels",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 8
+  },
+  {
+   "name": "Jupiler",
+   "brewery": "Jupiler",
+   "country": "Belgium",
+   "subtype": "Lager",
+   "abv": 5.2
+  },
+  {
+   "name": "Victoria",
+   "brewery": "AB InBev",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8.5
+  },
+  {
+   "name": "Hoegaarden Grand Cru",
+   "brewery": "Hoegaarden",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8.5
+  },
+  {
+   "name": "Hoegaarden Fruit Défendu",
+   "brewery": "Hoegaarden",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 8.5
+  },
+  {
+   "name": "Bush Blonde",
+   "brewery": "Dubuisson",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 10.5
+  },
+  {
+   "name": "Bush de Noël",
+   "brewery": "Dubuisson",
+   "country": "Belgium",
+   "subtype": "Amber",
+   "abv": 12
+  },
+  {
+   "name": "Bush de Charmes",
+   "brewery": "Dubuisson",
+   "country": "Belgium",
+   "subtype": "Amber",
+   "abv": 10.5,
+   "attrs": [
+    "Barrel aged"
+   ]
+  },
+  {
+   "name": "Bush de Nuits",
+   "brewery": "Dubuisson",
+   "country": "Belgium",
+   "subtype": "Amber",
+   "abv": 12.5,
+   "attrs": [
+    "Barrel aged"
+   ]
+  },
+  {
+   "name": "Pêche Mel Bush",
+   "brewery": "Dubuisson",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 8.5
+  },
+  {
+   "name": "Fram Bush",
+   "brewery": "Dubuisson",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 8.5
+  },
+  {
+   "name": "Rasta Trolls",
+   "brewery": "Dubuisson",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 7
+  },
+  {
+   "name": "Lindemans Framboise",
+   "brewery": "Lindemans",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 2.5
+  },
+  {
+   "name": "Lindemans Pecheresse",
+   "brewery": "Lindemans",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 2.5
+  },
+  {
+   "name": "Lindemans Cassis",
+   "brewery": "Lindemans",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 3.5
+  },
+  {
+   "name": "Lindemans Apple",
+   "brewery": "Lindemans",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 3.5
+  },
+  {
+   "name": "Lindemans Faro",
+   "brewery": "Lindemans",
+   "country": "Belgium",
+   "subtype": "Sour",
+   "abv": 4.5
+  },
+  {
+   "name": "Lindemans Gueuze",
+   "brewery": "Lindemans",
+   "country": "Belgium",
+   "subtype": "Sour",
+   "abv": 5
+  },
+  {
+   "name": "Tarot Noir",
+   "brewery": "Lindemans",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 8
+  },
+  {
+   "name": "Tarot d'Or",
+   "brewery": "Lindemans",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 8
+  },
+  {
+   "name": "Mort Subite Witte Lambic",
+   "brewery": "Mort Subite",
+   "country": "Belgium",
+   "subtype": "Sour",
+   "abv": 5.5
+  },
+  {
+   "name": "Queue de Charrue Blonde",
+   "brewery": "Vanuxeem",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 6.6
+  },
+  {
+   "name": "Queue de Charrue Ambrée",
+   "brewery": "Vanuxeem",
+   "country": "Belgium",
+   "subtype": "Amber",
+   "abv": 5.5
+  },
+  {
+   "name": "Queue de Charrue Triple",
+   "brewery": "Vanuxeem",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 9
+  },
+  {
+   "name": "Queue de Charrue Rouge",
+   "brewery": "Vanuxeem",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 8.7
+  },
+  {
+   "name": "Queue de Charrue Vieille Brune",
+   "brewery": "Vanuxeem",
+   "country": "Belgium",
+   "subtype": "Sour",
+   "abv": 5.4
+  },
+  {
+   "name": "Queue de Charrue IPA",
+   "brewery": "Vanuxeem",
+   "country": "Belgium",
+   "subtype": "IPA",
+   "abv": 5.9
+  },
+  {
+   "name": "Omer",
+   "brewery": "Omer Vander Ghinste",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8
+  },
+  {
+   "name": "Tripel LeFort",
+   "brewery": "Omer Vander Ghinste",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8.8
+  },
+  {
+   "name": "LeFort Brune",
+   "brewery": "Omer Vander Ghinste",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 10
+  },
+  {
+   "name": "Rosé Max",
+   "brewery": "Omer Vander Ghinste",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 4.5
+  },
+  {
+   "name": "Brugse Zot Blond",
+   "brewery": "De Halve Maan",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 6
+  },
+  {
+   "name": "Sport Zot",
+   "brewery": "De Halve Maan",
+   "country": "Belgium",
+   "subtype": "Alcohol-free",
+   "abv": 0.4
+  },
+  {
+   "name": "Petrus Dubbel",
+   "brewery": "De Brabandere",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 7
+  },
+  {
+   "name": "Petrus Tripel",
+   "brewery": "De Brabandere",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8
+  },
+  {
+   "name": "Kapittel Blond",
+   "brewery": "Van Eecke",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 6.5
+  },
+  {
+   "name": "Kapittel Winter",
+   "brewery": "Van Eecke",
+   "country": "Belgium",
+   "subtype": "Amber",
+   "abv": 7.8
+  },
+  {
+   "name": "Hommelbier",
+   "brewery": "Van Eecke",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 7.5
+  },
+  {
+   "name": "Stout Leroy",
+   "brewery": "Leroy",
+   "country": "Belgium",
+   "subtype": "Stout",
+   "abv": 5
+  },
+  {
+   "name": "Lupulus Blonde",
+   "brewery": "Brasserie Lupulus",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8.5
+  },
+  {
+   "name": "Lupulus Organicus",
+   "brewery": "Brasserie Lupulus",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8.5,
+   "attrs": [
+    "Organic"
+   ]
+  },
+  {
+   "name": "Lupulus Fructus",
+   "brewery": "Brasserie Lupulus",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 4.2
+  },
+  {
+   "name": "Lupulus Blanche",
+   "brewery": "Brasserie Lupulus",
+   "country": "Belgium",
+   "subtype": "Wheat",
+   "abv": 4.5
+  },
+  {
+   "name": "Rince Cochon",
+   "brewery": "Rince Cochon",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8.5
+  },
+  {
+   "name": "Rince Cochon Rouge",
+   "brewery": "Rince Cochon",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 7.5
+  },
+  {
+   "name": "La Corne du Bois des Pendus Blonde",
+   "brewery": "Brasserie d'Ebly",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 5.9
+  },
+  {
+   "name": "La Corne du Bois des Pendus Triple",
+   "brewery": "Brasserie d'Ebly",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 10
+  },
+  {
+   "name": "Bière des Amis",
+   "brewery": "Bière des Amis",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 5.8
+  },
+  {
+   "name": "Cornet",
+   "brewery": "De Hoorn",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8.5
+  },
+  {
+   "name": "Fourchette",
+   "brewery": "Van Steenberge",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 7.5
+  },
+  {
+   "name": "Baptist Blonde",
+   "brewery": "Van Steenberge",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 5
+  },
+  {
+   "name": "Piraat Red",
+   "brewery": "Van Steenberge",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 10.5
+  },
+  {
+   "name": "Bière du Corbeau",
+   "brewery": "Roman",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 9
+  },
+  {
+   "name": "Charles Quint Blonde",
+   "brewery": "Haacht",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8.5
+  },
+  {
+   "name": "Ommegang",
+   "brewery": "Haacht",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8
+  },
+  {
+   "name": "Quintine Blonde",
+   "brewery": "Brasserie des Légendes",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8
+  },
+  {
+   "name": "Goliath Triple",
+   "brewery": "Brasserie des Légendes",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 9
+  },
+  {
+   "name": "La Houppe",
+   "brewery": "Brasserie de Namur",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 7.5
+  },
+  {
+   "name": "Malheur 8",
+   "brewery": "Malheur",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 8
+  },
+  {
+   "name": "Corsendonk Agnus",
+   "brewery": "Corsendonk",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 7.5
+  },
+  {
+   "name": "Delta IPA",
+   "brewery": "Brussels Beer Project",
+   "country": "Belgium",
+   "subtype": "IPA",
+   "abv": 6
+  },
+  {
+   "name": "Jambe de Bois",
+   "brewery": "Brasserie de la Senne",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 8,
+   "attrs": [
+    "Organic"
+   ]
+  },
+  {
+   "name": "Bon Secours Blonde",
+   "brewery": "Caulier",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 6.5
+  },
+  {
+   "name": "Caulier 28 Blonde",
+   "brewery": "Brasserie 28",
+   "country": "Belgium",
+   "subtype": "Pale ale",
+   "abv": 6.8,
+   "attrs": [
+    "Gluten free"
+   ]
+  },
+  {
+   "name": "Caulier 28 Triple",
+   "brewery": "Brasserie 28",
+   "country": "Belgium",
+   "subtype": "Triple",
+   "abv": 9,
+   "attrs": [
+    "Gluten free"
+   ]
+  },
+  {
+   "name": "Gordon Xmas",
+   "brewery": "John Martin",
+   "country": "Belgium",
+   "subtype": "Brown",
+   "abv": 8.8
+  },
+  {
+   "name": "Guinness Special Export",
+   "brewery": "Guinness",
+   "country": "Ireland",
+   "subtype": "Stout",
+   "abv": 8
+  },
+  {
+   "name": "Tank 7",
+   "brewery": "Boulevard Brewing",
+   "country": "United States",
+   "subtype": "Pale ale",
+   "abv": 8.5
+  },
+  {
+   "name": "Brooklyn Defender IPA",
+   "brewery": "Brooklyn Brewery",
+   "country": "United States",
+   "subtype": "IPA",
+   "abv": 5.5
+  },
+  {
+   "name": "Pelican",
+   "brewery": "Pelforth",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 7.5
+  },
+  {
+   "name": "Grimbergen Rouge",
+   "brewery": "Grimbergen",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 5.5
+  },
+  {
+   "name": "Gallia Champ Libre",
+   "brewery": "Gallia",
+   "country": "France",
+   "subtype": "Lager",
+   "abv": 5.8
+  },
+  {
+   "name": "La Goudale Ambrée",
+   "brewery": "La Goudale",
+   "country": "France",
+   "subtype": "Amber",
+   "abv": 7.2
+  },
+  {
+   "name": "La Goudale IPA",
+   "brewery": "La Goudale",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 7.2
+  },
+  {
+   "name": "La Goudale Rubis",
+   "brewery": "La Goudale",
+   "country": "France",
+   "subtype": "Fruit beer",
+   "abv": 5
+  },
+  {
+   "name": "La Goudale de Noël",
+   "brewery": "La Goudale",
+   "country": "France",
+   "subtype": "Amber",
+   "abv": 7.2
+  },
+  {
+   "name": "G de Goudale",
+   "brewery": "La Goudale",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 7.9
+  },
+  {
+   "name": "Secret des Moines Triple",
+   "brewery": "Brasserie Goudale",
+   "country": "France",
+   "subtype": "Triple",
+   "abv": 8
+  },
+  {
+   "name": "Belzebuth Rouge",
+   "brewery": "Brasserie Goudale",
+   "country": "France",
+   "subtype": "Fruit beer",
+   "abv": 8.5
+  },
+  {
+   "name": "Bière du Démon",
+   "brewery": "Brasserie Goudale",
+   "country": "France",
+   "subtype": "Lager",
+   "abv": 12
+  },
+  {
+   "name": "3 Monts",
+   "brewery": "Brasserie de Saint-Sylvestre",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 8.5
+  },
+  {
+   "name": "3 Monts Ambrée",
+   "brewery": "Brasserie de Saint-Sylvestre",
+   "country": "France",
+   "subtype": "Amber",
+   "abv": 7.5
+  },
+  {
+   "name": "3 Monts Grande Réserve",
+   "brewery": "Brasserie de Saint-Sylvestre",
+   "country": "France",
+   "subtype": "Triple",
+   "abv": 9.5
+  },
+  {
+   "name": "Anosteké Blonde",
+   "brewery": "Brasserie du Pays Flamand",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 8
+  },
+  {
+   "name": "Anosteké Prestige",
+   "brewery": "Brasserie du Pays Flamand",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 8
+  },
+  {
+   "name": "Anosteké Saison",
+   "brewery": "Brasserie du Pays Flamand",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 6
+  },
+  {
+   "name": "Anosteké IPA",
+   "brewery": "Brasserie du Pays Flamand",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 6
+  },
+  {
+   "name": "Anosteké NEIPA",
+   "brewery": "Brasserie du Pays Flamand",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 5.6
+  },
+  {
+   "name": "Anosteké Cuvée d'hiver",
+   "brewery": "Brasserie du Pays Flamand",
+   "country": "France",
+   "subtype": "Amber",
+   "abv": 8
+  },
+  {
+   "name": "Bracine Triple",
+   "brewery": "Brasserie du Pays Flamand",
+   "country": "France",
+   "subtype": "Triple",
+   "abv": 9
+  },
+  {
+   "name": "Page 24 Réserve Hildegarde Blonde",
+   "brewery": "Brasserie Saint-Germain",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 6.9
+  },
+  {
+   "name": "Page 24 Triple",
+   "brewery": "Brasserie Saint-Germain",
+   "country": "France",
+   "subtype": "Triple",
+   "abv": 7.9
+  },
+  {
+   "name": "2 Caps Blonde",
+   "brewery": "Brasserie des 2 Caps",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 6
+  },
+  {
+   "name": "Blanche de Wissant",
+   "brewery": "Brasserie des 2 Caps",
+   "country": "France",
+   "subtype": "Wheat",
+   "abv": 4.5
+  },
+  {
+   "name": "Noire de Slack",
+   "brewery": "Brasserie des 2 Caps",
+   "country": "France",
+   "subtype": "Stout",
+   "abv": 5.4
+  },
+  {
+   "name": "Belle Dalle",
+   "brewery": "Brasserie des 2 Caps",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 7.5
+  },
+  {
+   "name": "Moulins d'Ascq Blonde",
+   "brewery": "Brasserie Moulins d'Ascq",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 6.2,
+   "attrs": [
+    "Organic"
+   ]
+  },
+  {
+   "name": "Moulins d'Ascq Triple",
+   "brewery": "Brasserie Moulins d'Ascq",
+   "country": "France",
+   "subtype": "Triple",
+   "abv": 8,
+   "attrs": [
+    "Organic"
+   ]
+  },
+  {
+   "name": "Cuvée des Jonquilles",
+   "brewery": "Brasserie Au Baron",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 7
+  },
+  {
+   "name": "L'Angelus Blonde",
+   "brewery": "Brasserie d'Annœullin",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 7
+  },
+  {
+   "name": "Mont des Cats",
+   "brewery": "Mont des Cats",
+   "country": "France",
+   "subtype": "Amber",
+   "abv": 7.6
+  },
+  {
+   "name": "Triple Chuc",
+   "brewery": "Brique House",
+   "country": "France",
+   "subtype": "Triple",
+   "abv": 8
+  },
+  {
+   "name": "Yankee Trouble",
+   "brewery": "Brique House",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 6.5
+  },
+  {
+   "name": "La Bagarre",
+   "brewery": "Brique House",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 7.7
+  },
+  {
+   "name": "Hop'Pale",
+   "brewery": "Brasserie Chromatique",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 4.5
+  },
+  {
+   "name": "Pas Cap Triple",
+   "brewery": "Brasserie Tandem",
+   "country": "France",
+   "subtype": "Triple",
+   "abv": 8,
+   "attrs": [
+    "Organic"
+   ]
+  },
+  {
+   "name": "Bonne Pioche",
+   "brewery": "Brasserie Tandem",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 5.5,
+   "attrs": [
+    "Organic"
+   ]
+  },
+  {
+   "name": "Poule Mouillée",
+   "brewery": "Brasserie Tandem",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 6.5
+  },
+  {
+   "name": "La Blonde du Mont Blanc",
+   "brewery": "Brasserie du Mont Blanc",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 5.8,
+   "attrs": [
+    "Gluten free"
+   ]
+  },
+  {
+   "name": "La Blanche du Mont Blanc",
+   "brewery": "Brasserie du Mont Blanc",
+   "country": "France",
+   "subtype": "Wheat",
+   "abv": 4.7
+  },
+  {
+   "name": "La Rousse du Mont Blanc",
+   "brewery": "Brasserie du Mont Blanc",
+   "country": "France",
+   "subtype": "Amber",
+   "abv": 6.5,
+   "attrs": [
+    "Gluten free"
+   ]
+  },
+  {
+   "name": "La Verte du Mont Blanc",
+   "brewery": "Brasserie du Mont Blanc",
+   "country": "France",
+   "subtype": "Fruit beer",
+   "abv": 5.9,
+   "attrs": [
+    "Gluten free"
+   ]
+  },
+  {
+   "name": "La Bleue du Mont Blanc",
+   "brewery": "Brasserie du Mont Blanc",
+   "country": "France",
+   "subtype": "Fruit beer",
+   "abv": 5.8,
+   "attrs": [
+    "Gluten free"
+   ]
+  },
+  {
+   "name": "La Cristal IPA du Mont Blanc",
+   "brewery": "Brasserie du Mont Blanc",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 4.7,
+   "attrs": [
+    "Gluten free"
+   ]
+  },
+  {
+   "name": "La NEIPA du Mont Blanc",
+   "brewery": "Brasserie du Mont Blanc",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 4.7
+  },
+  {
+   "name": "Kasteel Tropical",
+   "brewery": "Van Honsebrouck",
+   "country": "Belgium",
+   "subtype": "Fruit beer",
+   "abv": 7
   }
  ]
 }
