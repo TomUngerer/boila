@@ -4551,3 +4551,6 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 	.welcome-art > :not(.life) { transform: scale(0.6); }
 }
 @media (max-height: 600px) { .welcome-dots { display: none; } }
+
+/* In the dark, a light button on a person's card was the card's own color: one step lighter. */
+@media (prefers-color-scheme: dark) { .item .btn--light.btn--small { --face: #4a4d55; --edge-c: #232529; } }
