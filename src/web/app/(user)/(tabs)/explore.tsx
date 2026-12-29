@@ -93,7 +93,7 @@ export default function Explore() {
     const next = { ...recent, [tab]: [] };
     setRecent(next);
     localStorage.setItem(KEY, JSON.stringify(next));
-    toast(t("Recent searches cleared"), "success", {
+    toast(t("List cleared"), "success", {
       action: { label: t("Undo"), run: () => { setRecent(before); localStorage.setItem(KEY, JSON.stringify(before)); } },
     });
   };

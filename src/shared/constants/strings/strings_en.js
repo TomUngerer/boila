@@ -188,9 +188,9 @@ const strings_en = {
 		suggested_locations: "Suggested places",
 		suggested_users: "Suggested people",
 		no_results: "No results...",
-		recent_drinks: "Recent drinks",
-		recent_locations: "Recent places",
-		recent_users: "Recent people",
+		recent_drinks: "Recently viewed",
+		recent_locations: "Recently viewed",
+		recent_users: "Recently viewed",
 	},
 	search: {
 		search_results: "Search results",

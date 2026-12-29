@@ -3492,6 +3492,22 @@ label.menu-row:is(:active, [data-down]) {
 	color: var(--tint-ink);
 	background: color-mix(in srgb, var(--tint) 16%, var(--surface));
 }
+.new-version {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 8px 8px 12px 14px;
+	font: 400 17px/1.2 var(--font);
+	color: var(--ink);
+	background: var(--surface);
+	box-shadow: 0 4px 0 #cdd4d6;
+	animation: new-version 0.3s var(--ease);
+}
+.new-version button { min-height: 40px; padding: 0 16px; border-radius: 5px; background: var(--tint); box-shadow: 0 4px 0 #b8742a; color: #222222; font: inherit; }
+.new-version button:active { transform: translateY(4px); box-shadow: none; }
+@keyframes new-version { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-color-scheme: dark) { .new-version { background: #34363b; box-shadow: 0 4px 0 #1f2023; } }
+@media (prefers-reduced-motion: reduce) { .new-version { animation: none; } }
 /* Placeholders (ui/Skeleton.tsx): soft bars in the text's colour, pulsing after a moment, so a quick load never flickers. */
 .sk {
 	display: block;

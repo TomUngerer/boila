@@ -188,8 +188,8 @@ const strings_fr = {
 		suggested_locations: "Suggestions",
 		suggested_users: "Suggestions",
 		no_results: "Aucun résultat...",
-		recent_drinks: "Boissons récentes",
-		recent_locations: "Lieux récents",
+		recent_drinks: "Vues récemment",
+		recent_locations: "Vus récemment",
 		recent_users: "Vus récemment",
 	},
 	search: {

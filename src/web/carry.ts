@@ -30,7 +30,8 @@ const isForm = (key: readonly unknown[]) => key[0] === "selected" || key[0] === 
 /** The forms, check-in steps and pickers. Any other page is outside a flow: what an abandoned one left is dropped there. */
 const FLOW = /^\/(search\/[\w-]+|check-in\/\w+|visits\/\w+|\w+\/new(-\w+)?|\w+\/[^/]+\/edit|places\/edit-[\w-]+)$/;
 
-const inFlow = () => FLOW.test(location.pathname.replace(/\/+$/, ""));
+/** In the middle of a form, a check-in or a picker. */
+export const inFlow = () => FLOW.test(location.pathname.replace(/\/+$/, ""));
 let forgetForms = () => {};
 /** A screen outside every flow is on show: drop what the last one left (the router calls it). */
 export const leaveFlow = () => { if (!inFlow()) forgetForms(); };

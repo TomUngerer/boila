@@ -44,6 +44,8 @@ Boilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
 - **Changes made with no signal:** only logged drinks wait on the phone (`src/web/ui/pendingDrinks.ts`). Others need a
   connection.
 - **The service worker** (`public/sw.js`) runs on the built site only, never on `localhost`.
+- **New versions:** `src/web/offline/version.ts` looks for one when the app comes back on screen, then refreshes by itself or
+  shows a bar. Never in the middle of a form or a picker: a new one's address must match `FLOW` in `src/web/carry.ts`.
 
 <!-- BEGIN:convex-agent-rules -->
 

@@ -6,6 +6,7 @@ import { useMe } from "@/api/me";
 import { Link, Redirect, router, Slot, useCleanPath } from "../../router";
 import { ShellContext } from "../../routing";
 import OfflineBar from "../../offline/OfflineBar";
+import NewVersion from "../../offline/NewVersion";
 import { api, q } from "@/lib/convex";
 import Avatar from "../../ui/Avatar";
 import Face from "../../ui/Face";
@@ -98,6 +99,7 @@ export default function UserLayout() {
       <AppNav path={path} hiddenOnPhone={!withMenu} userId={userId} />
       <main className={`shell-main ${withMenu ? "has-bottombar" : ""}`} id="main">
         <OfflineBar />
+        <NewVersion />
         <Slot />
       </main>
       <aside className="shell-rest"><Face id={3} size={112} /><p>{t("This app is meant for phones really...")}</p></aside>

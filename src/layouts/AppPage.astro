@@ -95,7 +95,15 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
     <script is:inline set:html={startCheck} />
     {/* Built site only: in dev it would keep serving old code. Not on localhost either, which a preview shares with dev. */}
     {import.meta.env.PROD ? <script is:inline>
-      if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js");
+      if ("serviceWorker" in navigator && location.hostname !== "localhost") {
+        // Here, so none is missed while the app loads: another version took over (not the very first one). web/offline/NewVersion.tsx says so.
+        let had = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (had) { window.boilaNew = true; dispatchEvent(new Event("boila-new")); }
+          had = true;
+        });
+        navigator.serviceWorker.register("/sw.js");
+      }
     </script> : null}
   </body>
 </html>
