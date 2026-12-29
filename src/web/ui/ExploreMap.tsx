@@ -16,6 +16,7 @@ import { currentLang, t } from "./i18n";
 import { haptic } from "./haptics";
 import { useLastPersonByPlace, type PlacePerson } from "@/api/visits";
 import TypeChips from "./TypeChips";
+import LabelFilter, { type Labels } from "./LabelFilter";
 
 type Place = { id: number; name: string; latitude?: number | null; longitude?: number | null; address?: string | null; type?: { name?: string } | null; distance?: number };
 
@@ -34,7 +35,7 @@ const ME = L.divIcon({ className: "map-me-wrap", html: '<span class="map-me"></s
  * The row over the map (and above the list): the switch to the other view, then All and
  * one chip per place type. The type lives in the page address, so it survives the switch.
  */
-export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, counts, mine }: { mine?: MineFilter; counts?: Record<string, number>; types: string[]; type: string | null; onType: (t: string | null) => void; switchTo: "list" | "map"; onSwitch?: () => void; floating?: boolean }) {
+export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, counts, mine, labels }: { mine?: MineFilter; labels?: Labels; counts?: Record<string, number>; types: string[]; type: string | null; onType: (t: string | null) => void; switchTo: "list" | "map"; onSwitch?: () => void; floating?: boolean }) {
   return (
     <div className={floating ? "map-chips" : "map-chips map-chips--static"} role="group" aria-label={t("Filter places")}>
       {onSwitch ? (
@@ -42,13 +43,14 @@ export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, 
           <Icon name={switchTo === "list" ? "list" : "map"} size={14} /> {switchTo === "list" ? t("List") : t("Map")}
         </button>
       ) : null}
+      {labels ? <LabelFilter {...labels} /> : null}
       {mine ? <MineChips {...mine} /> : null}
       <TypeChips types={types.map((ty) => [ty, ty])} value={type} onChange={onType} counts={counts} />
     </div>
   );
 }
 
-export default function ExploreMap({ places, me, onList, type, onType, mine, types }: { types: string[]; mine?: MineFilter; places: Place[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
+export default function ExploreMap({ places, me, onList, type, onType, mine, labels, types }: { types: string[]; mine?: MineFilter; labels?: Labels; places: Place[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const mapEl = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLUListElement>(null);
@@ -175,7 +177,7 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, typ
   return (
     <div className="explore-map" ref={box} style={{ height }}>
       <div ref={mapEl} className="explore-map-canvas" role="application" aria-label={t("Map of places")} />
-      <PlaceChips floating mine={mine ? { ...mine, onChange: (x) => { mine.onChange(x); setSelected(null); } } : undefined} types={types} counts={counts} type={type} onType={(ty) => { onType(ty); setSelected(null); }} switchTo="list" onSwitch={onList} />
+      <PlaceChips floating labels={labels ? { ...labels, onChange: (x) => { labels.onChange(x); setSelected(null); } } : undefined} mine={mine ? { ...mine, onChange: (x) => { mine.onChange(x); setSelected(null); } } : undefined} types={types} counts={counts} type={type} onType={(ty) => { onType(ty); setSelected(null); }} switchTo="list" onSwitch={onList} />
       <ul className="map-cards" ref={strip} onPointerDown={() => { chosen.current = true; }} onWheel={() => { chosen.current = true; }} onKeyDown={() => { chosen.current = true; }} aria-label={t("Places on the map")}>
         {cards.map((p) => {
           return (

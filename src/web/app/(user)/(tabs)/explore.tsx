@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useMemo, useState } from "react";
 import { useDrinkList } from "@/api/drinks";
-import { useDrinkAttributes } from "@/api/attributes/attributes";
+import { useDrinkAttributes, usePlaceAttributes } from "@/api/attributes/attributes";
 import { countryWords, nationStem } from "@/helpers/countries";
 import { useLocationList } from "@/api/locations";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
@@ -25,7 +25,8 @@ import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useAwayOnScroll, useMoreRows } from "../../../ui/scrolling";
-import { labelWords } from "../../../ui/labelWords";
+import { labelIds, labelWords, withLabels } from "../../../ui/labels";
+import LabelFilter, { type Labels } from "../../../ui/LabelFilter";
 import MineChips from "../../../ui/MineChips";
 import TypeChips from "../../../ui/TypeChips";
 import { isMine, useMine, type Mine } from "../../../ui/mine";
@@ -131,6 +132,9 @@ const tally = (list: any[], ids: Record<Mine, Set<number>>) => {
   return { liked: n("liked"), not: n("not"), done: n("done") };
 };
 
+/** "Terrace, Food": the ticked labels, to head the list. */
+const names = (all: { id: number; name: string }[], ids: number[]) => all.filter((a) => ids.includes(a.id)).map((a) => t(a.name)).join(", ");
+
 type PaneProps = { query: string; recent: any[]; open: (x: any) => void; clear: () => void };
 
 /** The shared shape of the three panes: results when searching; recent + suggested otherwise. */
@@ -213,7 +217,8 @@ function Drinks(p: PaneProps) {
     return says(d) || [d.name, d.brewery, d.type?.name, d.subtype?.name].some((x) => normalizeString(x ?? "").includes(q));
   };
   // Yours (liked, not for you, had) and the kind. In the address, so they're still there on the way back.
-  const { mine: mineParam, type: typeParam } = useLocalSearchParams<{ mine?: string; type?: string }>();
+  const { mine: mineParam, type: typeParam, has: hasParam } = useLocalSearchParams<{ mine?: string; type?: string; has?: string }>();
+  const has = useMemo(() => labelIds(hasParam), [hasParam]);
   const mine = isMine(mineParam) ? mineParam : null;
   const all = useMemo(() => (data as any[]) ?? [], [data]);
   // Beer first, as they were added. By number: the names change with the language.
@@ -223,23 +228,26 @@ function Drinks(p: PaneProps) {
   const isType = (d: any) => !type || String(d.type?.id) === type;
   // Each filter counts what the other leaves.
   const total = useMemo(() => tally(all, ids), [all, ids]);
-  const yours = useMemo(() => (type ? tally(all.filter(isType), ids) : total), [all, ids, type, total]);
-  const marked = useMemo(() => (mine ? all.filter((d) => ids[mine].has(Number(d.id))) : all), [all, ids, mine]);
+  const ticked = useMemo(() => withLabels(all, has), [all, has]);
+  const yours = useMemo(() => tally(ticked.filter(isType), ids), [ticked, ids, type]);
+  const marked = useMemo(() => (mine ? ticked.filter((d) => ids[mine].has(Number(d.id))) : ticked), [ticked, ids, mine]);
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const d of marked) if (d.type) c[d.type.id] = (c[d.type.id] ?? 0) + 1; return c; }, [marked]);
-  const go = (m: Mine | null, ty: string | null) => router.replace({ pathname: "/explore", params: { tab: ADDRESS.drinks, ...(m ? { mine: m } : {}), ...(ty ? { type: ty } : {}) } });
+  const go = (m: Mine | null, ty: string | null, ticks = has) => router.replace({ pathname: "/explore", params: { tab: ADDRESS.drinks, ...(m ? { mine: m } : {}), ...(ty ? { type: ty } : {}), ...(ticks.length ? { has: ticks.join(",") } : {}) } });
   const searching = !!p.query.trim();
   const filtered = searching ? null : mine;
+  const heading = searching ? "" : names(labels, has);
   return (
     <>
     {!searching && !isPending ? (
       <div className="map-chips map-chips--static" role="group" aria-label={t("Filter drinks")}>
+        <LabelFilter kind="drinks" options={labels} value={has} onChange={(x) => go(mine, type, x)} all={all} list={all.filter((d) => isType(d) && (!mine || ids[mine].has(Number(d.id))))} />
         <MineChips counts={yours} total={total} value={mine} onChange={(m) => go(m, type)} done={t("You've had it")} />
         <TypeChips types={types} value={type} onChange={(ty) => go(mine, ty)} counts={counts} />
       </div>
     ) : null}
-    <Pane {...p} recent={filtered ? [] : p.recent} all={searching ? all : marked.filter(isType)} list={`drinks ${searching ? "" : `${type ?? ""} ${mine ?? ""}`}`} isPending={isPending} error={error} newHref="/drinks/new?from=explore"
-      first={!filtered && served.size ? { title: t("Poured at %{bar}", { bar: current?.location?.name ?? "" }), has: (d) => served.has(String(d.id)) } : undefined}
-      recentTitle={getString("explore.recent_drinks")} suggestedTitle={filtered ? t(TITLES[filtered]) : types.find(([id]) => id === type)?.[1] ?? t("All drinks")}
+    <Pane {...p} recent={filtered || heading ? [] : p.recent} all={searching ? all : marked.filter(isType)} list={`drinks ${searching ? "" : `${type ?? ""} ${mine ?? ""} ${has}`}`} isPending={isPending} error={error} newHref="/drinks/new?from=explore"
+      first={!filtered && !heading && served.size ? { title: t("Poured at %{bar}", { bar: current?.location?.name ?? "" }), has: (d) => served.has(String(d.id)) } : undefined}
+      recentTitle={getString("explore.recent_drinks")} suggestedTitle={filtered ? t(TITLES[filtered]) : heading || types.find(([id]) => id === type)?.[1] || t("All drinks")}
       matches={(d, q) => exact(d, q) || (q.length >= 4 && nearMiss(normalizeString(d.name), q))}
       order={(found, q) => {
         if (abvRange(q)) return [...found].sort((a, b) => (a.alcohol_percentage ?? 0) - (b.alcohol_percentage ?? 0));
@@ -265,22 +273,25 @@ function Locations(p: PaneProps) {
   const near = places.some((l: any) => l.distance != null);
   // The places as a list, or on a phone as a map (`view=map`).
   const computer = useComputer();
-  const { view = savedView(), type: typeParam, mine: mineParam } = useLocalSearchParams<{ view?: string; type?: string; mine?: string }>();
+  const { view = savedView(), type: typeParam, mine: mineParam, has: hasParam } = useLocalSearchParams<{ view?: string; type?: string; mine?: string; has?: string }>();
+  const has = useMemo(() => labelIds(hasParam), [hasParam]);
+  const { data: amenities = [] } = usePlaceAttributes();
   // The type filter is in the address, so switching between map and list keeps it.
   const type = typeParam || null;
   const mine = isMine(mineParam) ? mineParam : null;
   const ids = useMine("locations");
   const total = useMemo(() => tally(places, ids), [places, ids]);
   // Each filter counts what the other leaves.
-  const yours = useMemo(() => (type ? tally(places.filter((l: any) => l.type?.name === type), ids) : total), [places, ids, type, total]);
-  const shown = useMemo(() => (mine ? places.filter((l: any) => ids[mine].has(Number(l.id))) : places), [places, ids, mine]);
+  const ticked = useMemo(() => withLabels(places, has), [places, has]);
+  const yours = useMemo(() => tally(type ? ticked.filter((l: any) => l.type?.name === type) : ticked, ids), [ticked, ids, type]);
+  const shown = useMemo(() => (mine ? ticked.filter((l: any) => ids[mine].has(Number(l.id))) : ticked), [ticked, ids, mine]);
   const types = useMemo(() => [...new Set(places.map((l: any) => l.type?.name).filter(Boolean) as string[])].sort(), [places]);
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const l of shown as any[]) if (l.type?.name) c[l.type.name] = (c[l.type.name] ?? 0) + 1; return c; }, [shown]);
   const show = (v: "list" | "map") => {
     try { localStorage.setItem(VIEW_KEY, v); } catch { /* blocked storage: it just isn't remembered */ }
     go({ view: v });
   };
-  const go = (params: { view?: string; type?: string | null; mine?: Mine | null }) => {
+  const go = (params: { view?: string; type?: string | null; mine?: Mine | null; has?: number[] }) => {
     const next: Record<string, string> = { tab: ADDRESS.locations };
     const v = "view" in params ? params.view : view;
     const ty = "type" in params ? params.type : type;
@@ -288,22 +299,25 @@ function Locations(p: PaneProps) {
     if (ty) next.type = ty;
     const mi = "mine" in params ? params.mine : mine;
     if (mi) next.mine = mi;
+    const ha = params.has ?? has;
+    if (ha.length) next.has = ha.join(",");
     router.replace({ pathname: "/explore", params: next });
   };
   const onType = (ty: string | null) => go({ type: ty });
   const filter = { counts: yours, total, value: mine, onChange: (m: Mine | null) => go({ mine: m }), done: t("You've been here") };
+  const labels: Labels = { kind: "places", options: amenities, value: has, onChange: (x) => go({ has: x }), all: places, list: places.filter((l: any) => (!type || l.type?.name === type) && (!mine || ids[mine].has(Number(l.id)))) };
   const me = coords && (coords as any).accuracy > 0 ? { latitude: Number((coords as any).latitude), longitude: Number((coords as any).longitude) } : null;
   if (!p.query.trim() && view === "map" && !computer) {
     if (isPending) return <SkeletonList rows={4} />;
     if (error) return <ErrorNotice error={error} />;
-    return <ExploreMap types={types} places={shown} mine={filter} me={me} type={type} onType={onType} onList={() => show("list")} />;
+    return <ExploreMap labels={labels} types={types} places={shown} mine={filter} me={me} type={type} onType={onType} onList={() => show("list")} />;
   }
   const rank = near ? (list: any[]) => [...list].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity)) : undefined;
   return (
     <>
-    {!p.query.trim() ? <PlaceChips mine={filter} types={types} counts={counts} type={type} onType={onType} switchTo="map" onSwitch={computer ? undefined : () => show("map")} /> : null}
-    <Pane {...p} recent={mine && !p.query.trim() ? [] : p.recent.filter(real)} all={p.query.trim() ? places : type ? shown.filter((l: any) => l.type?.name === type) : shown} isPending={isPending} error={error} newHref="/places/new?from=explore" rank={rank} list={`places ${type ?? ""} ${mine ?? ""}`}
-      recentTitle={getString("explore.recent_locations")} suggestedTitle={mine ? t(PLACE_TITLES[mine]) : near ? t("Near you") : t("All places")}
+    {!p.query.trim() ? <PlaceChips labels={labels} mine={filter} types={types} counts={counts} type={type} onType={onType} switchTo="map" onSwitch={computer ? undefined : () => show("map")} /> : null}
+    <Pane {...p} recent={(mine || has.length) && !p.query.trim() ? [] : p.recent.filter(real)} all={p.query.trim() ? places : type ? shown.filter((l: any) => l.type?.name === type) : shown} isPending={isPending} error={error} newHref="/places/new?from=explore" rank={rank} list={`places ${type ?? ""} ${mine ?? ""} ${has}`}
+      recentTitle={getString("explore.recent_locations")} suggestedTitle={mine ? t(PLACE_TITLES[mine]) : names(amenities, has) || (near ? t("Near you") : t("All places"))}
       matches={(l, q) => [l.name, l.address, l.type?.name].some((s) => normalizeString(s ?? "").includes(q))}
       row={(l) => <LocationRow location={l} press onClick={() => p.open(l)} />} />
     </>

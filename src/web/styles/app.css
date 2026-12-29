@@ -4257,6 +4257,15 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 .form .row-wrap { gap: 12px 8px; padding-bottom: 4px; }
 .amenity-groups { display: flex; flex-direction: column; gap: var(--s4); }
 .amenity-groups p { margin: 0 0 8px; color: var(--ink); font: 400 15px/1.15 var(--font); }
+/* The filter's pop-up: the labels to tick, then how many that leaves. */
+.sheet-panel:has(> .label-filter) { background: var(--bg); font-family: var(--font); }
+.sheet-panel:has(> .label-filter) .sheet-title { font: 400 20px/1.15 var(--font); }
+.label-filter { flex: none; }
+.label-filter .chip:disabled { opacity: 0.45; cursor: default; }
+.label-filter .map-chip-n { font-weight: 400; font-size: 14px; }
+.label-filter-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: var(--s3); }
+.label-filter-foot .big { flex: none; width: 270px; max-width: 100%; margin-bottom: 6px; }
+.label-filter-foot .step-cancel:disabled { opacity: 0.4; }
 .form .vf-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .form .vf-list .visit-row-body { cursor: default; }
 .page.form > .vf-foot { margin-inline: calc(-1 * var(--s5)); }
