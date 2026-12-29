@@ -67,7 +67,7 @@ export default function CrawlPage() {
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={t("Delete this crawl?")}>
         <p>{t("It goes for everyone who saved it too.")}</p>
         <div className="btn-row">
-          <Button variant="light" onClick={() => setConfirm(false)}>{t("Cancel")}</Button>
+          <Button variant="light" press={() => setConfirm(false)}>{t("Cancel")}</Button>
           <Button variant="danger" loading={del.isPending} onClick={destroy}>{t("Delete")}</Button>
         </div>
       </Sheet>

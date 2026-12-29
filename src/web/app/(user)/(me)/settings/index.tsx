@@ -60,7 +60,7 @@ export default function Settings() {
         {waiting ? <p className="bold">{t("Drinks not sent yet: %{n}. Signing out deletes them.", { n: waiting })}</p> : null}
         {!online ? <p className="bold">{t("You need a connection to sign out.")}</p> : null}
         <div className="btn-row">
-          <Button variant="light" onClick={() => setConfirm(false)}>{t("Cancel")}</Button>
+          <Button variant="light" press={() => setConfirm(false)}>{t("Cancel")}</Button>
           <Button loading={busy} disabled={!online} onClick={signOut}>{t("Sign out")}</Button>
         </div>
       </Sheet>

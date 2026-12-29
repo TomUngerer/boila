@@ -61,7 +61,7 @@ export function HeroAction({ icon, label, text, onClick, pressed, tone, disabled
   const [tapped, setTapped] = useState(false); // not for one already chosen when the page opens
   const tap = () => { setTapped(true); onClick(); };
   return (
-    <button type="button" className={`icon-btn icon-btn--dark ${text ? "hero-pill" : ""}`} data-tone={pressed ? tone : undefined} data-off={(tone === "tick" && !pressed) || undefined} aria-label={label} aria-pressed={pressed} title={label} onClick={tap} disabled={disabled} data-pop={(pressed && tapped) || undefined} data-gone={gone || undefined} inert={gone}>
+    <button type="button" className={`icon-btn icon-btn--dark ${text ? "hero-pill" : ""}`} data-tone={pressed ? tone : undefined} aria-label={label} aria-pressed={pressed} title={label} onClick={tap} disabled={disabled} data-pop={(pressed && tapped) || undefined} data-gone={gone || undefined} inert={gone}>
       <Icon name={icon} size={18} />{text ? <span aria-hidden="true">{text}</span> : null}
     </button>
   );
@@ -134,7 +134,7 @@ export function Amenities({ ids }: { ids: number[] }) {
     <ul className="row-wrap amenities" aria-label={t("Amenities")}>
       {data.map((a) => (
         <li key={a.id}>
-          <button type="button" className="chip" aria-haspopup="dialog" onClick={() => setOpen(a)}>
+          <button type="button" className="chip" aria-haspopup="dialog" aria-expanded={open?.id === a.id} onClick={() => setOpen(a)}>
             <i className={`fa-solid fa-${a.icon || "question"}`} aria-hidden="true" /> {t(a.name)}
           </button>
         </li>
@@ -147,7 +147,7 @@ export function Amenities({ ids }: { ids: number[] }) {
           <i className={`fa-solid fa-${open.icon || "question"}`} aria-hidden="true" />
           <h2 className="detail-title" id="sheet-title">{t(open.name)}</h2>
           {open.description ? <p className="muted">{t(open.description)}</p> : null}
-          <Button variant="light" onClick={() => setOpen(null)}>{t("OK")}</Button>
+          <Button variant="light" press={() => setOpen(null)}>{t("OK")}</Button>
         </div>
       ) : null}
     </Sheet>

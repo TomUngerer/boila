@@ -40,7 +40,7 @@ function Cancel() {
       <Sheet open={asking} onClose={() => setAsking(false)} title={t("Cancel your check-in?")}>
         <p>{t("This deletes the check-in you just made: the place and who's with you.")}</p>
         <div className="btn-row">
-          <Button variant="light" onClick={() => setAsking(false)}>{t("Keep it")}</Button>
+          <Button variant="light" press={() => setAsking(false)}>{t("Keep it")}</Button>
           <Button variant="danger" loading={remove.isPending} onClick={cancel}>{t("Delete it")}</Button>
         </div>
       </Sheet>

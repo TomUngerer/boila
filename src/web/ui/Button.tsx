@@ -1,5 +1,8 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { Link } from "../router";
+import { usePress } from "./usePress";
+
+const nothing = () => {};
 
 type Look = { variant?: "default" | "primary" | "light" | "danger" | "outline" | "text"; size?: "large" | "small"; block?: boolean; loading?: boolean };
 
@@ -7,10 +10,11 @@ function cls({ variant = "default", size = "large", block }: Look, extra = "") {
   return ["btn", variant !== "default" && `btn--${variant}`, size === "small" && "btn--small", block && "btn--block", extra].filter(Boolean).join(" ");
 }
 
-/** The APK's pill button. */
-export default function Button({ variant, size, block, loading, children, className, disabled, type = "button", ...rest }: Look & ButtonHTMLAttributes<HTMLButtonElement>) {
+/** The APK's pill button. `press` in place of `onClick` finishes the press before acting: for one that closes a sheet, or it's gone before it moves. */
+export default function Button({ variant, size, block, loading, children, className, disabled, type = "button", press, ...rest }: Look & { press?: () => void } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  const pressed = usePress(press ?? nothing);
   return (
-    <button type={type} className={cls({ variant, size, block }, className)} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
+    <button type={type} className={cls({ variant, size, block }, className)} disabled={disabled || loading} aria-busy={loading || undefined} {...rest} {...(press ? pressed : {})}>
       {loading ? <span className="spinner spinner--sm" aria-hidden="true" /> : null}
       {children}
     </button>

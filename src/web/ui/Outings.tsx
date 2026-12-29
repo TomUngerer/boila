@@ -8,6 +8,7 @@ import BigButton from "./BigButton";
 import Icon from "./Icon";
 import { friendlyError } from "./errors";
 import { mapsUrl } from "./mapsUrl";
+import PressLink from "./PressLink";
 import { t } from "./i18n";
 import { toast } from "./toast";
 
@@ -47,7 +48,7 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
       <div className="today-row">
         {p.going ? <BigButton tone="tint" loading={insert.isPending} disabled={busy} onClick={arrive}>{t("I'm there")}</BigButton>
           : <BigButton tone="tint" loading={join.isPending} disabled={busy} onClick={() => attempt(() => join.mutateAsync(p.host_id))}>{t("I'm coming")}</BigButton>}
-        {lat != null && lng != null ? <a className="outing-map" href={mapsUrl(p.place.name, lat, lng)} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={20} /></a> : null}
+        {lat != null && lng != null ? <PressLink className="outing-map" href={mapsUrl(p.place.name, lat, lng)} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={20} /></PressLink> : null}
       </div>
       <button type="button" className="step-cancel" disabled={busy} onClick={() => attempt(() => leave.mutateAsync(p.host_id))}>{t(p.going ? "not going" : "not tonight")}</button>
     </section>

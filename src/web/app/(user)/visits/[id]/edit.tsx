@@ -90,7 +90,7 @@ export default function EditVisit() {
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={getString("edit_visit.delete.title")}>
         <p>{getString("edit_visit.delete.subtitle")} {t("Its drinks go too.")}{lastOfDay ? ` ${t("It's your only visit that day, so that day's mood check-in goes too.")}` : ""}</p>
         <div className="btn-row">
-          <Button variant="light" onClick={() => setConfirm(false)}>{getString("edit_visit.delete.cancel")}</Button>
+          <Button variant="light" press={() => setConfirm(false)}>{getString("edit_visit.delete.cancel")}</Button>
           <Button variant="danger" loading={remove.isPending} onClick={destroy}>{getString("edit_visit.delete.delete")}</Button>
         </div>
       </Sheet>

@@ -1962,12 +1962,9 @@ button.item[aria-pressed="true"],
 .icon-btn--dark[data-tone="tint"] {
 	color: var(--tint);
 }
-/* "Been here": a light grey tick, dim until it's ticked. */
+/* "Been here": a light grey tick. */
 .icon-btn--dark[data-tone="tick"] {
 	color: #cdd4d6;
-}
-.icon-btn--dark[data-off] {
-	color: #7d8082;
 }
 .detail {
 	margin-top: -40px;
@@ -3284,6 +3281,11 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .amenities.row-wrap::-webkit-scrollbar { display: none; }
 .amenities.row-wrap > li { flex: none; scroll-snap-align: start; }
 .amenities .chip { white-space: nowrap; }
+/* Blocks to press, like the other buttons. (The list scrolls sideways, which would cut the edge off without the padding.) */
+.amenities.row-wrap { padding-bottom: 4px; }
+.amenities .chip { --edge-c: #cdd4d6; box-shadow: 0 4px 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.amenities .chip.chip:is(:active, [aria-expanded="true"]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+@media (prefers-color-scheme: dark) { .amenities .chip { --edge-c: #1f2023; background: #34363b; } }
 /* Grid and flex columns must not grow to fit a sliding row; the row scrolls inside them. */
 .split { grid-template-columns: minmax(0, 1fr); }
 .split > *, .stack > * { min-width: 0; }
@@ -3885,9 +3887,11 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* Scrolled, or once chosen, the pills fold to their icon; the words come back at the top of the page. */
 .hero-bar[data-scrolled] .icon-btn.hero-pill, .icon-btn.hero-pill[aria-pressed="true"] { gap: 0; padding: 0; }
 .hero-bar[data-scrolled] .hero-pill span, .hero-pill[aria-pressed="true"] span { max-width: 0; opacity: 0; }
-/* No room for the words: a narrow phone, or a fourth button (an admin's pen). */
+/* No room for the words: a narrow phone, sooner with the tick there too (tighter first, so an ordinary phone keeps them). */
 @media (max-width: 359px) { .icon-btn.hero-pill { gap: 0; padding: 0; } .hero-pill span { max-width: 0; opacity: 0; } }
-@media (max-width: 479px) { .row:has(> :nth-child(4)) > .hero-pill { gap: 0; padding: 0; } .row:has(> :nth-child(4)) > .hero-pill span { max-width: 0; opacity: 0; } }
+@media (max-width: 479px) { .row:has(> :nth-child(4)) > .hero-pill:not([aria-pressed="true"], [data-gone]) { gap: 5px; padding: 0 10px 0 9px; } }
+@media (max-width: 408px) { .row:has(> :nth-child(4)) > .hero-pill.hero-pill.hero-pill { gap: 0; padding: 0; } .row:has(> :nth-child(4)) > .hero-pill span { max-width: 0; opacity: 0; } }
+.hero-bar[data-scrolled] .row > .hero-pill.hero-pill.hero-pill { gap: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) { .icon-btn.hero-pill, .hero-pill span { transition: none; } }
 /* Chosen, the other of the two slides shut; opened again, it slides back. */
 .icon-btn.hero-pill { position: relative; max-width: 180px; transition: padding 0.25s ease, gap 0.25s ease, max-width 0.25s ease, min-width 0.25s ease, margin 0.25s ease, opacity 0.2s ease, color 0.15s ease; }
@@ -3927,7 +3931,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .place { --open: #2c7a2a; }
 .place-go { flex: none; align-self: center; width: 270px; max-width: 100%; margin-bottom: 6px; }
 .place-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 12px; }
-.link-tile { --face: var(--surface); --edge-c: #cdd4d6; display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; padding: 0; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: var(--ink); text-decoration: none; cursor: pointer; }
+.link-tile { --face: var(--surface); --edge-c: #cdd4d6; display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; padding: 0; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: var(--ink); text-decoration: none; cursor: pointer; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .link-tile:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .link-tile { --face: #34363b; --edge-c: #1f2023; } }
 /* The kind of place, between two lines. */
@@ -4429,7 +4433,7 @@ p.small .link { font-size: inherit; }
 .outing .today-row { width: 270px; max-width: 100%; }
 .outing .today-row .big { flex: 1; min-width: 0; }
 .outing-map { display: grid; place-items: center; flex: none; width: 62px; border-radius: 5px; background: var(--key); box-shadow: 0 6px 0 #000000; color: #ffffff; }
-.outing-map:active { transform: translateY(6px); box-shadow: none; }
+.outing-map:is(:active, [data-down]) { transform: translateY(6px); box-shadow: none; }
 .coming { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; font: 400 15px/1.2 var(--font); }
 .get-home, .invite-out { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: 400 15px/1.1 var(--font); text-decoration: none; cursor: pointer; }
 /* Once your own past mornings say so, the way home stands out. */

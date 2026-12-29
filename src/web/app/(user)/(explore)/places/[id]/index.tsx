@@ -23,6 +23,8 @@ import Icon from "../../../../../ui/Icon";
 import { Amenities, Card, DetailTop, HeroAction, Stats } from "../../../../../ui/detail";
 import { openNow } from "../../../../../ui/openNow";
 import { mapsUrl } from "../../../../../ui/mapsUrl";
+import PressButton from "../../../../../ui/PressButton";
+import PressLink from "../../../../../ui/PressLink";
 import { DrinkRow, ActivityRow, LocationRow } from "../../../../../ui/rows";
 import { Empty, Loading, Section } from "../../../../../ui/State";
 import { toast } from "../../../../../ui/toast";
@@ -47,7 +49,7 @@ export default function LocationPage() {
   const hereNow = current?.location && String(current.location.id) === String(num);
   const fav = useToggleUserFavouriteLocation();
   const dis = useToggleUserDislikedLocation();
-  const { isBeen, hasVisited, isLoading: beenBusy } = useIsLocationBeen(num);
+  const { isBeen, hasVisited } = useIsLocationBeen(num);
   const been = useToggleUserBeenLocation();
 
   if (isError) return <><Screen options={{ title: t("Place") }} /><div className="page"><Empty title={t("This place doesn't exist any more.")} action={<Link href="/explore?tab=places" className="btn btn--small">{t("Explore places")}</Link>} /></div></>;
@@ -85,10 +87,17 @@ export default function LocationPage() {
           <>
             <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" gone={isDisliked && !isFavourited} disabled={favBusy} onClick={() => { if (!fav.isPending) fav.mutate({ locationId: num, isFavourite: isFavourited } as any); }} />
             <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" gone={isFavourited} disabled={disBusy} onClick={() => { if (!dis.isPending) dis.mutate({ locationId: num, isDisliked }); }} />
-            {/* Been here: on by itself once you've checked in; tick it for places from before the app. */}
-            <HeroAction icon="check" label={t(hasVisited ? "You've checked in here" : isBeen ? "Untick: not been here" : "Tick: I've been here")} pressed={hasVisited || isBeen} tone="tick"
-              disabled={beenBusy}
-              onClick={() => (hasVisited ? toast(t("You've checked in here, so it counts as been.")) : been.isPending ? undefined : been.mutate({ locationId: num, isBeen }))} />
+            {/* Been here: only once you have. A tick from checking in stays; one made by hand can be taken off. */}
+            {hasVisited || isBeen ? (
+              <HeroAction icon="check" label={t(hasVisited ? "You've checked in here" : "Untick: not been here")} pressed tone="tick"
+                onClick={() => {
+                  if (hasVisited) return toast(t("You've checked in here, so it counts as been."));
+                  if (been.isPending) return;
+                  been.mutate({ locationId: num, isBeen: true });
+                  // The tick goes with it, so this is the way back.
+                  toast(t("Unticked: not been here"), "success", { action: { label: t("Undo"), run: () => been.mutate({ locationId: num, isBeen: false }) } });
+                }} />
+            ) : null}
             <HeroAction icon="pen" label={t(isAdmin ? "Edit place" : "Suggest a change")} onClick={edit} />
           </>
         ) : null}
@@ -107,11 +116,11 @@ export default function LocationPage() {
           {hereNow ? null : <BigButton className="place-go" onClick={checkIn}>{getString("location.check_in")}</BigButton>}
           {location.website || (location as any).phone || location.instagram || location.wifi || (lat && lng) ? (
             <div className="place-links">
-              {lat && lng ? <a className="link-tile" href={mapsUrl(location.name, lat, lng)} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={20} /></a> : null}
-              {location.website ? <a className="link-tile" href={location.website} target="_blank" rel="noreferrer" aria-label={t("Website")}><Icon name="globe" size={20} /></a> : null}
-              {location.instagram ? <a className="link-tile" href={`https://instagram.com/${location.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="instagram" brand size={22} /></a> : null}
-              {(location as any).phone ? <a className="link-tile" href={`tel:${(location as any).phone}`} aria-label={t("Call %{n}", { n: (location as any).phone })}><Icon name="phone" size={19} /></a> : null}
-              {location.wifi ? <button type="button" className="link-tile" onClick={copyWifi} aria-label={`${getString("location.wifi")} ${location.wifi}. ${t("Copy")}`}><Icon name="wifi" size={19} /></button> : null}
+              {lat && lng ? <PressLink className="link-tile" href={mapsUrl(location.name, lat, lng)} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={20} /></PressLink> : null}
+              {location.website ? <PressLink className="link-tile" href={location.website} target="_blank" rel="noreferrer" aria-label={t("Website")}><Icon name="globe" size={20} /></PressLink> : null}
+              {location.instagram ? <PressLink className="link-tile" href={`https://instagram.com/${location.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="instagram" brand size={22} /></PressLink> : null}
+              {(location as any).phone ? <PressLink className="link-tile" href={`tel:${(location as any).phone}`} aria-label={t("Call %{n}", { n: (location as any).phone })}><Icon name="phone" size={19} /></PressLink> : null}
+              {location.wifi ? <PressButton className="link-tile" onClick={copyWifi} aria-label={`${getString("location.wifi")} ${location.wifi}. ${t("Copy")}`}><Icon name="wifi" size={19} /></PressButton> : null}
             </div>
           ) : null}
 

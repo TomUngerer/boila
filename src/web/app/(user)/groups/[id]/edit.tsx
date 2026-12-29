@@ -31,7 +31,7 @@ export default function EditGroup() {
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={t("Delete group")}>
         <p>{t("The people in it stay your friends.")}</p>
         <div className="btn-row">
-          <Button variant="light" onClick={() => setConfirm(false)}>{t("Cancel")}</Button>
+          <Button variant="light" press={() => setConfirm(false)}>{t("Cancel")}</Button>
           <Button variant="danger" loading={del.isPending} onClick={() => del.mutate(id!, { onSuccess: () => { toast(t("Group deleted")); router.back(); }, onError: (e: any) => { setConfirm(false); toast(friendlyError(e, t("Couldn't delete the group. Try again.")), "error"); } })}>{t("Delete")}</Button>
         </div>
       </Sheet>

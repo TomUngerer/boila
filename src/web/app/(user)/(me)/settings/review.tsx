@@ -79,14 +79,14 @@ function Card({ e }: { e: ToReview }) {
         <TextField label={t("Why?")} hint={t("Optional")} value={reason} maxLength={200} onChange={(x) => setReason(x.target.value)} autoComplete="off" />
         <p className="muted small">{t("They'll get a notification with your reason.")}</p>
         <div className="btn-row">
-          <Button variant="light" onClick={() => setAsking(null)}>{t("Cancel")}</Button>
+          <Button variant="light" press={() => setAsking(null)}>{t("Cancel")}</Button>
           <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "refuse", reason }, t("Change refused"))}>{t("Refuse")}</Button>
         </div>
       </Sheet>
       <Sheet open={asking === "remove"} onClose={() => setAsking(null)} title={t("Remove %{name}?", { name: e.name ?? "" })}>
         <p>{t("It disappears for everyone. This can't be undone.")}</p>
         <div className="btn-row">
-          <Button variant="light" onClick={() => setAsking(null)}>{t("Cancel")}</Button>
+          <Button variant="light" press={() => setAsking(null)}>{t("Cancel")}</Button>
           <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "remove" }, t("Removed"))}>{t("Remove")}</Button>
         </div>
       </Sheet>

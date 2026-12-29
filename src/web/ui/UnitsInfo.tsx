@@ -17,7 +17,7 @@ export default function UnitsInfo() {
           <p>{t("Boilà counts in standard drinks: one is 10 g of pure alcohol, about a 25 cl demi of 5% beer, a 10 cl glass of wine or 2.5 cl of pastis.")}</p>
           <p>{t("Santé publique France advises no more than 10 standard drinks a week and no more than 2 a day, with days off.")}</p>
           <p className="small muted">{t("Units are estimates from the size and strength of each drink.")}</p>
-          <Button onClick={() => setOpen(false)}>{t("Got it")}</Button>
+          <Button press={() => setOpen(false)}>{t("Got it")}</Button>
         </div>
       </Sheet>
     </>

@@ -507,7 +507,7 @@ const FR: Record<string, string> = {
   "Theme and language": "Thème et langue",
   "You've checked in here": "Tu t'es enregistré ici",
   "Untick: not been here": "Décocher : pas encore venu",
-  "Tick: I've been here": "Cocher : j'y suis déjà allé",
+  "Unticked: not been here": "Décoché : pas encore venu",
   "You've checked in here, so it counts as been.": "Tu t'es enregistré ici, donc ça compte.",
   "visits logged": "visites enregistrées",
   "Preferences": "Préférences",

@@ -47,7 +47,7 @@ export default function DeleteAccount() {
           {!online ? <p className="bold">{t("You need a connection to delete your account.")}</p> : null}
           {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
           <div className="btn-row">
-            <Button type="button" variant="light" onClick={close}>{t("Cancel")}</Button>
+            <Button type="button" variant="light" press={close}>{t("Cancel")}</Button>
             <Button type="submit" variant="danger" loading={busy} disabled={!online}>{t("Delete")}</Button>
           </div>
         </form>
