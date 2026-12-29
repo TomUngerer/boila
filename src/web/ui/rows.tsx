@@ -129,7 +129,7 @@ function CheersButton({ userId }: { userId: string }) {
   const run = async () => { try { await send(); } catch (e) { toast(friendlyError(e, t("Couldn't send it. Try again.")), "error"); } };
   return (
     <Button variant={sent ? "light" : "primary"} className="cheers" loading={busy} disabled={!state || sent} data-sent={sent || undefined} onClick={run}>
-      <Cheers />{sent ? t("Cheers sent") : state === "back" ? t("Cheers back") : t("Cheers")}
+      <Cheers />{sent ? t("Cheers sent") : state === "back" ? t("Cheers back!") : t("Cheers!")}
     </Button>
   );
 }

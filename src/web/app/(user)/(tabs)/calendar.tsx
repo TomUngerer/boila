@@ -3,14 +3,19 @@ import { useEffect, useState, useMemo, type PointerEvent } from "react";
 import { addDays, addWeeks, format, isSameDay, isThisYear, startOfDay, startOfWeek, subDays, subWeeks, setHours, setMinutes } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
-import { useUserVisitCurrent, useUserVisitLatest, useUserVisitListByPeriod } from "@/api/visits";
+import { useDeleteUserVisit, useUserVisitCurrent, useUserVisitLatest, useUserVisitListByPeriod } from "@/api/visits";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
+import { useDeleteWellbeing } from "@/api/wellbeing";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../router";
 import AvatarLinks from "../../../ui/AvatarLinks";
 import CalendarIntro from "../../../ui/CalendarIntro";
 import DayWheel from "../../../ui/DayWheel";
+import Button from "../../../ui/Button";
+import Sheet from "../../../ui/Sheet";
+import { friendlyError } from "../../../ui/errors";
+import { toast } from "../../../ui/toast";
 import SwipeRow from "../../../ui/SwipeRow";
 import { useRemoveDrinks } from "../../../ui/useLogDrink";
 import PressButton from "../../../ui/PressButton";
@@ -55,7 +60,8 @@ export default function History() {
   };
   // Swiping the day under the wheel turns one day, the wheel's way: right for the day before, left for the day after.
   const swipe = useSwipe({ onPrev: () => go(subDays(date, 1)), onNext: () => go(addDays(date, 1)), canNext: !isSameDay(date, thisDay()) });
-  // A drink has its own swipe (edit, delete).
+  const [deleting, setDeleting] = useState<any>(null);
+  // A visit and a drink have their own swipe (edit, delete).
   const onPointerDown = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest(".swipe-row")) swipe.handlers.onPointerDown(e); };
   // "How did you feel after?" makes sense once the night is over: at the top for past days,
   // at the bottom for today once nothing is open, and not at all mid-visit.
@@ -110,7 +116,7 @@ export default function History() {
             {askFirst ? <Mood date={date} title={getString("history.how_did_you_feel_after")} /> : null}
             {isPending ? <SkeletonList rows={2} /> : visits.length === 0 ? isNew ? <CalendarIntro /> : (
               <Empty icon={<Icon name="calendar" regular size={28} />} title={t("Nothing logged this day.")}>{t("Forgot to check in? Add the visit below.")}</Empty>
-            ) : visits.map((v) => <Visit key={v.id} visit={v} />)}
+            ) : visits.map((v) => <Visit key={v.id} visit={v} onDelete={() => setDeleting(v)} />)}
             <AddVisit date={date} />
           </div>
           </div>
@@ -125,11 +131,38 @@ export default function History() {
           </aside>
         </div>
       </div>
+      <DeleteVisit visit={deleting} only={visits.length === 1} onClose={() => setDeleting(null)} />
     </>
   );
 }
 
-function Visit({ visit }: { visit: any }) {
+/** Asks before a visit goes, as its edit screen does. `only`: it's the day's only one, so that day's mood goes too. */
+function DeleteVisit({ visit, only, onClose }: { visit: any; only: boolean; onClose: () => void }) {
+  const { getString } = useStrings();
+  const remove = useDeleteUserVisit();
+  const deleteWellbeing = useDeleteWellbeing();
+  const destroy = async () => {
+    try {
+      await remove.mutateAsync(visit.id);
+      if (only) deleteWellbeing.mutate({ date: new Date(visit.timestamp) });
+      toast(t("Visit deleted"));
+    } catch (e) {
+      toast(friendlyError(e as Error, t("Couldn't delete the visit.")), "error");
+    }
+    onClose();
+  };
+  return (
+    <Sheet open={!!visit} onClose={onClose} title={getString("edit_visit.delete.title")}>
+      <p>{getString("edit_visit.delete.subtitle")} {t("Its drinks go too.")}{only ? ` ${t("It's your only visit that day, so that day's mood check-in goes too.")}` : ""}</p>
+      <div className="btn-row">
+        <Button variant="light" press={onClose}>{getString("edit_visit.delete.cancel")}</Button>
+        <Button variant="danger" loading={remove.isPending} onClick={destroy}>{getString("edit_visit.delete.delete")}</Button>
+      </div>
+    </Sheet>
+  );
+}
+
+function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
   const queryClient = useQueryClient();
   const drinks = [...(visit.drinks ?? [])].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   /** Opens the visit to edit it; with a drink, on that drink (Back then shows the visit, to save it). */
@@ -153,6 +186,9 @@ function Visit({ visit }: { visit: any }) {
     return acc;
   }, []);
   return (
+    <SwipeRow as="div"
+      edit={{ label: t("Edit"), name: t("Edit the visit to %{place} at %{time}", { place: name, time: format(new Date(visit.timestamp), "HH:mm") }), icon: "pen", run: () => edit() }}
+      remove={{ label: t("Delete"), name: t("Delete the visit to %{place}", { place: name }), icon: "trash", run: onDelete, asks: true }}>
     <article className="visit">
       <header className="visit-head">
         <div className="visit-time">
@@ -197,6 +233,7 @@ function Visit({ visit }: { visit: any }) {
       ) : <p className="muted small">{t("No drinks logged.")}</p>}
       <button type="button" className="visit-edit" onClick={() => edit()} aria-label={t("Edit the visit to %{place} at %{time}", { place: name, time: format(new Date(visit.timestamp), "HH:mm") })}>{t("edit")} <Icon name="pen" size={12} /></button>
     </article>
+    </SwipeRow>
   );
 }
 

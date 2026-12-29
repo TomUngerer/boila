@@ -9,7 +9,7 @@ export default function CalendarIntro() {
       <h3>{t("Your nights out, day by day")}</h3>
       <ul>
         <li><span aria-hidden="true"><Icon name="location-dot" size={18} /></span>{t("Every check-in and drink lands here by itself. Days with one get a dot.")}</li>
-        <li><span aria-hidden="true"><Icon name="calendar" regular size={18} /></span>{t("Swipe to change day, or tap one at the top.")}</li>
+        <li><span aria-hidden="true"><Icon name="calendar" regular size={18} /></span>{t("Slide the days at the top, or tap one.")}</li>
         <li><span aria-hidden="true"><Icon name="plus" size={18} /></span>{t("Forgot to check in? Go to that day and add the visit.")}</li>
         <li><span aria-hidden="true"><Face id={1} size={24} /></span>{t("The day after, say how you felt: your life bar learns from it.")}</li>
       </ul>
