@@ -98,7 +98,8 @@ export default function BeerBackdrop() {
         ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
       };
       ctx.clearRect(0, 0, W, H);
-      const k = thick(), depth = FOAM * k;
+      // Its bubbles go before it does: under a quarter of a glass, it's a plain band.
+      const k = thick(), depth = FOAM * k, bump = k * Math.min(1, Math.max(0, height / full - 0.25) / 0.15);
 
       const g = ctx.createLinearGradient(0, surface, 0, H);
       look.beer.forEach((c, i) => g.addColorStop(i / 2, c));
@@ -146,7 +147,7 @@ export default function BeerBackdrop() {
       for (let i = COLS; i >= 0; i--) { const x = (i / COLS) * W; foam.lineTo(x, at(x) + depth); }
       foam.fill();
       foam.beginPath();
-      for (const f of froth) { const x = f.at * W, up = at(x) + f.deep * depth; foam.moveTo(x + f.r * k, up); foam.arc(x, up, f.r * k, 0, 7); }
+      if (bump) for (const f of froth) { const x = f.at * W, up = at(x) + f.deep * depth; foam.moveTo(x + f.r * bump, up); foam.arc(x, up, f.r * bump, 0, 7); }
       foam.fill();
       // Cut out of the beer first: seen through, the beer would draw a line across it.
       ctx.globalCompositeOperation = "destination-out";

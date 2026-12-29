@@ -4424,8 +4424,8 @@ p.small .link { font-size: inherit; }
 
 /* A logged drink's message comes down from the top, off Today's buttons (and any message there). */
 .toast[data-kind="drink"], body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 72px); bottom: auto; }
-/* Clear of the life bar, which is losing a piece just then. */
-body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 148px); }
+/* Over the top bar: under it is the life bar, losing a piece just then, and the bar you're at. */
+body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); }
 .toast[data-kind="drink"]:not([data-show="true"]), body:has(.today) .toast:not([data-show="true"]) { transform: translate(-50%, -24px) scale(0.92); }
 
 /* Suggested changes: the note on the page, and the admins' list. */
