@@ -4,6 +4,7 @@
  * order as soon as the connection is back. Today shows how many are waiting.
  */
 import { useSyncExternalStore } from "react";
+import { newId } from "./newId";
 import { api, m } from "@/lib/convex";
 
 export type PendingDrink = { key: string; user_visit_id: string; drink_id: number; ml: number; timestamp: string; name?: string; userId?: string };
@@ -24,7 +25,7 @@ function write(next: PendingDrink[]) {
 }
 
 export function enqueue(d: Omit<PendingDrink, "key">) {
-  write([...read(), { ...d, key: crypto.randomUUID() }]);
+  write([...read(), { ...d, key: newId() }]);
 }
 
 /** Signing out drops them (after asking, in Settings). */

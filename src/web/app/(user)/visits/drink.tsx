@@ -12,6 +12,7 @@ import Icon from "../../../ui/Icon";
 import { TimePick } from "../../../ui/Picks";
 import { fromLocalInput, toLocalInput } from "../../../ui/dates";
 import { t, unitWord } from "../../../ui/i18n";
+import { newId } from "../../../ui/newId";
 import SizeButtons from "../../../ui/SizeButtons";
 
 /**
@@ -73,7 +74,7 @@ export default function NewVisitDrink() {
     if (!ml) return setError(getString("edit_drink.size.error"));
     if (n < 10) return setError(getString("edit_drink.size.error_small"));
     if (n >= 1000) return setError(getString("edit_drink.size.error_large"));
-    const row = { id: editing?.id ?? crypto.randomUUID(), drink: { id: d.id, name: d.name, alcohol_percentage: d.alcohol_percentage }, amount: n, date: date.toString() };
+    const row = { id: editing?.id ?? newId(), drink: { id: d.id, name: d.name, alcohol_percentage: d.alcohol_percentage }, amount: n, date: date.toString() };
     const rows = (list as any[]) ?? [];
     queryClient.setQueryData(["selected", "visit_drinks"], editing ? rows.map((x: any) => (x.id === editing.id ? row : x)) : [...rows, row]);
     queryClient.setQueryData(["selected", "drink"], null);
