@@ -57,7 +57,7 @@ export default function Today() {
   };
   useEffect(() => { const id = setTimeout(() => setWaited(true), 700); return () => clearTimeout(id); }, []);
 
-  const header = <Screen options={{ title: getString("app_name"), headerTitle: () => <h1><Wordmark height={26} /></h1>, headerTitleAlign: "center", headerStyle: { backgroundColor: "var(--bg)" }, headerShadowVisible: false, headerRight: () => <Bell /> }} />;
+  const header = <Screen options={{ title: getString("app_name"), headerTitle: () => <h1><Wordmark height={26} /></h1>, headerTitleAlign: "center", headerStyle: { backgroundColor: "var(--bg)" }, headerShadowVisible: false, headerLeft: () => <Link href="/settings" className="icon-btn" aria-label={t("Settings")}><Icon name="gear" /></Link>, headerRight: () => <Bell /> }} />;
   if (isPending || (!visit && !isError && !waited && mates.isPending && mates.fetchStatus === "fetching")) return <>{header}<Loading /></>;
   if (isError) return <>{header}<div className="page"><ErrorNotice error={error} retry={refetch} /></div></>;
 

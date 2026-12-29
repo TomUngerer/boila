@@ -10,8 +10,10 @@ const FOAM = 46;
 const BIG = 18;
 /** How much of the beer shows. */
 const BEER = 0.5;
-/** How long it keeps fizzing after it last moved. */
-const FIZZ = 16000;
+/** Left alone, the fizz dies down and the head sinks to this much of itself, over this many seconds. */
+const FLAT = 0.55, FIZZ_FOR = 5, SINK_FOR = 7;
+/** The pint as it was when Today was last open: coming back to it doesn't pour a new one. */
+const pint: { level: number | null; fizz: number; head: number } = { level: null, fizz: 1, head: 1 };
 
 type Bubble = { x: number; y: number; r: number; v: number; phase: number };
 /** One bubble of the head: where along it (0 to 1), how deep in it (0 top, 1 bottom), and its size. */
@@ -28,18 +30,20 @@ const LOOK = {
 
 /**
  * A pint behind Today: up to the top bar at the start of the night, lower with every drink. It stays level as the phone
- * tilts, sloshes, and fizzes for a while after it moves; then it's still and draws nothing.
+ * tilts, sloshes, and settles: the fizz stops, the head sinks a little, and then it's dead still and draws nothing.
+ * A drink or a good shake stirs it up again.
  */
 export default function BeerBackdrop() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const { steps, had = 0 } = useNight();
-  const life = lifeLeft(had, steps);
-  const level = useRef(life);
+  const { steps, had, ready } = useNight();
+  const life = ready && had !== undefined ? lifeLeft(had, steps) : null;
   const wake = useRef((_knock?: boolean) => {});
   useEffect(() => {
-    const drank = life < level.current;
-    level.current = life;
-    wake.current(drank);
+    if (life === null) return;
+    const before = pint.level;
+    pint.level = life;
+    if (before !== null && before !== life) pint.fizz = pint.head = 1;
+    wake.current(before !== null && life < before);
   }, [life]);
 
   useEffect(() => {
@@ -48,8 +52,8 @@ export default function BeerBackdrop() {
     const calm = reducedMotion();
     // The head is drawn apart and laid on in one go: see-through bubbles would show where they overlap.
     const head = document.createElement("canvas"), foam = head.getContext("2d")!;
-    let W = 0, H = 0, full = 0, dpr = 1, frame = 0, last = 0, busyUntil = 0, slope = 0, height = -1;
-    const y = new Float32Array(COLS + 1), v = new Float32Array(COLS + 1); // the surface, away from its flat height
+    let W = 0, H = 0, full = 0, dpr = 1, frame = 0, last = 0, slope = 0, aim = 0, height = -1;
+    const y = new Float32Array(COLS + 1), v = new Float32Array(COLS + 1), push = new Float32Array(COLS + 1); // the surface, away from its flat height
     const bubbles: Bubble[] = [];
     let froth: Froth[] = [], springs: number[] = [];
 
@@ -68,42 +72,41 @@ export default function BeerBackdrop() {
       const spots = Math.max(6, Math.round(W / 40));
       springs = Array.from({ length: spots }, (_, i) => ((i + between(0.2, 0.8)) / spots) * W);
     };
-    const goal = () => full * level.current;
+    const goal = () => full * (pint.level ?? 0);
     /** The head shrinks with the last of the beer, to a line of tiny bubbles at the very bottom. */
-    const thick = () => 0.1 + 0.9 * Math.min(1, Math.max(0, height / full) / 0.7);
+    const room = () => 0.1 + 0.9 * Math.min(1, Math.max(0, height / full) / 0.7);
+    const thick = () => room() * pint.head;
+    /** A head that sinks comes down onto the beer: the beer itself stays where it was. */
+    const sunk = () => FOAM * (room() - thick());
     const top = (x: number) => { const c = Math.min(COLS, Math.max(0, (x / W) * COLS)), i = Math.min(COLS - 1, Math.floor(c)); return H - height + y[i] + (y[i + 1] - y[i]) * (c - i); };
 
+    /** Real sloshing: the glass leans, the beer piles up against one side, and the wave runs across and back until it dies. */
     const step = (dt: number) => {
       height += (goal() - height) * Math.min(1, dt * 1.6);
-      let moving = Math.abs(goal() - height) > 0.5;
-      for (let i = 0; i <= COLS; i++) {
-        const flat = -slope * W * (i / COLS - 0.5); // up on screen is less
-        const near = (y[Math.max(0, i - 1)] + y[Math.min(COLS, i + 1)]) / 2 - y[i];
-        v[i] += ((flat - y[i]) * 34 + near * 420) * dt;
-        v[i] *= Math.exp(-1.5 * dt);
-      }
-      for (let i = 0; i <= COLS; i++) { y[i] += v[i] * dt; if (Math.abs(v[i]) > 1.2) moving = true; }
+      let moving = Math.abs(goal() - height) > 0.5, mean = 0;
+      const lean = (slope * W) / COLS; // the drop from one point to the next, once level
+      const pull = (a: Float32Array, i: number, end: number) => (i ? a[i - 1] - a[i] - end : 0) + (i < COLS ? a[i + 1] - a[i] + end : 0);
+      for (let i = 0; i <= COLS; i++) push[i] = pull(y, i, lean) * 4200 + pull(v, i, 0) * 26;
+      for (let i = 0; i <= COLS; i++) { v[i] = (v[i] + push[i] * dt) * Math.exp(-1.1 * dt); y[i] += v[i] * dt; mean += y[i] / (COLS + 1); }
+      for (let i = 0; i <= COLS; i++) { y[i] -= mean; if (Math.abs(v[i]) > 1.5) moving = true; }
       return moving;
     };
 
     const draw = (now: number) => {
       const look = getComputedStyle(el).getPropertyValue("--beer-dark").trim() === "1" ? LOOK.dark : LOOK.light;
       const surface = H - height;
-      // A slow swell, dying down with the fizz.
-      const swell = calm ? 0 : 2.2 * Math.min(1, Math.max(0, busyUntil - now) / 3000);
-      const at = (x: number, shift = 0) => top(x) + swell * (Math.sin(x / 46 + now / 620 + shift) + 0.6 * Math.sin(x / 23 - now / 430 + shift));
-      const body = (shift: number, lift: number) => {
+      const body = (lift: number) => {
         ctx.beginPath();
-        for (let i = 0; i <= COLS; i++) { const x = (i / COLS) * W; ctx.lineTo(x, at(x, shift) + lift); }
+        for (let i = 0; i <= COLS; i++) { const x = (i / COLS) * W; ctx.lineTo(x, at(x) + lift); }
         ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
       };
       ctx.clearRect(0, 0, W, H);
       // Its bubbles go before it does: under a quarter of a glass, it's a plain band.
-      const k = thick(), depth = FOAM * k, bump = k * Math.min(1, Math.max(0, height / full - 0.25) / 0.15);
+      const k = thick(), depth = FOAM * k, at = (x: number) => top(x) + sunk(), bump = k * Math.min(1, Math.max(0, height / full - 0.25) / 0.15);
 
       const g = ctx.createLinearGradient(0, surface, 0, H);
       look.beer.forEach((c, i) => g.addColorStop(i / 2, c));
-      body(0, depth * 0.6);
+      body(depth * 0.6);
       ctx.save();
       ctx.clip();
       ctx.fillStyle = g;
@@ -162,27 +165,32 @@ export default function BeerBackdrop() {
       const dt = Math.min(0.033, (now - last) / 1000 || 0.016);
       last = now;
       let moving = false;
-      for (let k = 0; k < 3; k++) moving = step(dt / 3) || moving; // small steps: the waves stay steady
-      if (now < busyUntil) {
+      for (let k = 0; k < 4; k++) moving = step(dt / 4) || moving; // small steps: the waves stay steady
+      pint.fizz *= Math.exp(-dt / FIZZ_FOR);
+      if (pint.fizz < 0.04) pint.fizz = 0;
+      pint.head += (FLAT - pint.head) * (1 - Math.exp(-dt / SINK_FOR));
+      const sinking = pint.head - FLAT > 0.02;
+      if (pint.fizz) {
         // Strings of small ones from the same few spots, as from scratches in a glass, and the odd bigger one.
-        for (const x of springs) if (Math.random() < dt * 4) bubbles.push({ x: x + between(-2, 2), y: H + 3, r: between(0.8, 1.7), v: between(48, 66), phase: Math.random() * 7 });
-        if (Math.random() < dt * 4) bubbles.push({ x: Math.random() * W, y: H + 4, r: between(1.8, 3.2), v: between(70, 100), phase: Math.random() * 7 });
+        for (const x of springs) if (Math.random() < dt * 5 * pint.fizz) bubbles.push({ x: x + between(-2, 2), y: H + 3, r: between(0.8, 1.7), v: between(48, 66), phase: Math.random() * 7 });
+        if (Math.random() < dt * 5 * pint.fizz) bubbles.push({ x: Math.random() * W, y: H + 4, r: between(1.8, 3.2), v: between(70, 100), phase: Math.random() * 7 });
       }
       for (let i = bubbles.length - 1; i >= 0; i--) {
         const b = bubbles[i];
         b.y -= b.v * dt;
         b.v += 16 * dt; // faster and a little bigger on the way up
         b.r += 0.1 * dt;
-        if (b.y < top(b.x) + FOAM * 0.5 * thick()) bubbles.splice(i, 1);
+        if (b.y < top(b.x) + sunk() + FOAM * 0.5 * thick()) bubbles.splice(i, 1);
       }
       draw(now);
-      frame = moving || bubbles.length || now < busyUntil ? requestAnimationFrame(tick) : 0;
+      frame = moving || sinking || bubbles.length || pint.fizz ? requestAnimationFrame(tick) : 0;
     };
     wake.current = (knock) => {
-      if (calm) { height = goal(); draw(0); return; }
+      if (pint.level === null) return; // tonight's drinks aren't in yet
+      if (height < 0) height = goal();
+      if (calm) { height = goal(); pint.head = FLAT; draw(0); return; }
       // A drink gone: the rest rocks.
       if (knock) for (let i = 0; i <= COLS; i++) v[i] += 150 * Math.cos((i / COLS) * Math.PI);
-      busyUntil = performance.now() + FIZZ;
       if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
     };
     const tilt = (e: DeviceMotionEvent) => {
@@ -190,12 +198,17 @@ export default function BeerBackdrop() {
       if (!a || a.x == null || a.y == null) return;
       // Level with the ground: lying flat there's hardly any "down" on the screen, so it barely leans.
       const to = Math.max(-MAX_SLOPE, Math.min(MAX_SLOPE, -a.x / (Math.sign(a.y || 1) * Math.max(Math.abs(a.y), 5))));
-      const moved = Math.abs(to - slope);
-      slope += (to - slope) * 0.25;
-      if (moved > 0.03) wake.current();
+      // A phone at rest still trembles by a hair: only a real lean counts, or it would never lie still.
+      if (Math.abs(to - aim) > 0.02) aim = to;
+      // Shaken well past its own weight.
+      const shaken = Math.hypot(a.x, a.y, a.z ?? 0) > 16;
+      if (shaken) { pint.fizz = Math.min(1, pint.fizz + 0.12); pint.head = Math.min(1, pint.head + 0.06); }
+      const off = aim - slope;
+      if (Math.abs(off) < 0.002 && !shaken) return;
+      slope += off * 0.25;
+      wake.current();
     };
     size();
-    height = goal();
     wake.current();
     const resized = () => { size(); wake.current(); };
     addEventListener("resize", resized);
