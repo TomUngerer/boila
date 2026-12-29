@@ -29,6 +29,9 @@ import { clearSaved, rememberSession, savedSession } from "../../web/offline/sav
 import { clearPending } from "../../web/ui/pendingDrinks"
 import { AuthContext, type AuthContextValue as ContextProps } from "./authContext"
 
+/** What "One last step" links to: it opens before there's a profile. */
+const LEGAL = /^\/settings\/(terms-and-conditions|privacy-policy)\/?$/
+
 export default function AuthProvider({ children }: PropsWithChildren) {
 	const queryClient = useQueryClient()
 	const { isLoading, isAuthenticated } = useConvexAuth()
@@ -110,7 +113,7 @@ export default function AuthProvider({ children }: PropsWithChildren) {
 		<AuthContext.Provider value={contextValue}>
 			{(loading && !saved) || (isAuthenticated && me?.needsProfile && loadPendingProfile()) ? (
 				<Splash />
-			) : isAuthenticated && me?.needsProfile ? (
+			) : isAuthenticated && me?.needsProfile && !LEGAL.test(location.pathname) ? (
 				<CompleteProfile />
 			) : (
 				children

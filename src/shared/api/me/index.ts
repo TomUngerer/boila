@@ -21,6 +21,8 @@ export type Me = {
 	language?: LanguageValues
 	/** Ninja mode: nobody else sees their visits. */
 	ninja?: boolean
+	/** Signed up with Google: there's no password. */
+	googleOnly?: boolean
 }
 
 export const useMe = () => {

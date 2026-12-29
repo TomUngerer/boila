@@ -4,6 +4,7 @@ import { isValidEmail } from "@/helpers/formValidations";
 import useStrings from "@/constants/strings";
 import { Link } from "../../router";
 import Button from "../../ui/Button";
+import GoogleButton from "../../ui/GoogleButton";
 import { TextField } from "../../ui/Field";
 import { AuthCard, PasswordField } from "../../ui/auth";
 import { t } from "../../ui/i18n";
@@ -37,6 +38,7 @@ export default function SignIn() {
   };
   return (
     <AuthCard hero title={getString("auth.login.welcome")} sub={getString("auth.login.welcome_sub")}>
+      <GoogleButton />
       <form className="stack" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
         <TextField label={getString("auth.login.email_label")} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={getString("auth.login.email_placeholder")} required />
         <PasswordField label={getString("auth.login.password_label")} value={password} onChange={setPassword} autoComplete="current-password" />

@@ -38,7 +38,7 @@ export default function Settings() {
       <MenuGroup title={t("Account")}>
         <MenuRow href="/settings/profile" icon="user" label={t("My profile")} value={me?.username ? `@${me.username}` : undefined} />
         <MenuRow href="/settings/account" icon="gear" label={t("My account")} />
-        <MenuRow href="/settings/password" icon="key" label={t("Change password")} />
+        {me?.googleOnly ? null : <MenuRow href="/settings/password" icon="key" label={t("Change password")} />}
       </MenuGroup>
       <MenuGroup title={t("Privacy")} note={t("Nobody sees where you are or what you drink: every visit is hidden, old ones too, and your name goes from your mates' visits. What you like still shows.")}>
         <MenuSwitch icon="ninja" label={t("Ninja mode")} checked={update.isPending ? !!update.variables?.updates.ninja : !!me?.ninja} onChange={(ninja) => update.mutate({ updates: { ninja } }, { onSuccess: () => toast(t(ninja ? "Ninja mode on" : "Ninja mode off")) })} />

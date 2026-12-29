@@ -8,19 +8,26 @@ import { requireMember } from "./lib/auth";
 const BATCH = 300;
 
 /**
- * Deletes the signed-in person's account, once their password is checked. The profile, the photo, the email address and
+ * Deletes the signed-in person's account, once their password is checked (or, for someone who has none, their username typed). The profile, the photo, the email address and
  * every session go now, so nobody can see or use the account any more; purge() then clears what they logged.
  */
 export const deleteAccount = mutation({
-  args: { password: v.string() },
-  handler: async (ctx, { password }) => {
+  args: { password: v.optional(v.string()), username: v.optional(v.string()) },
+  handler: async (ctx, { password, username }) => {
     const me = await requireMember(ctx);
     // A wrong password is an answer, not an error: an error would undo the count of tries.
-    const check = await ctx.runMutation(components.authPassword.public.verifyPassword, { userId: me._id, password });
-    if (!check.success) return { success: false as const, userError: check.userError };
+    // It throws for someone who has no password (they came with Google or an emailed link), whatever is asked.
+    const check = await ctx.runMutation(components.authPassword.public.verifyPassword, { userId: me._id, password: password ?? "no-password-given" }).catch((e: unknown) => {
+      if (String(e).includes("No password stored")) return null;
+      throw e;
+    });
+    if (check && !check.success) return { success: false as const, userError: check.userError };
+    if (check && password === undefined) return { success: false as const, userError: { error: "NEEDS_PASSWORD" as const } };
+    if (!check && username?.trim().toLowerCase() !== me.username) return { success: false as const, userError: { error: "NEEDS_USERNAME" as const } };
     const sessions = await ctx.runQuery(components.auth.public.listSessions, { userId: me._id });
     await ctx.runMutation(components.auth.public.revokeSessions, { sessionIds: sessions.map((s) => s.sessionId) });
     await ctx.runMutation(components.authEmail.verifiedEmails.deleteUser, { userId: me._id });
+    await ctx.runMutation(components.authGoogle.provider.deleteUser, { userId: me._id });
     for (const d of await ctx.db.query("pushDevices").withIndex("by_user", (q) => q.eq("userId", me._id)).take(100)) await ctx.db.delete("pushDevices", d._id);
     if (me.imageId) await ctx.storage.delete(me.imageId);
     // Without a username, the rest of the app treats them as nobody. purge() removes the row last.

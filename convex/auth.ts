@@ -1,6 +1,7 @@
 import { setupConvexAuth } from "@convex-dev/auth/server";
 import { setupEmailPassword } from "@convex-dev/auth/methods/email-password/server";
 import { setupEmailMagicLink } from "@convex-dev/auth/methods/email-magic-link/server";
+import { setupGoogle } from "@convex-dev/auth/methods/google/server";
 import { makeFunctionReference } from "convex/server";
 import { components, internal } from "./_generated/api";
 import { env } from "./_generated/server";
@@ -56,3 +57,11 @@ export const { sendEmailMagicLink, signInWithEmailMagicLink } =
   }).attachUserCallbacks({
     createUser: internal.users.createUser,
   });
+
+/** "Continue with Google". Someone who already has an account with that address gets into it (users.ts). */
+export const { startSignInWithGoogle, completeSignInWithGoogle } = setupGoogle(auth, {
+  component: components.authGoogle,
+  allowedRedirectOrigins: [SITE_URL],
+}).attachUserCallbacks({
+  createUser: internal.users.createGoogleUser,
+});

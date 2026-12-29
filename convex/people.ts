@@ -46,6 +46,7 @@ export const me = query({
       isAdmin: !!u.isAdmin,
       nearbyAlerts: u.nearbyAlerts !== false,
       ninja: !!u.ninja,
+      googleOnly: !!u.googleOnly,
     };
   },
 });

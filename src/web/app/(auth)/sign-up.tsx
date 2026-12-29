@@ -6,6 +6,7 @@ import { isValidEmail, isValidPassword } from "@/helpers/formValidations";
 import useStrings from "@/constants/strings";
 import { Link } from "../../router";
 import Button from "../../ui/Button";
+import GoogleButton from "../../ui/GoogleButton";
 import { TextField } from "../../ui/Field";
 import ProfileFields from "../../ui/ProfileFields";
 import { checkProfile, EMPTY_PROFILE, type ProfileInput } from "../../ui/profileInput";
@@ -50,6 +51,7 @@ export default function SignUp() {
   );
   return (
     <AuthCard title={getString("auth.sign_up.title")} sub={inviter ? <><strong>@{inviter}</strong> {t("invites you to Boilà.")} {getString("auth.login.welcome_sub")}</> : getString("auth.sign_up.subtitle")}>
+      <GoogleButton />
       <form className="stack" onSubmit={(ev) => { ev.preventDefault(); submit(); }} noValidate>
         <ProfileFields value={p} onChange={(x) => setP((o) => ({ ...o, ...x }))} />
         <TextField label={getString("auth.sign_up.email_label")} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(ev) => setEmail(ev.target.value)} placeholder={getString("auth.sign_up.email_placeholder")} required />

@@ -538,6 +538,18 @@ const FR: Record<string, string> = {
   "No notifications yet.": "Pas encore de notifications.",
   "checked in with you at %{place}.": "s'est enregistré avec toi à %{place}.",
   "Notifications, %{n} unread": "Notifications, %{n} non lues",
+  // Google
+  "Tell us who you are so your friends can find you.": "Dis-nous qui tu es pour que tes potes te trouvent.",
+  "Continue with Google": "Continuer avec Google",
+  "or": "ou",
+  "You cancelled signing in with Google.": "Tu as annulé la connexion avec Google.",
+  "That took too long. Try again.": "C'était trop long. Réessaie.",
+  "You already have an account with that address. Sign in with your email instead.": "Tu as déjà un compte avec cette adresse. Connecte-toi plutôt avec ton email.",
+  "Couldn't sign in with Google. Try again.": "Pas réussi à te connecter avec Google. Réessaie.",
+  "Couldn't reach Google. Try again.": "Google ne répond pas. Réessaie.",
+  "Type your username exactly.": "Tape ton nom d'utilisateur exactement.",
+  "Type your username to confirm: %{name}": "Tape ton nom d'utilisateur pour confirmer : %{name}",
+
   // settings
   "Install Boilà": "Installer Boilà",
   "Its own icon, and no address bar": "Sa propre icône, sans barre d'adresse",
