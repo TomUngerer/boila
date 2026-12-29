@@ -238,6 +238,14 @@ for (const e of raw.elements ?? []) {
   });
 }
 
+// What the map still has wrong: a new name (its old contacts and hours go with the old one), or a place that's gone.
+const fixes = JSON.parse(fs.readFileSync(path.join(ROOT, "convex/data/place-corrections.json"), "utf8"));
+for (const b of [...bars]) {
+  if (fixes.gone.some((g) => g.osmId === b.osmId)) { bars.splice(bars.indexOf(b), 1); continue; }
+  const renamed = fixes.renamed.find((r) => r.osmId === b.osmId && r.was === b.name);
+  if (renamed) Object.assign(b, { name: renamed.name, website: undefined, phone: undefined, instagram: undefined, hours: [] });
+}
+
 const before = new Set(fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")).bars.map((b) => b.osmId) : []);
 const [near, businesses, names] = await Promise.all([reverse(bars), register(new Set(bars.map((b) => b.siret).filter((s) => s?.length === 14))), streets()]);
 const closed = [];

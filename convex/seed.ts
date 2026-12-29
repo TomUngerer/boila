@@ -14,6 +14,7 @@ import { COUNTRIES } from "./lib/countries";
 import { nextNum } from "./lib/ids";
 import { expiresAfter } from "./visits";
 import marseilleData from "./data/marseille-bars.json";
+import corrections from "./data/place-corrections.json";
 import drinksData from "./data/drinks.json";
 
 const FR: Record<string, string> = {
@@ -425,6 +426,52 @@ export const fillPlaces = internalMutation({
       }
     }
     return `Places: ${added} added, ${filled} filled in, ${hours} opening-hour rows, ${sites} dead websites removed.`;
+  },
+});
+
+/**
+ * Applies convex/data/place-corrections.json: new names, and places that are gone. Safe on the live database: a place that
+ * no longer has the old name is left alone, and so is a gone one that's in anyone's history, likes or suggestions (it says
+ * which). `check: true` only says what it would do.
+ *
+ *   npx convex run seed:correctPlaces '{"check":true}'
+ */
+export const correctPlaces = internalMutation({
+  args: { check: v.optional(v.boolean()) },
+  returns: v.array(v.string()),
+  handler: async (ctx, { check }) => {
+    const said: string[] = [];
+    const place = (osmId: string) => ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", osmId)).unique();
+    for (const r of corrections.renamed) {
+      const l = await place(r.osmId);
+      if (l?.name !== r.was) { said.push(`${r.was}: left alone (${l ? `now ${l.name}` : "not here"})`); continue; }
+      if (!check) await ctx.db.patch("locations", l._id, { name: r.name, website: undefined, phone: undefined, instagram: undefined });
+      said.push(`${r.was} → ${r.name}`);
+    }
+    for (const g of corrections.gone) {
+      const l = await place(g.osmId);
+      if (l?.name !== g.was) { said.push(`${g.was}: left alone (${l ? `now ${l.name}` : "not here"})`); continue; }
+      const id = l._id;
+      const used: string[] = [];
+      for (const table of ["visits", "visitDrinks"] as const) {
+        if (await ctx.db.query(table).withIndex("by_location_time", (q) => q.eq("locationId", id)).first()) used.push(table);
+      }
+      for (const table of ["beenLocations", "favouriteLocations", "dislikedLocations", "locationDrinks"] as const) {
+        if (await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", id)).first()) used.push(table);
+      }
+      if (await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", "place").eq("num", l.num)).first()) used.push("edits");
+      if ((await ctx.db.query("outings").take(2000)).some((o) => o.locationId === id)) used.push("outings");
+      if ((await ctx.db.query("crawls").take(500)).some((c) => c.locationIds.includes(id))) used.push("crawls");
+      if (used.length) { said.push(`${g.was}: left alone, in ${used.join(", ")}`); continue; }
+      if (!check) {
+        for (const table of ["openingHours", "happyHours"] as const) {
+          for (const h of await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", id)).take(100)) await ctx.db.delete(table, h._id);
+        }
+        await ctx.db.delete("locations", id);
+      }
+      said.push(`${g.was}: removed`);
+    }
+    return check ? ["Nothing changed, only checked:", ...said] : said;
   },
 });
 

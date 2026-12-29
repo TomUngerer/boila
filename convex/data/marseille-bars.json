@@ -4760,17 +4760,6 @@
    "hours": []
   },
   {
-   "osmId": "node/1822938954",
-   "name": "Le Duke",
-   "address": "59 Rue d'Endoume",
-   "postcode": "13007",
-   "lat": 43.288117,
-   "lng": 5.366826,
-   "type": "Bar",
-   "attrs": [],
-   "hours": []
-  },
-  {
    "osmId": "node/5181596454",
    "name": "Le Fontenoy Bar Tabac",
    "address": "76 Boulevard de Saint Loup",
@@ -5238,7 +5227,7 @@
   },
   {
    "osmId": "node/410325229",
-   "name": "Le Poste à Galène",
+   "name": "Le Makeda",
    "address": "Rue Ferrari",
    "postcode": "13005",
    "lat": 43.293228,
@@ -5791,7 +5780,7 @@
   },
   {
    "osmId": "node/1933729139",
-   "name": "Les Gagas",
+   "name": "Bistrot Chave",
    "address": "Boulevard Chave",
    "postcode": "13005",
    "lat": 43.295165,
@@ -6535,7 +6524,7 @@
   },
   {
    "osmId": "node/2028106644",
-   "name": "Pachamama",
+   "name": "L'Accent",
    "address": "15 Rue des Trois Mages",
    "postcode": "13001",
    "lat": 43.294741,
@@ -6698,15 +6687,13 @@
   },
   {
    "osmId": "node/9444413246",
-   "name": "Pub Massilia",
+   "name": "Bar Central",
    "address": "Rue Crudère",
    "postcode": "13006",
    "lat": 43.294268,
    "lng": 5.383862,
    "type": "Bar",
    "attrs": [],
-   "website": "https://www.massilia-pub.com/",
-   "phone": "+33 6 64 15 41 34",
    "hours": []
   },
   {
@@ -6862,31 +6849,6 @@
    ]
   },
   {
-   "osmId": "node/13051911301",
-   "name": "Simone",
-   "address": "Place Jean Jaurès",
-   "postcode": "13005",
-   "lat": 43.294701,
-   "lng": 5.387123,
-   "type": "Bar",
-   "attrs": [],
-   "hours": [
-    {
-     "days": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7
-     ],
-     "open": "14:00",
-     "close": "00:00"
-    }
-   ]
-  },
-  {
    "osmId": "node/11945757084",
    "name": "Sing or die",
    "address": "56 Rue Léon Bourgeois",
@@ -7034,42 +6996,6 @@
      ],
      "open": "16:00",
      "close": "20:00"
-    }
-   ]
-  },
-  {
-   "osmId": "node/1933715513",
-   "name": "The Black Unicorn",
-   "address": "Boulevard Chave",
-   "postcode": "13005",
-   "lat": 43.295441,
-   "lng": 5.396436,
-   "type": "Pub",
-   "attrs": [],
-   "hours": [
-    {
-     "days": [
-      2,
-      3,
-      4
-     ],
-     "open": "16:00",
-     "close": "02:00"
-    },
-    {
-     "days": [
-      5,
-      6
-     ],
-     "open": "18:00",
-     "close": "02:00"
-    },
-    {
-     "days": [
-      7
-     ],
-     "open": "16:00",
-     "close": "00:00"
     }
    ]
   },
