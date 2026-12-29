@@ -4254,6 +4254,8 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 .form .chip:active, .form .chip[aria-pressed="true"] { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 .form .chip[aria-pressed="true"] { --face: var(--tint); color: #222222; }
 .form .row-wrap { gap: 12px 8px; padding-bottom: 4px; }
+.amenity-groups { display: flex; flex-direction: column; gap: var(--s4); }
+.amenity-groups p { margin: 0 0 8px; color: var(--ink); font: 400 15px/1.15 var(--font); }
 .form .vf-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .form .vf-list .visit-row-body { cursor: default; }
 .page.form > .vf-foot { margin-inline: calc(-1 * var(--s5)); }

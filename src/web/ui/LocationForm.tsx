@@ -21,6 +21,7 @@ import { Loading } from "./State";
 import { useDraft } from "./draft";
 import { editSent } from "./editSent";
 import { toast } from "./toast";
+import { amenityGroups } from "./amenityGroups";
 import { haptic } from "./haptics";
 import { t } from "./i18n";
 import { friendlyError } from "./errors";
@@ -159,11 +160,18 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
           {amenities.length ? (
             <fieldset className="field">
               <legend className="field-label">{t("Amenities")}</legend>
-              <div className="row-wrap">
-                {[...amenities].sort((a, b) => t(a.name).localeCompare(t(b.name))).map((a) => {
-                  const on = d.amenities.includes(a.id);
-                  return <button key={a.id} type="button" className="chip" aria-pressed={on} onClick={() => { haptic("tick"); set({ amenities: on ? d.amenities.filter((x) => x !== a.id) : [...d.amenities, a.id] }); }}><i className={`fa-solid fa-${a.icon || "question"}`} aria-hidden="true" /> {t(a.name)}</button>;
-                })}
+              <div className="amenity-groups">
+                {amenityGroups(amenities).map((g) => (
+                  <div key={g.title} role="group" aria-label={t(g.title)}>
+                    <p aria-hidden="true">{t(g.title)}</p>
+                    <div className="row-wrap">
+                      {g.items.map((a) => {
+                        const on = d.amenities.includes(a.id);
+                        return <button key={a.id} type="button" className="chip" aria-pressed={on} onClick={() => { haptic("tick"); set({ amenities: on ? d.amenities.filter((x) => x !== a.id) : [...d.amenities, a.id] }); }}><i className={`fa-solid fa-${a.icon || "question"}`} aria-hidden="true" /> {t(a.name)}</button>;
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             </fieldset>
           ) : null}
