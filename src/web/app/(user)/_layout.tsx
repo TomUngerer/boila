@@ -8,6 +8,7 @@ import { ShellContext } from "../../routing";
 import OfflineBar from "../../offline/OfflineBar";
 import { api, q } from "@/lib/convex";
 import Avatar from "../../ui/Avatar";
+import Face from "../../ui/Face";
 import Icon from "../../ui/Icon";
 import Logo, { Wordmark } from "../../ui/Logo";
 import { t } from "../../ui/i18n";
@@ -99,6 +100,7 @@ export default function UserLayout() {
         <OfflineBar />
         <Slot />
       </main>
+      <aside className="shell-rest"><Face id={3} size={112} /><p>{t("This app is meant for phones really...")}</p></aside>
     </div>
     </ShellContext.Provider>
   );

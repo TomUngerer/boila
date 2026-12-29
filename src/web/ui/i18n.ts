@@ -467,6 +467,7 @@ const FR: Record<string, string> = {
   "make a new link": "créer un nouveau lien",
   "wants to buddy up with you.": "veut trinquer avec toi.",
   "and you are buddies!": "et toi, vous êtes potes !",
+  "This app is meant for phones really...": "Cette appli est plutôt faite pour les téléphones...",
   "Unread": "Non lues",
   "Read": "Lues",
   "Mark all as read": "Tout marquer comme lu",
