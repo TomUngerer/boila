@@ -6,6 +6,8 @@ const COLS = 40;
 const MAX_SLOPE = 0.55;
 /** The head's depth at the start of the night; it thins as the glass goes down. */
 const FOAM = 46;
+/** How much of the beer shows. */
+const BEER = 0.5;
 /** How long it keeps fizzing after it last moved. */
 const FIZZ = 16000;
 
@@ -18,8 +20,8 @@ const between = (a: number, b: number) => a + Math.random() * (b - a);
 const faded = (rgba: string) => rgba.replace(/[\d.]+\)$/, "0)");
 /** Colours by theme: beer from the top down, then the head, its shade and its little rings. */
 const LOOK = {
-  light: { beer: ["#ffc93c", "#f6a81c", "#dd7f0a"], edge: "rgba(140, 66, 0, 0.38)", glow: "rgba(255, 240, 150, 0.6)", back: "rgba(190, 104, 6, 0.45)", head: "#fffdf7", shade: "#f1dfba", ring: "rgba(196, 160, 100, 0.5)", foam: 1, bubble: 0.9 },
-  dark: { beer: ["#b06a0c", "#8a4a06", "#4f2502"], edge: "rgba(20, 8, 0, 0.55)", glow: "rgba(255, 176, 60, 0.28)", back: "rgba(40, 18, 0, 0.5)", head: "#d9bd90", shade: "#a47d47", ring: "rgba(80, 48, 12, 0.45)", foam: 1, bubble: 0.5 },
+  light: { beer: ["#ffc93c", "#f6a81c", "#dd7f0a"], edge: "rgba(140, 66, 0, 0.38)", glow: "rgba(255, 240, 150, 0.6)", back: "rgba(190, 104, 6, 0.45)", head: "#fffdf7", shade: "#e6cb95", ring: "rgba(196, 160, 100, 0.5)", foam: 1, bubble: 0.9 },
+  dark: { beer: ["#b06a0c", "#8a4a06", "#4f2502"], edge: "rgba(20, 8, 0, 0.55)", glow: "rgba(255, 176, 60, 0.28)", back: "rgba(40, 18, 0, 0.5)", head: "#d9bd90", shade: "#a47d47", ring: "rgba(80, 48, 12, 0.45)", foam: 0.5, bubble: 0.5 },
 };
 
 /**
@@ -56,7 +58,7 @@ export default function BeerBackdrop() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       foam.setTransform(dpr, 0, 0, dpr, 0, 0);
       const bar = el.closest(".screen")?.querySelector(".topbar") ?? document.querySelector(".topbar");
-      full = H - Math.max(0, bar?.getBoundingClientRect().bottom ?? 0) - 8;
+      full = H - Math.max(0, bar?.getBoundingClientRect().bottom ?? 0) - 30; // room for the top of the head
       // Big bubbles on top, small ones packed under them where the head meets the beer.
       const n = Math.round(W / 3.2);
       froth = Array.from({ length: n }, (_, i) => { const deep = (i % 4) / 3; return { at: (i + Math.random()) / n, deep: Math.min(1, deep + between(-0.12, 0.12)), r: between(7, 14) * (1 - 0.6 * deep) }; }).sort((a, b) => b.deep - a.deep);
@@ -125,6 +127,12 @@ export default function BeerBackdrop() {
       }
       ctx.restore();
 
+      // Half there, so the page reads through it; the head has its own strength: whole on a pale page, or it would be lost.
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.fillStyle = `rgba(0, 0, 0, ${BEER})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "source-over";
+
       foam.clearRect(0, 0, W, H);
       const line = (up: number) => { for (let i = 0; i <= COLS; i++) { const x = (i / COLS) * W; foam.lineTo(x, at(x) + up); } };
       foam.fillStyle = look.shade;
@@ -138,7 +146,7 @@ export default function BeerBackdrop() {
       foam.fill();
       foam.fillStyle = look.head;
       foam.beginPath();
-      for (const f of froth) if (f.deep < 0.8) blob(f, -0.6, -1, f.r * 0.93);
+      for (const f of froth) if (f.deep < 0.8) blob(f, -0.3, 0.2, f.r - 1.1); // a thin rim round each
       foam.fill();
       foam.strokeStyle = look.ring;
       foam.lineWidth = 0.7;
