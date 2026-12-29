@@ -19,7 +19,7 @@ export function suggestCap(e: { kind: "place" | "drink"; added: boolean; menu?: 
       return n === 4 ? "blue" : n >= 2 ? "red" : "white";
     }
     const n = [now.type, now.address, now.opening, now.website ?? now.instagram, now.attributes].filter(filled).length;
-    return filled(now.opening) && n >= 4 ? "black" : n >= 3 ? "blue" : "red";
+    return filled(now.opening) && n >= 4 ? "black" : n >= 3 ? "blue" : n ? "red" : "white";
   }
   const fields = e.changes.filter((c) => c.field !== "latitude" && c.field !== "longitude" && filled(c.to)).map((c) => c.field);
   return fields.includes("opening") || fields.includes("happy") || fields.length >= 3 ? "red" : "white";

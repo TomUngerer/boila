@@ -10,12 +10,13 @@
 import { serve, unserve } from "./lib/menu";
 import { v } from "convex/values";
 import { env, internalMutation, type MutationCtx } from "./_generated/server";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { COUNTRIES } from "./lib/countries";
 import { nextNum } from "./lib/ids";
 import { expiresAfter } from "./visits";
 import marseilleData from "./data/marseille-bars.json";
 import corrections from "./data/place-corrections.json";
+import { notify } from "./lib/notify";
 import drinksData from "./data/drinks.json";
 
 const FR: Record<string, string> = {
@@ -711,5 +712,75 @@ export const fillMenus = internalMutation({
     const logs = await ctx.db.query("visitDrinks").take(5000);
     for (const log of logs) await serve(ctx, log);
     return { logs: logs.length, removed, served: (await ctx.db.query("locationDrinks").take(5000)).length };
+  },
+});
+
+/**
+ * For trying the review screen, caps and notifications: suggestions from the made-up people (seed:fakeUsers first), and
+ * for `to`, notifications and a few caps. Dev backends only. What they add is named "Test …": seed:removeTestData clears
+ * it. `remove` takes back the rest, except what was approved, which has changed the places for good.
+ *   npx convex run seed:fakeReview '{"to":"…"}'
+ */
+export const fakeReview = internalMutation({
+  args: { to: v.string(), remove: v.optional(v.boolean()) },
+  handler: async (ctx, { to, remove }) => {
+    if (env.DEV_EMAIL_INBOX !== "1") throw new Error("Made-up suggestions are for dev backends only.");
+    const byName = (username: string) => ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", username)).first();
+    const me = await byName(to);
+    if (!me) throw new Error(`No user @${to}.`);
+    const FAKE = "(made up)";
+    if (remove) {
+      const edits = (await ctx.db.query("edits").take(5000)).filter((e) => e.reason === FAKE);
+      const notes = (await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", me._id)).take(5000)).filter((n) => n.body === FAKE);
+      for (const e of edits) await ctx.db.delete("edits", e._id);
+      for (const n of notes) await ctx.db.delete("notifications", n._id);
+      return `Removed ${edits.length} suggestions and caps, ${notes.length} notifications.`;
+    }
+    const who = async (username: string) => (await byName(username)) ?? (() => { throw new Error("Run seed:fakeUsers first."); })();
+    const bars = (await ctx.db.query("locations").take(5000)).filter((l) => l.osmId && !l.special && !l.instagram && !l.wifi).slice(0, 8);
+    const beers = (await ctx.db.query("drinks").take(5000)).filter((d) => d.brewery && !d.name.startsWith("Test ")).slice(0, 8);
+    if (bars.length < 8 || beers.length < 8) throw new Error("Not enough bars or drinks here.");
+    const MIN = 60_000, now = Date.now();
+    let minutes = 200;
+    const suggest = async (username: string, e: Pick<Doc<"edits">, "kind" | "num" | "added" | "changes"> & { menu?: Doc<"edits">["menu"] }) =>
+      await ctx.db.insert("edits", { ...e, userId: (await who(username))._id, status: "waiting", at: now - (minutes -= 20) * MIN, reason: FAKE });
+
+    // One of each kind, from a good new bar to something silly.
+    const place = await nextNum(ctx, "locations"), silly = await nextNum(ctx, "locations"), drink = await nextNum(ctx, "drinks");
+    const type = bars.find((l) => l.typeId)?.typeId;
+    const full = await ctx.db.insert("locations", { num: place, name: "Test Bar des Dockers", typeId: type, address: "12 Quai de la Joliette", postcode: "13002", city: "Marseille", latitude: 43.3045, longitude: 5.3662, website: "https://example.com", instagram: "bardesdockers", attributeIds: bars.flatMap((l) => l.attributeIds).slice(0, 1), favouriteCount: 0 });
+    await ctx.db.insert("openingHours", { num: await nextNum(ctx, "openingHours"), locationId: full, days: [2, 3, 4, 5, 6], openTime: "17:00", closeTime: "01:00" });
+    await suggest("lea.mrs", { kind: "place", num: place, added: true, changes: [] });
+    await ctx.db.insert("locations", { num: silly, name: "Test asdfgh lol", city: "Marseille", attributeIds: [], favouriteCount: 0 });
+    await suggest("yanis_vp", { kind: "place", num: silly, added: true, changes: [] });
+    await ctx.db.insert("drinks", { num: drink, name: "Test Blonde du Panier", brewery: "Brasserie du Panier", abv: 5.2, typeId: beers[0].typeId, subtypeId: beers[0].subtypeId, countryId: beers[0].countryId, attributeIds: [], favouriteCount: 0 });
+    await suggest("ines.hops", { kind: "drink", num: drink, added: true, changes: [] });
+    await suggest("karim13", { kind: "place", num: bars[0].num, added: false, changes: [{ field: "happy", from: [], to: [{ days: [1, 2, 3, 4, 5], open_time: "18:00", close_time: "20:00" }] }] });
+    await suggest("hugo_duvel", { kind: "place", num: bars[1].num, added: false, changes: [{ field: "instagram", from: null, to: "un.bar.marseille" }] });
+    await suggest("yanis_vp", { kind: "place", num: bars[2].num, added: false, changes: [{ field: "wifi", from: null, to: "caca boudin" }] });
+    const menu = [];
+    for (const d of beers.slice(1, 4)) {
+      const on = await ctx.db.query("locationDrinks").withIndex("by_location", (q) => q.eq("locationId", bars[3]._id).eq("drinkId", d._id)).first();
+      if (on) continue;
+      await ctx.db.insert("locationDrinks", { locationId: bars[3]._id, drinkId: d._id, byHand: true, confirmedAt: now });
+      menu.push({ drinkId: d._id, gone: false });
+    }
+    if (menu.length) await suggest("sam_stout", { kind: "place", num: bars[3].num, added: true, changes: [], menu });
+
+    // Caps of their own, and what they'd have been told.
+    const caps = [["place", bars[4], "white"], ["drink", beers[4], "blue"], ["menu", bars[5], "red"], ["place", bars[6], "black"], ["drink", beers[5], "gold"]] as const;
+    for (const [i, [what, row, cap]] of caps.entries()) {
+      const kind = what === "drink" ? "drink" as const : "place" as const;
+      await ctx.db.insert("edits", { kind, num: row.num, added: what === "menu", userId: me._id, status: "approved", changes: [], ...(what === "menu" ? { menu: [] } : {}), at: now - (i + 2) * 1440 * MIN, cap, reason: FAKE });
+      await ctx.db.insert("notifications", { userId: me._id, body: FAKE, kind: what === "menu" || i === 3 ? "cap" : "edit_ok", place: row.name, ...(kind === "place" ? { placeNum: row.num } : { drinkNum: row.num }), cap, capFor: what });
+    }
+    const tell = (n: Omit<Doc<"notifications">, "_id" | "_creationTime" | "userId" | "body">) => ctx.db.insert("notifications", { userId: me._id, body: FAKE, ...n });
+    await tell({ kind: "edit_no", place: bars[7].name, placeNum: bars[7].num, reason: "Déjà à jour" });
+    await tell({ kind: "nearby", actor: "camille.rouge", place: bars[4].name, placeNum: bars[4].num, drink: "Bandol rouge", metres: 200 });
+    await tell({ kind: "invite", actor: "theo.panier", place: bars[5].name, placeNum: bars[5].num });
+    await tell({ kind: "cheers", actor: "sofia_gt" });
+    // The last one the real way: it also goes to their phone, if it gets notifications.
+    await notify(ctx, { userId: me._id, body: FAKE, kind: "review", actor: "sam_stout", place: bars[3].name });
+    return `${menu.length ? 7 : 6} suggestions to review, 5 caps and 10 notifications for @${to}.`;
   },
 });
