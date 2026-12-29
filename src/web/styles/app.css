@@ -3121,8 +3121,8 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	img[src*="keg.svg"] { filter: invert(1) hue-rotate(180deg); }
 	/* The big glass and its foam: light-outline copies, so the beer keeps its colour.
 	   The toast's glass sits on a white disc and keeps the black drawing. */
-	.glass > img[src$="/glass.svg"] { content: url("/assets/images/glass-dark.svg"); }
-	.glass > img[src$="/foam.svg"] { content: url("/assets/images/foam-dark.svg"); }
+	.glass:not(.glass--disc) > img[src$="/glass.svg"] { content: url("/assets/images/glass-dark.svg"); }
+	.glass:not(.glass--disc) > img[src$="/foam.svg"] { content: url("/assets/images/foam-dark.svg"); }
 	.vf-row { border-bottom-color: var(--line); }
 	::placeholder { color: #8d8f94; }
 	/* On orange, text stays the APK's dark ink (white on the orange fails contrast). */
@@ -4414,9 +4414,15 @@ p.small .link { font-size: inherit; }
 .life p b { flex: none; font-weight: 400; font-size: 18px; line-height: 17px; color: var(--ink); }
 /* Tapped seven times for the beer (beerTest.ts): no zoom, nothing selected. */
 .today-glass .glass { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-/* With beer behind it, the glass stands on a shadow of the beer's own colour (its grey is set inline). */
-.today:has(> .beer-backdrop) .today-glass .glass { background: rgba(0, 0, 0, 0.08) !important; }
-@media (prefers-color-scheme: dark) { .today:has(> .beer-backdrop) .today-glass .glass { background: rgba(0, 0, 0, 0.3) !important; } }
+/* The glass on its circle. With beer behind it, the circle is a shadow of the beer's own colour. */
+.glass--disc { background: var(--line); }
+/* Empty, it's in the middle of the circle; it comes down with the first drink, leaving room for the foam. */
+.glass--disc > :not(.glass-foam) { transition: translate 0.45s var(--ease), height 0.6s var(--ease); }
+.glass--disc[data-empty] > * { translate: 0 -14px; }
+@media (prefers-reduced-motion: reduce) { .glass--disc > :not(.glass-foam) { transition: none; } }
+.today:has(> .beer-backdrop) .glass--disc { background: rgba(0, 0, 0, 0.08); }
+/* In the dark the circle is light, so the glass keeps its black drawing. */
+@media (prefers-color-scheme: dark) { .glass--disc, .today:has(> .beer-backdrop) .glass--disc { background: rgba(236, 240, 241, 0.75); } }
 /* The beer behind Today, being tried out. Under everything, over the page's own background. */
 .today:has(> .beer-backdrop) { --muted: #3f2a0c; isolation: isolate; } /* its greys are for a grey page */
 .beer-backdrop { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: calc(100% - var(--bottombar) - var(--safe-b)); pointer-events: none; --beer-dark: 0; }
