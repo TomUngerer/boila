@@ -220,6 +220,8 @@ const FR: Record<string, string> = {
   "Power sockets": "Prises",
   "Toilet seats": "Lunettes aux WC",
   "Accessible toilet": "WC accessibles",
+  "Unisex toilets": "WC mixtes",
+  "The same toilets for everyone.": "Les mêmes WC pour tout le monde.",
   "Karaoke": "Karaoké",
   "Pub games": "Billard, baby-foot",
   "Late-night food": "On mange tard",

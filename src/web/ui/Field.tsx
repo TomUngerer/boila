@@ -46,12 +46,13 @@ export function PickerField({ label, value, placeholder, onClick, error, hint }:
   );
 }
 
-export function Checkbox({ label, checked, onChange, hint }: { label: ReactNode; checked: boolean; onChange: (v: boolean) => void; hint?: ReactNode }) {
+export function Checkbox({ label, icon, checked, onChange, hint }: { label: ReactNode; icon?: ReactNode; checked: boolean; onChange: (v: boolean) => void; hint?: ReactNode }) {
   return (
     <div className="stack-sm">
       <label className="check">
         <input type="checkbox" name={typeof label === "string" ? label : undefined} checked={checked} onChange={(e) => onChange(e.target.checked)} />
         <span>{label}</span>
+        {icon}
       </label>
       {hint ? <p className="field-hint">{hint}</p> : null}
     </div>

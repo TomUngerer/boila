@@ -55,6 +55,7 @@ const ATTRIBUTES: { type: "location" | "drink"; name: string; icon: string; desc
   { type: "location", name: "Power sockets", icon: "plug", description: "Somewhere to charge your phone." },
   { type: "location", name: "Toilet seats", icon: "toilet", description: "You can actually sit down." },
   { type: "location", name: "Accessible toilet", icon: "restroom", description: "Room for a wheelchair." },
+  { type: "location", name: "Unisex toilets", icon: "venus-mars", description: "The same toilets for everyone." },
   { type: "location", name: "Karaoke", icon: "microphone", description: "Your turn to sing." },
   { type: "location", name: "Pub games", icon: "bullseye", description: "Pool, darts or table football." },
   { type: "location", name: "Late-night food", icon: "burger", description: "The kitchen's still open after 11 pm." },

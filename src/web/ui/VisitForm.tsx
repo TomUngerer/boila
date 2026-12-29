@@ -101,7 +101,7 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
       </div>
 
       <div className="vf-private">
-        <Checkbox label={getString("home.actions.location.hide_button")} checked={isPrivate} onChange={setIsPrivate} />
+        <Checkbox label={getString("home.actions.location.hide_button")} icon={<Icon name="ninja" size={20} />} checked={isPrivate} onChange={setIsPrivate} />
         {isPrivate ? <p className="small">{getString("home.actions.location.hide_instructions")}</p> : null}
       </div>
 

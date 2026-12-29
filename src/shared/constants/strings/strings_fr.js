@@ -152,7 +152,7 @@ const strings_fr = {
 				geo_button: "T'es bien à",
 				geo_button_yes: "Oui !",
 				hide_button: "Visite privée (cachée aux autres)",
-				hide_instructions: "Tes consos ne seront visibles que par toi 🤫",
+				hide_instructions: "Tes consos ne seront visibles que par toi",
 			},
 			users: {
 				title: "T'es avec qui ?",

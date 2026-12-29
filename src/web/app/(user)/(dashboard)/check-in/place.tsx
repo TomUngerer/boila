@@ -12,6 +12,7 @@ import BigButton from "../../../../ui/BigButton";
 import Step from "../../../../ui/Step";
 import Steps from "../../../../ui/Steps";
 import { Checkbox } from "../../../../ui/Field";
+import Icon from "../../../../ui/Icon";
 import { LocationPicker } from "../../../../ui/pickers";
 
 /** Step 1 of a check-in: where you are. */
@@ -80,6 +81,7 @@ export default function AddLocation() {
   const hideBox = (
     <Checkbox
       label={getString("home.actions.location.hide_button")}
+      icon={<Icon name="ninja" size={20} />}
       checked={isPrivate}
       onChange={(v) => queryClient.setQueryData(["selected", "private"], v)}
       hint={isPrivate ? getString("home.actions.location.hide_instructions") : undefined}

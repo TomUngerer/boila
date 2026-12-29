@@ -125,7 +125,7 @@ export default function Today() {
             {!visit && (today?.totalUnits ?? 0) > 0 ? <p className="today-none">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</p> : null}
             {visit && !(ml > 0) ? <p className="today-none">{t((today?.totalUnits ?? 0) > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
           </div>
-          {visit?.is_private ? <p className="today-private"><Icon name="user-secret" size={14} /> {t("Private visit")}</p> : null}
+          {visit?.is_private ? <p className="today-private"><Icon name="ninja" size={16} /> {t("Private visit")}</p> : null}
           <TodayGlass ml={ml} />
           {ml > 0 ? (
             <p className="today-amount">

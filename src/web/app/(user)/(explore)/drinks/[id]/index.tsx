@@ -91,7 +91,7 @@ export default function DrinkPage() {
             <h1 className="me-name">{drink.name}</h1>
             {drink.brewery && drink.brewery.toLowerCase() !== String(drink.name).toLowerCase() ? <p className="me-user">{getString("drink.by")} {drink.brewery}</p> : null}
             <p className="me-facts">
-              {drink.alcohol_percentage ? <span>{wine ? "~" : ""}{abv(drink.alcohol_percentage)}</span> : null}
+              {drink.alcohol_percentage != null ? <span>{wine ? "~" : ""}{abv(drink.alcohol_percentage)}</span> : null}
               {drink.subtype?.name || drink.type?.name ? <span>{drink.subtype?.name || drink.type?.name}</span> : null}
               {country ? <span><Link href={`/explore?tab=drinks&q=${encodeURIComponent(country)}`} aria-label={t("More from %{country}", { country })}>{country}</Link></span> : null}
             </p>

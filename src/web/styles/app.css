@@ -2462,12 +2462,9 @@ button.item[aria-pressed="true"],
 .visit-name time {
 	font-weight: 600;
 }
-.visit-private {
-	position: absolute;
-	right: var(--s3);
-	top: 50%;
-	transform: translateY(-50%);
-}
+/* The ninja: a visit only you can see. */
+.visit-private { display: inline-flex; margin-left: -4px; color: var(--ink); }
+.check > svg { flex: none; margin-left: -4px; }
 /* Who was there, each opening their page: a taller touch area than the circle. */
 .avatar-links { display: flex; flex-wrap: wrap; justify-content: center; }
 .avatar-links > * { padding: 6px 0; border-radius: 999px; }
@@ -3785,7 +3782,6 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* The time, between two rules, over the bar's name. */
 .cal .visit-time { display: flex; align-items: center; gap: 14px; width: 80%; color: var(--muted); font: 400 18px/1.2 var(--font); }
 .cal .visit-time::before, .cal .visit-time::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
-.cal .visit-private { right: 0; top: 11px; }
 .cal .visit-edit { margin-top: -12px; font-size: 18px; }
 .cal .cal-add { flex: none; min-height: 72px; margin: 6px 0 var(--s3); } /* as tall as a drink with its edge */
 .cal .total { border: 0; border-radius: 5px; background: var(--surface); }

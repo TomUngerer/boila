@@ -152,7 +152,7 @@ const strings_en = {
 				geo_button: "Are you at",
 				geo_button_yes: "Yes!",
 				hide_button: "Hide this visit from others",
-				hide_instructions: "Your logged drinks will only be visible to you 🤫",
+				hide_instructions: "Your logged drinks will only be visible to you",
 			},
 			users: {
 				title: "Who's with you?",

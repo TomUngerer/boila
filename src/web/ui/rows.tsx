@@ -102,7 +102,7 @@ export function DrinkRow({ drink, ...act }: Act & { drink: any }) {
       media={tile(<Icon name={icon} size={22} />)}
       title={<span className="marked"><span>{drink.name}</span><DrinkMark id={drink.id} /></span>}
       sub={[drink.brewery && String(drink.brewery).toLowerCase() !== String(drink.name).toLowerCase() ? drink.brewery : null, info].filter(Boolean).join(" · ") || undefined}
-      meta={drink.alcohol_percentage ? abv(drink.alcohol_percentage) : undefined}
+      meta={drink.alcohol_percentage != null ? abv(drink.alcohol_percentage) : undefined}
     />
   );
 }
