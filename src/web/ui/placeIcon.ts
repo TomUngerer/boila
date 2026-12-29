@@ -8,7 +8,7 @@ export function placeIcon(type: string | undefined) {
   if (/pub/.test(s)) return "beer-glass-full";
   if (/music venue|concert/.test(s)) return "guitar";
   if (/club|boîte/.test(s)) return "person-dancing";
-  if (/caf/.test(s)) return "mug-hot";
+  if (/caf/.test(s)) return "coffee-cup";
   if (/restau/.test(s)) return "utensils";
   return "cocktail";
 }
