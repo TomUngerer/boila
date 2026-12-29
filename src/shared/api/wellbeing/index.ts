@@ -25,6 +25,7 @@ export const useInsertWellbeing = () => {
 		},
 		async onSuccess(_, newWellbeingState) {
 			await queryClient.invalidateQueries({ queryKey: ["wellbeing", newWellbeingState.date] })
+			await queryClient.invalidateQueries({ queryKey: ["wellbeingHistory"] })
 		},
 	})
 }
@@ -42,6 +43,7 @@ export const useUpdateWellbeing = () => {
 		},
 		async onSuccess(_, newWellbeingState) {
 			await queryClient.invalidateQueries({ queryKey: ["wellbeing", newWellbeingState.date] })
+			await queryClient.invalidateQueries({ queryKey: ["wellbeingHistory"] })
 		},
 	})
 }
@@ -54,6 +56,7 @@ export const useDeleteWellbeing = () => {
 		},
 		async onSuccess() {
 			await queryClient.invalidateQueries({ queryKey: ["wellbeing"] })
+			await queryClient.invalidateQueries({ queryKey: ["wellbeingHistory"] })
 		},
 	})
 }

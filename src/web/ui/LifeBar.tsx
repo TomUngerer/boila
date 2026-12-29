@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { thisDay } from "@/helpers/night";
+import { WELLBEING_STATES } from "@/constants/Data";
 import { crumble } from "./crumble";
 import Face from "./Face";
 import { haptic } from "./haptics";
 import { nf, t } from "./i18n";
 import { reducedMotion } from "./motionPrefs";
-import { useNight } from "./useNight";
+import { lifeLeft, useNight } from "./useNight";
 
 /** The five moods' colours, worst first: the bar breaks from the right, so what's left gets greyer. */
 const STEPS = ["#a3a7a9", "#b8a894", "#ccaa80", "#e1ab6b", "#f5ac56"];
@@ -18,18 +19,19 @@ const HEAVY = 6;
 let shown: { night: number; had: number } | null = null;
 
 /**
- * Your life tonight: full at the amount that has left you groggy or worse before (or the stick man's end, useNight), less a piece for every drink. Never a sign that
- * it's fine to drive or to have more: it only ever says what's gone and what tomorrow could be like.
- * `next`: the units of one more of the last drink.
+ * Your life tonight, in five steps from great to awful: each lasts as many units as have left you feeling that way
+ * before, and every drink breaks a piece off. Never a sign that it's fine to drive or to have more: it only ever says
+ * what's gone and what tomorrow could be like.
  */
-export default function LifeBar({ next = 0 }: { next?: number }) {
-  const { own, full, had, ready } = useNight();
+export default function LifeBar() {
+  const { own, steps, had, ready } = useNight();
   const night = +thisDay();
   const bar = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stop = useRef(() => {});
   const [seen, setSeen] = useState(() => (shown?.night === night ? shown.had : undefined));
-  const leftAfter = (units: number) => Math.min(1, Math.max(0, 1 - units / full));
+  const full = steps[steps.length - 1];
+  const leftAfter = (units: number) => lifeLeft(units, steps);
 
   useEffect(() => {
     if (!ready || had === undefined) return;
@@ -51,21 +53,22 @@ export default function LifeBar({ next = 0 }: { next?: number }) {
   if (!ready || had === undefined) return <div className="life" aria-hidden="true"><div className="life-row"><span className="life-face" /><div className="life-bar" /></div><p>{"\u00a0"}</p></div>;
   const units = seen ?? had;
   const life = leftAfter(units);
-  // The face of the step the bar has come down to, in its colour: great (1) to awful (5), then nothing left (6).
-  const mood = 6 - Math.max(0, Math.ceil(life * 5 - 1e-9));
+  // The step it's come down to: great (0) to awful (4), then nothing left (5). An amount that has left you groggy is
+  // still groggy; the stick man changes as he gets there.
+  const at = steps.findIndex((s) => (own ? units <= s : units < s));
+  const step = at < 0 ? steps.length : at;
   const left = Math.round((full - units) * 10) / 10;
-  // The stick man's scale is long: what's already a lot is said well before the end of it.
-  const heavy = !own && units >= HEAVY;
-  const says = life <= 0 ? t("Tomorrow could be rough")
+  const heavy = units >= HEAVY;
+  const says = step === steps.length ? t("Tomorrow could be rough")
+    : own ? t("Tomorrow: %{mood}", { mood: t(WELLBEING_STATES[step].label) })
+    // The stick man's scale is long: what's already a lot is said well before the end of it.
     : heavy ? t("That's a heavy night")
-    : !own ? t("A heavy night starts at %{n} units", { n: HEAVY })
-    : units && next && left <= next ? t("One more could be too many")
-    : t("Units before a rough morning");
+    : t("A heavy night starts at %{n} units", { n: HEAVY });
   const score = `${nf(Math.max(0, left))}/${nf(full)}`;
   return (
-    <div className="life" data-over={life <= 0 || heavy || undefined}>
+    <div className="life" data-over={heavy || step > 1 || undefined}>
       <div className="life-row">
-        <span className="life-face"><Face id={mood} size={46} /></span>
+        <span className="life-face"><Face id={step + 1} size={46} /></span>
         <div className="life-bar" role="meter" aria-label={t("Your life tonight")} aria-valuemin={0} aria-valuemax={full} aria-valuenow={Math.max(0, left)} aria-valuetext={`${score} ${says}`} data-left={life > 0 || undefined}>
           <div className="life-room" ref={bar}>
             <span className="life-fill" data-broken={(life > 0 && life < 1) || undefined} style={{ "--life": `${life * 100}%`, background: STRIPES } as React.CSSProperties} />

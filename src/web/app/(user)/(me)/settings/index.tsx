@@ -52,6 +52,10 @@ export default function Settings() {
       {isAdmin ? (
         <MenuGroup title={t("Admin")}>
           <MenuRow href="/settings/review" icon="pen" label={t("To review")} value={toReview || undefined} />
+        </MenuGroup>
+      ) : null}
+      {isAdmin || import.meta.env.DEV ? (
+        <MenuGroup title={t("Being tried out")}>
           <MenuSwitch icon="beer-glass-full" label={t("Beer background (test)")} checked={beer} onChange={(on) => { setBeer(on); setBeerOn(on); }} />
         </MenuGroup>
       ) : null}

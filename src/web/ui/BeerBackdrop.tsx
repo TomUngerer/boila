@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { reducedMotion } from "./motionPrefs";
-import { useNight } from "./useNight";
+import { lifeLeft, useNight } from "./useNight";
 
 const COLS = 36, FOAM = 13, MAX_SLOPE = 0.55;
 type Bubble = { x: number; y: number; r: number; v: number; phase: number };
@@ -11,8 +11,8 @@ type Bubble = { x: number; y: number; r: number; v: number; phase: number };
  */
 export default function BeerBackdrop() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const { full, had = 0 } = useNight();
-  const life = Math.min(1, Math.max(0, 1 - had / full));
+  const { steps, had = 0 } = useNight();
+  const life = lifeLeft(had, steps);
   const level = useRef(life);
   const wake = useRef(() => {});
   useEffect(() => { level.current = life; wake.current(); }, [life]);

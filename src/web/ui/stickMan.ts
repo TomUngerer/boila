@@ -13,8 +13,8 @@ const STATES: { pints: number; icon: string; mirrored?: boolean }[] = [
   { pints: 0, icon: "person-walking" },
 ];
 
-/** From here he's a tombstone: five stages of the same length before it, like the life bar's five steps. */
-export const TOMBSTONE = STATES[0].pints * PINT_UNITS;
+/** Where each of his five stages ends, the last at his tombstone: the life bar's five steps until it knows you. */
+export const STAGES = STATES.slice(0, -1).map((s) => s.pints * PINT_UNITS).reverse();
 
 export const stickManFor = (units: number) => STATES.find((s) => units >= s.pints * PINT_UNITS)!;
 

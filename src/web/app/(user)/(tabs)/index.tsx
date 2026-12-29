@@ -61,7 +61,6 @@ export default function Today() {
   const lastDrink: any = latest(drinks) ?? latest(((todays?.visits as any[] | undefined) ?? []).flatMap((v) => v.drinks ?? []));
   const drunk = drinks.length > 0 || (!!lastDrink && (today?.totalUnits ?? 0) > 0);
   // "One more" is judged on another of it.
-  const lastUnits = lastDrink?.units ?? 0;
   // Different bars today, this one included; home and away aren't bars. Said from the second on.
   const bars = new Set(((todays?.visits as any[] | undefined) ?? []).map((v) => v.location?.id).filter((id) => id != null && id !== LOCATION_HOME_ID && id !== LOCATION_AWAY_ID)).size;
   const places = bars > 1 ? <> <span aria-hidden="true">•</span> <span className="today-places">{t("%{n} places", { n: bars })}</span></> : null;
@@ -114,7 +113,7 @@ export default function Today() {
       {header}
       <div className="page today">
         {beerOn() ? <BeerBackdrop /> : null}
-        <LifeBar next={lastUnits} />
+        <LifeBar />
         {!visit ? <MorningAfter /> : null}
         <Outings visit={visit} />
         {/* Not out yet: where your mates are helps you choose. At a bar, your glass comes first. */}
