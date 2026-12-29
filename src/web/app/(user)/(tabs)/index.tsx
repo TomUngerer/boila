@@ -24,6 +24,7 @@ import Outings, { Coming } from "../../../ui/Outings";
 import LifeBar from "../../../ui/LifeBar";
 import BeerBackdrop from "../../../ui/BeerBackdrop";
 import { beerOn, tapGlass } from "../../../ui/beerTest";
+import { useTilt } from "../../../ui/useTilt";
 import Mood from "../../../ui/Mood";
 import { useNewCount } from "@/api/notifications";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
@@ -48,8 +49,9 @@ export default function Today() {
   const mates = useFriendsOut(userId);
   const [waited, setWaited] = useState(false);
   const [beer, setBeer] = useState(beerOn);
+  const tilts = useTilt();
   const onGlass = () => {
-    const on = tapGlass();
+    const on = tilts ? tapGlass() : null;
     if (on === null) return;
     setBeer(on);
     haptic("thud");
@@ -120,7 +122,8 @@ export default function Today() {
     <>
       {header}
       <div className="page today">
-        {beer ? <BeerBackdrop /> : null}
+        {/* It's all in the tilting: without it, no beer. */}
+        {beer && tilts ? <BeerBackdrop /> : null}
         <LifeBar />
         {!visit ? <MorningAfter /> : null}
         <Outings visit={visit} />
