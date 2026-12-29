@@ -12,7 +12,7 @@ export default function EditCrawl() {
   const [draft, set, clear] = useCrawlDraft(`crawl-${id}`, crawl);
   const update = useUpdateCrawl();
   if (isPending) return <Loading />;
-  if (!crawl) return <div className="page"><Empty title={t("This crawl doesn't exist any more.")} /></div>;
+  if (!crawl) return <div className="page"><Empty title={t("This pub crawl no longer exists.")} /></div>;
   return (
     <CrawlForm
       draft={draft}

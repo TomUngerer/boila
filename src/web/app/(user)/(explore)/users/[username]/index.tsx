@@ -39,7 +39,7 @@ function Nights({ id, own }: { id: string; own: boolean }) {
     <>
       {known ? <UserTotals userId={id} /> : null}
       <Favourites userId={id} />
-      {known ? <RecentDays userId={id} own={own} /> : isPending ? null : <p className="buddies-only"><Icon name="lock" size={14} /> {t("Only their buddies see their nights out.")}</p>}
+      {known ? <RecentDays userId={id} own={own} /> : isPending ? null : <p className="buddies-only"><Icon name="lock" size={14} /> {t("Only their mates can see their nights out.")}</p>}
     </>
   );
 }

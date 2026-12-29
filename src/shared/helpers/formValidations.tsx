@@ -42,7 +42,7 @@ export function isValidFirstName(name: string) {
 
 	// is profane
 	if (filter.isProfane(name)) {
-		return { isValid: false, message: `No profanities please` }
+		return { isValid: false, message: "Please keep it clean" }
 	}
 
 	// is too short
@@ -80,7 +80,7 @@ export function isValidLastName(name: string) {
 
 	// is profane
 	if (filter.isProfane(name)) {
-		return { isValid: false, message: `No profanities please` }
+		return { isValid: false, message: "Please keep it clean" }
 	}
 
 	// is too short
@@ -125,7 +125,7 @@ export function isValidUsername(username: string, existingUsernames?: any[]) {
 
 	// is profane
 	if (filter.isProfane(username)) {
-		return { isValid: false, message: `No profanities please` }
+		return { isValid: false, message: "Please keep it clean" }
 	}
 	// is not valid
 	if (!/^[a-z0-9_.]+$/.test(username)) {

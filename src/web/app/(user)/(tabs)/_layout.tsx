@@ -13,7 +13,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="crawls"
         options={{
-          title: t("Crawls"),
+          title: t("Pub crawls"),
           headerLeft: () => <IconButton href="/crawls/new" label={t("New pub crawl")} icon={<Icon name="plus" />} />,
           headerRight: () => <IconButton href="/explore" label={t("Search")} icon={<Icon name="magnifying-glass" />} />,
         }}

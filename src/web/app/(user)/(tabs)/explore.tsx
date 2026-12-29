@@ -335,7 +335,7 @@ function Users(p: PaneProps) {
   const isMate = (u: any) => mates.has(String(u.user_id));
   const others = useMemo(() => (data ?? []).filter((u: any) => u.user_id !== userId), [data, userId]);
   const n = others.filter(isMate).length;
-  const chips: [typeof show, string, number][] = [["all", t("All"), others.length], ["buddies", t("Buddies"), n], ["others", t("Not buddies yet"), others.length - n]];
+  const chips: [typeof show, string, number][] = [["all", t("All"), others.length], ["buddies", t("Mates"), n], ["others", t("Not mates yet"), others.length - n]];
   const searching = !!p.query.trim();
   const listed = searching || show === "all" ? others : others.filter((u: any) => isMate(u) === (show === "buddies"));
   // New faces first.
@@ -352,7 +352,7 @@ function Users(p: PaneProps) {
       </div>
     ) : null}
     <Pane {...p} recent={searching || show === "all" ? p.recent : []} all={listed} isPending={isPending || buddiesPending} error={error} idKey="user_id" rank={rank} list={`people ${show}`}
-      recentTitle={getString("explore.recent_users")} suggestedTitle={show === "buddies" ? t("Your buddies") : show === "others" ? t("Not buddies yet") : t("Everyone")}
+      recentTitle={getString("explore.recent_users")} suggestedTitle={show === "buddies" ? t("Your mates") : show === "others" ? t("Not mates yet") : t("Everyone")}
       matches={(u, q) => [u.username, u.f_name, u.l_name, `${u.f_name} ${u.l_name}`].some((s) => normalizeString(s ?? "").includes(q))}
       row={(u) => <UserRow user={u} photo={36} press="main" onClick={() => p.open(u)} />} />
     </>

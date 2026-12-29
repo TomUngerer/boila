@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { CLINK } from "./clink";
 import { reducedMotion } from "./motionPrefs";
 import { lifeLeft, useNight } from "./useNight";
 
@@ -207,10 +208,12 @@ export default function BeerBackdrop() {
     };
     size();
     wake.current();
+    // A tap on the glass: it rocks and fizzes a little.
+    const knocked = () => { pint.fizz = Math.min(1, pint.fizz + 0.3); wake.current(true); };
     const resized = () => { size(); wake.current(); };
     addEventListener("resize", resized);
-    if (!calm) addEventListener("devicemotion", tilt);
-    return () => { cancelAnimationFrame(frame); wake.current = () => {}; removeEventListener("resize", resized); removeEventListener("devicemotion", tilt); };
+    if (!calm) { addEventListener("devicemotion", tilt); addEventListener(CLINK, knocked); }
+    return () => { cancelAnimationFrame(frame); wake.current = () => {}; removeEventListener("resize", resized); removeEventListener("devicemotion", tilt); removeEventListener(CLINK, knocked); };
   }, []);
   return <canvas className="beer-backdrop" ref={canvas} aria-hidden="true" />;
 }

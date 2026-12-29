@@ -28,3 +28,12 @@ export function haptic(kind: "tick" | "thud" = "tick") {
   }
   label.click();
 }
+
+/** Several knocks at their own times (ms from now), as one rhythm; none stops what's playing. Where a page can't vibrate, one tick. */
+export function knocks(beats: { at: number; ms: number }[]) {
+  if (typeof navigator === "undefined" || !("vibrate" in navigator)) { if (beats.length) haptic(); return; }
+  let now = 0;
+  const pattern = [0]; // on, off, on, off…: nothing first, then the wait
+  for (const { at, ms } of beats) { pattern.push(Math.max(0, Math.round(at - now)), ms); now = at + ms; }
+  try { navigator.vibrate(beats.length ? pattern : 0); } catch { /* not allowed */ }
+}

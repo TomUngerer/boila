@@ -32,13 +32,13 @@ export default function CrawlPage() {
   const del = useDeleteCrawl();
   const [confirm, setConfirm] = useState(false);
 
-  if (!isPending && !crawl) return <><Screen options={{ title: "Crawl" }} /><div className="page"><Empty title={t("This crawl doesn't exist any more.")} action={<Link href="/crawls" className="btn btn--small">{t("All crawls")}</Link>} /></div></>;
+  if (!isPending && !crawl) return <><Screen options={{ title: "Pub crawl" }} /><div className="page"><Empty title={t("This pub crawl no longer exists.")} action={<Link href="/crawls" className="btn btn--small">{t("All pub crawls")}</Link>} /></div></>;
   const mine = crawl?.creator_id === userId;
   const destroy = () => del.mutate(num, { onSuccess: () => { toast(t("Crawl deleted")); router.replace("/crawls"); } });
 
   return (
     <>
-      <Screen options={{ headerShown: false, title: crawl?.title ?? t("Crawl") }} />
+      <Screen options={{ headerShown: false, title: crawl?.title ?? t("Pub crawl") }} />
       <Hero
         src={crawl?.image || "/assets/images/crawls_hero_default.jpg"}
         actions={crawl ? (mine ? (
@@ -66,7 +66,7 @@ export default function CrawlPage() {
         </div>
       )}
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={t("Delete this crawl?")}>
-        <p>{t("It goes for everyone who saved it too.")}</p>
+        <p>{t("It will disappear for everyone who saved it too.")}</p>
         <div className="btn-row">
           <Button variant="light" press={() => setConfirm(false)}>{t("Cancel")}</Button>
           <Button variant="danger" loading={del.isPending} onClick={destroy}>{t("Delete")}</Button>

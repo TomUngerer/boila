@@ -13,23 +13,23 @@ const linkIn = (text: string) => text.match(/https?:\/\/\S+/)?.[0] ?? null;
 const KINDS: Record<string, Kind> = {
   "Validate your email address": {
     link: linkIn,
-    fr: { subject: "Bienvenue sur Boilà ! Confirme ton email", title: "Bienvenue sur Boilà !", body: "Plus qu'une étape : confirme ton adresse email et on y va.", button: "Confirmer mon email", after: "Le lien marche pendant 1 heure, dans le navigateur où tu t'es inscrit. Tu n'as rien demandé ? Ignore cet email." },
-    en: { subject: "Welcome to Boilà! Confirm your email", title: "Welcome to Boilà!", body: "One last step: confirm your email address and you're in.", button: "Confirm my email", after: "The link works for 1 hour, in the browser you signed up in. Didn't ask for this? Ignore this email." },
+    fr: { subject: "Bienvenue sur Boilà ! Confirme ton e-mail", title: "Bienvenue sur Boilà !", body: "Plus qu'une étape : confirme ton adresse e-mail et c'est parti.", button: "Confirmer mon e-mail", after: "Ce lien est valable 1 heure dans le navigateur où tu t'es inscrit. Tu n'es pas à l'origine de cette demande ? Ignore cet e-mail." },
+    en: { subject: "Welcome to Boilà! Confirm your email", title: "Welcome to Boilà!", body: "One last step: confirm your email address and you're in.", button: "Confirm my email", after: "This link works for 1 hour in the browser where you signed up. Didn't ask for this? Ignore this email." },
   },
   "Reset your password": {
     link: linkIn,
-    fr: { subject: "Choisis un nouveau mot de passe", title: "Mot de passe oublié ?", body: "Ça arrive aux meilleurs, surtout le lendemain. Choisis-en un nouveau ici.", button: "Nouveau mot de passe", after: "Le lien marche pendant 10 minutes, dans le navigateur où tu l'as demandé. Tu n'as rien demandé ? Ignore cet email : ton mot de passe ne change pas." },
-    en: { subject: "Choose a new password", title: "Forgot your password?", body: "Happens to the best of us, mostly the morning after. Choose a new one here.", button: "New password", after: "The link works for 10 minutes, in the browser you asked from. Didn't ask for this? Ignore this email: your password stays the same." },
+    fr: { subject: "Choisis un nouveau mot de passe", title: "Mot de passe oublié ?", body: "Ça arrive à tout le monde. Choisis un nouveau mot de passe ici.", button: "Nouveau mot de passe", after: "Ce lien est valable 10 minutes dans le navigateur où tu l'as demandé. Tu n'es pas à l'origine de cette demande ? Ignore cet e-mail : ton mot de passe ne changera pas." },
+    en: { subject: "Choose a new password", title: "Forgot your password?", body: "It happens to the best of us. Choose a new password here.", button: "New password", after: "This link works for 10 minutes in the browser where you requested it. Didn't ask for this? Ignore this email; your password won't change." },
   },
   "Your sign-in link": {
     link: linkIn,
-    fr: { subject: "Ton lien de connexion", title: "Te revoilà !", body: "Touche le bouton et tu es connecté, sans mot de passe.", button: "Me connecter", after: "Le lien marche une fois, pendant 10 minutes, dans le navigateur où tu l'as demandé. Tu n'as rien demandé ? Ignore cet email." },
-    en: { subject: "Your sign-in link", title: "Good to see you!", body: "Tap the button and you're in, no password needed.", button: "Sign me in", after: "The link works once, for 10 minutes, in the browser you asked from. Didn't ask for this? Ignore this email." },
+    fr: { subject: "Ton lien de connexion", title: "Te revoilà !", body: "Appuie sur le bouton pour te connecter, sans mot de passe.", button: "Me connecter", after: "Ce lien ne fonctionne qu'une fois et expire au bout de 10 minutes, dans le navigateur où tu l'as demandé. Tu n'es pas à l'origine de cette demande ? Ignore cet e-mail." },
+    en: { subject: "Your sign-in link", title: "Good to see you!", body: "Tap the button to sign in. No password needed.", button: "Sign me in", after: "This link works once and expires after 10 minutes, in the browser where you requested it. Didn't ask for this? Ignore this email." },
   },
   "Your password was changed": {
     link: (_text, site) => `${site}/forgot-password`,
-    fr: { subject: "Ton mot de passe a changé", title: "Ton mot de passe a changé", body: "Si c'est toi, tout va bien, tu n'as rien à faire. Sinon, choisis-en un autre tout de suite.", button: "Ce n'était pas moi", after: `Besoin d'aide ? Écris à ${HELP}.` },
-    en: { subject: "Your password was changed", title: "Your password was changed", body: "If that was you, all good, there's nothing to do. If not, choose another one right away.", button: "It wasn't me", after: `Need a hand? Write to ${HELP}.` },
+    fr: { subject: "Ton mot de passe a changé", title: "Ton mot de passe a changé", body: "Si c'était toi, tout va bien : tu n'as rien à faire. Sinon, change ton mot de passe tout de suite.", button: "Ce n'était pas moi", after: `Besoin d'aide ? Écris à ${HELP}.` },
+    en: { subject: "Your password was changed", title: "Your password was changed", body: "If that was you, you're all set. If not, choose a new password straight away.", button: "It wasn't me", after: `Need a hand? Write to ${HELP}.` },
   },
 };
 

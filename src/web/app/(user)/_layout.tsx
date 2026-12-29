@@ -137,7 +137,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
         {FEATURES.crawls ? <li className="nav-wide-only">
           <Link href="/crawls" replace className="nav-item" aria-current={is("/crawls") ? "page" : undefined}>
             <span className="nav-icon"><Icon name="person-crawling" size={22} /></span>
-            <span className="nav-label">{t("Crawls")}</span>
+            <span className="nav-label">{t("Pub crawls")}</span>
           </Link>
         </li> : null}
         <li>

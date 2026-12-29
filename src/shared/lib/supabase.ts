@@ -57,7 +57,7 @@ export const supabase = {
 			const e = r.userError
 			if (e.error === "USER_NOT_FOUND") return fail("No account uses that email. If you just signed up, open the link we emailed you first.")
 			if (e.error === "INVALID_CREDENTIALS") return fail("Incorrect email or password.")
-			return fail(passwordMessage(e) ?? "Something went wrong. Please try again.")
+			return fail(passwordMessage(e) ?? "Something went wrong. Give it another go.")
 		},
 		async signUp({ email, password, options }: { email: string; password: string; options?: { data?: Record<string, unknown> } }): Promise<Result> {
 			if (options?.data) savePendingProfile(options.data)
@@ -65,18 +65,18 @@ export const supabase = {
 			if (r.success) return ok({ session: null, user: null })
 			const e = r.userError
 			if (e.error === "EMAIL_TAKEN") return fail("An account already uses that email. Sign in instead.")
-			return fail(passwordMessage(e) ?? "Something went wrong. Please try again.")
+			return fail(passwordMessage(e) ?? "Something went wrong. Give it another go.")
 		},
 		async resetPasswordForEmail(email: string): Promise<Result> {
 			const r = await authFns.startPasswordRecovery({ email: email.trim() })
 			if (r.success) return ok({ sentTo: r.sentTo })
 			if (r.userError.error === "EMAIL_NOT_FOUND") return fail("No account uses that email.")
-			return fail(passwordMessage(r.userError) ?? "Something went wrong. Please try again.")
+			return fail(passwordMessage(r.userError) ?? "Something went wrong. Give it another go.")
 		},
 		async signInWithOtp({ email }: { email: string }): Promise<Result> {
 			const r = await authFns.sendMagicLink({ email: email.trim() })
 			if (r.success) return ok()
-			return fail(passwordMessage(r.userError) ?? "Something went wrong. Please try again.")
+			return fail(passwordMessage(r.userError) ?? "Something went wrong. Give it another go.")
 		},
 		async signOut(): Promise<Result> {
 			await authFns.signOut?.()

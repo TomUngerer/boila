@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useFriendsOut } from "@/api/visits";
 import { plansShown, useJoin, useOutings } from "@/api/outings";
-import { hasPage } from "./placePage";
+import { hasPage, placeName } from "./placePage";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { useAuth } from "@/providers/AuthProvider";
 import { Link } from "../router";
@@ -41,7 +41,7 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
   const shown = all || data.length <= max + 1 ? data : data.slice(0, max);
   return (
     <section className="recent out-now" aria-labelledby="out-now-title">
-      <h2 id="out-now-title"><span className="out-now-dot" aria-hidden="true" /> {t("Mates out now")}</h2>
+      <h2 id="out-now-title"><span className="out-now-dot" aria-hidden="true" /> {t("Mates out tonight")}</h2>
       <ul>
         {shown.map((f) => (
           <li key={f.user_id}>
@@ -49,7 +49,7 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
               <PlaceLink id={f.location.id} className="out-now-go">
                 <span className="visit-row-time"><Avatar userId={f.user_id} size={36} /></span>
                 <span className="visit-row-body">
-                  <span className="visit-row-name marked"><span>{f.location.name}</span><PlaceMark id={f.location.id} /></span>
+                  <span className="visit-row-name marked"><span>{placeName(f.location)}</span><PlaceMark id={f.location.id} /></span>
                   <span className="visit-row-sub">@{f.username} · {since(f.since)}</span>
                   {where(f.location.id) ? <span className="visit-row-sub">{where(f.location.id)}</span> : null}
                 </span>

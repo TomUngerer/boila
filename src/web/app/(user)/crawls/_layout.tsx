@@ -8,7 +8,7 @@ export default function CrawlsLayout() {
       <Stack.Screen name="featured" options={{ title: "Featured crawls" }} />
       <Stack.Screen name="created" options={{ title: "Your crawls" }} />
       <Stack.Screen name="saved" options={{ title: "Saved crawls" }} />
-      <Stack.Screen name="all" options={{ title: "All crawls" }} />
+      <Stack.Screen name="all" options={{ title: "All pub crawls" }} />
     </Stack>
   );
 }

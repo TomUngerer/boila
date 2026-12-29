@@ -6,5 +6,5 @@ import { t } from "./i18n";
 export default function EditWaiting({ kind, num }: { kind: EditKind; num: number }) {
   const { data } = useMyEdit(kind, num);
   if (!data) return null;
-  return <p className="edit-waiting"><Icon name="clock" size={14} /> {t("Your change is waiting to be checked")}</p>;
+  return <p className="edit-waiting"><Icon name="clock" size={14} /> {t("Your suggested change is waiting for review.")}</p>;
 }

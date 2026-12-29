@@ -19,7 +19,7 @@ export default function Groups() {
   const add = () => { queryClient.setQueryData(["selected", "users"], []); queryClient.removeQueries({ queryKey: ["draft", "group-new"] }); router.push("/groups/new"); };
   return (
     <div className="page groups">
-      <p className="muted">{t("Add a whole group to a visit in one tap. You can keep up to %{n}.", { n: MAX })}</p>
+      <p className="muted">{t("Add a whole group to a visit in one tap. You can save up to %{n} groups.", { n: MAX })}</p>
       {isPending ? <SkeletonList rows={2} /> : (
         <ul className="group-list">
           {(groups as any[]).map((g) => {

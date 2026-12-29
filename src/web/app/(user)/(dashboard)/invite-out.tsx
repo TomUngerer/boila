@@ -64,13 +64,13 @@ function Who({ id, hidden, onChange }: { id: number; hidden: boolean; onChange: 
     <Step title={t("Who's coming?")} steps={null} back={() => router.home()} list
       foot={people.length ? <BigButton disabled={!picked.length} loading={invite.isPending} onClick={send}>{picked.length ? t("Invite (%{n})", { n: picked.length }) : t("Invite")}</BigButton> : null}>
       <BigButton tone="tint" className="invite-place" sub={t("change")} onClick={onChange}>{place?.name ?? "…"}</BigButton>
-      {hidden ? <p className="step-note">{t("Your visit is hidden, but the people you invite will see this bar.")}</p> : null}
+      {hidden ? <p className="step-note">{t("Your visit is private, but the people you invite will still see this place.")}</p> : null}
       {isPending ? <SkeletonList /> : people.length ? (
         <>
           {rows(t("Invited"), people.filter((u) => picked.includes(u.user_id)), true)}
-          {rows(t("Your buddies"), people.filter((u) => !picked.includes(u.user_id)), false)}
+          {rows(t("Your mates"), people.filter((u) => !picked.includes(u.user_id)), false)}
         </>
-      ) : <Empty title={t("No one to invite yet")} action={<ButtonLink href="/invite" size="small">{t("Invite friends")}</ButtonLink>}>{t("You can invite your buddies.")} <Link href="/explore?tab=people">{t("Find people")}</Link></Empty>}
+      ) : <Empty title={t("No one to invite yet")} action={<ButtonLink href="/invite" size="small">{t("Invite friends")}</ButtonLink>}>{t("You can invite your mates.")} <Link href="/explore?tab=people">{t("Find people")}</Link></Empty>}
     </Step>
   );
 }

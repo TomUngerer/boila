@@ -24,7 +24,7 @@ export default function Review() {
   if (asking || isPending) return <div className="page"><SkeletonList /></div>;
   if (error) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
   if (!isAdmin) return <div className="page"><Empty title={t("Only admins can see this.")} /></div>;
-  if (!data.length) return <div className="page"><Empty icon={<Icon name="check" size={28} />} title={t("Nothing to review")}>{t("Changes people suggest, and places and drinks they add, show up here.")}</Empty></div>;
+  if (!data.length) return <div className="page"><Empty icon={<Icon name="check" size={28} />} title={t("Nothing to review")}>{t("Suggested changes, and places and drinks added by members, show up here.")}</Empty></div>;
   return <div className="page slab reviews">{data.map((e) => <Card key={e.id} e={e} />)}</div>;
 }
 
@@ -74,14 +74,14 @@ function Card({ e }: { e: ToReview }) {
       ) : null}
       <div className="btn-row">
         <Button variant="light" disabled={review.isPending} onClick={() => setAsking(e.added ? "remove" : "refuse")}>{t(e.added ? "Remove" : "Refuse")}</Button>
-        <Button loading={review.isPending && !asking} onClick={() => run({ id: e.id, act: "approve", at: e.at }, t(e.added ? "Kept" : "Change is live"))}>{t(e.added ? "Keep" : "Approve")}</Button>
+        <Button loading={review.isPending && !asking} onClick={() => run({ id: e.id, act: "approve", at: e.at }, t(e.added ? "Kept" : "Change approved"))}>{t(e.added ? "Keep" : "Approve")}</Button>
       </div>
-      <Sheet open={asking === "refuse"} onClose={() => setAsking(null)} title={t("Refuse this change?")}>
+      <Sheet open={asking === "refuse"} onClose={() => setAsking(null)} title={t("Reject this change?")}>
         <TextField label={t("Why?")} hint={t("Optional")} value={reason} maxLength={200} onChange={(x) => setReason(x.target.value)} autoComplete="off" />
         <p className="muted small">{t("They'll get a notification with your reason.")}</p>
         <div className="btn-row">
           <Button variant="light" press={() => setAsking(null)}>{t("Cancel")}</Button>
-          <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "refuse", reason }, t("Change refused"))}>{t("Refuse")}</Button>
+          <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "refuse", reason }, t("Change rejected"))}>{t("Refuse")}</Button>
         </div>
       </Sheet>
       <Sheet open={asking === "remove"} onClose={() => setAsking(null)} title={t("Remove %{name}?", { name: e.name ?? "" })}>

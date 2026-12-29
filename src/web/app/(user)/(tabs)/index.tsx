@@ -1,5 +1,5 @@
 import { thisDay } from "@/helpers/night";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type HTMLAttributes } from "react";
 import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
@@ -12,6 +12,8 @@ import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen } from "../../../router";
 import PlaceLink from "../../../ui/PlaceLink";
+import { notAPlace } from "../../../ui/placePage";
+import { rocking } from "../../../ui/clink";
 import BigButton from "../../../ui/BigButton";
 import { BeerGlass } from "../../../ui/drink/BeerAmount";
 import { rollAway, useCircle } from "../../../ui/circle";
@@ -50,13 +52,15 @@ export default function Today() {
   const [waited, setWaited] = useState(false);
   const [beer, setBeer] = useState(beerOn);
   const tilts = useTilt();
-  const onGlass = () => {
+  // The seventh quick tap turns the beer on or off; the others only make the glass wobble.
+  const glass = rocking(() => {
     const on = tilts ? tapGlass() : null;
-    if (on === null) return;
+    if (on === null) return false;
     setBeer(on);
     haptic("thud");
     toast(t(on ? "Beer on tap" : "Beer off"));
-  };
+    return true;
+  });
   useEffect(() => { const id = setTimeout(() => setWaited(true), 700); return () => clearTimeout(id); }, []);
 
   const header = <Screen options={{ title: getString("app_name"), headerTitle: () => <h1><Wordmark height={26} /></h1>, headerTitleAlign: "center", headerStyle: { backgroundColor: "var(--bg)" }, headerShadowVisible: false, headerLeft: () => <Link href="/settings" className="icon-btn" aria-label={t("Settings")}><Icon name="gear" /></Link>, headerRight: () => <Bell /> }} />;
@@ -112,6 +116,8 @@ export default function Today() {
   };
   // Just got to a bar, nothing drunk there yet ("Welcome to Home / Shop" would be odd).
   const arrived = !!visit && !drinks.length && !(ml > 0) && visit.location.id !== LOCATION_HOME_ID && visit.location.id !== LOCATION_AWAY_ID;
+  // At home or out of town: "You're at home", not "Drinks logged at".
+  const away = visit ? notAPlace(visit.location.id) : null;
   const canGoHome = (today?.totalUnits ?? 0) > 0 || ml > 0;
   const out = !!visit || canGoHome;
   const invite = <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite mates out")}</Link>;
@@ -129,18 +135,18 @@ export default function Today() {
         <Outings visit={visit} />
         {/* Not out yet: where your mates are helps you choose. At a bar, your glass comes first. */}
         {!visit ? <FriendsOut max={2} /> : null}
-        <section className="today-glass" aria-label={getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}>
+        <section className="today-glass" aria-label={away ? `${t("You're")} ${away}` : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}>
           {!visit && me?.f_name ? <p className="today-hi">{t("Hi %{name}!", { name: me.f_name })}</p> : null}
           <div className="today-where">
-            <p>{arrived ? t("Welcome to") : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}</p>
-            {visit ? <PlaceLink id={visit.location.id} className="today-place">{visit.location.name}</PlaceLink>
+            <p>{arrived ? t("Welcome to") : away ? t("You're") : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}</p>
+            {visit ? <PlaceLink id={visit.location.id} className="today-place">{away ?? visit.location.name}</PlaceLink>
               // Between two bars, or after the last one: what today adds up to.
               : <p className="today-place">{today ? amountOf(today.totalMl ?? 0) || getString("home.latest_visit.nothing") : "\u00a0"}</p>}
             {!visit && (today?.totalUnits ?? 0) > 0 ? <p className="today-none">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</p> : null}
             {visit && !(ml > 0) ? <p className="today-none">{t((today?.totalUnits ?? 0) > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
           </div>
           {me?.ninja ? <Link href="/settings" className="today-private"><Icon name="ninja" size={16} /> {t("Ninja mode")}</Link> : visit?.is_private ? <p className="today-private"><Icon name="ninja" size={16} /> {t("Private visit")}</p> : null}
-          <TodayGlass ml={ml} onClick={onGlass} />
+          <TodayGlass ml={ml} touch={glass} />
           {ml > 0 ? (
             <p className="today-amount">
               <b>{amountOf(ml)}</b> <span aria-hidden="true">•</span> <span className="muted"><CountUp value={visit?.totalUnits ?? 0} pop /> {unitWord(visit?.totalUnits ?? 0)}</span>
@@ -177,7 +183,7 @@ export default function Today() {
           )}
           {nearest ? (
             <button type="button" className="today-near" onClick={() => { haptic(); moveOn(nearest); }}>
-              <span>{t("looks like you're at")} <b>{nearest.name}</b>{q}</span>
+              <span>{t("Looks like you're at")} <b>{nearest.name}</b>{q}</span>
             </button>
           ) : null}
         </div>
@@ -190,8 +196,8 @@ export default function Today() {
 }
 
 /** The mug, on a circle that gives way to the check-in steps'. */
-function TodayGlass({ ml, onClick }: { ml: number; onClick: () => void }) {
-  return <BeerGlass ref={useCircle<HTMLSpanElement>("today")} ml={ml} size={94} bg onClick={onClick} />;
+function TodayGlass({ ml, touch }: { ml: number; touch: HTMLAttributes<HTMLSpanElement> }) {
+  return <BeerGlass ref={useCircle<HTMLSpanElement>("today")} ml={ml} size={82} bg touch={touch} />;
 }
 
 /** Drinks logged without signal, still waiting to be sent. */

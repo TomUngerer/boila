@@ -38,7 +38,7 @@ function Reset({ code }: { code: string }) {
     setBusy(false);
     if (r.status === "complete") return;
     const u = r.userError;
-    setError(u.error === "INVALID_CHALLENGE" || u.error === "INCORRECT_CODE" ? null : passwordMessage(u) ?? t("Something went wrong. Please try again."));
+    setError(u.error === "INVALID_CHALLENGE" || u.error === "INCORRECT_CODE" ? null : passwordMessage(u) ?? t("Something went wrong. Give it another go."));
   };
   return (
     <AuthCard title={t("Choose a new password")}>

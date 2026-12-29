@@ -12,7 +12,7 @@ export const CONTACT = "hello@boila.app";
 export const PRIVACY: Both = {
   en: [
     { title: "In short", body: [
-      "Boilà keeps what you tell it so it can show you your nights out, and show them to the buddies you choose. No ads, no trackers, and your data isn't sold.",
+      "Boilà keeps what you tell it so it can show you your nights out, and show them to the mates you choose. No ads, no trackers, and your data isn't sold.",
       `Boilà is run by Tom Ungerer, an individual in Marseille, France, who is responsible for your data. Write to ${CONTACT} about anything here.`,
     ] },
     { title: "What Boilà keeps", body: [
@@ -22,19 +22,19 @@ export const PRIVACY: Both = {
         "Your nights out: the places you check in to, when, who was with you, and the drinks you log.",
         "How you felt the next day, if you say so.",
         "The places and drinks you like, don't like or have tried.",
-        "Your buddies, friend groups, invitations, notifications, and when you last sent a buddy a cheers.",
+        "Your mates, mate groups, invitations, notifications, and when you last sent a mate a cheers.",
         "Places and drinks you add, and the changes you suggest.",
         "If you allow notifications: the address your browser gives us to reach your phone.",
       ],
     ] },
     { title: "Your location", body: [
       "Boilà only uses your location if you allow it, and only while the app is open. It's used to show what's near you.",
-      "If “a buddy is drinking near you” alerts are on, Boilà also keeps the last place the app was open, rounded to about 100 metres. Only the latest one is kept, it's ignored after two hours, it's never shown to anyone, and turning the alerts off deletes it.",
+      "If “a mate is drinking near you” alerts are on, Boilà also keeps the last place the app was open, rounded to about 100 metres. Only the latest one is kept, it's ignored after two hours, it's never shown to anyone, and turning the alerts off deletes it.",
     ] },
     { title: "Who sees what", body: [
       [
-        "Anyone with an account: your username, name, photo, buddies, and the places and drinks you like or don't like.",
-        "Your buddies, and people you add to a visit: where you were, when, with whom and what you drank. Buddies nearby can be told when you log a drink.",
+        "Anyone with an account: your username, name, photo, mates, and the places and drinks you like or don't like.",
+        "Your mates, and people you add to a visit: where you were, when, with whom and what you drank. Mates nearby can be told when you log a drink.",
         "Only you: private visits, how you felt, your email address, date of birth, gender, height and weight.",
       ],
       "Ninja mode, in Settings, hides all your visits from everyone else, past ones too, for as long as it's on. If someone adds you to their visit, only they can see you were there. What you like, and invitations you send or accept, still show.",
@@ -42,7 +42,7 @@ export const PRIVACY: Both = {
     ] },
     { title: "Why we're allowed to", body: [
       [
-        "To give you the service you signed up for: your account, visits, drinks and buddies.",
+        "To give you the service you signed up for: your account, visits, drinks and mates.",
         "Because you agreed: your location, notifications, how you felt, and your optional details. You can change your mind at any time by turning them off or deleting them.",
         "Because we have a fair reason to: keeping Boilà secure and working.",
       ],
@@ -86,7 +86,7 @@ export const PRIVACY: Both = {
       [
         "Ton compte : adresse e-mail, mot de passe (brouillé, donc illisible pour tout le monde), nom, nom d'utilisateur, date de naissance, langue et ville.",
         "Si tu les ajoutes : une photo, ton genre, ta taille et ton poids.",
-        "Tes sorties : les lieux où tu passes, quand, avec qui, et les verres que tu notes.",
+        "Tes sorties : les lieux où tu passes, quand, avec qui, et les verres que tu ajoutes.",
         "Comment tu te sentais le lendemain, si tu le dis.",
         "Les lieux et les boissons que tu aimes, que tu n'aimes pas ou que tu as essayés.",
         "Tes potes, groupes, invitations, notifications, et la dernière fois que tu as dit santé à un pote.",
@@ -101,7 +101,7 @@ export const PRIVACY: Both = {
     { title: "Qui voit quoi", body: [
       [
         "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes potes, et les lieux et boissons que tu aimes ou n'aimes pas.",
-        "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais, quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu notes un verre.",
+        "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais, quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu ajoutes un verre.",
         "Toi seulement : les sorties privées, comment tu te sentais, ton adresse e-mail, ta date de naissance, ton genre, ta taille et ton poids.",
       ],
       "Le mode ninja, dans les réglages, cache toutes tes sorties aux autres, même les anciennes, tant qu'il est activé. Si quelqu'un t'ajoute à sa sortie, seule cette personne voit que tu y étais. Ce que tu aimes, et les invitations que tu envoies ou acceptes, restent visibles.",
@@ -207,7 +207,7 @@ export const TERMS: Both = {
       "N'essaie pas de casser Boilà, d'en copier les données en masse ou de voir ce qui ne te regarde pas.",
     ] },
     { title: "Ce que tu ajoutes", body: [
-      "Ta photo et tout ce que tu notes restent à toi. Tu permets à Boilà de les garder et de les montrer comme le dit la politique de confidentialité, tant que tu as un compte.",
+      "Ta photo et tout ce que tu ajoutes restent à toi. Tu permets à Boilà de les garder et de les montrer comme le dit la politique de confidentialité, tant que tu as un compte.",
       "Les lieux, boissons et corrections que tu ajoutes sont pour tout le monde. Boilà peut les garder, les modifier ou les retirer, même après ton départ. N'ajoute que ce qui est vrai et que tu as le droit de partager.",
     ] },
     { title: "Les bars et les boissons", body: [

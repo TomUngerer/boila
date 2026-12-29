@@ -20,6 +20,7 @@ import BeerAmount from "./drink/BeerAmount";
 import { Dancers, Glass } from "./StepArt";
 import Face from "./Face";
 import PlaceLink from "./PlaceLink";
+import { hasPage, placeName } from "./placePage";
 import Icon from "./Icon";
 import { Card, Stats } from "./detail";
 import { Segmented } from "./Field";
@@ -67,7 +68,7 @@ export function MeHeader({ user }: { user: any }) {
     </nav>
     <header className="me-head" ref={head}>
       <div className="me-top">
-        <p>{last?.location ? <>{getString("user.last_seen")}<PlaceLink id={last.location.id}>{last.location.name}</PlaceLink></> : null}</p>
+        <p>{last?.location ? <>{hasPage(last.location.id) ? getString("user.last_seen") : t("Last seen")}<PlaceLink id={last.location.id}>{placeName(last.location)}</PlaceLink></> : null}</p>
         <p>{user.created_at ? <>{t("Joined in")}<b>{format(new Date(user.created_at), "MMM yyyy", { locale })}</b></> : null}</p>
       </div>
       <div className="me-photo">
@@ -109,7 +110,7 @@ export function LastSeen({ userId }: { userId: string }) {
     <p className="last-seen">
       <span className="dot" style={{ background: here || fresh ? "var(--green)" : "var(--tint)" }} aria-hidden="true" />
       <span className="sr-only">{t(here ? "There now:" : "Last seen at")}</span>
-      <PlaceLink id={data.location.id} className="bold">{data.location.name}</PlaceLink>
+      <PlaceLink id={data.location.id} className="bold">{placeName(data.location)}</PlaceLink>
       <span className="muted">{here ? t("there now, since %{time}", { time: since }) : formatDistanceToNow(new Date(data.timestamp), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
     </p>
   );

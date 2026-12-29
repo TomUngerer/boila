@@ -56,7 +56,7 @@ export function Shelf({ title, href, children, empty }: { title: string; href?: 
 export function CrawlPages({ query, empty }: { query: any; empty: ReactNode }) {
   const { data, status, hasNextPage, fetchNextPage, isFetchingNextPage } = query;
   if (status === "pending") return <div className="page"><div className="skeleton" style={{ height: 120 }} /></div>;
-  if (status === "error") return <div className="page"><p className="notice notice--error">{t("Couldn't load crawls. Try again.")}</p></div>;
+  if (status === "error") return <div className="page"><p className="notice notice--error">{t("Couldn't load pub crawls. Try again.")}</p></div>;
   const crawls = data?.pages.flatMap((p: any) => p.crawls) ?? [];
   return (
     <div className="page page--wide stack">

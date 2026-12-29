@@ -14,9 +14,9 @@ export default function UnitsInfo() {
       <button type="button" className="units-info" onClick={() => setOpen(true)}>{t("What's a unit?")}</button>
       <Sheet open={open} onClose={() => setOpen(false)} title={t("What's a unit?")}>
         <div className="stack-sm units-sheet">
-          <p>{t("Boilà counts in standard drinks: one is 10 g of pure alcohol, about a 25 cl demi of 5% beer, a 10 cl glass of wine or 2.5 cl of pastis.")}</p>
+          <p>{t("Boilà counts alcohol in units: one unit is about 10 g of pure alcohol. That's roughly a 25 cl half-pint of 5% beer, a 10 cl glass of wine or 2.5 cl of pastis.")}</p>
           <p>{t("Santé publique France advises no more than 10 standard drinks a week and no more than 2 a day, with days off.")}</p>
-          <p className="small muted">{t("Units are estimates from the size and strength of each drink.")}</p>
+          <p className="small muted">{t("Units are estimates based on the size and strength of each drink.")}</p>
           <Button press={() => setOpen(false)}>{t("Got it")}</Button>
         </div>
       </Sheet>

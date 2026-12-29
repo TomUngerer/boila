@@ -41,18 +41,20 @@ export const unregister = mutation({
 /** In the reader's language. The app's list says the same (settings of src/web/app/(user)/(me)/notifications.tsx). */
 function words(n: Doc<"notifications">, fr: boolean) {
   const who = `@${n.actor}`, at = n.place ?? "";
+  // The two that aren't places: "at home", not "at Home / Shop".
+  const where = at === "Home / Shop" ? (fr ? "à la maison" : "at home") : at === "Away" ? (fr ? "hors de Marseille" : "away from Marseille") : `${fr ? "à" : "at"} ${at}`;
   switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" ? n.kind : undefined) {
-    case "follow": return fr ? `${who} veut trinquer avec toi.` : `${who} wants to buddy up with you.`;
-    case "buddies": return fr ? `${who} et toi, vous êtes potes !` : `You and ${who} are buddies!`;
+    case "follow": return fr ? `${who} veut t'ajouter comme pote.` : `${who} wants to add you as a mate.`;
+    case "buddies": return fr ? `${who} et toi, vous êtes maintenant potes !` : `You and ${who} are now mates!`;
     case "cheers": return fr ? `${who} te dit santé !` : `${who} says cheers!`;
     case "cheers_back": return fr ? `${who} te répond santé !` : `${who} says cheers back!`;
-    case "with": return fr ? `${who} s'est enregistré avec toi à ${at}.` : `${who} checked in with you at ${at}.`;
+    case "with": return fr ? `${who} a indiqué être avec toi ${where}.` : `${who} checked in with you ${where}.`;
     case "join": return fr ? `${who} est en route vers ${at}` : `${who} is on the way to ${at}`;
     case "invite": return fr ? `${who} veut te voir à ${at}` : `${who} wants you at ${at}`;
     case "nearby": return fr ? `${who} boit un verre de ${n.drink} à ${at}, à ${n.metres} m de toi.` : `${who} is having a ${n.drink} at ${at}, ${n.metres} m from you.`;
-    case "review": return fr ? `${who} propose une modif pour ${at}` : `${who} suggested a change to ${at}`;
-    case "edit_ok": return fr ? `Ta modif est en ligne, merci : ${at}` : `Your change is live, thanks: ${at}`;
-    case "edit_no": return (fr ? `Ta modif n'a pas été gardée : ${at}` : `Your change wasn't kept: ${at}`) + (n.reason ? `. ${n.reason}` : "");
+    case "review": return fr ? `${who} a proposé une modification pour ${at}.` : `${who} suggested a change to ${at}.`;
+    case "edit_ok": return fr ? `Ta modification est en ligne. Merci ! ${at}` : `Your change is live. Thanks! ${at}`;
+    case "edit_no": return (fr ? `Ta modification n'a pas été acceptée : ${at}` : `Your suggested change wasn't approved: ${at}`) + (n.reason ? `. ${n.reason}` : "");
     default: return n.body;
   }
 }

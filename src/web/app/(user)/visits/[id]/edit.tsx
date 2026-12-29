@@ -88,7 +88,7 @@ export default function EditVisit() {
         onCancel={() => { resetSelection(queryClient); router.back(); }}
       />
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={getString("edit_visit.delete.title")}>
-        <p>{getString("edit_visit.delete.subtitle")} {t("Its drinks go too.")}{lastOfDay ? ` ${t("It's your only visit that day, so that day's mood check-in goes too.")}` : ""}</p>
+        <p>{getString("edit_visit.delete.subtitle")} {t("Its drinks will be deleted too.")}{lastOfDay ? ` ${t("It's your only visit that day, so deleting it will also delete that day's morning-after check-in.")}` : ""}</p>
         <div className="btn-row">
           <Button variant="light" press={() => setConfirm(false)}>{getString("edit_visit.delete.cancel")}</Button>
           <Button variant="danger" loading={remove.isPending} onClick={destroy}>{getString("edit_visit.delete.delete")}</Button>

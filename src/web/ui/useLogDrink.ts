@@ -37,7 +37,7 @@ export function useRemoveDrinks() {
       try {
         await restore.mutateAsync({ visitId, drinks });
       } catch (e) {
-        toast(friendlyError(e as Error, t(several ? "Couldn't put them back. Try again." : "Couldn't put it back. Try again.")), "error");
+        toast(friendlyError(e as Error, t(several ? "Couldn't restore them. Try again." : "Couldn't restore it. Try again.")), "error");
       }
     };
     try {
@@ -45,7 +45,7 @@ export function useRemoveDrinks() {
       toast(drinks[0].name ?? t("Your drink"), "success", { label: several ? t("%{n} drinks removed", { n: drinks.length }) : t("Drink removed"), ms: several ? 8000 : 6000, action: { label: t("Undo"), run: putBack } });
       return true;
     } catch (e) {
-      toast(friendlyError(e as Error, t(several ? "Couldn't remove them." : "Couldn't remove it.")), "error");
+      toast(friendlyError(e as Error, t(several ? "Couldn't remove them. Try again." : "Couldn't remove it.")), "error");
       return false;
     }
   };
@@ -102,7 +102,7 @@ export function useLogDrink() {
         onError(e: any) {
           if (isOfflineError(e)) return queue();
           haptic("thud");
-          toast(friendlyError(e, t("Couldn't log it. Try again.")), "error");
+          toast(friendlyError(e, t("Couldn't log that drink. Try again.")), "error");
         },
       },
     );

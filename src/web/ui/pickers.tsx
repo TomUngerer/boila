@@ -131,10 +131,10 @@ export function UserPicker({ search: s, inStep, children }: InStep & { search: R
         list(getString("search.search_results"), s.searchResults) ?? <Empty title={getString("search.no_results")} />
       ) : s.buddies.length || s.suggestions.length ? (
         <>
-          {list(t("Your buddies"), s.buddies)}
+          {list(t("Your mates"), s.buddies)}
           {list(s.buddies.length ? t("Other people") : getString("search.users.suggestions"), s.suggestions)}
         </>
-      ) : s.selectedUsers.length ? null : <Empty title={t("No one to add yet")}>{t("Buddy up with people from Explore and they'll show up here.")}</Empty>}
+      ) : s.selectedUsers.length ? null : <Empty title={t("No one to add yet")}>{t("Add people as mates from Explore and they'll show up here.")}</Empty>}
     </>
   );
 }

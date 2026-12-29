@@ -92,7 +92,7 @@ export default function LocationPage() {
             {hasVisited || isBeen ? (
               <HeroAction icon="check" label={t(hasVisited ? "You've checked in here" : "Untick: not been here")} pressed tone="tick"
                 onClick={() => {
-                  if (hasVisited) return toast(t("You've checked in here, so it counts as been."));
+                  if (hasVisited) return toast(t("You've checked in here, so this place counts as visited."));
                   if (been.isPending) return;
                   been.mutate({ locationId: num, isBeen: true });
                   // The tick goes with it, so this is the way back.

@@ -67,7 +67,7 @@ export function LikedList({ kind, mode }: { kind: Kind; mode: "favourite" | "dis
       summary={items.length && total ? <Tally icon={mode === "favourite" ? "heart" : "face-tired"} n={items.length} of={t("of %{total} %{noun}", { total: nf(total), noun })} /> : null}
       items={items}
       kind={kind}
-      empty={t(mode === "favourite" ? (kind === "drinks" ? "No favourite drinks yet. Tap the heart on a drink to add it." : "No favourite places yet. Tap the heart on a place to add it.") : (kind === "drinks" ? "No disliked drinks. Use “Not for me” on a drink to hide it from suggestions." : "No disliked places. Use “Not for me” on a place to hide it from suggestions."))}
+      empty={t(mode === "favourite" ? (kind === "drinks" ? "No favourite drinks yet. Tap the heart on a drink to save it here." : "No favourite places yet. Tap the heart on a place to add it.") : (kind === "drinks" ? "No drinks marked as 'Not for me' yet. Use that option to keep them out of your suggestions." : "No disliked places. Use “Not for me” on a place to hide it from suggestions."))}
     />
   );
 }

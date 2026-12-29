@@ -47,7 +47,7 @@ export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, o
     if (!c) return setError(t("Choose a country."));
     if (!dt) return setError(t("Choose a type."));
     if (!subOk) return setError(t("Choose a subtype."));
-    if (d.abv === "" || isNaN(abv) || abv < 0 || abv > 100) return setError(t("Enter the alcohol percentage, from 0 to 100."));
+    if (d.abv === "" || isNaN(abv) || abv < 0 || abv > 100) return setError(t("Enter the alcohol percentage (0–100)."));
     setError("");
     try {
       await onSubmit({ name: d.name.trim(), brewery: d.brewery.trim(), alcohol_percentage: abv, type: s.id, country: c.id, attributes: all.length ? d.labels.filter((id) => labels.some((a) => a.id === id)) : d.labels });

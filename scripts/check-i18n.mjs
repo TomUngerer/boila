@@ -6,7 +6,8 @@ import { join } from "node:path";
 
 const root = new URL("../src/web/", import.meta.url).pathname;
 const dict = readFileSync(join(root, "ui/i18n.ts"), "utf8");
-const keys = [...dict.matchAll(/^\s*"((?:[^"\\]|\\.)*)":\s*"/gm)].map((m) => m[1]);
+// Only the French list: SHOWN, above it, has English for some of the same keys.
+const keys = [...dict.slice(dict.indexOf("const FR:")).matchAll(/^\s*"((?:[^"\\]|\\.)*)":\s*"/gm)].map((m) => m[1]);
 const fr = new Set(keys);
 const dupes = keys.filter((k, i) => keys.indexOf(k) !== i);
 if (dupes.length) { console.log("Duplicate French keys:", dupes); process.exit(1); }

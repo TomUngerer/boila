@@ -40,13 +40,13 @@ export default function Settings() {
         <MenuRow href="/settings/account" icon="gear" label={t("My account")} />
         {me?.googleOnly ? null : <MenuRow href="/settings/password" icon="key" label={t("Change password")} />}
       </MenuGroup>
-      <MenuGroup title={t("Privacy")} note={t("Nobody sees where you are or what you drink: every visit is hidden, old ones too, and your name goes from your mates' visits. What you like still shows.")}>
+      <MenuGroup title={t("Privacy")} note={t("Go invisible. Your visits are hidden from everyone, including past nights. Your name is also removed from your mates' visits. Your likes stay visible.")}>
         <MenuSwitch icon="ninja" label={t("Ninja mode")} checked={update.isPending ? !!update.variables?.updates.ninja : !!me?.ninja} onChange={(ninja) => update.mutate({ updates: { ninja } }, { onSuccess: () => toast(t(ninja ? "Ninja mode on" : "Ninja mode off")) })} />
       </MenuGroup>
       <MenuGroup title={t("App")}>
         <MenuRow href="/settings/preferences" icon="sliders" label={t("Preferences")} value={prefs} />
         <MenuRow href="/notifications" icon="bell" label={t("Notifications")} />
-        <MenuRow href="/groups" icon="users" label={t("Friend groups")} />
+        <MenuRow href="/groups" icon="users" label={t("Mate groups")} />
         <InstallRow />
       </MenuGroup>
       {isAdmin ? (

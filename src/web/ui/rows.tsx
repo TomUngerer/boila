@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
+import { placeName } from "./placePage";
 import { useCheers, useFriendRelationship } from "@/api/friends";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
@@ -60,7 +61,7 @@ export function LocationRow({ location, ...act }: Act & { location: any }) {
   if (!location) return null;
   const special = location.id === LOCATION_HOME_ID || location.id === LOCATION_AWAY_ID;
   const icon = location.id === LOCATION_HOME_ID ? "house" : location.id === LOCATION_AWAY_ID ? "plane" : "location-dot";
-  if (special) return <Row {...act} media={round(<Icon name={icon} size={20} />)} title={location.name} />;
+  if (special) return <Row {...act} media={round(<Icon name={icon} size={20} />)} title={placeName(location)} />;
   return (
     <Row
       {...act}
@@ -140,10 +141,10 @@ export function FollowButton({ userId: friendId, size = "large", code }: { userI
   const { state, since, isPending, busy, add, remove, refuse, error } = useFriendRelationship(friendId, code);
   if (error || userId === friendId) return null;
   const run = async (what: () => Promise<unknown>) => { try { await what(); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); } };
+  const large = size === "large";
   // Their link is their yes: even if you had only asked before, one tap finishes it.
   const open = state === "none" || state === "asked" || (state === "sent" && !!code);
-  const label = state === "buddies" ? getString("user.following") : open && (code || state === "asked") ? t("Accept") : state === "sent" ? t("Asked") : getString("user.follow");
-  const large = size === "large";
+  const label = state === "buddies" ? getString("user.following") : open && (code || state === "asked") ? t("Accept") : state === "sent" ? t("Asked") : large ? getString("user.follow") : t("Add"); // in a list, the name needs the room
   return (
     <span className="stack-sm" style={{ alignItems: "center" }}>
       <span className="ask">
@@ -158,7 +159,7 @@ export function FollowButton({ userId: friendId, size = "large", code }: { userI
         <span className="tiny muted ask-note">
           {state === "buddies" && since ? <>{getString("user.following_since")} {format(new Date(since), "PPP", { locale: language === "fr" ? fr : undefined })}</>
             : state === "sent" && !open ? t("Waiting for their yes.")
-            : isPending ? null : t("Buddies see where the other one is out, and what they drink.")}
+            : isPending ? null : t("Your mates can see where you're out and what you're drinking. You can see theirs too.")}
         </span>
       ) : null}
     </span>

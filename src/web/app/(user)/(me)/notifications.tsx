@@ -13,7 +13,7 @@ import SwipeRow from "../../../ui/SwipeRow";
 import { toast } from "../../../ui/toast";
 import { friendlyError } from "../../../ui/errors";
 import { t } from "../../../ui/i18n";
-import { hasPage } from "../../../ui/placePage";
+import { hasPage, notAPlace } from "../../../ui/placePage";
 
 /** What happened: what you haven't opened yet, then the rest. Swipe one to the left to delete it. */
 export default function Notifications() {
@@ -31,7 +31,7 @@ export default function Notifications() {
   useEffect(() => { if (fresh && !see.isPending) see.mutate(); }, [fresh]);
 
   if (isPending) return <div className="page"><SkeletonList /></div>;
-  if (!data.length) return <div className="page"><AlertsOffer /><Empty icon={<Icon name="bell" regular size={28} />} title={t("No notifications yet.")}>{t("When someone buddies up with you, checks in with you or is drinking near you, it'll show here.")}</Empty></div>;
+  if (!data.length) return <div className="page"><AlertsOffer /><Empty icon={<Icon name="bell" regular size={28} />} title={t("No notifications yet.")}>{t("When someone adds you as a mate, checks in with you or logs a drink nearby, you'll see it here.")}</Empty></div>;
   const list = (some: Notification[]) => (
       <ul className="notes" data-read={some[0].read || undefined}>
         {some.map((n) => (
@@ -69,13 +69,14 @@ function Body({ n }: { n: Notification }) {
   if (n.kind === "edit_no") return <>{t("Your change wasn't kept:")} <b>{n.place}</b>{n.reason ? <>. {n.reason}</> : null}</>;
   if (!n.actor || !n.kind) return <>{n.body}</>;
   const who = <b>@{n.actor}</b>;
-  if (n.kind === "follow") return <>{who} {t("wants to buddy up with you.")}</>;
-  if (n.kind === "buddies") return <>{who} {t("and you are buddies!")}</>;
+  if (n.kind === "follow") return <>{who} {t("wants to add you as a mate.")}</>;
+  if (n.kind === "buddies") return <>{who} {t("and you are now mates!")}</>;
   if (n.kind === "cheers") return <>{who} {t("says cheers!")}</>;
   if (n.kind === "cheers_back") return <>{who} {t("says cheers back!")}</>;
   if (n.kind === "join") return <>{who} {t("is on the way to")} <b>{n.place}</b></>;
   if (n.kind === "invite") return <>{who} {t("wants you at")} <b>{n.place}</b></>;
   if (n.kind === "review") return <>{who} {t("suggested a change to")} <b>{n.place}</b></>;
   if (n.kind === "nearby") return <>{who} {t("is having a %{drink} at", { drink: n.drink ?? t("drink") })} <b>{n.place}</b>, {t("%{m} m from you.", { m: n.metres ?? "" })}</>;
-  return <>{who} {t("checked in with you at %{place}.", { place: n.place ?? "" })}</>;
+  const special = n.place_id ? notAPlace(n.place_id) : null;
+  return <>{who} {special ? t("checked in with you %{where}.", { where: special }) : t("checked in with you at %{place}.", { place: n.place ?? "" })}</>;
 }

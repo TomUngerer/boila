@@ -19,6 +19,7 @@ import BeerAmount from "../../../../../ui/drink/BeerAmount";
 import Icon from "../../../../../ui/Icon";
 import { Activity, Amenities, Card, DetailTop, HeroAction, Stats } from "../../../../../ui/detail";
 import { Empty, Loading, Section } from "../../../../../ui/State";
+import { placeName } from "../../../../../ui/placePage";
 import { t, abv, ml, units as fmtUnits } from "../../../../../ui/i18n";
 import { useUserVisitCurrent } from "@/api/visits";
 import BigButton from "../../../../../ui/BigButton";
@@ -100,7 +101,7 @@ export default function DrinkPage() {
           {current?.id && current.location?.name ? (() => {
             const size = Number(lastMl(num, kindOf(drink))) || USUAL[kindOf(drink)];
             return (
-              <BigButton className="place-go" loading={logging} sub={`${ml(size)} · ${current.location.name}`} onClick={() => log(current, { id: num, name: drink.name }, size)}>
+              <BigButton className="place-go" loading={logging} sub={`${ml(size)} · ${placeName(current.location)}`} onClick={() => log(current, { id: num, name: drink.name }, size)}>
                 {t("Add this drink")}
               </BigButton>
             );

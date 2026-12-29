@@ -26,7 +26,7 @@ export default function CompleteProfile() {
       if (await q((api as any).people.usernameTaken, { username: p.username.trim() })) return setError(t("That username is taken. Try another one."));
       await updateMe({ updates: { username: p.username.trim(), f_name: p.firstName.trim(), l_name: p.lastName.trim(), dob: p.dob, language: document.documentElement.lang === "fr" ? "fr" : "en" } });
     } catch (e: any) {
-      setError(e?.data?.message ?? t("Something went wrong. Please try again."));
+      setError(e?.data?.message ?? t("Something went wrong. Give it another go."));
     } finally {
       setBusy(false);
     }
@@ -35,7 +35,7 @@ export default function CompleteProfile() {
     <div className="auth-shell">
       <header className="auth-top"><span className="auth-brand"><Wordmark height={26} /></span></header>
       <main>
-        <AuthCard title={t("One last step")} sub={t("Tell us who you are so your friends can find you.")}>
+        <AuthCard title={t("One last step")} sub={t("Tell us a little about yourself so your mates can find you.")}>
           <form className="stack" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
             <ProfileFields value={p} onChange={(x) => setTyped((o) => ({ ...o, ...x }))} />
             {error ? <p className="notice notice--error" role="alert">{error}</p> : null}

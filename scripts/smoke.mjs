@@ -69,10 +69,10 @@ const steps = [
   "verify",
 
   "# a new account starts with the welcome screens, once",
-  ...screen("/", "welcome", "Check in, log your drinks"),
+  ...screen("/", "welcome", "Check in and log your drinks"),
   assert(`location.pathname === "/welcome"`, "A new account didn't start with the welcome screens"),
   "click Next",
-  "expect Keep an eye on your life",
+  "expect Your night, at a glance",
   "click Next",
   "expect Find your mates",
   "click Next",

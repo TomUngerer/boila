@@ -9,7 +9,7 @@ const why = (s: AlertState | null) =>
   s === "install" ? t("On iPhone, add Boilà to your home screen first: tap Share, then Add to Home Screen, and open it from there.")
   : s === "blocked" ? t("Notifications are blocked for Boilà. Allow them in your browser's or phone's settings.")
   : s === "none" ? t("This browser can't get notifications.")
-  : t("Invites, mates on the way and drinks near you, even when Boilà is closed.");
+  : t("Invites, mates heading your way and nearby drinks, even when Boilà is closed.");
 
 function useAlertSwitch() {
   const alerts = usePhoneAlerts();

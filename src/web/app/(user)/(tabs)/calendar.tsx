@@ -22,6 +22,7 @@ import PressButton from "../../../ui/PressButton";
 import Icon from "../../../ui/Icon";
 import Mood from "../../../ui/Mood";
 import PlaceLink from "../../../ui/PlaceLink";
+import { placeName } from "../../../ui/placePage";
 import PlaceMark from "../../../ui/PlaceMark";
 import { useSwipe } from "../../../ui/swipe";
 import { Empty, SkeletonList } from "../../../ui/State";
@@ -115,7 +116,7 @@ export default function History() {
             <h2 className="sr-only">{format(date, "EEEE d MMMM", { locale })}</h2>
             {askFirst ? <Mood date={date} title={getString("history.how_did_you_feel_after")} /> : null}
             {isPending ? <SkeletonList rows={2} /> : visits.length === 0 ? isNew ? <CalendarIntro /> : (
-              <Empty icon={<Icon name="calendar" regular size={28} />} title={t("Nothing logged this day.")}>{t("Forgot to check in? Add the visit below.")}</Empty>
+              <Empty icon={<Icon name="calendar" regular size={28} />} title={t("Nothing logged this day.")}>{t("Forgot to check in? Add your visit below.")}</Empty>
             ) : visits.map((v) => <Visit key={v.id} visit={v} onDelete={() => setDeleting(v)} />)}
             <AddVisit date={date} />
           </div>
@@ -153,7 +154,7 @@ function DeleteVisit({ visit, only, onClose }: { visit: any; only: boolean; onCl
   };
   return (
     <Sheet open={!!visit} onClose={onClose} title={getString("edit_visit.delete.title")}>
-      <p>{getString("edit_visit.delete.subtitle")} {t("Its drinks go too.")}{only ? ` ${t("It's your only visit that day, so that day's mood check-in goes too.")}` : ""}</p>
+      <p>{getString("edit_visit.delete.subtitle")} {t("Its drinks will be deleted too.")}{only ? ` ${t("It's your only visit that day, so deleting it will also delete that day's morning-after check-in.")}` : ""}</p>
       <div className="btn-row">
         <Button variant="light" press={onClose}>{getString("edit_visit.delete.cancel")}</Button>
         <Button variant="danger" loading={remove.isPending} onClick={destroy}>{getString("edit_visit.delete.delete")}</Button>
@@ -176,7 +177,7 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
     if (one) router.push({ pathname: "/visits/drink", params: { edit: one.id } });
   };
   const remove = useRemoveDrinks();
-  const name = visit.location?.name ?? t("Somewhere");
+  const name = visit.location ? placeName(visit.location) : t("Somewhere");
   // The same drink and size in a row is one row: "Guinness, 500 ml x4". Its arrow opens the run into single drinks.
   const [expanded, setExpanded] = useState(false);
   const runs = drinks.reduce((acc: any[][], d: any) => {

@@ -14,6 +14,7 @@ import PeopleRow from "./PeopleRow";
 import SwipeRow from "./SwipeRow";
 import { fromLocalInput, toLocalInput } from "./dates";
 import { t, ml } from "./i18n";
+import { placeName } from "./placePage";
 import { toast } from "./toast";
 import type { useVisitDraft } from "./visitDraft";
 
@@ -65,7 +66,7 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
     <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
       <div className="vf-row vf-place-row">
         <PressButton className="vf-place" onClick={() => router.push("/search/places")} aria-label={getString("edit_visit.location.label")}>
-          <span className={location ? "" : "muted"}>{location?.name ?? getString("edit_visit.location.placeholder")}</span>
+          <span className={location ? "" : "muted"}>{location ? placeName(location) : getString("edit_visit.location.placeholder")}</span>
           <Icon name="caret-down" />
         </PressButton>
       </div>

@@ -70,7 +70,7 @@ export default function LifeBar() {
     <div className="life" data-over={heavy || step > 1 || undefined}>
       <div className="life-row">
         <span className="life-face"><Face id={step + 1} size={46} /></span>
-        <div className="life-bar" role="meter" aria-label={t("Your life tonight")} aria-valuemin={0} aria-valuemax={full} aria-valuenow={Math.max(0, left)} aria-valuetext={`${score} ${says}`} data-left={life > 0 || undefined}>
+        <div className="life-bar" role="meter" aria-label={t("Your night so far")} aria-valuemin={0} aria-valuemax={full} aria-valuenow={Math.max(0, left)} aria-valuetext={`${score} ${says}`} data-left={life > 0 || undefined}>
           <div className="life-room" ref={bar}>
             <span className="life-fill" data-broken={(life > 0 && life < 1) || undefined} style={{ "--life": `${life * 100}%`, background: STRIPES } as React.CSSProperties} />
             <canvas className="life-bits" ref={canvas} aria-hidden="true" />

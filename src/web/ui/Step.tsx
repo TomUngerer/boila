@@ -38,7 +38,7 @@ function Cancel() {
     <>
       <button type="button" className="step-cancel" onClick={() => (made ? setAsking(true) : cancel())} disabled={remove.isPending}>{t(made ? "cancel check-in" : "cancel")}</button>
       <Sheet open={asking} onClose={() => setAsking(false)} title={t("Cancel your check-in?")}>
-        <p>{t("This deletes the check-in you just made: the place and who's with you.")}</p>
+        <p>{t("This will delete the check-in you just made, including the place and the people with you.")}</p>
         <div className="btn-row">
           <Button variant="light" press={() => setAsking(false)}>{t("Keep it")}</Button>
           <Button variant="danger" loading={remove.isPending} onClick={cancel}>{t("Delete it")}</Button>

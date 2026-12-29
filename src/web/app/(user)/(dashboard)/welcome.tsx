@@ -22,7 +22,7 @@ function Mates() {
   return (
     <>
       <ul className="menu">
-        <MenuSwitch icon="ninja" label={t("Ninja mode")} sub={t("Nobody sees where you are")} checked={ninja} onChange={(on) => update.mutate({ updates: { ninja: on } })} />
+        <MenuSwitch icon="ninja" label={t("Ninja mode")} sub={t("Only you can see this visit")} checked={ninja} onChange={(on) => update.mutate({ updates: { ninja: on } })} />
       </ul>
       <BigButton tone="grey" disabled={!url} onClick={"share" in navigator ? share : copy}><Icon name="user-plus" size={17} /> {t("Invite friends")}</BigButton>
     </>
@@ -36,10 +36,10 @@ export default function Welcome() {
   const [at, setAt] = useState(0);
 
   const pages: { title: string; art: ReactNode; text: string; more?: ReactNode }[] = [
-    { title: t("Check in, log your drinks"), art: <PintDemo label={t("Pour it again")} />, text: t("Say where you are, then what you're having. Your glass fills up as you go.") },
-    { title: t("Keep an eye on your life"), art: <LifeDemo label={t("Play it again")} />, text: t("Every drink breaks a piece off. Say how you feel each morning, and it learns your own limit.") },
-    { title: t("Find your mates"), art: me?.ninja ? <Icon name="ninja" size={92} /> : <PeopleArt friends />, text: t("Buddies see where you're out, and you see them. Rather not be seen? Go ninja."), more: <Mates /> },
-    { title: t("Ready?"), art: <Logo size={120} />, text: t("Know when a mate's out, and keep Boilà one tap away."), more: <ul className="menu"><AlertsRow /><InstallRow /></ul> },
+    { title: t("Check in and log your drinks"), art: <PintDemo label={t("Pour it again")} />, text: t("Choose where you are, then what you're drinking. Your glass fills up as the night goes on.") },
+    { title: t("Your night, at a glance"), art: <LifeDemo label={t("Play it again")} />, text: t("Every drink adds to your total. Tell us how you feel the next morning, and Boilà learns how your nights tend to affect you.") },
+    { title: t("Find your mates"), art: me?.ninja ? <Icon name="ninja" size={92} /> : <PeopleArt friends />, text: t("See where your mates are out, and let them see you. Want a night to yourself? Go ninja."), more: <Mates /> },
+    { title: t("Ready?"), art: <Logo size={120} />, text: t("Know when your mates are out, and keep Boilà one tap away."), more: <ul className="menu"><AlertsRow /><InstallRow /></ul> },
   ];
   const last = at === pages.length - 1;
   const go = (n: number) => { setAt(Math.max(0, Math.min(pages.length - 1, n))); scrollTo(0, 0); };

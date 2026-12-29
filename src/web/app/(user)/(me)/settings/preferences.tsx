@@ -38,8 +38,8 @@ export default function Preferences() {
         <MenuSelect icon="language" label={t("Preferred language")} value={m.language || "en"} onChange={(language) => save({ language })} options={LANGUAGES.map((l) => ({ value: l.value, label: `${l.flag} ${l.label}` }))} />
       </MenuGroup>
       <AlertsSetting />
-      <MenuGroup title={t("Notifications")} note={t("A notification when a buddy logs a drink within 1.5 km of you. Uses your location while the app is open.")}>
-        <MenuSwitch icon="location-dot" label={t("Buddies drinking near me")} checked={m.nearbyAlerts !== false} onChange={(on) => save({ nearby_alerts: on })} />
+      <MenuGroup title={t("Notifications")} note={t("Get a notification when a mate logs a drink within 1.5 km. Your location is used while the app is open.")}>
+        <MenuSwitch icon="location-dot" label={t("Mates drinking near me")} checked={m.nearbyAlerts !== false} onChange={(on) => save({ nearby_alerts: on })} />
       </MenuGroup>
     </div>
   );

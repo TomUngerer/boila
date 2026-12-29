@@ -24,7 +24,7 @@ export default function Stats() {
           <h2>{t("Drinks")}</h2>
           <TallyOf href="/stats/drinks" icon="beer-glass-full" label={t("Drinks you've had")} n={had?.totalUniqueDrinks} total={drinkCount} of={t("of %{n} drinks in Boilà", { n: nf(drinkCount ?? 0) })} />
           <Tally href="/stats/favourite-drinks" icon="heart" label={t("Favourite drinks")} n={likedDrinks?.length} />
-          <Tally href="/stats/disliked-drinks" icon="face-tired" label={t("Disliked drinks")} n={dislikedDrinks?.length} />
+          <Tally href="/stats/disliked-drinks" icon="face-tired" label={t("Drinks you don't like")} n={dislikedDrinks?.length} />
         </section>
         <section>
           <h2>{t("Places")}</h2>
