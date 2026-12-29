@@ -52,9 +52,10 @@
 	--bottombar: 68px;
 	--rail: 96px;
 	--sidebar: 240px;
-	--page: 640px; /* everything but the menu: one centred column, the phone's layout at any width */
+	--page: 640px; /* everything but the menu: one column beside it, the phone's layout at any width */
 	--side: 0px; /* the menu's width when it's on the side */
-	--col: max(0px, (100% - var(--side) - var(--page)) / 2); /* for fixed bars: what's left on each side of the menu and the column */
+	--rest: max(0px, 100% - var(--side) - var(--page)); /* for fixed bars: what's left to the right of the menu and the column */
+	--mid: 50%; /* the column's middle, for messages and dialogs */
 	/* The gesture bar's full height, even while Chrome on Android slides its own strip over it away: sizes and
 	   paddings made from this stay still. Bars fixed to the bottom follow the strip with their `bottom` only,
 	   written out in full (Chrome moves that exact pattern without a new layout: developer.chrome.com/docs/css-ui/edge-to-edge). */
@@ -262,10 +263,9 @@ button {
 .shell {
 	flex: 1;
 	display: flex;
-	justify-content: center;
 	min-height: 100dvh;
 }
-/* Either side of the column, darker than the page. */
+/* The menu and the column stand on the left; the rest is darker than the page. */
 .shell { background: #cdd4d6; }
 @media (prefers-color-scheme: dark) { .shell { background: #060707; } }
 .shell-main {
@@ -463,7 +463,7 @@ button {
 
 /* Side rail from 700px, labelled sidebar from 1100px */
 /* The menu on the side: nothing at the bottom any more. */
-@media (min-width: 700px) { :root { --side: var(--rail); --bottombar: 0px; } }
+@media (min-width: 700px) { :root { --side: var(--rail); --bottombar: 0px; } :root:has(.shell) { --mid: calc(var(--side) + min(100% - var(--side), var(--page)) / 2); } }
 @media (min-width: 1100px) { :root { --side: var(--sidebar); } }
 /* The scrollbar's strip is kept on every page, or the ones that scroll would sit a little to the left; it's the sides' colour. */
 @media (min-width: 700px) {
@@ -541,7 +541,8 @@ button {
 		justify-content: flex-start;
 		align-items: center;
 		gap: var(--s3);
-		padding: 0 var(--s3) var(--s5);
+		margin-bottom: var(--s3);
+		padding: var(--s2) var(--s3);
 		font-size: 22px;
 	}
 	.nav-brand .nav-brand-name {
@@ -1286,7 +1287,7 @@ button.item:hover {
 
 .toast {
 	position: fixed;
-	left: calc(50% + var(--side) / 2);
+	left: var(--mid);
 	z-index: 1000;
 	bottom: calc(var(--bottombar) + var(--safe-b) + var(--s4));
 	display: flex;
@@ -1499,7 +1500,7 @@ button.item:hover {
 }
 @media (min-width: 700px) {
 	.sheet-panel {
-		left: calc(50% + var(--side) / 2);
+		left: var(--mid);
 		top: 50%;
 		bottom: auto;
 		right: auto;
@@ -3739,7 +3740,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .search:has(input:placeholder-shown) .search-go { --face: #5c5c5c; --edge-c: #2e2e2e; }
 @media (prefers-color-scheme: dark) { .search:has(input:placeholder-shown) .search-go { --face: #5e626c; --edge-c: #1a1b1e; } }
 @media (prefers-reduced-motion: reduce) { .search-cursor { animation: none; } .search-go { transition: none; } }
-.explore-search { position: fixed; left: calc(var(--side) + var(--col)); right: var(--col); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
+.explore-search { position: fixed; left: var(--side); right: var(--rest); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
 html[data-keyboard] .nav { display: none; }
 html[data-keyboard] .explore-search { bottom: 0; }
 .explore { padding-bottom: calc(var(--s5) + 68px); }
@@ -4170,7 +4171,7 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .people .item--split:has(.item-main:is(:active, [data-down])) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .people .item { --line: #50535c; } }
 /* Their search box: at the bottom on phones, above the menu, like Explore's. */
-.people-search { position: fixed; z-index: 30; left: calc(var(--side) + var(--col)); right: var(--col); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
+.people-search { position: fixed; z-index: 30; left: var(--side); right: var(--rest); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
 html[data-keyboard] .people-search { bottom: 0; }
 .people[data-search] { padding-bottom: calc(var(--s5) + 70px); }
 body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: calc(var(--bottombar) + var(--safe-b) + 70px + var(--s4)); }
