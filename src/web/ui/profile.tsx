@@ -19,6 +19,7 @@ import Avatar from "./Avatar";
 import BeerAmount from "./drink/BeerAmount";
 import { Dancers, Glass } from "./StepArt";
 import Face from "./Face";
+import PlaceLink from "./PlaceLink";
 import Icon from "./Icon";
 import { Card, Stats } from "./detail";
 import { Segmented } from "./Field";
@@ -66,7 +67,7 @@ export function MeHeader({ user }: { user: any }) {
     </nav>
     <header className="me-head" ref={head}>
       <div className="me-top">
-        <p>{last?.location ? <>{getString("user.last_seen")}<Link href={`/places/${last.location.id}`}>{last.location.name}</Link></> : null}</p>
+        <p>{last?.location ? <>{getString("user.last_seen")}<PlaceLink id={last.location.id}>{last.location.name}</PlaceLink></> : null}</p>
         <p>{user.created_at ? <>{t("Joined in")}<b>{format(new Date(user.created_at), "MMM yyyy", { locale })}</b></> : null}</p>
       </div>
       <div className="me-photo">
@@ -108,7 +109,7 @@ export function LastSeen({ userId }: { userId: string }) {
     <p className="last-seen">
       <span className="dot" style={{ background: here || fresh ? "var(--green)" : "var(--tint)" }} aria-hidden="true" />
       <span className="sr-only">{t(here ? "There now:" : "Last seen at")}</span>
-      <Link href={`/places/${data.location.id}`} className="bold">{data.location.name}</Link>
+      <PlaceLink id={data.location.id} className="bold">{data.location.name}</PlaceLink>
       <span className="muted">{here ? t("there now, since %{time}", { time: since }) : formatDistanceToNow(new Date(data.timestamp), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
     </p>
   );
@@ -217,7 +218,7 @@ export function Favourites({ userId }: { userId: string }) {
       ) : null}
       {places.length ? (
         <Card title={getString("user.favourite_locations")} icon={<Icon name="location-dot" />}>
-          <ol className="found-at">{places.map((f: any) => f.location ? <li key={f.location.id}><Link href={`/places/${f.location.id}`} className="bold">{f.location.name}</Link></li> : null)}</ol>
+          <ol className="found-at">{places.map((f: any) => f.location ? <li key={f.location.id}><PlaceLink id={f.location.id} className="bold">{f.location.name}</PlaceLink></li> : null)}</ol>
         </Card>
       ) : null}
     </div>

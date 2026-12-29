@@ -11,6 +11,7 @@ import { useMe } from "@/api/me";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen } from "../../../router";
+import PlaceLink from "../../../ui/PlaceLink";
 import BigButton from "../../../ui/BigButton";
 import { BeerGlass } from "../../../ui/drink/BeerAmount";
 import { rollAway, useCircle } from "../../../ui/circle";
@@ -118,7 +119,7 @@ export default function Today() {
           {!visit && me?.f_name ? <p className="today-hi">{t("Hi %{name}!", { name: me.f_name })}</p> : null}
           <div className="today-where">
             <p>{arrived ? t("Welcome to") : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}</p>
-            {visit ? <Link href={`/places/${visit.location.id}`} className="today-place">{visit.location.name}</Link>
+            {visit ? <PlaceLink id={visit.location.id} className="today-place">{visit.location.name}</PlaceLink>
               // Between two bars, or after the last one: what today adds up to.
               : <p className="today-place">{today ? amountOf(today.totalMl ?? 0) || getString("home.latest_visit.nothing") : "\u00a0"}</p>}
             {!visit && (today?.totalUnits ?? 0) > 0 ? <p className="today-none">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</p> : null}

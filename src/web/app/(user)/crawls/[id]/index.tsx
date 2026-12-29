@@ -11,6 +11,7 @@ import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../../router";
 import Avatar from "../../../../ui/Avatar";
 import Button from "../../../../ui/Button";
+import PlaceLink from "../../../../ui/PlaceLink";
 import Icon from "../../../../ui/Icon";
 import Sheet from "../../../../ui/Sheet";
 import { Hero, HeroAction } from "../../../../ui/detail";
@@ -82,7 +83,7 @@ function Stop({ loc, i, next }: { loc: any; i: number; next?: any }) {
     <li className="stop">
       <span className="stop-num" aria-hidden="true">{i + 1}</span>
       <div className="stop-body">
-        <Link href={`/places/${loc.id}`} className="stop-name">{loc.name}</Link>
+        <PlaceLink id={loc.id} className="stop-name">{loc.name}</PlaceLink>
         {!s.isLoading ? (
           <p className="small">
             <span className={s.isOpen ? "open" : "muted"}>{s.isOpen ? `Open${s.closingSoon ? " · closing soon" : ""}` : `Closed${s.openingSoon ? " · opening soon" : ""}`}</span>

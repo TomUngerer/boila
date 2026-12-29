@@ -12,6 +12,7 @@ import SwipeRow from "../../../ui/SwipeRow";
 import { toast } from "../../../ui/toast";
 import { friendlyError } from "../../../ui/errors";
 import { t } from "../../../ui/i18n";
+import { hasPage } from "../../../ui/placePage";
 
 /** Who followed you, and who checked in with you. Opening it marks them read; swipe one to the left to delete it. */
 export default function Notifications() {
@@ -50,7 +51,7 @@ export default function Notifications() {
 
 /** Opens what it's about: the place, or else the person. */
 function Row({ n, children }: { n: Notification; children: ReactNode }) {
-  const href = n.kind === "invite" || n.kind === "join" ? "/" : n.kind === "review" ? "/settings/review" : n.drink_id ? `/drinks/${n.drink_id}` : n.kind !== "follow" && n.place_id ? `/places/${n.place_id}` : n.actor ? `/@${n.actor}` : null;
+  const href = n.kind === "invite" || n.kind === "join" ? "/" : n.kind === "review" ? "/settings/review" : n.drink_id ? `/drinks/${n.drink_id}` : n.kind !== "follow" && n.place_id && hasPage(n.place_id) ? `/places/${n.place_id}` : n.actor ? `/@${n.actor}` : null;
   return href ? <Link href={href} className="visit-row" data-unread={!n.read || undefined}>{children}</Link> : <div className="visit-row" data-unread={!n.read || undefined}>{children}</div>;
 }
 

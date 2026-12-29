@@ -29,6 +29,7 @@ import { DrinkRow, ActivityRow, LocationRow } from "../../../../../ui/rows";
 import { Empty, Loading, Section } from "../../../../../ui/State";
 import { toast } from "../../../../../ui/toast";
 import { t } from "../../../../../ui/i18n";
+import { hasPage } from "../../../../../ui/placePage";
 
 const time = (hhmm: string) => format(new Date(`1991-06-09T${hhmm}`), "HH:mm");
 
@@ -52,7 +53,7 @@ export default function LocationPage() {
   const { isBeen, hasVisited } = useIsLocationBeen(num);
   const been = useToggleUserBeenLocation();
 
-  if (isError) return <><Screen options={{ title: t("Place") }} /><div className="page"><Empty title={t("This place doesn't exist any more.")} action={<Link href="/explore?tab=places" className="btn btn--small">{t("Explore places")}</Link>} /></div></>;
+  if (isError || !hasPage(num)) return <><Screen options={{ title: t("Place") }} /><div className="page"><Empty title={t("This place doesn't exist any more.")} action={<Link href="/explore?tab=places" className="btn btn--small">{t("Explore places")}</Link>} /></div></>;
 
   const checkIn = () => {
     queryClient.setQueryData(["selected", "date"], new Date().toString());

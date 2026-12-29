@@ -15,6 +15,7 @@ import { DrinkRow, LocationRow } from "./rows";
 import { Empty, SkeletonList } from "./State";
 import { Tally, TallyOf } from "./Tally";
 import { t, nf } from "./i18n";
+import { hasPage } from "./placePage";
 
 type Kind = "drinks" | "locations";
 const PAGE = 10;
@@ -78,7 +79,7 @@ function List({ loading, summary, items, kind, empty, more }: { loading: boolean
       {summary}
       {items.length ? (
         <ul className="list list--cards">
-          {items.map((it) => <li key={it.id}>{kind === "drinks" ? <DrinkRow drink={it} href={`/drinks/${it.id}`} /> : <LocationRow location={it} href={`/places/${it.id}`} />}</li>)}
+          {items.map((it) => <li key={it.id}>{kind === "drinks" ? <DrinkRow drink={it} href={`/drinks/${it.id}`} /> : <LocationRow location={it} href={hasPage(it.id) ? `/places/${it.id}` : undefined} />}</li>)}
         </ul>
       ) : <Empty title={empty} />}
       {more}

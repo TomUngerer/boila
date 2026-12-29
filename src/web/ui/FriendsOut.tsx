@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useFriendsOut } from "@/api/visits";
 import { plansShown, useJoin, useOutings } from "@/api/outings";
-import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
+import { hasPage } from "./placePage";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { useAuth } from "@/providers/AuthProvider";
 import { Link } from "../router";
@@ -10,6 +10,7 @@ import PressButton from "./PressButton";
 import { friendlyError } from "./errors";
 import { howFar, t } from "./i18n";
 import { reducedMotion } from "./motionPrefs";
+import PlaceLink from "./PlaceLink";
 import PlaceMark from "./PlaceMark";
 import { toast } from "./toast";
 
@@ -45,15 +46,15 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
         {shown.map((f) => (
           <li key={f.user_id}>
             <div className="visit-row">
-              <Link href={`/places/${f.location.id}`} className="out-now-go">
+              <PlaceLink id={f.location.id} className="out-now-go">
                 <span className="visit-row-time"><Avatar userId={f.user_id} size={36} /></span>
                 <span className="visit-row-body">
                   <span className="visit-row-name marked"><span>{f.location.name}</span><PlaceMark id={f.location.id} /></span>
                   <span className="visit-row-sub">@{f.username} · {since(f.since)}</span>
                   {where(f.location.id) ? <span className="visit-row-sub">{where(f.location.id)}</span> : null}
                 </span>
-              </Link>
-              {Number(f.location.id) === Number(at) || f.location.id === LOCATION_HOME_ID || f.location.id === LOCATION_AWAY_ID ? null : <Join id={f.user_id} on={goingTo === f.user_id} />}
+              </PlaceLink>
+              {Number(f.location.id) === Number(at) || !hasPage(f.location.id) ? null : <Join id={f.user_id} on={goingTo === f.user_id} />}
             </div>
           </li>
         ))}

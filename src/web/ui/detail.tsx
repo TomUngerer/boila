@@ -8,6 +8,7 @@ import { Link, router } from "../router";
 import Avatar from "./Avatar";
 import Button from "./Button";
 import Icon from "./Icon";
+import PlaceLink from "./PlaceLink";
 import Sheet from "./Sheet";
 import { useSlant } from "./slant";
 import { t } from "./i18n";
@@ -169,7 +170,7 @@ export function Activity({ log, wine }: { log: any; wine?: boolean }) {
       <p>
         {u ? <Link href={`/@${u.username}`} className="bold">{u.username}</Link> : t("Someone")} {getString("drink.recent_activities.drank")}{" "}
         <b>{sizeWord(log.ml, getString, wine)}</b>
-        {loc ? <> {getString("drink.recent_activities.at")} <Link href={`/places/${loc.id}`} className="bold">{loc.name}</Link></> : null}
+        {loc ? <> {getString("drink.recent_activities.at")} <PlaceLink id={loc.id} className="bold">{loc.name}</PlaceLink></> : null}
         <span className="activity-time"> · {formatDistance(new Date(log.timestamp), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
       </p>
     </li>

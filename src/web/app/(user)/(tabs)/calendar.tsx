@@ -15,6 +15,7 @@ import { useRemoveDrinks } from "../../../ui/useLogDrink";
 import PressButton from "../../../ui/PressButton";
 import Icon from "../../../ui/Icon";
 import Mood from "../../../ui/Mood";
+import PlaceLink from "../../../ui/PlaceLink";
 import PlaceMark from "../../../ui/PlaceMark";
 import { useSwipe } from "../../../ui/swipe";
 import { Empty, SkeletonList } from "../../../ui/State";
@@ -149,7 +150,7 @@ function Visit({ visit }: { visit: any }) {
     <article className="visit">
       <header className="visit-head">
         <time className="visit-time">{format(new Date(visit.timestamp), currentLang() === "fr" ? "H' h 'mm" : "HH:mm")}</time>
-        <h3 className="visit-name">{visit.location ? <><Link href={`/places/${visit.location.id}`}>{name}</Link> <PlaceMark id={visit.location.id} tick={false} /></> : name}</h3>
+        <h3 className="visit-name">{visit.location ? <><PlaceLink id={visit.location.id}>{name}</PlaceLink> <PlaceMark id={visit.location.id} tick={false} /></> : name}</h3>
         {visit.is_private ? <span className="visit-private" title={t("Private visit")} aria-label={t("Private visit")}><Icon name="user-secret" size={14} /></span> : null}
       </header>
       {visit.attendees?.length ? <div className="visit-with"><span className="muted small">{t("with")}</span><AvatarLinks userIds={visit.attendees} size={32} /></div> : null}

@@ -170,7 +170,7 @@ button,
 }
 .link:active,
 .visit-edit:active,
-.today-place:active,
+a.today-place:active,
 .segmented button:active:not([aria-checked="true"]):not([aria-pressed="true"]) {
 	opacity: 0.55;
 }
@@ -2165,7 +2165,7 @@ button.item[aria-pressed="true"],
 	flex-wrap: wrap;
 	justify-content: center;
 }
-.last-seen a {
+.last-seen :is(a, .bold) {
 	text-decoration: none;
 	display: inline-flex;
 	align-items: center;
@@ -3828,7 +3828,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .me-top { display: flex; justify-content: space-between; gap: var(--s4); width: 100%; min-height: 42px; }
 .me-top p { display: grid; align-content: start; min-width: 0; margin: 0; font-size: 14px; line-height: 1.35; text-align: left; color: var(--muted); }
 .me-top p:last-child { text-align: right; }
-.me-top a, .me-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 18px/1.25 var(--font); color: var(--ink); text-decoration: none; }
+.me-top :is(a, b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 18px/1.25 var(--font); color: var(--ink); text-decoration: none; }
 .me-photo { display: flex; align-items: center; justify-content: space-evenly; width: 100%; }
 .me-photo .avatar { flex: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 7px var(--ink); }
 .me-round { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); text-decoration: none; }
