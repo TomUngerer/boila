@@ -3691,7 +3691,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .explore .map-chip { min-height: 40px; padding: 0 14px; }
 .explore .map-chip[aria-pressed="true"] { --face: var(--tint); color: #222222; }
 .explore .map-chip-n { font-weight: 400; font-size: 14px; }
-.explore .map-chips { gap: 10px; padding-bottom: 6px; }
+.explore .map-chips { top: 8px; gap: 10px; padding-bottom: 6px; }
 .explore .map-cards { padding-bottom: 6px; bottom: 10px; }
 .explore .map-card[data-on] { --edge-c: var(--tint); }
 .slab .btn { --face: var(--key); --edge-c: #000000; min-height: 40px; padding: 0 14px; color: #ffffff; }
@@ -3740,6 +3740,16 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 html[data-keyboard] .nav { display: none; }
 html[data-keyboard] .explore-search { bottom: 0; }
 .explore { padding-bottom: calc(var(--s5) + 68px); }
+.explore-search { z-index: 5; }
+/* Down the list the tabs slide up out of the way, and the filters go up with them to stay at the top; back up a little
+   and they return. The bar still covers the notch once it's up. */
+.explore { --tabs: 72px; }
+.explore-bar { box-sizing: border-box; height: calc(var(--safe-t) + var(--tabs)); }
+.explore .map-chips--static { position: sticky; z-index: 4; top: calc(var(--safe-t) + var(--tabs)); flex: none; margin-top: calc(-1 * var(--s4)); padding-block: 8px 12px; background: var(--bg); box-shadow: 0 1px 0 var(--hairline); } /* 8 each side: the buttons' edge is 4 deep */
+.explore-bar, .explore .map-chips--static { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.explore[data-away]:not(:has(.explore-bar :focus-visible)) :is(.explore-bar, .map-chips--static) { transform: translateY(calc(-1 * var(--tabs))); }
+.explore[data-away]:has(.map-chips--static):not(:has(.explore-bar :focus-visible)) .explore-bar { box-shadow: none; } /* up there, only the filters' line shows */
+@media (prefers-reduced-motion: reduce) { .explore-bar, .explore .map-chips--static { transition: none; } }
 body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bottom: calc(var(--bottombar) + var(--safe-b) + 68px + var(--s4)); }
 
 /* ------------------------------------------------ Calendar and profiles, in the same look */

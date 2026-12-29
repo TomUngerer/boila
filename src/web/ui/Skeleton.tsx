@@ -60,7 +60,8 @@ const BODY: Record<Kind, () => ReactNode> = {
   ),
   explore: () => (
     <div className="page page--wide explore picker slab">
-      <div className="explore-bar"><div className="explore-search"><Box h={56} /></div><Box h={44} /></div>
+      <div className="explore-search"><Box h={56} /></div>
+      <div className="explore-bar"><Box h={44} /></div>
       <SkRows rows={7} />
     </div>
   ),

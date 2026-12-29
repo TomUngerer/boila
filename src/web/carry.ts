@@ -10,6 +10,7 @@ const FORMS = "boila-forms";
 const STALE = "boila-stale";
 const SCROLL = "boila-scroll";
 const TOAST = "boila-toast";
+const ROWS = "boila-rows";
 
 function read<T>(key: string, empty: T): T {
   try { return (JSON.parse(sessionStorage.getItem(key) ?? "null") as T | null) ?? empty; } catch { return empty; }
@@ -20,7 +21,7 @@ function write(key: string, value: unknown) {
 
 /** Signing out: nothing personal stays in the tab. */
 export function clearCarried() {
-  for (const k of [FORMS, STALE, TOAST]) write(k, null);
+  for (const k of [FORMS, STALE, TOAST, ROWS]) write(k, null);
 }
 
 // ------------------------------------------------------- picks and drafts
@@ -87,6 +88,10 @@ export function restoreSpot(idx: number) {
   requestAnimationFrame(step);
 }
 export const cancelRestore = () => void waiting++;
+
+/** How far a long list had been drawn (ui/scrolling.ts), so there's enough of it to go back to that spot. */
+export const rowsShown = (list: string) => read<Record<string, number>>(ROWS, {})[list] ?? 0;
+export const saveRows = (list: string, n: number) => write(ROWS, { ...read<Record<string, number>>(ROWS, {}), [list]: n });
 
 // ---------------------------------------------------------------- message
 

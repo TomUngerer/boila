@@ -22,6 +22,7 @@ import Icon from "../../../ui/Icon";
 import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
 import { useUserVisitCurrent } from "@/api/visits";
+import { useAwayOnScroll, useMoreRows } from "../../../ui/scrolling";
 import MineChips from "../../../ui/MineChips";
 import { isMine, useMine, type Mine } from "../../../ui/mine";
 import ExploreMap, { PlaceChips } from "../../../ui/ExploreMap";
@@ -48,7 +49,6 @@ function savedView() {
   try { return localStorage.getItem(VIEW_KEY) ?? undefined; } catch { return undefined; }
 }
 const MAX_RECENT = 5;
-const MAX_SUGGESTED = 12;
 
 type Recent = Record<Tab, any[]>;
 const idOf = (tab: Tab, x: any) => String(tab === "users" ? x.user_id : x.id);
@@ -68,6 +68,7 @@ export default function Explore() {
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<Recent>(loadRecent);
   const searchBox = useAboveKeyboard();
+  const away = useAwayOnScroll<HTMLDivElement>();
   // Places open as a list, or as whichever of list and map was last chosen; a computer has no map.
   const map = !useComputer() && tab === "locations" && view === "map";
 
@@ -90,11 +91,12 @@ export default function Explore() {
   return (
     <>
       {/* Over the map, the bar fades out into it (from the middle of the tabs down). */}
-      <div className="page page--wide explore picker slab" data-tab={tab} data-over-map={map && !query.trim() ? "true" : undefined}>
+      <div ref={away} className="page page--wide explore picker slab" data-tab={tab} data-over-map={map && !query.trim() ? "true" : undefined}>
+        {/* Not in the bar: that slides away, and would take the box along. */}
+        <div className="explore-search" ref={searchBox}>
+          <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
+        </div>
         <div className="explore-bar">
-          <div className="explore-search" ref={searchBox}>
-            <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, brewery, style, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
-          </div>
           <Segmented<Tab>
             label={t("What to explore")}
             value={tab}
@@ -123,15 +125,17 @@ const tally = (list: any[], ids: Record<Mine, Set<number>>) => {
 type PaneProps = { query: string; recent: any[]; open: (x: any) => void; clear: () => void };
 
 /** The shared shape of the three panes: results when searching; recent + suggested otherwise. */
-function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, max = MAX_SUGGESTED }: PaneProps & {
+function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, list: listKey, first }: PaneProps & {
   all: any[] | undefined; matches: (x: any, q: string) => boolean; row: (x: any) => ReactElement; isPending: boolean; error: unknown;
   recentTitle: string; suggestedTitle: string; idKey?: string; newHref?: string;
   /** Puts the list in suggestion order; without it the section is honestly "everything". */
   rank?: (list: any[]) => any[];
   /** Puts search results in an order for this search (drinks by strength for "5%"). */
   order?: (results: any[], q: string) => any[];
-  /** How many to list when not searching. */
-  max?: number;
+  /** Names what is listed (its filters too), for how far it had been scrolled. */
+  list: string;
+  /** Some to list first, under a title of their own. */
+  first?: { title: string; has: (x: any) => boolean };
 }) {
   const { getString } = useStrings();
   const list = all ?? [];
@@ -143,22 +147,29 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
     const q = normalizeString(query.trim());
     if (!q) return [];
     const found = list.filter((x) => matches(x, q));
-    return (order ? order(found, q) : found).slice(0, 30);
+    return order ? order(found, q) : found;
   }, [list, query]);
-  const suggested = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey]))).slice(0, max);
+  const suggested = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey])));
+  const leading = first ? suggested.filter(first.has) : [];
+  const others = first ? suggested.filter((x) => !first.has(x)) : suggested;
+  const searching = !!query.trim();
+  const long = searching ? results : others;
+  const { n, end, more } = useMoreRows(searching ? `${listKey} “${query.trim()}”` : listKey, long.length);
+  const tail = more ? <div ref={end} aria-hidden="true" /> : null;
   const grid = (items: any[]) => <ul className="list list--cards list--panel grid grid--2 grid--3">{items.map((x) => <li key={String(x[idKey])}>{row(x)}</li>)}</ul>;
 
   if (error) return <ErrorNotice error={error} />;
   if (isPending) return <SkeletonList rows={6} />;
-  if (query.trim()) {
-    return results.length ? <Section title={getString("explore.search_results")}>{grid(results)}</Section> : (
+  if (searching) {
+    return results.length ? <Section title={getString("explore.search_results")}>{grid(results.slice(0, n))}{tail}</Section> : (
       <Empty title={getString("explore.no_results")} action={newHref ? <BigButton onClick={() => router.push(newHref)}>{t("Add “%{q}”", { q: query.trim() })}</BigButton> : undefined} />
     );
   }
   return (
     <>
       {recentNow.length ? <Section title={recentTitle} link={<button type="button" className="section-link" onClick={clear}>{t("Clear")}</button>}>{grid(recentNow)}</Section> : null}
-      {suggested.length ? <Section title={suggestedTitle}>{grid(suggested)}</Section> : <Empty title={t("Nothing here yet")} />}
+      {leading.length ? <Section title={first!.title}>{grid(leading)}</Section> : null}
+      {others.length ? <Section title={leading.length ? t("Other drinks") : suggestedTitle}>{grid(others.slice(0, n))}{tail}</Section> : leading.length ? null : <Empty title={t("Nothing here yet")} />}
     </>
   );
 }
@@ -183,12 +194,12 @@ function Drinks(p: PaneProps) {
   const setMine = (m: Mine | null) => router.replace({ pathname: "/explore", params: m ? { tab: ADDRESS.drinks, mine: m } : { tab: ADDRESS.drinks } });
   const filtered = !p.query.trim() && mine ? mine : null;
   const chips = !p.query.trim() && !isPending && (mine || counts.liked + counts.not + counts.done > 0);
-  const rank = served.size ? (list: any[]) => [...list].sort((a, b) => Number(served.has(String(b.id))) - Number(served.has(String(a.id)))) : undefined;
   return (
     <>
     {chips ? <div className="map-chips map-chips--static" role="group" aria-label={t("Filter drinks")}><MineChips counts={counts} value={mine} onChange={setMine} done={t("You've had it")} /></div> : null}
-    <Pane {...p} recent={filtered ? [] : p.recent} all={filtered ? (data as any[])?.filter((d) => ids[filtered].has(Number(d.id))) : data} max={filtered ? Infinity : undefined} isPending={isPending} error={error} newHref="/drinks/new?from=explore" rank={rank}
-      recentTitle={getString("explore.recent_drinks")} suggestedTitle={filtered ? t(TITLES[filtered]) : served.size ? t("Poured at %{bar}", { bar: current?.location?.name ?? "" }) : t("All drinks")}
+    <Pane {...p} recent={filtered ? [] : p.recent} all={filtered ? (data as any[])?.filter((d) => ids[filtered].has(Number(d.id))) : data} list={`drinks ${filtered ?? ""}`} isPending={isPending} error={error} newHref="/drinks/new?from=explore"
+      first={!filtered && served.size ? { title: t("Poured at %{bar}", { bar: current?.location?.name ?? "" }), has: (d) => served.has(String(d.id)) } : undefined}
+      recentTitle={getString("explore.recent_drinks")} suggestedTitle={filtered ? t(TITLES[filtered]) : t("All drinks")}
       matches={(d, q) => {
         // "5%", ">6", "4-6": drinks of that strength, as well as any whose name has it ("Pastis 51").
         const strength = abvRange(q);
@@ -251,7 +262,7 @@ function Locations(p: PaneProps) {
   return (
     <>
     {!p.query.trim() ? <PlaceChips mine={filter} types={types} counts={counts} type={type} onType={onType} switchTo="map" onSwitch={computer ? undefined : () => show("map")} /> : null}
-    <Pane {...p} recent={mine && !p.query.trim() ? [] : p.recent.filter(real)} all={p.query.trim() ? places : type ? shown.filter((l: any) => l.type?.name === type) : shown} isPending={isPending} error={error} newHref="/places/new?from=explore" rank={rank} max={Infinity}
+    <Pane {...p} recent={mine && !p.query.trim() ? [] : p.recent.filter(real)} all={p.query.trim() ? places : type ? shown.filter((l: any) => l.type?.name === type) : shown} isPending={isPending} error={error} newHref="/places/new?from=explore" rank={rank} list={`places ${type ?? ""} ${mine ?? ""}`}
       recentTitle={getString("explore.recent_locations")} suggestedTitle={mine ? t(PLACE_TITLES[mine]) : near ? t("Near you") : t("All places")}
       matches={(l, q) => [l.name, l.address, l.type?.name].some((s) => normalizeString(s ?? "").includes(q))}
       row={(l) => <LocationRow location={l} press onClick={() => p.open(l)} />} />
@@ -287,7 +298,7 @@ function Users(p: PaneProps) {
         ))}
       </div>
     ) : null}
-    <Pane {...p} recent={searching || show === "all" ? p.recent : []} all={listed} isPending={isPending || buddiesPending} error={error} idKey="user_id" rank={rank} max={Infinity}
+    <Pane {...p} recent={searching || show === "all" ? p.recent : []} all={listed} isPending={isPending || buddiesPending} error={error} idKey="user_id" rank={rank} list={`people ${show}`}
       recentTitle={getString("explore.recent_users")} suggestedTitle={show === "buddies" ? t("Your buddies") : show === "others" ? t("Not buddies yet") : t("Everyone")}
       matches={(u, q) => [u.username, u.f_name, u.l_name, `${u.f_name} ${u.l_name}`].some((s) => normalizeString(s ?? "").includes(q))}
       row={(u) => <UserRow user={u} press="main" onClick={() => p.open(u)} />} />

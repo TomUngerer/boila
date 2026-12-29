@@ -240,6 +240,7 @@ const FR: Record<string, string> = {
   "Recent searches cleared": "Recherches récentes effacées",
   "Poured at %{bar}": "Servies à %{bar}",
   "All drinks": "Toutes les boissons",
+  "Other drinks": "Autres boissons",
   "Near you": "Près de toi",
   "All places": "Tous les lieux",
   "There now:": "En ce moment :",
