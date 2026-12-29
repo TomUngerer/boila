@@ -47,7 +47,7 @@ const Lines = ({ n = 3 }: { n?: number }) => <div className="card sk-lines">{tim
 const BODY: Record<Kind, () => ReactNode> = {
   today: () => (
     <div className="page today">
-      <div className="life"><Box h={30} /><p>{"\u00a0"}</p></div>
+      <div className="life"><Box h={46} /><p>{"\u00a0"}</p></div>
       <div className="today-glass"><Box h={22} w={80} /><div className="today-where"><Box h={42} w={160} /></div><Box h={122} w={122} round /></div>
       <div className="today-go"><Box h={55} /></div>
     </div>

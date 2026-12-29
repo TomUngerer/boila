@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { WELLBEING_STATES } from "@/constants/Data";
 import { thisDay } from "@/helpers/night";
 import { crumble } from "./crumble";
 import Face from "./Face";
@@ -7,9 +6,6 @@ import { haptic } from "./haptics";
 import { nf, t } from "./i18n";
 import { reducedMotion } from "./motionPrefs";
 import { useNight } from "./useNight";
-
-/** With no rough mornings to go by yet: the most in a day advised in France (Santé publique France), in units of 10 g. */
-const ADVISED = 2;
 
 /** The five moods' colours, worst first: the bar breaks from the right, so what's left gets greyer. */
 const STEPS = ["#a3a7a9", "#b8a894", "#ccaa80", "#e1ab6b", "#f5ac56"];
@@ -24,13 +20,12 @@ let shown: { night: number; had: number } | null = null;
  * `next`: the units of one more of the last drink.
  */
 export default function LifeBar({ next = 0 }: { next?: number }) {
-  const { limits, had, ready } = useNight();
+  const { own, full, had, ready } = useNight();
   const night = +thisDay();
   const bar = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stop = useRef(() => {});
   const [seen, setSeen] = useState(() => (shown?.night === night ? shown.had : undefined));
-  const full = limits[0]?.units ?? ADVISED;
   const leftAfter = (units: number) => Math.min(1, Math.max(0, 1 - units / full));
 
   useEffect(() => {
@@ -53,27 +48,28 @@ export default function LifeBar({ next = 0 }: { next?: number }) {
   if (!ready || had === undefined) return <div className="life" aria-hidden="true"><div className="life-row"><span className="life-face" /><div className="life-bar" /></div><p>{"\u00a0"}</p></div>;
   const units = seen ?? had;
   const life = leftAfter(units);
-  const past = limits.filter((l) => units >= l.units).at(-1);
-  const mood = past ? past.state : life <= 0 ? 3 : life > 0.6 ? 1 : 2;
+  // The face of the step the bar has come down to, in its colour: great (1) to awful (5).
+  const mood = Math.min(5, 6 - Math.ceil(life * 5 - 1e-9));
   const left = Math.round((full - units) * 10) / 10;
-  const says = limits.length
-    ? past ? t("Tomorrow could be rough")
+  const says = own
+    ? life <= 0 ? t("Tomorrow could be rough")
       : units && next && left <= next ? t("One more could be too many")
-      : t("%{n} units before a groggy morning", { n: nf(left) })
-    : life <= 0 ? t("Past the %{n} units a day advised in France", { n: ADVISED })
-      : t("%{n} left of the %{max} units a day advised", { n: nf(left), max: ADVISED });
+      : t("Units before a groggy morning")
+    : life <= 0 ? t("Past the units advised a day")
+      : t("Units advised a day");
+  const score = `${nf(Math.max(0, left))}/${nf(full)}`;
   return (
     <div className="life" data-over={life <= 0 || undefined}>
       <div className="life-row">
-        <span className="life-face"><Face id={mood} size={30} /></span>
-        <div className="life-bar" role="meter" aria-label={t("Your life tonight")} aria-valuemin={0} aria-valuemax={full} aria-valuenow={Math.max(0, left)} aria-valuetext={says}>
+        <span className="life-face"><Face id={mood} size={46} /></span>
+        <div className="life-bar" role="meter" aria-label={t("Your life tonight")} aria-valuemin={0} aria-valuemax={full} aria-valuenow={Math.max(0, left)} aria-valuetext={`${score} ${says}`} data-left={life > 0 || undefined}>
           <div className="life-room" ref={bar}>
             <span className="life-fill" data-broken={(life > 0 && life < 1) || undefined} style={{ "--life": `${life * 100}%`, background: STRIPES } as React.CSSProperties} />
             <canvas className="life-bits" ref={canvas} aria-hidden="true" />
           </div>
         </div>
       </div>
-      <p title={past ? t(WELLBEING_STATES.find((s) => s.id === past.state)!.label) : undefined}>{says}</p>
+      <p><span>{says}</span> <b className="tabular">{score}</b></p>
     </div>
   );
 }

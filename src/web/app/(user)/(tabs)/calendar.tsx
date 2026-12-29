@@ -27,12 +27,14 @@ export default function History() {
   const { userId } = useAuth();
   const { language, getString } = useStrings();
   const locale = language === "fr" ? fr : undefined;
-  // /calendar?day=2026-12-25 opens on that day.
-  const { day } = useLocalSearchParams<{ day?: string }>();
-  const [date, setDate] = useState(() => {
-    const d = day ? new Date(`${day}T00:00:00`) : thisDay();
-    return isNaN(d.getTime()) || d > thisDay() ? thisDay() : d;
-  });
+  // The day is in the address, so coming back from editing a visit (or a refresh) is on that day: `day` when another
+  // screen opened it, `on` when it was turned to here. Neither: today.
+  const { day, on } = useLocalSearchParams<{ day?: string; on?: string }>();
+  const today = +thisDay();
+  const date = useMemo(() => {
+    const d = new Date(`${day ?? on}T00:00:00`);
+    return isNaN(+d) || +d > today ? new Date(today) : d;
+  }, [day, on, today]);
   const { data, isPending } = useUserVisitListByPeriod(userId, date, "day");
   const visits: any[] = data?.visits ?? [];
   // Which days in the wheel have check-ins (a dot under the date): the months on either side of it.
@@ -45,7 +47,7 @@ export default function History() {
     const to = startOfDay(d > thisDay() ? thisDay() : d);
     if (isSameDay(to, date)) return;
     setDir(to < date ? "prev" : "next");
-    setDate(to);
+    router.setParams({ [day ? "day" : "on"]: day || !isSameDay(to, thisDay()) ? format(to, "yyyy-MM-dd") : null });
   };
   // Swiping the day under the wheel turns one day, the wheel's way: right for the day before, left for the day after.
   const swipe = useSwipe({ onPrev: () => go(subDays(date, 1)), onNext: () => go(addDays(date, 1)), canNext: !isSameDay(date, thisDay()) });

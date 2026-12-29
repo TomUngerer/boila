@@ -213,10 +213,11 @@ export const router = {
   canGoBack: () => store.current.idx > 0,
   dismiss: () => router.back(),
   dismissAll: () => go("/", "replace"),
+  /** Changes the address in place; null takes a value out of it. */
   setParams: (p: Record<string, unknown>) => {
     const qs = new URLSearchParams(store.current.search);
-    for (const [k, val] of Object.entries(p)) qs.set(k, String(val));
-    history.replaceState(history.state, "", `${store.current.pathname}?${qs}`);
+    for (const [k, val] of Object.entries(p)) val == null ? qs.delete(k) : qs.set(k, String(val));
+    history.replaceState(history.state, "", store.current.pathname + (qs.size ? `?${qs}` : ""));
     emit();
   },
 };

@@ -11,8 +11,8 @@ type Bubble = { x: number; y: number; r: number; v: number; phase: number };
  */
 export default function BeerBackdrop() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const { limits, had = 0 } = useNight();
-  const life = Math.min(1, Math.max(0, 1 - had / (limits[0]?.units ?? 2)));
+  const { full, had = 0 } = useNight();
+  const life = Math.min(1, Math.max(0, 1 - had / full));
   const level = useRef(life);
   const wake = useRef(() => {});
   useEffect(() => { level.current = life; wake.current(); }, [life]);
