@@ -4412,6 +4412,8 @@ p.small .link { font-size: inherit; }
 .life-bits { position: absolute; top: 0; left: 0; width: 100%; height: 190px; pointer-events: none; }
 .life p { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 0 50px; font: 400 15px/1.15 var(--font); color: var(--muted); text-align: left; }
 .life p b { flex: none; font-weight: 400; font-size: 18px; line-height: 17px; color: var(--ink); }
+/* Tapped seven times for the beer (beerTest.ts): no zoom, nothing selected. */
+.today-glass .glass { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 /* The beer behind Today, being tried out. Under everything, over the page's own background. */
 .today:has(> .beer-backdrop) { isolation: isolate; }
 .beer-backdrop { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: calc(100% - var(--bottombar) - var(--safe-b)); pointer-events: none; --beer-dark: 0; }

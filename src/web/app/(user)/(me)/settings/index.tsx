@@ -12,13 +12,11 @@ import Icon from "../../../../ui/Icon";
 import Sheet from "../../../../ui/Sheet";
 import { t } from "../../../../ui/i18n";
 import { usePendingDrinks } from "../../../../ui/pendingDrinks";
-import { beerOn, setBeer } from "../../../../ui/beerTest";
 import { useOnline } from "../../../../offline/online";
 
 export default function Settings() {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [beer, setBeerOn] = useState(beerOn);
   const { data: me } = useMe();
   const update = useUpdateMe();
   const { data: isAdmin } = useIsAdmin();
@@ -52,11 +50,6 @@ export default function Settings() {
       {isAdmin ? (
         <MenuGroup title={t("Admin")}>
           <MenuRow href="/settings/review" icon="pen" label={t("To review")} value={toReview || undefined} />
-        </MenuGroup>
-      ) : null}
-      {isAdmin || import.meta.env.DEV ? (
-        <MenuGroup title={t("Being tried out")}>
-          <MenuSwitch icon="beer-glass-full" label={t("Beer background (test)")} checked={beer} onChange={(on) => { setBeer(on); setBeerOn(on); }} />
         </MenuGroup>
       ) : null}
       <MenuGroup title={t("About")}>

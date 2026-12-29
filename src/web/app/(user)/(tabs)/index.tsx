@@ -23,7 +23,7 @@ import GetHome from "../../../ui/GetHome";
 import Outings, { Coming } from "../../../ui/Outings";
 import LifeBar from "../../../ui/LifeBar";
 import BeerBackdrop from "../../../ui/BeerBackdrop";
-import { beerOn } from "../../../ui/beerTest";
+import { beerOn, tapGlass } from "../../../ui/beerTest";
 import Mood from "../../../ui/Mood";
 import { useUnreadCount } from "@/api/notifications";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
@@ -47,6 +47,14 @@ export default function Today() {
   // Who's out goes first, so give it a moment: arriving late, it would push the buttons down under your thumb.
   const mates = useFriendsOut(userId);
   const [waited, setWaited] = useState(false);
+  const [beer, setBeer] = useState(beerOn);
+  const onGlass = () => {
+    const on = tapGlass();
+    if (on === null) return;
+    setBeer(on);
+    haptic("thud");
+    toast(t(on ? "Beer on tap" : "Beer off"));
+  };
   useEffect(() => { const id = setTimeout(() => setWaited(true), 700); return () => clearTimeout(id); }, []);
 
   const header = <Screen options={{ title: getString("app_name"), headerTitle: () => <h1><Wordmark height={26} /></h1>, headerTitleAlign: "center", headerStyle: { backgroundColor: "var(--bg)" }, headerShadowVisible: false, headerRight: () => <Bell /> }} />;
@@ -112,7 +120,7 @@ export default function Today() {
     <>
       {header}
       <div className="page today">
-        {beerOn() ? <BeerBackdrop /> : null}
+        {beer ? <BeerBackdrop /> : null}
         <LifeBar />
         {!visit ? <MorningAfter /> : null}
         <Outings visit={visit} />
@@ -129,7 +137,7 @@ export default function Today() {
             {visit && !(ml > 0) ? <p className="today-none">{t((today?.totalUnits ?? 0) > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
           </div>
           {me?.ninja ? <Link href="/settings" className="today-private"><Icon name="ninja" size={16} /> {t("Ninja mode")}</Link> : visit?.is_private ? <p className="today-private"><Icon name="ninja" size={16} /> {t("Private visit")}</p> : null}
-          <TodayGlass ml={ml} />
+          <TodayGlass ml={ml} onClick={onGlass} />
           {ml > 0 ? (
             <p className="today-amount">
               <b>{amountOf(ml)}</b> <span aria-hidden="true">•</span> <span className="muted"><CountUp value={visit?.totalUnits ?? 0} pop /> {unitWord(visit?.totalUnits ?? 0)}</span>
@@ -179,8 +187,8 @@ export default function Today() {
 }
 
 /** The mug, on a circle that gives way to the check-in steps'. */
-function TodayGlass({ ml }: { ml: number }) {
-  return <BeerGlass ref={useCircle<HTMLSpanElement>("today")} ml={ml} size={94} bg />;
+function TodayGlass({ ml, onClick }: { ml: number; onClick: () => void }) {
+  return <BeerGlass ref={useCircle<HTMLSpanElement>("today")} ml={ml} size={94} bg onClick={onClick} />;
 }
 
 /** Drinks logged without signal, still waiting to be sent. */

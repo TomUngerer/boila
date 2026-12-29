@@ -7,11 +7,11 @@ const KEG = 30000;
 const PINT = 500;
 
 /** A glass that fills with orange up to `ml` (full, with foam, from a pint). */
-export function BeerGlass({ ml = 0, size = 80, bg = false, ref }: { ml?: number; size?: number; bg?: boolean; ref?: Ref<HTMLSpanElement> }) {
+export function BeerGlass({ ml = 0, size = 80, bg = false, ref, onClick }: { ml?: number; size?: number; bg?: boolean; ref?: Ref<HTMLSpanElement>; onClick?: () => void }) {
   const fill = Math.min(ml / PINT, 1);
   const on = useMounted();
   return (
-    <span ref={ref} className="glass" style={{ width: size * 1.3, height: size * 1.3, background: bg ? "var(--line)" : undefined }} aria-hidden="true">
+    <span ref={ref} onClick={onClick} className="glass" style={{ width: size * 1.3, height: size * 1.3, background: bg ? "var(--line)" : undefined }} aria-hidden="true">
       {bg ? <span className="glass-shadow" style={{ width: size * 0.66, height: size * 0.047, left: size * 0.36, top: size * 1.275 }} /> : null}
       <span className="glass-liquid" style={{ width: size * 0.46, height: `${(on ? fill : 0) * size * 0.95}px`, left: "50%", transform: "translateX(-50%)" }} />
       <img src="/assets/images/glass.svg" alt="" style={{ height: size, marginLeft: size * 0.14 }} />
