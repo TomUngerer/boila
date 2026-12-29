@@ -18,6 +18,9 @@ export const language = v.union(v.literal("en"), v.literal("fr"));
 export const attributeType = v.union(v.literal("drink"), v.literal("location"));
 
 export const editKind = v.union(v.literal("place"), v.literal("drink"));
+/** Bottle caps (lib/caps.ts): what they're worth, and what for. */
+export const capColour = v.union(v.literal("white"), v.literal("red"), v.literal("blue"), v.literal("black"), v.literal("gold"));
+export const capFor = v.union(v.literal("place"), v.literal("drink"), v.literal("menu"));
 /** A form's value: a text, a number (or the number of a type or country), numbers (of amenities), or rows of hours. */
 export const editValue = v.union(v.null(), v.string(), v.number(), v.array(v.number()), v.array(v.object({ days: v.array(v.number()), open_time: v.string(), close_time: v.string() })));
 
@@ -98,7 +101,7 @@ export default defineSchema({
     seenAt: v.optional(v.number()),
     readAt: v.optional(v.number()),
     // What happened, so the app can phrase it in the reader's language.
-    kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"), v.literal("cheers"), v.literal("cheers_back"))),
+    kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"), v.literal("cap"), v.literal("cheers"), v.literal("cheers_back"))),
     actor: v.optional(v.string()),
     place: v.optional(v.string()),
     // "nearby": the place's number, the drink, how far it was, and the visit (one alert per visit).
@@ -107,6 +110,9 @@ export default defineSchema({
     // "edit_ok", "edit_no": the drink it was about (or placeNum), and why not.
     drinkNum: v.optional(v.number()),
     reason: v.optional(v.string()),
+    // "edit_ok", "cap" (something they added was kept): the bottle cap it earned, and what for.
+    cap: v.optional(capColour),
+    capFor: v.optional(capFor),
     metres: v.optional(v.number()),
     visitId: v.optional(v.id("visits")),
     // Deleted by its reader, but kept so the same visit doesn't alert them again.
@@ -203,6 +209,7 @@ export default defineSchema({
     at: v.number(), // when it was last sent
     reviewedBy: v.optional(v.id("users")),
     reason: v.optional(v.string()),
+    cap: v.optional(v.union(capColour, v.null())), // given when approved; null: an admin gave none, or a better one the same day took over
   })
     .index("by_status", ["status", "at"])
     .index("by_user", ["userId", "status", "added"])

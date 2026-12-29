@@ -409,7 +409,7 @@ export const notifications = query({
     for (const name of new Set(rows.flatMap((n) => (n.kind === "nearby" && n.actor ? [n.actor] : [])))) {
       if ((await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", name)).first())?.ninja) ninjas.add(name);
     }
-    return rows.filter((n) => n.deletedAt === undefined && !(n.kind === "nearby" && n.actor && ninjas.has(n.actor))).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, drink_id: n.drinkNum ?? null, reason: n.reason ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined, seen: n.seenAt !== undefined || n.readAt !== undefined }));
+    return rows.filter((n) => n.deletedAt === undefined && !(n.kind === "nearby" && n.actor && ninjas.has(n.actor))).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, drink_id: n.drinkNum ?? null, reason: n.reason ?? null, cap: n.cap ?? null, cap_for: n.capFor ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined, seen: n.seenAt !== undefined || n.readAt !== undefined }));
   },
 });
 

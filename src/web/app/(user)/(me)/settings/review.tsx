@@ -7,7 +7,9 @@ import { useIsAdmin } from "@/api/me";
 import useStrings from "@/constants/strings";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
 import { Link } from "../../../../router";
+import { CAPS, COLOURS, type CapColour } from "../../../../../../convex/lib/caps";
 import Button from "../../../../ui/Button";
+import Cap from "../../../../ui/Cap";
 import { TextField } from "../../../../ui/Field";
 import Icon from "../../../../ui/Icon";
 import Sheet from "../../../../ui/Sheet";
@@ -25,7 +27,7 @@ export default function Review() {
   if (error) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
   if (!isAdmin) return <div className="page"><Empty title={t("Only admins can see this.")} /></div>;
   if (!data.length) return <div className="page"><Empty icon={<Icon name="check" size={28} />} title={t("Nothing to review")}>{t("Suggested changes, and places and drinks added by members, show up here.")}</Empty></div>;
-  return <div className="page slab reviews">{data.map((e) => <Card key={e.id} e={e} />)}</div>;
+  return <div className="page slab reviews">{data.map((e) => <Card key={`${e.id} ${e.at} ${e.had}`} e={e} />)}</div>;
 }
 
 function Card({ e }: { e: ToReview }) {
@@ -34,6 +36,9 @@ function Card({ e }: { e: ToReview }) {
   const stop = useSetStopped();
   const [asking, setAsking] = useState<"refuse" | "remove" | null>(null);
   const [reason, setReason] = useState("");
+  // They already have one for it that day: only a better one counts, so nothing else can be picked.
+  const least = e.had ? CAPS[e.had] : 0;
+  const [cap, setCap] = useState<CapColour | null>(e.cap && CAPS[e.cap] > least ? e.cap : null);
   const page = `/${e.kind === "place" ? "places" : "drinks"}/${e.num}`;
   const run = async (x: Parameters<typeof review.mutateAsync>[0], done: string) => {
     try {
@@ -97,9 +102,19 @@ function Card({ e }: { e: ToReview }) {
           {moved ? <div><dt>{t("Position")}</dt><dd>{typeof to.latitude === "number" && typeof to.longitude === "number" ? <a className="link" href={mapsUrl(e.name ?? "", to.latitude, to.longitude)} target="_blank" rel="noreferrer">{t("Open in a map")}</a> : t("Moved on the map")}</dd></div> : null}
         </dl>
       ) : null}
+      {e.name ? (
+        <div className="cap-pick" role="group" aria-label={t("Bottle cap")}>
+          {COLOURS.map((c) => (
+            <button key={c} type="button" aria-pressed={cap === c} disabled={CAPS[c] <= least} aria-label={t(CAPS[c] === 1 ? "%{p} point" : "%{p} points", { p: CAPS[c] })} onClick={() => setCap(cap === c ? null : c)}>
+              <Cap colour={c} print={CAPS[c]} size={46} />
+            </button>
+          ))}
+          <p className="muted small">{e.had ? t("They already have a %{p}-point cap for this. A better one replaces it.", { p: least }) : cap ? t("Tap to change it, tap again for none.") : t("No cap")}</p>
+        </div>
+      ) : null}
       <div className="btn-row">
         <Button variant="light" disabled={review.isPending} onClick={() => setAsking(e.added ? "remove" : "refuse")}>{t(e.menu ? "Undo" : e.added ? "Remove" : "Refuse")}</Button>
-        <Button loading={review.isPending && !asking} onClick={() => run({ id: e.id, act: "approve", at: e.at }, t(e.added ? "Kept" : "Change approved"))}>{t(e.added ? "Keep" : "Approve")}</Button>
+        <Button loading={review.isPending && !asking} onClick={() => run({ id: e.id, act: "approve", at: e.at, cap }, t(e.added ? "Kept" : "Change approved"))}>{t(e.added ? "Keep" : "Approve")}</Button>
       </div>
       <Sheet open={asking === "refuse"} onClose={() => setAsking(null)} title={t("Reject this change?")}>
         <TextField label={t("Why?")} hint={t("Optional")} value={reason} maxLength={200} onChange={(x) => setReason(x.target.value)} autoComplete="off" />

@@ -10,6 +10,7 @@
 
 import type * as account from "../account.js";
 import type * as auth from "../auth.js";
+import type * as caps from "../caps.js";
 import type * as catalog from "../catalog.js";
 import type * as cheers from "../cheers.js";
 import type * as crawls from "../crawls.js";
@@ -17,6 +18,7 @@ import type * as devEmail from "../devEmail.js";
 import type * as edits from "../edits.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_buddies from "../lib/buddies.js";
+import type * as lib_caps from "../lib/caps.js";
 import type * as lib_countries from "../lib/countries.js";
 import type * as lib_emails from "../lib/emails.js";
 import type * as lib_ids from "../lib/ids.js";
@@ -44,6 +46,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   account: typeof account;
   auth: typeof auth;
+  caps: typeof caps;
   catalog: typeof catalog;
   cheers: typeof cheers;
   crawls: typeof crawls;
@@ -51,6 +54,7 @@ declare const fullApi: ApiFromModules<{
   edits: typeof edits;
   "lib/auth": typeof lib_auth;
   "lib/buddies": typeof lib_buddies;
+  "lib/caps": typeof lib_caps;
   "lib/countries": typeof lib_countries;
   "lib/emails": typeof lib_emails;
   "lib/ids": typeof lib_ids;

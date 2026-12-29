@@ -23,7 +23,7 @@ export const PRIVACY: Both = {
         "How you felt the next day, if you say so.",
         "The places and drinks you like, don't like or have tried.",
         "Your mates, mate groups, invitations, notifications, and when you last sent a mate a cheers.",
-        "Places and drinks you add, and the changes you suggest.",
+        "Places and drinks you add, the changes you suggest, and the bottle caps you earn for them.",
         "If you allow notifications: the address your browser gives us to reach your phone.",
       ],
     ] },
@@ -33,7 +33,7 @@ export const PRIVACY: Both = {
     ] },
     { title: "Who sees what", body: [
       [
-        "Anyone with an account: your username, name, photo, mates, and the places and drinks you like or don't like.",
+        "Anyone with an account: your username, name, photo, mates, bottle caps, and the places and drinks you like or don't like.",
         "Your mates, and people you add to a visit: where you were, when, with whom and what you drank. Mates nearby can be told when you log a drink.",
         "Only you: private visits, how you felt, your email address, date of birth, gender, height and weight.",
       ],
@@ -90,7 +90,7 @@ export const PRIVACY: Both = {
         "Comment tu te sentais le lendemain, si tu le dis.",
         "Les lieux et les boissons que tu aimes, que tu n'aimes pas ou que tu as essayés.",
         "Tes potes, groupes, invitations, notifications, et la dernière fois que tu as dit santé à un pote.",
-        "Les lieux et boissons que tu ajoutes, et les corrections que tu proposes.",
+        "Les lieux et boissons que tu ajoutes, les modifications que tu proposes, et les capsules que tu gagnes pour ça.",
         "Si tu acceptes les notifications : l'adresse que ton navigateur nous donne pour joindre ton téléphone.",
       ],
     ] },
@@ -100,7 +100,7 @@ export const PRIVACY: Both = {
     ] },
     { title: "Qui voit quoi", body: [
       [
-        "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes potes, et les lieux et boissons que tu aimes ou n'aimes pas.",
+        "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes potes, tes capsules, et les lieux et boissons que tu aimes ou n'aimes pas.",
         "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais, quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu ajoutes un verre.",
         "Toi seulement : les sorties privées, comment tu te sentais, ton adresse e-mail, ta date de naissance, ton genre, ta taille et ton poids.",
       ],

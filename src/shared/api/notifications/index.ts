@@ -1,3 +1,4 @@
+import type { CapColour, CapFor } from "../../../../convex/lib/caps"
 import { api, m, q } from "@/lib/convex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/providers/AuthProvider"
@@ -5,7 +6,7 @@ import { useAuth } from "@/providers/AuthProvider"
 export type Notification = {
 	id: string
 	body: string
-	kind: "follow" | "buddies" | "with" | "nearby" | "review" | "join" | "invite" | "edit_ok" | "edit_no" | "cheers" | "cheers_back" | null
+	kind: "follow" | "buddies" | "with" | "nearby" | "review" | "join" | "invite" | "edit_ok" | "edit_no" | "cap" | "cheers" | "cheers_back" | null
 	actor: string | null
 	place: string | null
 	/** "nearby": the place's id, the drink and how far it was (rounded to 100 m). */
@@ -15,6 +16,9 @@ export type Notification = {
 	/** "edit_ok", "edit_no": the drink it was about (or place_id), and why it wasn't kept. */
 	drink_id: number | null
 	reason: string | null
+	/** "edit_ok", "cap": the bottle cap it earned, and what for. */
+	cap?: CapColour | null
+	cap_for?: CapFor | null
 	created_at: string
 	/** Opened, or ticked off with the rest. */
 	read: boolean

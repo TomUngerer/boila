@@ -1,3 +1,4 @@
+import type { CapColour } from "../../../../convex/lib/caps"
 import useStrings from "@/constants/strings"
 import { api, m, mNow, q } from "@/lib/convex"
 import { useAuth } from "@/providers/AuthProvider"
@@ -7,6 +8,9 @@ export type EditKind = "place" | "drink"
 type Hours = { days: number[]; open_time: string; close_time: string }[]
 export type EditValue = null | string | number | number[] | Hours
 export type ToReview = {
+	/** The bottle cap suggested for it, and the one they already have for the same thing that day. */
+	cap: CapColour | null
+	had: CapColour | null
 	id: string
 	/** The version read: approving sends it back. */
 	at: number
@@ -40,7 +44,7 @@ export const useMyEdit = (kind: EditKind, num: number | null) => {
 const useRefresh = () => {
 	const queryClient = useQueryClient()
 	return () =>
-		Promise.all(["location_drinks", "drink_places", "locations", "drinks", "opening_hours", "happy_hours", "edits"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
+		Promise.all(["location_drinks", "drink_places", "locations", "drinks", "opening_hours", "happy_hours", "edits", "caps"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
 }
 
 /** Sends a form. It's live at once for an admin ("applied"); anyone else's waits for one ("waiting"). */
@@ -69,9 +73,9 @@ export const useToReview = () => {
 export const useReview = () => {
 	const refresh = useRefresh()
 	return useMutation({
-		async mutationFn(x: { id: string; act: "approve"; at: number } | { id: string; act: "refuse"; reason?: string } | { id: string; act: "remove" }) {
+		async mutationFn(x: { id: string; act: "approve"; at: number; cap: CapColour | null } | { id: string; act: "refuse"; reason?: string } | { id: string; act: "remove" }) {
 			const id = x.id as any
-			if (x.act === "approve") await m(api.edits.approve, { id, at: x.at })
+			if (x.act === "approve") await m(api.edits.approve, { id, at: x.at, cap: x.cap })
 			else if (x.act === "refuse") await m(api.edits.refuse, { id, reason: x.reason })
 			else await m(api.edits.removeAdded, { id })
 		},

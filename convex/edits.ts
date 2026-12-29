@@ -4,12 +4,13 @@
  */
 import { ConvexError, v, type Infer } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { drinkFields } from "./catalog";
 import { getMember, requireAdmin, requireEditor } from "./lib/auth";
+import { CAPS, capFor, suggestCap, type CapColour } from "./lib/caps";
 import { notify } from "./lib/notify";
 import { byNum, iso, nameIn } from "./lib/ids";
-import { editKind, editValue } from "./schema";
+import { capColour, editKind, editValue } from "./schema";
 import { revertMenu } from "./menus";
 import { addHours, locationFields } from "./places";
 
@@ -232,11 +233,27 @@ export const toReview = query({
         const d = await ctx.db.get("drinks", m.drinkId);
         if (d) menu.push({ num: d.num, name: d.name, gone: m.gone });
       }
-      out.push({ id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added, name: row?.name ?? null, username: user?.username ?? null, user_id: e.userId, canStop: !!user && !user.isAdmin && !user.noEdits, created_at: iso(e.at), changes, ...(e.menu ? { menu } : {}) });
+      const had = (await sameDay(ctx, e))?.cap ?? null;
+      out.push({ cap: now ? suggestCap(e, now) : null, had, id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added, name: row?.name ?? null, username: user?.username ?? null, user_id: e.userId, canStop: !!user && !user.isAdmin && !user.noEdits, created_at: iso(e.at), changes, ...(e.menu ? { menu } : {}) });
     }
     return out;
   },
 });
+
+/** The capped change of theirs to the same place or drink, sent within a day of this one: only the better cap counts. */
+async function sameDay(ctx: QueryCtx, e: Doc<"edits">) {
+  const rows = await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", e.kind).eq("num", e.num)).take(500);
+  return rows.find((o) => o._id !== e._id && o.userId === e.userId && o.status === "approved" && o.cap && Math.abs(o.at - e.at) < 86_400_000) ?? null;
+}
+
+/** The cap it ends up with: none when they already have as good a one for it that day. A better one takes its place. */
+async function capped(ctx: MutationCtx, e: Doc<"edits">, cap: CapColour | null) {
+  const other = cap ? await sameDay(ctx, e) : null;
+  if (!cap || !other?.cap) return cap;
+  if (CAPS[other.cap] >= CAPS[cap]) return null;
+  await ctx.db.patch("edits", other._id, { cap: null });
+  return cap;
+}
 
 async function waitingEdit(ctx: MutationCtx, id: Id<"edits">) {
   const e = await ctx.db.get("edits", id);
@@ -245,29 +262,34 @@ async function waitingEdit(ctx: MutationCtx, id: Id<"edits">) {
   return e;
 }
 
-async function tell(ctx: MutationCtx, e: Doc<"edits">, ok: boolean, reason?: string) {
+async function tell(ctx: MutationCtx, e: Doc<"edits">, ok: boolean, { reason, cap }: { reason?: string; cap?: CapColour | null } = {}) {
   const row = await find(ctx, e.kind, e.num);
-  if (!row || e.added) return;
+  // What they added was live already: only news if it earned a cap.
+  if (!row || (e.added && !cap)) return;
   // Someone who was stopped isn't told of it, so not of a refusal either.
   if (!ok && (await ctx.db.get("users", e.userId))?.noEdits) return;
   await notify(ctx, {
-    userId: e.userId, kind: ok ? "edit_ok" : "edit_no", place: row.name, reason,
-    body: ok ? `Your change to ${row.name} is live. Thanks!` : `Your change to ${row.name} wasn't kept.${reason ? ` ${reason}` : ""}`,
+    userId: e.userId, kind: e.added ? "cap" : ok ? "edit_ok" : "edit_no", place: row.name, reason,
+    ...(cap ? { cap, capFor: capFor(e) } : {}),
+    body: e.added ? `You earned a bottle cap for ${row.name}. Thanks!` : ok ? `Your change to ${row.name} is live. Thanks!` : `Your change to ${row.name} wasn't kept.${reason ? ` ${reason}` : ""}`,
     ...(e.kind === "place" ? { placeNum: e.num } : { drinkNum: e.num }),
   });
 }
 
-/** Put it live. `at`: the version that was on screen, so nobody can swap it for something else while it's being read. */
+/** Put it live, with the bottle cap it earns (null: none). `at`: the version that was on screen, so nobody can swap it for something else while it's being read. */
 export const approve = mutation({
-  args: { id: v.id("edits"), at: v.number() },
+  args: { id: v.id("edits"), at: v.number(), cap: v.optional(v.union(capColour, v.null())) },
   returns: v.null(),
-  handler: async (ctx, { id, at }) => {
+  handler: async (ctx, { id, at, cap }) => {
     const me = await requireAdmin(ctx);
     const e = await waitingEdit(ctx, id);
     if (e.at !== at) throw new ConvexError({ code: "CHANGED", message: "Changed while you were reading." });
     await apply(ctx, e.kind, e.num, e.changes);
-    await ctx.db.patch("edits", id, { status: "approved", reviewedBy: me._id });
-    await tell(ctx, e, true);
+    // Deleted since: nothing to thank them for.
+    const given = (await find(ctx, e.kind, e.num)) ? await capped(ctx, e, cap ?? null) : null;
+    // A page from before caps sends nothing: left open, for fillCaps.
+    await ctx.db.patch("edits", id, { status: "approved", reviewedBy: me._id, ...(cap === undefined ? {} : { cap: given }) });
+    await tell(ctx, e, true, { cap: given });
     return null;
   },
 });
@@ -281,7 +303,7 @@ export const refuse = mutation({
     if (e.added) throw bad("Remove it instead.");
     const why = reason?.trim().slice(0, 200) || undefined;
     await ctx.db.patch("edits", id, { status: "refused", reviewedBy: me._id, reason: why });
-    await tell(ctx, e, false, why);
+    await tell(ctx, e, false, { reason: why });
     return null;
   },
 });
@@ -317,9 +339,9 @@ export const removeAdded = mutation({
       }
       await ctx.db.delete("drinks", d);
     }
-    // Suggestions about something that's gone go with it.
+    // Suggestions about something that's gone go with it. Approved ones stay: they earned caps.
     for (const other of await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", e.kind).eq("num", e.num)).take(200)) {
-      if (other._id !== id) await ctx.db.delete("edits", other._id);
+      if (other._id !== id && other.status !== "approved") await ctx.db.delete("edits", other._id);
     }
     await ctx.db.patch("edits", id, { status: "refused", reviewedBy: me._id });
     return null;
@@ -347,5 +369,27 @@ export const stopped = query({
     if (!(await getMember(ctx))?.isAdmin) return [];
     const rows = await ctx.db.query("users").withIndex("by_no_edits", (q) => q.eq("noEdits", true)).take(200);
     return rows.map((u) => ({ user_id: u._id, username: u.username ?? "", f_name: u.firstName ?? "", l_name: u.lastName ?? "" }));
+  },
+});
+
+/**
+ * Once, when caps came in: one for each change approved before, as suggested. Nobody is told. Run again, it does nothing more.
+ *   npx convex run edits:fillCaps
+ */
+export const fillCaps = internalMutation({
+  args: {},
+  returns: v.object({ approved: v.number(), given: v.number() }),
+  handler: async (ctx) => {
+    const rows = await ctx.db.query("edits").withIndex("by_status", (q) => q.eq("status", "approved")).take(1000);
+    let given = 0;
+    for (const { _id } of rows) {
+      const e = await ctx.db.get("edits", _id);
+      if (!e || e.cap !== undefined) continue;
+      const now = await valuesOf(ctx, e.kind, e.num);
+      const cap = now ? await capped(ctx, e, suggestCap(e, now)) : null;
+      await ctx.db.patch("edits", _id, { cap });
+      if (cap) given++;
+    }
+    return { approved: rows.length, given };
   },
 });

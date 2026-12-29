@@ -43,7 +43,7 @@ function words(n: Doc<"notifications">, fr: boolean) {
   const who = `@${n.actor}`, at = n.place ?? "";
   // The two that aren't places: "at home", not "at Home / Shop".
   const where = at === "Home / Shop" ? (fr ? "à la maison" : "at home") : at === "Away" ? (fr ? "hors de Marseille" : "away from Marseille") : `${fr ? "à" : "at"} ${at}`;
-  switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" ? n.kind : undefined) {
+  switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" || n.kind === "cap" ? n.kind : undefined) {
     case "follow": return fr ? `${who} veut t'ajouter comme pote.` : `${who} wants to add you as a mate.`;
     case "buddies": return fr ? `${who} et toi, vous êtes maintenant potes !` : `You and ${who} are now mates!`;
     case "cheers": return fr ? `${who} te dit santé !` : `${who} says cheers!`;
@@ -54,6 +54,9 @@ function words(n: Doc<"notifications">, fr: boolean) {
     case "nearby": return fr ? `${who} boit un verre de ${n.drink} à ${at}, à ${n.metres} m de toi.` : `${who} is having a ${n.drink} at ${at}, ${n.metres} m from you.`;
     case "review": return fr ? `${who} a proposé une modification pour ${at}.` : `${who} suggested a change to ${at}.`;
     case "edit_ok": return fr ? `Ta modification est en ligne. Merci ! ${at}` : `Your change is live. Thanks! ${at}`;
+    case "cap": return n.capFor === "menu"
+      ? fr ? `Tu gagnes une capsule. Merci d'avoir dit ce qu'on y sert : ${at}` : `You earned a bottle cap. Thanks for saying what they serve: ${at}`
+      : fr ? `Tu gagnes une capsule. Merci pour l'ajout : ${at}` : `You earned a bottle cap. Thanks for adding: ${at}`;
     case "edit_no": return (fr ? `Ta modification n'a pas été acceptée : ${at}` : `Your suggested change wasn't approved: ${at}`) + (n.reason ? `. ${n.reason}` : "");
     default: return n.body;
   }

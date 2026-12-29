@@ -4,6 +4,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { Link, Screen, useLocalSearchParams } from "../../../../../router";
 import { Empty, Loading } from "../../../../../ui/State";
 import { Favourites, ProfileHeader, UserTotals } from "../../../../../ui/profile";
+import CapPile from "../../../../../ui/CapPile";
 import Icon from "../../../../../ui/Icon";
 import RecentDays from "../../../../../ui/RecentDays";
 import { t } from "../../../../../ui/i18n";
@@ -38,6 +39,7 @@ function Nights({ id, own }: { id: string; own: boolean }) {
   return (
     <>
       {known ? <UserTotals userId={id} /> : null}
+      <CapPile userId={id} own={own} />
       <Favourites userId={id} />
       {known ? <RecentDays userId={id} own={own} /> : isPending ? null : <p className="buddies-only"><Icon name="lock" size={14} /> {t("Only their mates can see their nights out.")}</p>}
     </>

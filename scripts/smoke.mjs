@@ -150,6 +150,10 @@ const steps = [
   "ss person",
   ...screen("/calendar", "calendar", "Add a visit"),
   ...screen("/me", "me", `@${USER}`),
+  "# no bottle caps yet: how to earn them",
+  "click .cap-pile",
+  "expect A place added or corrected",
+  "ss caps",
 
   "# a drink, and its edit form (opens prefilled)",
   ...screen("/explore?tab=drinks", "explore-again"),

@@ -1,6 +1,7 @@
 import { useMe } from "@/api/me";
 import { useAuth } from "@/providers/AuthProvider";
 import { Link } from "../../../router";
+import CapPile from "../../../ui/CapPile";
 import Icon from "../../../ui/Icon";
 import RecentDays from "../../../ui/RecentDays";
 import { Loading } from "../../../ui/State";
@@ -26,6 +27,7 @@ export default function Me() {
         </aside>
         <div className="stack">
           <PeriodStats userId={userId} />
+          <CapPile userId={userId} own />
           <Wellbeing />
           <Favourites userId={userId} />
           <RecentDays userId={userId} />
