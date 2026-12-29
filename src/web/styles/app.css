@@ -4415,9 +4415,9 @@ p.small .link { font-size: inherit; }
 /* Tapped seven times for the beer (beerTest.ts): no zoom, nothing selected. */
 .today-glass .glass { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 /* The beer behind Today, being tried out. Under everything, over the page's own background. */
-.today:has(> .beer-backdrop) { isolation: isolate; }
+.today:has(> .beer-backdrop) { --muted: #3f2a0c; isolation: isolate; } /* its greys are for a grey page */
 .beer-backdrop { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: calc(100% - var(--bottombar) - var(--safe-b)); pointer-events: none; --beer-dark: 0; }
-@media (prefers-color-scheme: dark) { .beer-backdrop { --beer-dark: 1; } }
+@media (prefers-color-scheme: dark) { .beer-backdrop { --beer-dark: 1; } .today:has(> .beer-backdrop) { --muted: #f3e3c8; } }
 
 /* A logged drink's message comes down from the top, off Today's buttons (and any message there). */
 .toast[data-kind="drink"], body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 72px); bottom: auto; }
