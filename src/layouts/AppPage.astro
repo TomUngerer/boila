@@ -49,6 +49,14 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
         e.stopImmediatePropagation();
       });
     </script>
+    <script is:inline>
+      // Chrome's offer to install the app, kept for the button in Settings (src/web/ui/install.ts) instead of its own banner.
+      addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        window.__boilaInstall = e;
+        dispatchEvent(new Event("boila-install"));
+      });
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/app-icons/icon-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

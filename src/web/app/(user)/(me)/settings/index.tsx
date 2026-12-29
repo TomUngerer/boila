@@ -9,6 +9,7 @@ import { getTheme } from "../../../../ui/theme";
 import { toast } from "../../../../ui/toast";
 import Button from "../../../../ui/Button";
 import Icon from "../../../../ui/Icon";
+import InstallRow from "../../../../ui/InstallRow";
 import Sheet from "../../../../ui/Sheet";
 import { t } from "../../../../ui/i18n";
 import { usePendingDrinks } from "../../../../ui/pendingDrinks";
@@ -46,6 +47,7 @@ export default function Settings() {
         <MenuRow href="/settings/preferences" icon="sliders" label={t("Preferences")} value={prefs} />
         <MenuRow href="/notifications" icon="bell" label={t("Notifications")} />
         <MenuRow href="/groups" icon="users" label={t("Friend groups")} />
+        <InstallRow />
       </MenuGroup>
       {isAdmin ? (
         <MenuGroup title={t("Admin")}>

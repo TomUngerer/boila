@@ -1,6 +1,7 @@
 /** Notifications on this phone, with the app closed: is it on, turning it on and off. The service worker shows them (public/sw.js). */
 import { useCallback, useEffect, useState } from "react";
 import { api, m, q } from "@/lib/convex";
+import { apple, installed } from "./install";
 
 /** "install": an iPhone or iPad that only allows it from the home screen. "blocked": refused in the browser's settings. */
 export type AlertState = "none" | "install" | "blocked" | "off" | "on";
@@ -8,9 +9,6 @@ const WANTED = "boila-alerts";
 
 const wanted = () => { try { return localStorage.getItem(WANTED) === "1"; } catch { return false; } };
 const want = (on: boolean) => { try { on ? localStorage.setItem(WANTED, "1") : localStorage.removeItem(WANTED); } catch { /* blocked storage */ } };
-
-const apple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
-const installed = () => matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
 
 const worker = async () => ("serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : undefined);
 

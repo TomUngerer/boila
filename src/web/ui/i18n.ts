@@ -539,6 +539,10 @@ const FR: Record<string, string> = {
   "checked in with you at %{place}.": "s'est enregistré avec toi à %{place}.",
   "Notifications, %{n} unread": "Notifications, %{n} non lues",
   // settings
+  "Install Boilà": "Installer Boilà",
+  "Its own icon, and no address bar": "Sa propre icône, sans barre d'adresse",
+  "Tap Share in your browser, then Add to Home Screen, and open Boilà from there.": "Touche Partager dans ton navigateur, puis Sur l'écran d'accueil, et ouvre Boilà depuis là.",
+  "Open your browser's menu (⋮), tap Add to Home screen, and open Boilà from there.": "Ouvre le menu de ton navigateur (⋮), touche Ajouter à l'écran d'accueil, et ouvre Boilà depuis là.",
   "Change password": "Changer le mot de passe",
   "Forgot it? Sign out and use “Forgot password” on the sign-in screen.": "Oublié ? Déconnecte-toi et utilise « Mot de passe oublié » sur l'écran de connexion.",
   "Current password": "Mot de passe actuel",
