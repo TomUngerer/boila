@@ -335,8 +335,8 @@ export const fillDrinks = internalMutation({
 /** Websites that are gone, or that spammers have taken over (checked 29 December 2026). */
 const DEAD_SITES = /lamerveilleuse\.org|vertigobarfood\.com|lamaisonhantee\.net|grandbardesgoudes\.com|manneken-pis-marseille\.fr|elachedecuba\.com|lebierepauljack\.com|u-percut\.fr|barakajeux\.com|club27fr|damdys\.fr/i;
 
-/** Adds the amenities and drink labels above that a database seeded earlier doesn't have yet. Can be run again: `npx convex run seed:amenities` */
-export const amenities = internalMutation({
+/** Adds the amenities and drink labels above that a database seeded earlier doesn't have yet. Can be run again: `npx convex run seed:labels` */
+export const labels = internalMutation({
   args: {},
   handler: async (ctx) => {
     const has = new Set((await ctx.db.query("attributes").take(200)).map((a) => a.name));
@@ -355,10 +355,10 @@ export const amenities = internalMutation({
 export const cashOnly = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const all = await ctx.db.query("attributes").take(200);
+    const rows = await ctx.db.query("attributes").take(200);
     const cash = ATTRIBUTES.find((a) => a.name === "Cash only")!;
-    if (!all.some((a) => a.name === cash.name)) await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...cash });
-    const card = all.find((a) => a.name === "Card payment");
+    if (!rows.some((a) => a.name === cash.name)) await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...cash });
+    const card = rows.find((a) => a.name === "Card payment");
     if (!card) return "Cash only is there, Card payment was gone already.";
     let cleared = 0;
     for (const l of await ctx.db.query("locations").take(5000)) {

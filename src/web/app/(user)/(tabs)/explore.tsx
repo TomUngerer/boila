@@ -25,7 +25,7 @@ import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useAwayOnScroll, useMoreRows } from "../../../ui/scrolling";
-import { labelIds, labelWords, withLabels } from "../../../ui/labels";
+import { BEER, labelIds, labelWords, withLabels } from "../../../ui/labels";
 import LabelFilter, { type Labels } from "../../../ui/LabelFilter";
 import MineChips from "../../../ui/MineChips";
 import TypeChips from "../../../ui/TypeChips";
@@ -187,8 +187,6 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   );
 }
 
-/** The number of the "Beer" type: the seed makes it first. */
-const BEER = 1;
 const TITLES: Record<Mine, string> = { liked: "Drinks you like", not: "Not for me", done: "Drinks you've had" };
 const PLACE_TITLES: Record<Mine, string> = { liked: "Places you like", not: "Not for me", done: "Places you've been" };
 

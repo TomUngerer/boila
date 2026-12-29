@@ -1,5 +1,5 @@
 import useStrings from "@/constants/strings"
-import { api, m, q } from "@/lib/convex"
+import { api, mNow, q } from "@/lib/convex"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { type DrinkType } from "./drink_type"
 import { type Country } from "../countries"
@@ -48,11 +48,12 @@ export const useDrinkCount = () => {
 export const useInsertDrink = () => {
 	const queryClient = useQueryClient()
 	return useMutation({
+		networkMode: "always",
 		async mutationFn(data: any) {
-			return await m(api.catalog.insertDrink, data)
+			return await mNow(api.catalog.insertDrink, data)
 		},
-		async onSuccess() {
-			await queryClient.invalidateQueries({ queryKey: ["drinks"] })
+		onSuccess() {
+			void queryClient.invalidateQueries({ queryKey: ["drinks"] })
 		},
 	})
 }

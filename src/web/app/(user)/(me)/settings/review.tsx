@@ -2,7 +2,7 @@ import { useState } from "react";
 import { formatDistance } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useReview, useToReview, type EditValue, type ToReview } from "@/api/edits";
-import { usePlaceAttributes } from "@/api/attributes/attributes";
+import { useAttributes } from "@/api/attributes/attributes";
 import { useIsAdmin } from "@/api/me";
 import useStrings from "@/constants/strings";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
@@ -61,7 +61,7 @@ function Card({ e }: { e: ToReview }) {
         <dl>
           {changes.map((c) => (
             <div key={c.field}>
-              <dt>{t(LABEL[c.field] ?? c.field)}</dt>
+              <dt>{t(c.field === "attributes" && e.kind === "place" ? "Amenities" : LABEL[c.field] ?? c.field)}</dt>
               <dd>
                 <del><Shown field={c.field} x={c.from} /></del>
                 <ins><Shown field={c.field} x={c.to} /></ins>
@@ -97,11 +97,11 @@ function Card({ e }: { e: ToReview }) {
 
 const LABEL: Record<string, string> = {
   name: "Name", type: "Type", address: "Street address", postcode: "Postcode", city: "City", wifi: "Wifi password", website: "Website", instagram: "Instagram",
-  attributes: "Amenities", opening: "Opening hours", happy: "Happy hours", brewery: "Brewery or producer", country: "Country", alcohol_percentage: "Alcohol",
+  attributes: "Good to know", opening: "Opening hours", happy: "Happy hours", brewery: "Brewery or producer", country: "Country", alcohol_percentage: "Alcohol",
 };
 
 function Amenities({ ids }: { ids: number[] }) {
-  const { data = [] } = usePlaceAttributes();
+  const { data = [] } = useAttributes();
   return <>{data.filter((a) => ids.includes(a.id)).map((a) => t(a.name)).join(", ")}</>;
 }
 

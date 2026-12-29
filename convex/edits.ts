@@ -34,6 +34,9 @@ async function find(ctx: QueryCtx, kind: Kind, num: number) {
   return kind === "place" ? await byNum(ctx, "locations", num) : await byNum(ctx, "drinks", num);
 }
 
+const numsOf = async (ctx: QueryCtx, ids: Id<"attributes">[]) =>
+  (await Promise.all(ids.map((id) => ctx.db.get("attributes", id)))).flatMap((a) => (a ? [a.num] : []));
+
 /** Everything a form can change, as the form sends it. Null when it's gone. */
 async function valuesOf(ctx: QueryCtx, kind: Kind, num: number): Promise<Values | null> {
   if (kind === "place") {
@@ -43,7 +46,7 @@ async function valuesOf(ctx: QueryCtx, kind: Kind, num: number): Promise<Values 
     const text = Object.fromEntries(PLACE_TEXT.map((k) => [k, l[k] ?? null]));
     return {
       ...text, type: type?.num ?? null, latitude: l.latitude ?? null, longitude: l.longitude ?? null,
-      attributes: (await Promise.all(l.attributeIds.map((id) => ctx.db.get("attributes", id)))).flatMap((a) => (a ? [a.num] : [])),
+      attributes: await numsOf(ctx, l.attributeIds),
       opening: await hoursOf(ctx, "openingHours", l._id), happy: await hoursOf(ctx, "happyHours", l._id),
     };
   }
@@ -51,7 +54,7 @@ async function valuesOf(ctx: QueryCtx, kind: Kind, num: number): Promise<Values 
   if (!d) return null;
   const sub = d.subtypeId ? await ctx.db.get("drinkSubtypes", d.subtypeId) : null;
   const country = d.countryId ? await ctx.db.get("countries", d.countryId) : null;
-  return { name: d.name, brewery: d.brewery ?? null, alcohol_percentage: d.abv ?? null, type: sub?.num ?? null, country: country?.num ?? null };
+  return { name: d.name, brewery: d.brewery ?? null, alcohol_percentage: d.abv ?? null, type: sub?.num ?? null, country: country?.num ?? null, attributes: await numsOf(ctx, d.attributeIds) };
 }
 
 const isNumbers = (x: Value): x is number[] => Array.isArray(x) && x.every((n) => typeof n === "number");
@@ -77,7 +80,7 @@ async function clean(ctx: QueryCtx, kind: Kind, field: string, x: Value): Promis
     if (!isNumbers(x) || x.length > 50) throw bad("Those amenities don't look right.");
     // One that's been retired since the form was opened is just left out.
     const nums = [];
-    for (const n of new Set(x)) if ((await byNum(ctx, "attributes", n))?.type === "location") nums.push(n);
+    for (const n of new Set(x)) if ((await byNum(ctx, "attributes", n))?.type === (kind === "place" ? "location" : "drink")) nums.push(n);
     return nums;
   }
   if (["type", "country", "latitude", "longitude", "alcohol_percentage"].includes(field)) {

@@ -9,6 +9,14 @@ export type Attribute = {
 	description?: string
 }
 
+/** Every amenity of places and label of drinks. */
+export const useAttributes = () => {
+	return useQuery<Attribute[]>({
+		queryKey: ["attributes", "all"],
+		queryFn: () => q(api.catalog.attributeList, {}) as Promise<Attribute[]>,
+	})
+}
+
 /** Every amenity a place can have. */
 export const usePlaceAttributes = () => {
 	return useQuery<Attribute[]>({

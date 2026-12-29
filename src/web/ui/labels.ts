@@ -18,3 +18,6 @@ export const withLabels = <T extends { attributes?: number[] | null }>(list: T[]
 
 /** The ticked ones, as the address keeps them: "1,6". */
 export const labelIds = (has: string | undefined) => (has ?? "").split(",").map(Number).filter((n) => n > 0);
+
+/** The number of the "Beer" type: the seed makes it first. */
+export const BEER = 1;
