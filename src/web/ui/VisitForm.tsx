@@ -1,3 +1,5 @@
+import { useMe } from "@/api/me";
+import NinjaNote from "./NinjaNote";
 /** The past-visit form used by "Add visit" and "Edit visit" (from the Calendar). */
 import { addDays, differenceInCalendarDays, format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
@@ -25,6 +27,7 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
 }) {
   const { getString } = useStrings();
   const queryClient = useQueryClient();
+  const { data: me } = useMe();
   const { location, attendeeIds, drinks, date, setDate, isPrivate, setIsPrivate } = draft;
   // Removing is instant, so the toast can put it straight back.
   const removeDrink = (id: string) => {
@@ -101,8 +104,10 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
       </div>
 
       <div className="vf-private">
+        {me?.ninja ? <NinjaNote /> : <>
         <Checkbox label={getString("home.actions.location.hide_button")} icon={<Icon name="ninja" size={20} />} checked={isPrivate} onChange={setIsPrivate} />
         {isPrivate ? <p className="small">{getString("home.actions.location.hide_instructions")}</p> : null}
+        </>}
       </div>
 
       <div className="flow-foot step-foot vf-foot">

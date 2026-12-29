@@ -19,6 +19,8 @@ export type Me = {
 	weight?: number | null
 	dob?: string | null
 	language?: LanguageValues
+	/** Ninja mode: nobody else sees their visits. */
+	ninja?: boolean
 }
 
 export const useMe = () => {
@@ -34,7 +36,7 @@ export const useMe = () => {
 	})
 }
 
-const PROFILE_KEYS = ["username", "f_name", "l_name", "dob", "gender", "height", "weight", "language", "city", "image", "email", "nearby_alerts"]
+const PROFILE_KEYS = ["username", "f_name", "l_name", "dob", "gender", "height", "weight", "language", "city", "image", "email", "nearby_alerts", "ninja"]
 
 export const useUpdateMe = () => {
 	const queryClient = useQueryClient()

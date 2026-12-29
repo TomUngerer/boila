@@ -13,10 +13,11 @@ import { expiresAfter } from "./visits";
 
 const MAX_INVITED = 20;
 
-/** Where they're checked in right now, for everyone to see. Hidden visits stay hidden. */
+/** Where they're checked in right now, for everyone to see. Hidden visits and ninjas stay hidden. */
 async function openVisit(ctx: QueryCtx, userId: Id<"users">, now: number) {
   const row = await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", userId)).order("desc").first();
-  return row && !row.isPrivate && row.expires > now ? row : null;
+  if (!row || row.isPrivate || row.expires <= now) return null;
+  return (await ctx.db.get("users", userId))?.ninja ? null : row;
 }
 
 /** Where to go: the bar agreed on or, if the host has checked in somewhere since, that one. */

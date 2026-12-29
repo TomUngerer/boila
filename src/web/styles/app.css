@@ -2464,6 +2464,7 @@ button.item[aria-pressed="true"],
 }
 /* The ninja: a visit only you can see. */
 .visit-private { display: inline-flex; margin-left: -4px; color: var(--ink); }
+.ninja-note { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 0; color: var(--muted); }
 .check > svg { flex: none; margin-left: -4px; }
 /* Who was there, each opening their page: a taller touch area than the circle. */
 .avatar-links { display: flex; flex-wrap: wrap; justify-content: center; }

@@ -45,6 +45,7 @@ export const me = query({
       needsProfile: u.username === undefined,
       isAdmin: !!u.isAdmin,
       nearbyAlerts: u.nearbyAlerts !== false,
+      ninja: !!u.ninja,
     };
   },
 });
@@ -63,6 +64,7 @@ const profileInput = {
   language: v.optional(language),
   city: v.optional(v.string()),
   nearby_alerts: v.optional(v.boolean()),
+  ninja: v.optional(v.boolean()),
   image: v.optional(v.union(v.id("_storage"), v.null())),
   email: v.optional(v.string()),
 };
@@ -97,6 +99,7 @@ export const updateMe = mutation({
       patch.nearbyAlerts = a.nearby_alerts;
       if (!a.nearby_alerts) patch.lastPos = undefined; // off: forget where they were
     }
+    if (a.ninja !== undefined) patch.ninja = a.ninja;
     if (a.email !== undefined && u.email === undefined) patch.email = a.email.trim().toLowerCase();
     if (a.image !== undefined) {
       if (u.imageId && u.imageId !== a.image) await ctx.storage.delete(u.imageId);
@@ -198,12 +201,15 @@ export const avatar = query({
 });
 
 export const user = query({
-  args: { username: v.union(v.string(), v.null()) },
+  args: { username: v.union(v.string(), v.null()), code: v.optional(v.string()) },
   handler: async (ctx, args) => {
     if (!args.username || !(await getMember(ctx))) return null;
-    const u = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", args.username!.toLowerCase())).first();
+    // `code`: from an invite link. It finds them even if they've changed their username since; one they've replaced
+    // is an ordinary link to the username.
+    const inviter = args.code ? await ctx.db.query("users").withIndex("by_invite", (q) => q.eq("inviteCode", args.code)).first() : null;
+    const u = inviter?.username ? inviter : await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", args.username!.toLowerCase())).first();
     if (!u) return null;
-    return { user_id: u._id, username: u.username!, f_name: u.firstName ?? "", l_name: u.lastName ?? "", created_at: iso(u._creationTime) };
+    return { invites: u === inviter, user_id: u._id, username: u.username!, f_name: u.firstName ?? "", l_name: u.lastName ?? "", created_at: iso(u._creationTime) };
   },
 });
 
@@ -389,7 +395,12 @@ export const notifications = query({
     const self = await getMember(ctx);
     if (!self) return [];
     const rows = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", self._id)).order("desc").take(100);
-    return rows.filter((n) => n.deletedAt === undefined).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, drink_id: n.drinkNum ?? null, reason: n.reason ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined }));
+    // "@mate is having a…" says where they were: gone while that mate is a ninja.
+    const ninjas = new Set<string>();
+    for (const name of new Set(rows.flatMap((n) => (n.kind === "nearby" && n.actor ? [n.actor] : [])))) {
+      if ((await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", name)).first())?.ninja) ninjas.add(name);
+    }
+    return rows.filter((n) => n.deletedAt === undefined && !(n.kind === "nearby" && n.actor && ninjas.has(n.actor))).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, drink_id: n.drinkNum ?? null, reason: n.reason ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined }));
   },
 });
 

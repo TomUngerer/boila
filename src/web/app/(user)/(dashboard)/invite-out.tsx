@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useBuddies } from "@/api/friends";
+import { useMe } from "@/api/me";
 import { useLocation } from "@/api/locations";
 import { useInviteOut } from "@/api/outings";
 import { useUserVisitCurrent } from "@/api/visits";
@@ -21,6 +22,7 @@ import { toast } from "../../../ui/toast";
 export default function InviteOut() {
   const { userId } = useAuth();
   const { place } = useLocalSearchParams<{ place?: string }>();
+  const { data: me } = useMe();
   const { data: visit, isPending } = useUserVisitCurrent(userId);
   const at = visit?.location && ![LOCATION_HOME_ID, LOCATION_AWAY_ID].includes(Number(visit.location.id)) ? Number(visit.location.id) : null;
   if (isPending) return <Loading />;
@@ -31,7 +33,7 @@ export default function InviteOut() {
       <LocationPicker inStep home={false} onPick={(l) => choose(String(l.id))} />
     </Step>
   );
-  return <Who key={id} id={id} hidden={!!visit?.is_private && id === at} onChange={() => choose("choose")} />;
+  return <Who key={id} id={id} hidden={(!!visit?.is_private || !!me?.ninja) && id === at} onChange={() => choose("choose")} />;
 }
 
 function Who({ id, hidden, onChange }: { id: number; hidden: boolean; onChange: () => void }) {

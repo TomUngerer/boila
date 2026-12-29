@@ -1,11 +1,12 @@
 import { version } from "../../../../../../package.json";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { useIsAdmin, useMe } from "@/api/me";
+import { useIsAdmin, useMe, useUpdateMe } from "@/api/me";
 import { useToReviewCount } from "@/api/edits";
 import { LANGUAGES } from "@/constants/Data";
-import { MenuGroup, MenuRow } from "../../../../ui/Menu";
+import { MenuGroup, MenuRow, MenuSwitch } from "../../../../ui/Menu";
 import { getTheme } from "../../../../ui/theme";
+import { toast } from "../../../../ui/toast";
 import Button from "../../../../ui/Button";
 import Icon from "../../../../ui/Icon";
 import Sheet from "../../../../ui/Sheet";
@@ -17,6 +18,7 @@ export default function Settings() {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const { data: me } = useMe();
+  const update = useUpdateMe();
   const { data: isAdmin } = useIsAdmin();
   const { data: toReview } = useToReviewCount();
   const online = useOnline();
@@ -36,6 +38,9 @@ export default function Settings() {
         <MenuRow href="/settings/profile" icon="user" label={t("My profile")} value={me?.username ? `@${me.username}` : undefined} />
         <MenuRow href="/settings/account" icon="gear" label={t("My account")} />
         <MenuRow href="/settings/password" icon="key" label={t("Change password")} />
+      </MenuGroup>
+      <MenuGroup title={t("Privacy")} note={t("Nobody sees where you are or what you drink: every visit is hidden, old ones too, and your name goes from your mates' visits. What you like still shows.")}>
+        <MenuSwitch icon="ninja" label={t("Ninja mode")} checked={update.isPending ? !!update.variables?.updates.ninja : !!me?.ninja} onChange={(ninja) => update.mutate({ updates: { ninja } }, { onSuccess: () => toast(t(ninja ? "Ninja mode on" : "Ninja mode off")) })} />
       </MenuGroup>
       <MenuGroup title={t("App")}>
         <MenuRow href="/settings/preferences" icon="sliders" label={t("Preferences")} value={prefs} />

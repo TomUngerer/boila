@@ -48,6 +48,8 @@ export default defineSchema({
     isAdmin: v.optional(v.boolean()), // profiles.group === "admin"
     // "A buddy is drinking near you" alerts. Off: false (unset is on).
     nearbyAlerts: v.optional(v.boolean()),
+    // Ninja mode: nobody else sees any of their visits, or that they were on someone's (lib/buddies.ts). Off when unset.
+    ninja: v.optional(v.boolean()),
     // Where the app last was, rounded to ~100 m, while open with location allowed.
     // Only for those alerts; ignored after 2 hours, cleared when they're turned off.
     // In their invite link: whoever opens it becomes a buddy without asking (people.ts).
@@ -57,6 +59,7 @@ export default defineSchema({
     .index("by_username", ["username"])
     .index("by_email", ["email"])
     .index("by_admin", ["isAdmin"])
+    .index("by_invite", ["inviteCode"])
     .searchIndex("search_username", { searchField: "username" }),
 
   avatarTypes: defineTable({

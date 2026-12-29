@@ -9,7 +9,8 @@ export const areBuddies = async (ctx: QueryCtx, a: Id<"users">, b: Id<"users">) 
 
 /**
  * What the signed-in person may see. A visit says where someone is, what they drink and with whom: only for them, for
- * their buddies, and for whoever was there with them. A hidden one is theirs alone. Signed out: nothing.
+ * their buddies, and for whoever was there with them. A hidden one is theirs alone, as is every one of someone in ninja
+ * mode. Signed out: nothing.
  * Every query that returns visits, or anything made from them, goes through here.
  */
 export async function viewer(ctx: QueryCtx) {
@@ -20,7 +21,19 @@ export async function viewer(ctx: QueryCtx) {
     if (!known.has(id)) known.set(id, areBuddies(ctx, me._id, id));
     return known.get(id)!;
   };
+  const ninjas = new Map<Id<"users">, Promise<boolean>>();
+  const isNinja = (id: Id<"users">) => {
+    if (!ninjas.has(id)) ninjas.set(id, ctx.db.get("users", id).then((u) => !!u?.ninja));
+    return ninjas.get(id)!;
+  };
   const sees = async (visit: Doc<"visits">) =>
-    !!me && (visit.userId === me._id || (!visit.isPrivate && (visit.attendeeIds.includes(me._id) || (await knows(visit.userId)))));
-  return { me, knows, sees };
+    !!me && (visit.userId === me._id || (!visit.isPrivate && !(await isNinja(visit.userId)) && (visit.attendeeIds.includes(me._id) || (await knows(visit.userId)))));
+  /** Who was there, as far as they may know: whoever made the visit knows, the others don't hear of a ninja. */
+  const company = async (visit: Doc<"visits">) => {
+    if (visit.userId === me?._id) return visit.attendeeIds;
+    const out = [];
+    for (const id of visit.attendeeIds) if (id === me?._id || !(await isNinja(id))) out.push(id);
+    return out;
+  };
+  return { me, knows, sees, company };
 }

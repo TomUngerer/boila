@@ -27,7 +27,9 @@ export function expiresAfter(t: number) {
   return next.getTime();
 }
 
-async function visitShape(ctx: QueryCtx, visit: Doc<"visits">) {
+type Viewer = Awaited<ReturnType<typeof viewer>>;
+
+async function visitShape(ctx: QueryCtx, visit: Doc<"visits">, who: Viewer) {
   const location = await ctx.db.get("locations", visit.locationId);
   const rows = await ctx.db
     .query("visitDrinks")
@@ -53,7 +55,7 @@ async function visitShape(ctx: QueryCtx, visit: Doc<"visits">) {
     user_id: visit.userId,
     timestamp: iso(visit.timestamp),
     expires: iso(visit.expires),
-    attendees: visit.attendeeIds as string[],
+    attendees: (await who.company(visit)) as string[],
     drinks,
     location: { id: location?.num ?? 0, name: location?.name ?? "Unknown place" },
     is_private: visit.isPrivate,
@@ -69,7 +71,7 @@ export const visit = query({
     if (!args.id) return null;
     const visitRow = await ctx.db.get("visits", args.id);
     if (!visitRow || !(await who.sees(visitRow))) return null;
-    return await visitShape(ctx, visitRow);
+    return await visitShape(ctx, visitRow, who);
   },
 });
 
@@ -84,7 +86,7 @@ export const visitsByPeriod = query({
       .withIndex("by_user_time", (q) => q.eq("userId", args.userId!).gte("timestamp", args.start).lte("timestamp", args.end))
       .take(500);
     const visits = [];
-    for (const r of rows) if (await who.sees(r)) visits.push(await visitShape(ctx, r));
+    for (const r of rows) if (await who.sees(r)) visits.push(await visitShape(ctx, r, who));
     let units = 0;
     let amount = 0;
     for (const vis of visits) for (const d of vis.drinks) {
@@ -109,7 +111,7 @@ export const latestVisit = query({
       const l = await ctx.db.get("locations", r.locationId);
       if (l?.special === "home") continue;
       if (!(await who.sees(r))) continue;
-      return await visitShape(ctx, r);
+      return await visitShape(ctx, r, who);
     }
     return null;
   },
@@ -127,7 +129,7 @@ export const currentVisit = query({
       .order("desc")
       .first();
     if (!r || r.expires <= args.now || !(await who.sees(r))) return null;
-    return await visitShape(ctx, r);
+    return await visitShape(ctx, r, who);
   },
 });
 
@@ -147,8 +149,8 @@ async function setAttendees(ctx: MutationCtx, visitId: Id<"visits">, ids: Id<"us
   if (!visitRow) return;
   // Added while you're there: they're no longer on the way.
   if (visitRow.expires > Date.now()) for (const u of ids) await arrived(ctx, u, visitRow.locationId);
-  if (visitRow.isPrivate) return;
   const me = await ctx.db.get("users", visitRow.userId);
+  if (visitRow.isPrivate || me?.ninja) return;
   const place = await ctx.db.get("locations", visitRow.locationId);
   const before = new Set(old.map((o) => o.userId));
   for (const u of ids) {
@@ -183,7 +185,7 @@ function metresBetween(a: { lat: number; lng: number }, b: { lat: number; lng: n
  */
 async function notifyNearbyBuddies(ctx: MutationCtx, visitRow: Doc<"visits">, drinker: Doc<"users">, drinkName: string, timestamp: number) {
   const now = Date.now();
-  if (visitRow.isPrivate || timestamp < now - LOG_FRESH_MS) return;
+  if (visitRow.isPrivate || drinker.ninja || timestamp < now - LOG_FRESH_MS) return;
   const place = await ctx.db.get("locations", visitRow.locationId);
   if (!place || place.special || place.latitude == null || place.longitude == null) return;
   const at = { lat: place.latitude, lng: place.longitude };
@@ -510,7 +512,7 @@ async function visibleVisits(ctx: QueryCtx, userId: Id<"users">, start?: number,
     })
     .take(5000);
   const out = [];
-  for (const r of rows) if (await who.sees(r)) out.push(r);
+  for (const r of rows) if (await who.sees(r)) out.push({ ...r, attendeeIds: await who.company(r) });
   return out;
 }
 
@@ -584,7 +586,7 @@ export const visitsByLocation = query({
   },
 });
 
-/** How busy a bar has been, for everyone: numbers only, never who. Hidden visits aren't counted. */
+/** How busy a bar has been, for everyone: numbers only, never who. Hidden visits and ninjas aren't counted. */
 export const placeTotals = query({
   args: { locationId: v.union(v.number(), v.null()) },
   returns: v.object({ visits: v.number(), visitors: v.number() }),
@@ -597,7 +599,7 @@ export const placeTotals = query({
     for (const r of rows) {
       if (visits.has(r.visitId)) continue;
       const vis = await ctx.db.get("visits", r.visitId);
-      if (!vis || vis.isPrivate) continue;
+      if (!vis || vis.isPrivate || (await ctx.db.get("users", vis.userId))?.ninja) continue;
       visits.add(vis._id);
       visitors.add(vis.userId);
     }
@@ -693,7 +695,7 @@ export const friendsOut = query({
         .first();
       if (!visitRow || visitRow.isPrivate || visitRow.expires <= args.now) continue;
       const [user, place] = await Promise.all([ctx.db.get("users", f.friendId), ctx.db.get("locations", visitRow.locationId)]);
-      if (!user?.username || !place) continue;
+      if (!user?.username || user.ninja || !place) continue;
       out.push({ user_id: user._id, username: user.username, location: { id: place.num, name: place.name }, since: iso(visitRow.timestamp) });
     }
     return out.sort((a, b) => (a.since < b.since ? 1 : -1));

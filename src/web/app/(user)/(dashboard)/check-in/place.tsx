@@ -1,3 +1,4 @@
+import { useMe } from "@/api/me";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useInsertUserVisit, useUpdateUserVisit, useUserVisitCurrent } from "@/api/visits";
@@ -13,6 +14,7 @@ import Step from "../../../../ui/Step";
 import Steps from "../../../../ui/Steps";
 import { Checkbox } from "../../../../ui/Field";
 import Icon from "../../../../ui/Icon";
+import NinjaNote from "../../../../ui/NinjaNote";
 import { LocationPicker } from "../../../../ui/pickers";
 
 /** Step 1 of a check-in: where you are. */
@@ -24,6 +26,7 @@ export default function AddLocation() {
   const [changing, setChanging] = useState(false);
   // Picked in the list: the list stays up while the check-in saves, then the next step opens.
   const [going, setGoing] = useState(false);
+  const { data: me } = useMe();
   const { data: current, isPending: loadingVisit } = useUserVisitCurrent(userId);
   // Who's coming along while the check-in saves: the new visit starts empty, and the People circle would show one person for a moment.
   const [along, setAlong] = useState<number>();
@@ -78,7 +81,7 @@ export default function AddLocation() {
     checkIn(Number(l.id));
   };
 
-  const hideBox = (
+  const hideBox = me?.ninja ? <NinjaNote /> : (
     <Checkbox
       label={getString("home.actions.location.hide_button")}
       icon={<Icon name="ninja" size={20} />}

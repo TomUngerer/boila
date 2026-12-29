@@ -37,6 +37,7 @@ export const PRIVACY: Both = {
         "Your buddies, and people you add to a visit: where you were, when, with whom and what you drank. Buddies nearby can be told when you log a drink.",
         "Only you: private visits, how you felt, your email address, date of birth, gender, height and weight.",
       ],
+      "Ninja mode, in Settings, hides all your visits from everyone else, past ones too, for as long as it's on. If someone adds you to their visit, only they can see you were there. What you like, and invitations you send or accept, still show.",
       "A buddy is someone you've accepted and who has accepted you. The person who runs Boilà can access the database to keep it working, fix problems and answer requests.",
     ] },
     { title: "Why we're allowed to", body: [
@@ -102,6 +103,7 @@ export const PRIVACY: Both = {
         "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais, quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu notes un verre.",
         "Toi seulement : les sorties privées, comment tu te sentais, ton adresse e-mail, ta date de naissance, ton genre, ta taille et ton poids.",
       ],
+      "Le mode ninja, dans les réglages, cache toutes tes sorties aux autres, même les anciennes, tant qu'il est activé. Si quelqu'un t'ajoute à sa sortie, seule cette personne voit que tu y étais. Ce que tu aimes, et les invitations que tu envoies ou acceptes, restent visibles.",
       "Un pote, c'est quelqu'un que tu as accepté et qui t'a accepté. La personne qui gère Boilà peut accéder à la base de données pour la faire fonctionner, régler les problèmes et répondre aux demandes.",
     ] },
     { title: "Pourquoi on en a le droit", body: [
