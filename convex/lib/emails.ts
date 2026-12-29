@@ -21,6 +21,11 @@ const KINDS: Record<string, Kind> = {
     fr: { subject: "Choisis un nouveau mot de passe", title: "Mot de passe oublié ?", body: "Ça arrive aux meilleurs, surtout le lendemain. Choisis-en un nouveau ici.", button: "Nouveau mot de passe", after: "Le lien marche pendant 10 minutes, dans le navigateur où tu l'as demandé. Tu n'as rien demandé ? Ignore cet email : ton mot de passe ne change pas." },
     en: { subject: "Choose a new password", title: "Forgot your password?", body: "Happens to the best of us, mostly the morning after. Choose a new one here.", button: "New password", after: "The link works for 10 minutes, in the browser you asked from. Didn't ask for this? Ignore this email: your password stays the same." },
   },
+  "Your sign-in link": {
+    link: linkIn,
+    fr: { subject: "Ton lien de connexion", title: "Te revoilà !", body: "Touche le bouton et tu es connecté, sans mot de passe.", button: "Me connecter", after: "Le lien marche une fois, pendant 10 minutes, dans le navigateur où tu l'as demandé. Tu n'as rien demandé ? Ignore cet email." },
+    en: { subject: "Your sign-in link", title: "Good to see you!", body: "Tap the button and you're in, no password needed.", button: "Sign me in", after: "The link works once, for 10 minutes, in the browser you asked from. Didn't ask for this? Ignore this email." },
+  },
   "Your password was changed": {
     link: (_text, site) => `${site}/forgot-password`,
     fr: { subject: "Ton mot de passe a changé", title: "Ton mot de passe a changé", body: "Si c'est toi, tout va bien, tu n'as rien à faire. Sinon, choisis-en un autre tout de suite.", button: "Ce n'était pas moi", after: `Besoin d'aide ? Écris à ${HELP}.` },
