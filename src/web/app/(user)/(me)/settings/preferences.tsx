@@ -30,7 +30,7 @@ export default function Preferences() {
             label={t("Theme")}
             value={theme}
             onChange={(v) => { setThemeState(v); setTheme(v); }}
-            options={[{ value: "system", label: t("System") }, { value: "light", label: t("Light") }, { value: "dark", label: t("Dark") }]}
+            options={[{ value: "light", label: t("Light") }, { value: "dark", label: t("Dark") }, { value: "system", label: t("System") }]}
           />
         } />
       </MenuGroup>

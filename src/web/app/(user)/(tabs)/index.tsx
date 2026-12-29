@@ -25,7 +25,7 @@ import LifeBar from "../../../ui/LifeBar";
 import BeerBackdrop from "../../../ui/BeerBackdrop";
 import { beerOn, tapGlass } from "../../../ui/beerTest";
 import Mood from "../../../ui/Mood";
-import { useUnreadCount } from "@/api/notifications";
+import { useNewCount } from "@/api/notifications";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { Loading, ErrorNotice } from "../../../ui/State";
 import { toast } from "../../../ui/toast";
@@ -232,7 +232,7 @@ function SameAgain({ visit, last }: { visit: any; last: any }) {
 
 /** The bell, top right on Today, with a dot while something's unread. */
 function Bell() {
-  const unread = useUnreadCount();
+  const unread = useNewCount();
   return (
     <Link href="/notifications" className="icon-btn bell" aria-label={unread ? t("Notifications, %{n} unread", { n: unread }) : t("Notifications")}>
       <Icon name="bell" />

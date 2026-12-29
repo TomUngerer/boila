@@ -91,6 +91,8 @@ export default defineSchema({
   notifications: defineTable({
     userId: v.id("users"),
     body: v.string(),
+    // Shown in the list (the bell's dot goes), and opened or ticked off ("Read" in the list).
+    seenAt: v.optional(v.number()),
     readAt: v.optional(v.number()),
     // What happened, so the app can phrase it in the reader's language.
     kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"), v.literal("cheers"), v.literal("cheers_back"))),

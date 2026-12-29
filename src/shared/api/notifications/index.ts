@@ -16,7 +16,10 @@ export type Notification = {
 	drink_id: number | null
 	reason: string | null
 	created_at: string
+	/** Opened, or ticked off with the rest. */
 	read: boolean
+	/** Shown in the list since it came: no dot on the bell. */
+	seen: boolean
 }
 
 /** Your notifications, newest first; refreshed every minute for the menu's dot. */
@@ -30,9 +33,32 @@ export const useNotifications = () => {
 	})
 }
 
-export const useUnreadCount = () => {
+/** How many came since the list was last opened: the dot on the bell. */
+export const useNewCount = () => {
 	const { data = [] } = useNotifications()
-	return data.filter((n) => !n.read).length
+	return data.filter((n) => !n.seen && !n.read).length
+}
+
+/** The list is on screen. */
+export const useSeeNotifications = () => {
+	const queryClient = useQueryClient()
+	return useMutation({
+		mutationFn: () => m(api.people.seeNotifications, {}),
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+	})
+}
+
+/** One was opened: read at once here, then on the server. */
+export const useReadNotification = () => {
+	const { userId } = useAuth()
+	const queryClient = useQueryClient()
+	return useMutation({
+		mutationFn: (id: string) => m(api.people.readNotification, { id }),
+		onMutate: (id) => {
+			queryClient.setQueryData<Notification[]>(["notifications", userId], (all) => all?.map((n) => (n.id === id ? { ...n, read: true } : n)))
+		},
+		onSettled: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+	})
 }
 
 export const useMarkNotificationsRead = () => {

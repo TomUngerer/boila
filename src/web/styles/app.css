@@ -4578,3 +4578,13 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .cal .visit { --bg: #dde2e3; padding: 14px 12px 4px; border-radius: 5px; background: var(--bg); }
 .cal .cal-day > .swipe-row > .swipe-action { box-shadow: inset 0 4px 0 var(--wall); }
 @media (prefers-color-scheme: dark) { .cal .visit { --bg: #1d1e21; } }
+
+.notes button.visit-row { width: 100%; padding: 0; border: 0; cursor: pointer; }
+.page:has(.notes) .section-title { font: 400 17px/1.15 var(--font); letter-spacing: 0; text-transform: none; }
+/* Read: greyed out, with the smaller lip. */
+.notes[data-read] { --ink: var(--muted); }
+.notes[data-read] .visit-row { --face: #f5f7f8; }
+.notes[data-read] .visit-row-time { opacity: 0.6; }
+.notes[data-read] li:last-child .visit-row.visit-row:not(:active, [data-down]) { box-shadow: 0 2px 0 var(--edge-c); }
+.notes[data-read] a.visit-row:is(:active, [data-down]) { transform: translateY(2px); }
+@media (prefers-color-scheme: dark) { .notes[data-read] { --muted: #a4a6ab; } .notes[data-read] .visit-row { --face: #1d1e21; --line: #34363b; } .notes[data-read] li { --line: #34363b; } }

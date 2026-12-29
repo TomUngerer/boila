@@ -1,41 +1,42 @@
 import { useEffect, type ReactNode } from "react";
 import { formatDistance } from "date-fns";
 import { fr } from "date-fns/locale";
-import { useDeleteNotification, useMarkNotificationsRead, useNotifications, type Notification } from "@/api/notifications";
+import { useDeleteNotification, useMarkNotificationsRead, useNotifications, useReadNotification, useSeeNotifications, type Notification } from "@/api/notifications";
 import useStrings from "@/constants/strings";
 import { Link } from "../../../router";
 import Icon from "../../../ui/Icon";
 import { Cheers, Dancers } from "../../../ui/StepArt";
 import { AlertsOffer } from "../../../ui/PhoneAlerts";
-import { Empty, SkeletonList } from "../../../ui/State";
+import PressButton from "../../../ui/PressButton";
+import { Empty, Section, SkeletonList } from "../../../ui/State";
 import SwipeRow from "../../../ui/SwipeRow";
 import { toast } from "../../../ui/toast";
 import { friendlyError } from "../../../ui/errors";
 import { t } from "../../../ui/i18n";
 import { hasPage } from "../../../ui/placePage";
 
-/** Who followed you, and who checked in with you. Opening it marks them read; swipe one to the left to delete it. */
+/** What happened: what you haven't opened yet, then the rest. Swipe one to the left to delete it. */
 export default function Notifications() {
   const { language } = useStrings();
   const { data = [], isPending } = useNotifications();
-  const mark = useMarkNotificationsRead();
+  const see = useSeeNotifications();
+  const markAll = useMarkNotificationsRead();
+  const read = useReadNotification();
   const del = useDeleteNotification();
   const remove = async (id: string) => {
     try { await del.mutateAsync(id); return true; }
     catch (e) { toast(friendlyError(e as Error, t("Couldn't remove it.")), "error"); return false; }
   };
-  const unread = data.some((n) => !n.read);
-  useEffect(() => { if (unread && !mark.isPending) mark.mutate(); }, [unread]);
+  const fresh = data.some((n) => !n.read && !n.seen);
+  useEffect(() => { if (fresh && !see.isPending) see.mutate(); }, [fresh]);
 
   if (isPending) return <div className="page"><SkeletonList /></div>;
   if (!data.length) return <div className="page"><AlertsOffer /><Empty icon={<Icon name="bell" regular size={28} />} title={t("No notifications yet.")}>{t("When someone buddies up with you, checks in with you or is drinking near you, it'll show here.")}</Empty></div>;
-  return (
-    <div className="page">
-      <AlertsOffer />
-      <ul className="notes">
-        {data.map((n) => (
+  const list = (some: Notification[]) => (
+      <ul className="notes" data-read={some[0].read || undefined}>
+        {some.map((n) => (
           <SwipeRow key={n.id} remove={{ label: t("Delete"), name: t("Delete this notification"), icon: "trash", run: () => remove(n.id) }}>
-            <Row n={n}>
+            <Row n={n} onOpen={() => { if (!n.read) read.mutate(n.id); }}>
               <span className="visit-row-time" aria-hidden="true">{n.kind === "nearby" ? <Icon name="location-dot" size={18} /> : n.kind === "with" || n.kind === "invite" ? <Dancers n={2} /> : n.kind === "join" ? <Icon name="person-walking" size={18} /> : n.kind === "review" ? <Icon name="pen" size={18} /> : n.kind === "edit_ok" ? <Icon name="check" size={18} /> : n.kind === "edit_no" ? <Icon name="xmark" size={18} /> : <Cheers />}</span>
               <span className="visit-row-body">
                 <span className="note-text"><Body n={n} /></span>
@@ -45,14 +46,22 @@ export default function Notifications() {
           </SwipeRow>
         ))}
       </ul>
+  );
+  const unread = data.filter((n) => !n.read), done = data.filter((n) => n.read);
+  return (
+    <div className="page slab">
+      <AlertsOffer />
+      {unread.length ? <Section title={t("Unread")} link={<button type="button" className="section-link" disabled={markAll.isPending} onClick={() => markAll.mutate()}>{t("Mark all as read")}</button>}>{list(unread)}</Section> : null}
+      {done.length ? <Section title={t("Read")}>{list(done)}</Section> : null}
     </div>
   );
 }
 
-/** Opens what it's about: the place, or else the person. */
-function Row({ n, children }: { n: Notification; children: ReactNode }) {
+/** Opens what it's about: the place, or else the person. With neither, a tap marks it read. */
+function Row({ n, onOpen, children }: { n: Notification; onOpen: () => void; children: ReactNode }) {
   const href = n.kind === "invite" || n.kind === "join" ? "/" : n.kind === "review" ? "/settings/review" : n.drink_id ? `/drinks/${n.drink_id}` : n.kind !== "follow" && n.place_id && hasPage(n.place_id) ? `/places/${n.place_id}` : n.actor ? `/@${n.actor}` : null;
-  return href ? <Link href={href} className="visit-row" data-unread={!n.read || undefined}>{children}</Link> : <div className="visit-row" data-unread={!n.read || undefined}>{children}</div>;
+  if (href) return <Link href={href} className="visit-row" data-unread={!n.read || undefined} onClick={onOpen}>{children}</Link>;
+  return n.read ? <div className="visit-row">{children}</div> : <PressButton className="visit-row" data-unread onClick={onOpen}>{children}</PressButton>;
 }
 
 function Body({ n }: { n: Notification }) {

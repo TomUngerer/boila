@@ -1,6 +1,7 @@
 import { thisDay } from "@/helpers/night";
 import CarriedToast from "../../ui/CarriedToast";
 import { useAuth } from "@/providers/AuthProvider";
+import { useReadNotification } from "@/api/notifications";
 import { useMe } from "@/api/me";
 import { Link, Redirect, router, Slot, useCleanPath } from "../../router";
 import { ShellContext } from "../../routing";
@@ -41,16 +42,20 @@ function PendingSync({ userId }: { userId: string }) {
 /** Notifications on this phone: a tap on one opens its screen here, and one arriving updates the bell. */
 function Alerts() {
   const queryClient = useQueryClient();
+  const { mutate: read } = useReadNotification();
   useEffect(() => {
     refreshAlerts();
+    // Opened from one on the phone: `note` says which, so it counts as read.
+    const opened = (url: string) => { const id = new URL(url, location.origin).searchParams.get("note"); if (id) read(id); };
+    opened(location.href);
     if (!("serviceWorker" in navigator)) return;
     const heard = ({ data }: MessageEvent) => {
-      if (data?.boila === "open" && typeof data.url === "string" && data.url.startsWith("/")) router.push(data.url);
+      if (data?.boila === "open" && typeof data.url === "string" && data.url.startsWith("/")) { router.push(data.url); opened(data.url); }
       if (data?.boila) for (const k of ["notifications", "outings"]) queryClient.invalidateQueries({ queryKey: [k] });
     };
     navigator.serviceWorker.addEventListener("message", heard);
     return () => navigator.serviceWorker.removeEventListener("message", heard);
-  }, [queryClient]);
+  }, [queryClient, read]);
   return null;
 }
 

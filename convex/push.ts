@@ -65,7 +65,7 @@ export const toSend = internalQuery({
   args: { id: v.id("notifications") },
   handler: async (ctx, { id }) => {
     const n = await ctx.db.get("notifications", id);
-    const user = n && !n.deletedAt && !n.readAt ? await ctx.db.get("users", n.userId) : null;
+    const user = n && !n.deletedAt && !n.readAt && !n.seenAt ? await ctx.db.get("users", n.userId) : null;
     if (!n || !user) return null;
     const phones = await ctx.db.query("pushDevices").withIndex("by_user", (q) => q.eq("userId", user._id)).take(MAX_PHONES);
     // About tonight: no use tomorrow.
@@ -73,7 +73,7 @@ export const toSend = internalQuery({
     return {
       phones: phones.map((p) => ({ id: p._id, endpoint: p.endpoint, keys: { p256dh: p.p256dh, auth: p.auth } })),
       tonight,
-      payload: JSON.stringify({ body: words(n, user.language === "fr"), url: opens(n), tag: String(n._id) }),
+      payload: JSON.stringify({ body: words(n, user.language === "fr"), url: `${opens(n)}?note=${n._id}`, tag: String(n._id) }),
     };
   },
 });

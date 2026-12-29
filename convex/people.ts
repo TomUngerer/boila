@@ -407,7 +407,7 @@ export const notifications = query({
     for (const name of new Set(rows.flatMap((n) => (n.kind === "nearby" && n.actor ? [n.actor] : [])))) {
       if ((await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", name)).first())?.ninja) ninjas.add(name);
     }
-    return rows.filter((n) => n.deletedAt === undefined && !(n.kind === "nearby" && n.actor && ninjas.has(n.actor))).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, drink_id: n.drinkNum ?? null, reason: n.reason ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined }));
+    return rows.filter((n) => n.deletedAt === undefined && !(n.kind === "nearby" && n.actor && ninjas.has(n.actor))).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, drink_id: n.drinkNum ?? null, reason: n.reason ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined, seen: n.seenAt !== undefined || n.readAt !== undefined }));
   },
 });
 
@@ -424,7 +424,33 @@ export const deleteNotification = mutation({
   },
 });
 
-/** Opening Notifications marks everything read (the menu's dot goes). */
+/** Opening Notifications: the bell's dot goes. What hasn't been opened stays unread. */
+export const seeNotifications = mutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const self = await requireMember(ctx);
+    const rows = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", self._id)).order("desc").take(100);
+    const now = Date.now();
+    for (const n of rows) if (n.seenAt === undefined && n.readAt === undefined) await ctx.db.patch("notifications", n._id, { seenAt: now });
+    return null;
+  },
+});
+
+/** One was opened, in the list or on the phone. A string: it can come from an address. */
+export const readNotification = mutation({
+  args: { id: v.string() },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const self = await requireMember(ctx);
+    const id = ctx.db.normalizeId("notifications", args.id);
+    const n = id && (await ctx.db.get("notifications", id));
+    if (n && n.userId === self._id && n.readAt === undefined) await ctx.db.patch("notifications", n._id, { readAt: Date.now() });
+    return null;
+  },
+});
+
+/** "Mark all as read". Copies of the app from before 30/12/2026 call it on opening the list. */
 export const markNotificationsRead = mutation({
   args: {},
   handler: async (ctx) => {

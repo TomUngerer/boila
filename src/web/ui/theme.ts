@@ -1,8 +1,8 @@
 /**
- * Theme preference, per device: "system" follows the phone or computer, "light" and
- * "dark" force one. Saved in localStorage and applied as <html data-theme>, which the
+ * Theme preference, per device: light until another is chosen; "system" follows the phone or
+ * computer, "light" and "dark" force one. Saved in localStorage and applied as <html data-theme>, which the
  * dark styles key on (see postcss.config.mjs). The page head applies it before the
- * first paint (src/pages/index.astro), so there's no flash of the other theme.
+ * first paint (src/layouts/AppPage.astro), so there's no flash of the other theme.
  */
 export type Theme = "system" | "light" | "dark";
 
@@ -12,16 +12,15 @@ const BAR = { light: "#ffffff", dark: "#1d1e21" }; // the browser / status bar c
 export function getTheme(): Theme {
   try {
     const v = localStorage.getItem(KEY);
-    return v === "light" || v === "dark" ? v : "system";
+    return v === "system" || v === "dark" ? v : "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 
 export function setTheme(theme: Theme) {
   try {
-    if (theme === "system") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, theme);
+    localStorage.setItem(KEY, theme);
   } catch {
     // Private mode: it still applies for this visit.
   }
