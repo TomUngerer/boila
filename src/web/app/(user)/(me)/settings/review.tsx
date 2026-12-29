@@ -2,6 +2,7 @@ import { useState } from "react";
 import { formatDistance } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useReview, useToReview, type EditValue, type ToReview } from "@/api/edits";
+import { usePlaceAttributes } from "@/api/attributes/attributes";
 import { useIsAdmin } from "@/api/me";
 import useStrings from "@/constants/strings";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
@@ -96,12 +97,18 @@ function Card({ e }: { e: ToReview }) {
 
 const LABEL: Record<string, string> = {
   name: "Name", type: "Type", address: "Street address", postcode: "Postcode", city: "City", wifi: "Wifi password", website: "Website", instagram: "Instagram",
-  opening: "Opening hours", happy: "Happy hours", brewery: "Brewery or producer", country: "Country", alcohol_percentage: "Alcohol",
+  attributes: "Amenities", opening: "Opening hours", happy: "Happy hours", brewery: "Brewery or producer", country: "Country", alcohol_percentage: "Alcohol",
 };
+
+function Amenities({ ids }: { ids: number[] }) {
+  const { data = [] } = usePlaceAttributes();
+  return <>{data.filter((a) => ids.includes(a.id)).map((a) => t(a.name)).join(", ")}</>;
+}
 
 function Shown({ field, x }: { field: string; x: EditValue }) {
   const { getString } = useStrings();
   if (x === null || (Array.isArray(x) && !x.length)) return <span className="muted">{t("empty")}</span>;
-  if (Array.isArray(x)) return <>{x.map((h, i) => <span key={i} className="review-hours">{formatOpeningDays(h.days, getString)} {h.open_time.slice(0, 5)} – {h.close_time.slice(0, 5)}</span>)}</>;
+  if (field === "attributes") return <Amenities ids={x as number[]} />;
+  if (Array.isArray(x)) return <>{(x as Exclude<typeof x, number[]>).map((h, i) => <span key={i} className="review-hours">{formatOpeningDays(h.days, getString)} {h.open_time.slice(0, 5)} – {h.close_time.slice(0, 5)}</span>)}</>;
   return <>{field === "alcohol_percentage" ? `${nf(Number(x), 2)} %` : x}</>;
 }

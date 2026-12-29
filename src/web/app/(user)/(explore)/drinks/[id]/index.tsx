@@ -122,9 +122,11 @@ export default function DrinkPage() {
                   {myMl > 0 && myMl !== totalMl ? <Card title={getString("drink.total_amount_consumed_by_you")}><BeerAmount ml={myMl} size={50} /></Card> : null}
                 </div>
               ) : null}
-              <Card title={getString("drink.recent_activities.title")}>
-                {recent.length ? <ul className="list list--divided">{recent.map((l: any) => <Activity key={l.id} log={l} wine={wine} />)}</ul> : <p className="muted">{getString("drink.recent_activities.empty")}</p>}
-              </Card>
+              {recent.length ? (
+                <Card title={getString("drink.recent_activities.title")}>
+                  <ul className="list list--divided">{recent.map((l: any) => <Activity key={l.id} log={l} wine={wine} />)}</ul>
+                </Card>
+              ) : null}
             </div>
           </div>
         </div>

@@ -18,8 +18,8 @@ export const language = v.union(v.literal("en"), v.literal("fr"));
 export const attributeType = v.union(v.literal("drink"), v.literal("location"));
 
 export const editKind = v.union(v.literal("place"), v.literal("drink"));
-/** A form's value: a text, a number (or the number of a type or country), or rows of hours. */
-export const editValue = v.union(v.null(), v.string(), v.number(), v.array(v.object({ days: v.array(v.number()), open_time: v.string(), close_time: v.string() })));
+/** A form's value: a text, a number (or the number of a type or country), numbers (of amenities), or rows of hours. */
+export const editValue = v.union(v.null(), v.string(), v.number(), v.array(v.number()), v.array(v.object({ days: v.array(v.number()), open_time: v.string(), close_time: v.string() })));
 
 export default defineSchema({
   /** Auth emails caught on a local dev backend (DEV_EMAIL_INBOX=1). */

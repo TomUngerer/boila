@@ -1,11 +1,11 @@
 import useStrings from "@/constants/strings"
-import { api, m, q } from "@/lib/convex"
+import { api, m, mNow, q } from "@/lib/convex"
 import { useAuth } from "@/providers/AuthProvider"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 export type EditKind = "place" | "drink"
 type Hours = { days: number[]; open_time: string; close_time: string }[]
-export type EditValue = null | string | number | Hours
+export type EditValue = null | string | number | number[] | Hours
 export type ToReview = {
 	id: string
 	/** The version read: approving sends it back. */
@@ -42,8 +42,11 @@ const useRefresh = () => {
 export const useSubmitEdit = (kind: EditKind, num: number | null) => {
 	const refresh = useRefresh()
 	return useMutation({
-		mutationFn: (data: Record<string, EditValue>) => m(api.edits.submit, { kind, num: Number(num), data }),
-		onSuccess: refresh,
+		// With no signal it says so within seconds, rather than wait.
+		networkMode: "always",
+		mutationFn: (data: Record<string, EditValue>) => mNow(api.edits.submit, { kind, num: Number(num), data }),
+		// Not waited for: it's saved, and the page behind catches up by itself.
+		onSuccess: () => void refresh(),
 	})
 }
 

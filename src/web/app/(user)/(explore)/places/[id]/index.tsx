@@ -209,15 +209,14 @@ function Recent({ visits }: { visits: any[] }) {
     else if (logs[0].visit?.id === v.visit?.id) logs.push(v);
   }
   const recent = [...people.values()].slice(0, 8);
+  if (!recent.length) return null;
   return (
     <Section title={getString("location.recent_activities.title")}>
-      {recent.length ? (
-        <ul className="list list--stack">{recent.map((logs) => {
+      <ul className="list list--stack">{recent.map((logs) => {
           const [v] = logs;
           const to = v.visit?.user ? `/@${v.visit.user.username}` : v.drink ? `/drinks/${v.drink.id}` : null;
           return <li key={v.id}><ActivityRow logs={logs} press onClick={to ? () => router.push(to) : undefined} /></li>;
         })}</ul>
-      ) : <p className="muted">{getString("location.recent_activities.empty")}</p>}
     </Section>
   );
 }

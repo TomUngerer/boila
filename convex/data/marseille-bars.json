@@ -1468,9 +1468,7 @@
    "lat": 43.29492,
    "lng": 5.383094,
    "type": "Bar",
-   "attrs": [
-    "Card payment"
-   ],
+   "attrs": [],
    "phone": "+33 4 91 42 28 47",
    "hours": [
     {
@@ -2129,9 +2127,7 @@
    "lat": 43.293973,
    "lng": 5.376299,
    "type": "Wine shop",
-   "attrs": [
-    "Card payment"
-   ],
+   "attrs": [],
    "website": "https://marseilleopera.cavavin.co/",
    "phone": "+33 4 91 21 64 36",
    "instagram": "cavavin.marseille.opera",
@@ -2453,7 +2449,6 @@
    "attrs": [
     "Terrace",
     "Food",
-    "Card payment",
     "Smoking area"
    ],
    "phone": "+33 6 62 20 29 19",
@@ -3280,8 +3275,7 @@
    "lng": 5.380782,
    "type": "Café",
    "attrs": [
-    "Wi-Fi",
-    "Card payment"
+    "Wi-Fi"
    ],
    "website": "https://www.instagram.com/cafelecomotive",
    "hours": [
@@ -3562,7 +3556,6 @@
    "attrs": [
     "Terrace",
     "Wi-Fi",
-    "Card payment",
     "Smoking area"
    ],
    "website": "https://la-cane-biere.fr/",
@@ -4312,9 +4305,7 @@
    "lat": 43.286175,
    "lng": 5.350657,
    "type": "Pub",
-   "attrs": [
-    "Card payment"
-   ],
+   "attrs": [],
    "website": "https://www.bistrot-plage.fr/",
    "hours": [
     {
@@ -5277,7 +5268,6 @@
    "type": "Craft beer bar",
    "attrs": [
     "Terrace",
-    "Card payment",
     "Smoking area"
    ],
    "website": "https://www.facebook.com/LePulseBar",
@@ -5765,9 +5755,7 @@
    "lat": 43.291261,
    "lng": 5.36979,
    "type": "Wine shop",
-   "attrs": [
-    "Card payment"
-   ],
+   "attrs": [],
    "hours": [
     {
      "days": [
@@ -6599,9 +6587,7 @@
    "lat": 43.291592,
    "lng": 5.370941,
    "type": "Bar",
-   "attrs": [
-    "Card payment"
-   ],
+   "attrs": [],
    "phone": "+33 6 29 71 57 11",
    "hours": [
     {
@@ -6625,9 +6611,7 @@
    "lat": 43.318714,
    "lng": 5.404045,
    "type": "Wine shop",
-   "attrs": [
-    "Card payment"
-   ],
+   "attrs": [],
    "hours": []
   },
   {
@@ -7184,7 +7168,6 @@
    "type": "Pub",
    "attrs": [
     "Terrace",
-    "Card payment",
     "Smoking area"
    ],
    "hours": []

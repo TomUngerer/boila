@@ -8,7 +8,7 @@ export default function FormFoot({ error, label, busy, onCancel = router.back }:
   return (
     <div className="flow-foot step-foot vf-foot">
       {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
-      <BigButton submit loading={busy}>{label}</BigButton>
+      <BigButton submit loading={busy}>{busy ? t("Saving…") : label}</BigButton>
       <button type="button" className="step-cancel" onClick={onCancel}>{t("cancel")}</button>
     </div>
   );

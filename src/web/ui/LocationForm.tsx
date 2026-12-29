@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { useInsertLocation, useLocation } from "@/api/locations";
+import { usePlaceAttributes } from "@/api/attributes/attributes";
 import { useMyEdit, useSubmitEdit } from "@/api/edits";
 import { useIsAdmin } from "@/api/me";
 import { useLocationHappyHours, useLocationOpeningHours } from "@/api/locations/location_hours";
@@ -20,11 +21,12 @@ import { Loading } from "./State";
 import { useDraft } from "./draft";
 import { editSent } from "./editSent";
 import { toast } from "./toast";
+import { haptic } from "./haptics";
 import { t } from "./i18n";
 import { friendlyError } from "./errors";
 
-type Info = { name: string; address: string; postcode: string; city: string; wifi: string; website: string; instagram: string; loaded: boolean };
-const EMPTY: Info = { name: "", address: "", postcode: "13001", city: "Marseille", wifi: "", website: "", instagram: "", loaded: false };
+type Info = { name: string; address: string; postcode: string; city: string; wifi: string; website: string; instagram: string; amenities: number[]; loaded: boolean };
+const EMPTY: Info = { name: "", address: "", postcode: "13001", city: "Marseille", wifi: "", website: "", instagram: "", amenities: [], loaded: false };
 const hhmm = (s: string) => format(new Date(`1991-06-09T${s}`), "HH:mm");
 
 export default function LocationForm({ locationId = null }: { locationId?: number | null }) {
@@ -43,6 +45,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
   const { data: type } = useSelectedLocationTypeQuery();
   const { data: opening = [] } = useSelectedOpeningHoursQuery();
   const { data: happy = [] } = useSelectedHappyHoursQuery();
+  const { data: amenities = [] } = usePlaceAttributes();
   const insert = useInsertLocation();
   const send = useSubmitEdit("place", locationId);
   const [error, setError] = useState("");
@@ -61,7 +64,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
     } else if (loc && oh && hh && mine !== undefined) {
       init.current = true;
       const l: any = loc;
-      set({ name: l.name ?? "", address: l.address ?? "", postcode: l.postcode ?? "", city: l.city ?? "", wifi: l.wifi ?? "", website: l.website ?? "", instagram: l.instagram ?? "", loaded: true });
+      set({ name: l.name ?? "", address: l.address ?? "", postcode: l.postcode ?? "", city: l.city ?? "", wifi: l.wifi ?? "", website: l.website ?? "", instagram: l.instagram ?? "", amenities: l.attributes ?? [], loaded: true });
       queryClient.setQueryData(["selected", "opening", "hours"], mine?.opening ?? oh);
       queryClient.setQueryData(["selected", "happy", "hours"], mine?.happy ?? hh);
       queryClient.setQueryData(["selected", "location_type"], l.type ?? null);
@@ -90,20 +93,19 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
     try {
       const l: any = loc;
       let coords = { latitude: l?.latitude, longitude: l?.longitude };
-      if (isNew || d.address !== l?.address || d.postcode !== l?.postcode || d.city !== l?.city) {
+      if (isNew || (["address", "postcode", "city"] as const).some((k) => d[k].trim() !== (l?.[k] ?? ""))) {
         const q = `${d.address}, ${d.postcode} ${d.city}`;
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } });
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
         const hits = res.ok ? await res.json() : [];
-        if (!hits?.length) throw new Error(t("We couldn't find that address on the map. Check the street and postcode."));
+        if (!hits?.length) return setError(t("We couldn't find that address on the map. Check the street and postcode."));
         coords = { latitude: Number(hits[0].lat), longitude: Number(hits[0].lon) };
       }
-      const data: any = { name: d.name.trim(), type: ty.id, address: d.address.trim(), postcode: d.postcode.trim(), city: d.city.trim(), wifi: d.wifi.trim(), website: d.website.trim(), instagram: d.instagram.trim().replace(/^@/, ""), ...(coords.latitude != null && coords.longitude != null ? coords : {}) };
+      const data: any = { name: d.name.trim(), type: ty.id, address: d.address.trim(), postcode: d.postcode.trim(), city: d.city.trim(), wifi: d.wifi.trim(), website: d.website.trim(), instagram: d.instagram.trim().replace(/^@/, ""), attributes: d.amenities, ...(coords.latitude != null && coords.longitude != null ? coords : {}) };
       const hours = (xs: any[]) => xs.map((x) => ({ open_time: x.open_time, close_time: x.close_time, days: x.days }));
       let id = locationId;
       if (isNew) id = ((await insert.mutateAsync({ data, opening: hours(opening as any[]), happy: hours(happy as any[]) })) as any)?.id;
       else editSent(await send.mutateAsync({ ...data, opening: hours(opening as any[]), happy: hours(happy as any[]) }), t("Place updated"));
       if (!id) throw new Error(t("Couldn't save the place."));
-      await queryClient.invalidateQueries({ queryKey: ["locations"] });
       finish();
       if (isNew) toast(t("Place added"));
       if (isNew && from === "explore") return router.replace(`/places/${id}`);
@@ -154,6 +156,17 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
           <TextField label="Instagram" hint={t("Optional")} value={d.instagram} onChange={f("instagram")} placeholder="handle" autoComplete="off" />
         </div>
         <div className="stack">
+          {amenities.length ? (
+            <fieldset className="field">
+              <legend className="field-label">{t("Amenities")}</legend>
+              <div className="row-wrap">
+                {[...amenities].sort((a, b) => t(a.name).localeCompare(t(b.name))).map((a) => {
+                  const on = d.amenities.includes(a.id);
+                  return <button key={a.id} type="button" className="chip" aria-pressed={on} onClick={() => { haptic("tick"); set({ amenities: on ? d.amenities.filter((x) => x !== a.id) : [...d.amenities, a.id] }); }}><i className={`fa-solid fa-${a.icon || "question"}`} aria-hidden="true" /> {t(a.name)}</button>;
+                })}
+              </div>
+            </fieldset>
+          ) : null}
           <Hours kind="opening" title={t("Opening hours")} rows={opening as any[]} />
           <Hours kind="happy" title={t("Happy hours")} rows={happy as any[]} />
         </div>

@@ -1,5 +1,5 @@
 import useStrings from "@/constants/strings"
-import { api, m, q } from "@/lib/convex"
+import { api, m, mNow, q } from "@/lib/convex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type LocationType } from "./location_type"
 import { useSetSelectedLocation } from "../selected"
@@ -61,11 +61,12 @@ export const useInsertLocation = () => {
 	const queryClient = useQueryClient()
 	const setSelectedLocation = useSetSelectedLocation()
 	return useMutation<Location, Error, { data: Location; opening: any[]; happy: any[] }>({
+		networkMode: "always",
 		async mutationFn({ data, opening, happy }) {
-			return (await m(api.places.insertLocation, { data, opening, happy, language })) as unknown as Location
+			return (await mNow(api.places.insertLocation, { data, opening, happy, language })) as unknown as Location
 		},
-		async onSuccess(newLocation) {
-			await queryClient.invalidateQueries({ queryKey: ["locations"] })
+		onSuccess(newLocation) {
+			void queryClient.invalidateQueries({ queryKey: ["locations"] })
 			queryClient.setQueryData(["locations", newLocation.id], newLocation)
 			setSelectedLocation({ id: newLocation.id, name: newLocation.name })
 		},

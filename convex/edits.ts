@@ -43,6 +43,7 @@ async function valuesOf(ctx: QueryCtx, kind: Kind, num: number): Promise<Values 
     const text = Object.fromEntries(PLACE_TEXT.map((k) => [k, l[k] ?? null]));
     return {
       ...text, type: type?.num ?? null, latitude: l.latitude ?? null, longitude: l.longitude ?? null,
+      attributes: (await Promise.all(l.attributeIds.map((id) => ctx.db.get("attributes", id)))).flatMap((a) => (a ? [a.num] : [])),
       opening: await hoursOf(ctx, "openingHours", l._id), happy: await hoursOf(ctx, "happyHours", l._id),
     };
   }
@@ -53,8 +54,11 @@ async function valuesOf(ctx: QueryCtx, kind: Kind, num: number): Promise<Values 
   return { name: d.name, brewery: d.brewery ?? null, alcohol_percentage: d.abv ?? null, type: sub?.num ?? null, country: country?.num ?? null };
 }
 
-/** "18:00:00" and "18:00" are the same time, and the order of the rows doesn't matter. */
-const plain = (x: Value) => JSON.stringify(Array.isArray(x)
+const isNumbers = (x: Value): x is number[] => Array.isArray(x) && x.every((n) => typeof n === "number");
+const isHours = (x: Value): x is Hours => Array.isArray(x) && x.every((h) => typeof h === "object");
+
+/** "18:00:00" and "18:00" are the same time, and the order of the rows (or amenities) doesn't matter. */
+const plain = (x: Value) => JSON.stringify(isNumbers(x) ? [...x].sort((a, b) => a - b) : isHours(x)
   ? x.map((h) => [[...h.days].sort((a, b) => a - b), h.open_time.slice(0, 5), h.close_time.slice(0, 5)]).map((h) => JSON.stringify(h)).sort()
   : x);
 const same = (a: Value, b: Value) => plain(a) === plain(b);
@@ -62,12 +66,19 @@ const same = (a: Value, b: Value) => plain(a) === plain(b);
 /** Only what the forms send, and only values that make sense: this ends up on a page everyone sees. */
 async function clean(ctx: QueryCtx, kind: Kind, field: string, x: Value): Promise<Value> {
   if (field === "opening" || field === "happy") {
-    if (!Array.isArray(x) || x.length > 14) throw bad("Those hours don't look right.");
+    if (!isHours(x) || x.length > 14) throw bad("Those hours don't look right.");
     for (const h of x) {
       const time = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
       if (!h.days.length || h.days.some((d) => !Number.isInteger(d) || d < 1 || d > 7) || !time.test(h.open_time) || !time.test(h.close_time)) throw bad("Those hours don't look right.");
     }
     return x;
+  }
+  if (field === "attributes") {
+    if (!isNumbers(x) || x.length > 50) throw bad("Those amenities don't look right.");
+    // One that's been retired since the form was opened is just left out.
+    const nums = [];
+    for (const n of new Set(x)) if ((await byNum(ctx, "attributes", n))?.type === "location") nums.push(n);
+    return nums;
   }
   if (["type", "country", "latitude", "longitude", "alcohol_percentage"].includes(field)) {
     if (x === null) return null;
@@ -98,7 +109,7 @@ async function apply(ctx: MutationCtx, kind: Kind, num: number, changes: Doc<"ed
   const id = row._id as Id<"locations">;
   await ctx.db.patch("locations", id, await locationFields(ctx, fields));
   for (const [table, hours] of [["openingHours", opening], ["happyHours", happy]] as const) {
-    if (!Array.isArray(hours)) continue;
+    if (hours === undefined || !isHours(hours)) continue;
     for (const old of await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", id)).take(100)) await ctx.db.delete(table, old._id);
     await addHours(ctx, table, id, hours);
   }

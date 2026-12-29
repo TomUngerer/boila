@@ -46,7 +46,7 @@ const ATTRIBUTES: { type: "location" | "drink"; name: string; icon: string; desc
   { type: "location", name: "Live music", icon: "music", description: "Bands or DJs on some nights." },
   { type: "location", name: "Sports on TV", icon: "tv", description: "Shows the match." },
   { type: "location", name: "Dog friendly", icon: "dog", description: "Dogs welcome." },
-  { type: "location", name: "Card payment", icon: "credit-card", description: "Takes cards." },
+  { type: "location", name: "Cash only", icon: "money-bill-wave", description: "Doesn't take cards." },
   { type: "location", name: "Wheelchair access", icon: "wheelchair", description: "Step-free entrance." },
   { type: "location", name: "Board games", icon: "dice", description: "Games to borrow." },
   { type: "location", name: "Smoking area", icon: "smoking", description: "Somewhere to smoke." },
@@ -323,6 +323,31 @@ export const fillDrinks = internalMutation({
 
 /** Websites that are gone, or that spammers have taken over (checked 29 December 2026). */
 const DEAD_SITES = /lamerveilleuse\.org|vertigobarfood\.com|lamaisonhantee\.net|grandbardesgoudes\.com|manneken-pis-marseille\.fr|elachedecuba\.com|lebierepauljack\.com|u-percut\.fr|barakajeux\.com|club27fr|damdys\.fr/i;
+
+/**
+ * Most places take cards now, so it's the ones that don't that are worth saying: "Card payment" goes, also from the places
+ * that had it, and "Cash only" is a new amenity, on none of them (renamed, it would have said the opposite). Can be run again.
+ *
+ *   npx convex run seed:cashOnly
+ */
+export const cashOnly = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const all = await ctx.db.query("attributes").take(200);
+    const cash = ATTRIBUTES.find((a) => a.name === "Cash only")!;
+    if (!all.some((a) => a.name === cash.name)) await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...cash });
+    const card = all.find((a) => a.name === "Card payment");
+    if (!card) return "Cash only is there, Card payment was gone already.";
+    let cleared = 0;
+    for (const l of await ctx.db.query("locations").take(5000)) {
+      if (!l.attributeIds.includes(card._id)) continue;
+      await ctx.db.patch("locations", l._id, { attributeIds: l.attributeIds.filter((id) => id !== card._id) });
+      cleared++;
+    }
+    await ctx.db.delete("attributes", card._id);
+    return `Cash only added; Card payment removed, from ${cleared} places too.`;
+  },
+});
 
 /**
  * Adds the places of convex/data/marseille-bars.json that aren't here yet, and fills what's empty in the others: address,

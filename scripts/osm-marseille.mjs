@@ -140,7 +140,7 @@ function attrs(tags) {
   if (yes("live_music")) out.push("Live music");
   if (tags.sport || yes("television") || yes("tv")) out.push("Sports on TV");
   if (tags.dog === "yes") out.push("Dog friendly");
-  if (yes("payment:credit_cards") || yes("payment:cards") || yes("payment:debit_cards")) out.push("Card payment");
+  if (["payment:cards", "payment:credit_cards", "payment:debit_cards"].some((k) => tags[k] === "no") && !yes("payment:cards") && !yes("payment:credit_cards") && !yes("payment:debit_cards")) out.push("Cash only");
   if (tags.wheelchair === "yes") out.push("Wheelchair access");
   if (["outside", "yes", "separated", "isolated"].includes(tags.smoking)) out.push("Smoking area");
   return out;

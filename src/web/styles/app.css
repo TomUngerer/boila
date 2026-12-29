@@ -1213,6 +1213,7 @@ button.item:hover {
 	margin: var(--s10) auto;
 }
 .spinner--sm {
+	display: inline-block; /* in a line of text it would be squashed */
 	width: 18px;
 	height: 18px;
 	border-width: 2px;
@@ -3553,7 +3554,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .big[data-tone="paper"] small { color: #5e5e5e; }
 .big[data-tone="paper"][aria-pressed="true"] { --face: var(--tint); transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); color: #222222; }
 .big[aria-pressed="true"] small { color: #222222 !important; }
-.big .spinner { margin-right: 8px; vertical-align: -2px; }
+.big .spinner { width: 20px; height: 20px; margin-right: 10px; border-width: 3px; vertical-align: -4px; }
 .big:active:not(:disabled), .big[data-down] { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 .big:active, .big[data-down] { transition-duration: 0.04s; }
 /* Sunk, it still covers where it was, so a tap on its top edge counts. */
