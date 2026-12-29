@@ -24,6 +24,7 @@ import { toast } from "../../../ui/toast";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useAwayOnScroll, useMoreRows } from "../../../ui/scrolling";
 import MineChips from "../../../ui/MineChips";
+import TypeChips from "../../../ui/TypeChips";
 import { isMine, useMine, type Mine } from "../../../ui/mine";
 import ExploreMap, { PlaceChips } from "../../../ui/ExploreMap";
 import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
@@ -186,20 +187,34 @@ function Drinks(p: PaneProps) {
   const barId = current?.location?.id;
   const { data: atBar } = useDrinkListByLocation(barId ? Number(barId) : undefined);
   const served = useMemo(() => new Set(((atBar as any[]) ?? []).map((d: any) => String(d.id))), [atBar]);
-  // Yours: liked, not for you, had. In the address, so it's still there on the way back.
-  const { mine: mineParam } = useLocalSearchParams<{ mine?: string }>();
+  // Yours (liked, not for you, had) and the kind. In the address, so they're still there on the way back.
+  const { mine: mineParam, type: typeParam } = useLocalSearchParams<{ mine?: string; type?: string }>();
   const mine = isMine(mineParam) ? mineParam : null;
+  const all = useMemo(() => (data as any[]) ?? [], [data]);
+  // Beer first, as they were added. By number: the names change with the language.
+  const types = useMemo(() => [...new Map<number, string>(all.filter((d) => d.type).map((d) => [d.type.id, d.type.name]))].sort((a, b) => a[0] - b[0]).map(([id, name]): [string, string] => [String(id), name]), [all]);
+  const type = types.some(([id]) => id === typeParam) ? typeParam! : null;
   const ids = useMine("drinks");
-  const counts = useMemo(() => tally((data as any[]) ?? [], ids), [data, ids]);
-  const setMine = (m: Mine | null) => router.replace({ pathname: "/explore", params: m ? { tab: ADDRESS.drinks, mine: m } : { tab: ADDRESS.drinks } });
-  const filtered = !p.query.trim() && mine ? mine : null;
-  const chips = !p.query.trim() && !isPending && (mine || counts.liked + counts.not + counts.done > 0);
+  const isType = (d: any) => !type || String(d.type?.id) === type;
+  // Each filter counts what the other leaves.
+  const total = useMemo(() => tally(all, ids), [all, ids]);
+  const yours = useMemo(() => (type ? tally(all.filter(isType), ids) : total), [all, ids, type, total]);
+  const marked = useMemo(() => (mine ? all.filter((d) => ids[mine].has(Number(d.id))) : all), [all, ids, mine]);
+  const counts = useMemo(() => { const c: Record<string, number> = {}; for (const d of marked) if (d.type) c[d.type.id] = (c[d.type.id] ?? 0) + 1; return c; }, [marked]);
+  const go = (m: Mine | null, ty: string | null) => router.replace({ pathname: "/explore", params: { tab: ADDRESS.drinks, ...(m ? { mine: m } : {}), ...(ty ? { type: ty } : {}) } });
+  const searching = !!p.query.trim();
+  const filtered = searching ? null : mine;
   return (
     <>
-    {chips ? <div className="map-chips map-chips--static" role="group" aria-label={t("Filter drinks")}><MineChips counts={counts} value={mine} onChange={setMine} done={t("You've had it")} /></div> : null}
-    <Pane {...p} recent={filtered ? [] : p.recent} all={filtered ? (data as any[])?.filter((d) => ids[filtered].has(Number(d.id))) : data} list={`drinks ${filtered ?? ""}`} isPending={isPending} error={error} newHref="/drinks/new?from=explore"
+    {!searching && !isPending ? (
+      <div className="map-chips map-chips--static" role="group" aria-label={t("Filter drinks")}>
+        <MineChips counts={yours} total={total} value={mine} onChange={(m) => go(m, type)} done={t("You've had it")} />
+        <TypeChips types={types} value={type} onChange={(ty) => go(mine, ty)} counts={counts} />
+      </div>
+    ) : null}
+    <Pane {...p} recent={filtered ? [] : p.recent} all={searching ? all : marked.filter(isType)} list={`drinks ${searching ? "" : `${type ?? ""} ${mine ?? ""}`}`} isPending={isPending} error={error} newHref="/drinks/new?from=explore"
       first={!filtered && served.size ? { title: t("Poured at %{bar}", { bar: current?.location?.name ?? "" }), has: (d) => served.has(String(d.id)) } : undefined}
-      recentTitle={getString("explore.recent_drinks")} suggestedTitle={filtered ? t(TITLES[filtered]) : t("All drinks")}
+      recentTitle={getString("explore.recent_drinks")} suggestedTitle={filtered ? t(TITLES[filtered]) : types.find(([id]) => id === type)?.[1] ?? t("All drinks")}
       matches={(d, q) => {
         // "5%", ">6", "4-6": drinks of that strength, as well as any whose name has it ("Pastis 51").
         const strength = abvRange(q);

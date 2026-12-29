@@ -1,9 +1,10 @@
-/** One glyph per kind of drink: beer glass, wine glass, cider bottle, spirits tumbler. */
+/** One glyph per kind of drink: beer glass, wine glass, cider bottle, cocktail glass, spirits tumbler. */
 export function drinkIcon(drink: any) {
   const type = String(drink?.type?.name ?? "").toLowerCase();
   const sub = String(drink?.subtype?.name ?? "").toLowerCase();
+  if (type === "cocktail") return "cocktail";
   if (/wine|vin|rosé|rose|champagne/.test(type + " " + sub)) return "wine-glass-full";
   if (/cider|cidre/.test(type)) return "bottle-full";
-  if (/spirit|cocktail|spiritueux|pastis|whisk|rhum|rum|gin|vodka/.test(type + " " + sub)) return "glass-full";
+  if (/spirit|spiritueux|pastis|whisk|rhum|rum|gin|vodka/.test(type + " " + sub)) return "glass-full";
   return "beer-glass-full";
 }

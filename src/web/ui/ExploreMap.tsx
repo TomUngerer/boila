@@ -11,11 +11,11 @@ import { ago } from "./ago";
 import Icon from "./Icon";
 import { placeIcon } from "./placeIcon";
 import PlaceMark from "./PlaceMark";
-import { CountUp } from "./motion";
 import MineChips, { type MineFilter } from "./MineChips";
 import { currentLang, t } from "./i18n";
 import { haptic } from "./haptics";
 import { useLastPersonByPlace, type PlacePerson } from "@/api/visits";
+import TypeChips from "./TypeChips";
 
 type Place = { id: number; name: string; latitude?: number | null; longitude?: number | null; address?: string | null; type?: { name?: string } | null; distance?: number };
 
@@ -43,16 +43,7 @@ export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, 
         </button>
       ) : null}
       {mine ? <MineChips {...mine} /> : null}
-      {types.length > 1 || type ? (
-        <>
-          {/* Your marks | kinds of place: only drawn after a mark. */}
-          <span className="map-chip-sep" aria-hidden="true" />
-          <button type="button" className="map-chip" aria-pressed={!type} onClick={() => { haptic("tick"); onType(null); }}>{t("All")}{counts ? <span className="map-chip-n"><CountUp value={Object.values(counts).reduce((a, b) => a + b, 0)} ms={350} /></span> : null}</button>
-          {types.map((ty) => (
-            <button key={ty} type="button" className="map-chip" aria-pressed={type === ty} disabled={!!counts && !counts[ty] && type !== ty} onClick={() => { haptic("tick"); onType(type === ty ? null : ty); }}>{ty}{counts ? <span className="map-chip-n"><CountUp value={counts[ty] ?? 0} ms={350} /></span> : null}</button>
-          ))}
-        </>
-      ) : null}
+      <TypeChips types={types.map((ty) => [ty, ty])} value={type} onChange={onType} counts={counts} />
     </div>
   );
 }
