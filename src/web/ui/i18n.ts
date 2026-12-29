@@ -469,7 +469,7 @@ const FR: Record<string, string> = {
   "Time for a big glass of water": "Un grand verre d'eau, vite",
   "Your bed is calling": "Ton lit t'appelle",
   "Tomorrow's going to sting": "Demain, ça va piquer",
-  "You can't even read this anymore": "T'arrives même plus à lire ça",
+  "Can you still read this?": "T'arrives encore à lire ?",
   "Beer on tap": "Bière à la pression",
   "Beer off": "Plus de bière",
   "Tomorrow could be rough": "Demain risque de piquer",

@@ -10,20 +10,27 @@ const PINT = 500;
 export function BeerGlass({ ml = 0, size = 80, bg = false, ref, onClick }: { ml?: number; size?: number; bg?: boolean; ref?: Ref<HTMLSpanElement>; onClick?: () => void }) {
   const fill = Math.min(ml / PINT, 1);
   const on = useMounted();
-  return (
-    <span ref={ref} onClick={onClick} className={bg ? "glass glass--disc" : "glass"} data-empty={!fill || undefined} style={{ width: size * 1.3, height: size * 1.3 }} aria-hidden="true">
+  const drink = (
+    <>
       {bg ? <span className="glass-shadow" style={{ width: size * 0.66, height: size * 0.047, left: size * 0.36, top: size * 1.275 }} /> : null}
       <span className="glass-liquid" style={{ width: size * 0.46, height: `${(on ? fill : 0) * size * 0.95}px`, left: "50%", transform: "translateX(-50%)" }} />
       <img src="/assets/images/glass.svg" alt="" style={{ height: size, marginLeft: size * 0.14 }} />
       <img className="glass-foam" data-on={(on && ml >= PINT) || undefined} src="/assets/images/foam.svg" alt="" style={{ height: size * 0.64, bottom: size * 0.635 }} />
+    </>
+  );
+  const box = { width: size * 1.3, height: size * 1.3 };
+  return (
+    <span ref={ref} onClick={onClick} className={bg ? "glass glass--disc" : "glass glass--disc glass--bare"} data-empty={!fill || undefined} style={box} aria-hidden="true">
+      <span className="glass glass-in" style={box}>{drink}</span>
     </span>
   );
 }
 
 export function Keg({ size = 80 }: { size?: number }) {
+  const box = { width: size * 1.3, height: size * 1.3 };
   return (
-    <span className="glass" style={{ width: size * 1.3, height: size * 1.3 }} aria-hidden="true">
-      <img src="/assets/images/keg.svg" alt="" style={{ height: size }} />
+    <span className="glass glass--disc glass--bare" data-empty style={box} aria-hidden="true">
+      <span className="glass glass-in" style={box}><img src="/assets/images/keg.svg" alt="" style={{ height: size }} /></span>
     </span>
   );
 }

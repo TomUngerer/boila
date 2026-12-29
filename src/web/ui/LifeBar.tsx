@@ -56,7 +56,7 @@ export default function LifeBar() {
   const step = at < 0 ? steps.length : at;
   const left = Math.round((full - units) * 10) / 10;
   const heavy = units >= HEAVY;
-  const says = step === steps.length ? t(own ? "Tomorrow could be rough" : "You can't even read this anymore")
+  const says = step === steps.length ? t(own ? "Tomorrow could be rough" : "Can you still read this?")
     : own ? t("Tomorrow: %{mood}", { mood: t(WELLBEING_STATES[step].label) })
     // Something new at each step. The stick man's scale is long, so what's already a lot is said early on, in the second.
     : step === 4 ? t("Tomorrow's going to sting")
