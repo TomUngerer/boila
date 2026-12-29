@@ -30,6 +30,13 @@ export function AlertsSetting() {
   );
 }
 
+/** The switch alone, where the browser can do it. */
+export function AlertsRow() {
+  const { state, busy, set } = useAlertSwitch();
+  if (state === null || state === "none") return null;
+  return <MenuSwitch icon="bell" label={t("Phone notifications")} sub={t("Invites and mates on the way")} checked={state === "on" !== busy} onChange={(on) => { if (!busy) set(on); }} />;
+}
+
 /** Above the list of notifications, until they're on. */
 export function AlertsOffer() {
   const { state, busy, set } = useAlertSwitch();

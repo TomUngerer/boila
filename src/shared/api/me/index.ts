@@ -21,6 +21,8 @@ export type Me = {
 	language?: LanguageValues
 	/** Ninja mode: nobody else sees their visits. */
 	ninja?: boolean
+	/** A new account that hasn't seen the welcome screens. */
+	welcome?: boolean
 	/** Signed up with Google: there's no password. */
 	googleOnly?: boolean
 }
@@ -38,7 +40,7 @@ export const useMe = () => {
 	})
 }
 
-const PROFILE_KEYS = ["username", "f_name", "l_name", "dob", "gender", "height", "weight", "language", "city", "image", "email", "nearby_alerts", "ninja"]
+const PROFILE_KEYS = ["username", "f_name", "l_name", "dob", "gender", "height", "weight", "language", "city", "image", "email", "nearby_alerts", "ninja", "welcome"]
 
 export const useUpdateMe = () => {
 	const queryClient = useQueryClient()

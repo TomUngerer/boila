@@ -55,6 +55,7 @@ export default function Settings() {
         </MenuGroup>
       ) : null}
       <MenuGroup title={t("About")}>
+        <MenuRow href="/welcome" icon="circle-question" label={t("How Boilà works")} />
         <MenuRow href="/settings/privacy-policy" icon="shield-halved" label={t("Privacy policy")} />
         <MenuRow href="/settings/terms-and-conditions" icon="file-lines" label={t("Terms and conditions")} />
       </MenuGroup>

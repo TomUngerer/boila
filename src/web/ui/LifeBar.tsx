@@ -5,12 +5,9 @@ import { crumble } from "./crumble";
 import Face from "./Face";
 import { haptic } from "./haptics";
 import { nf, t } from "./i18n";
+import { STEPS, STRIPES } from "./lifeSteps";
 import { reducedMotion } from "./motionPrefs";
 import { lifeLeft, useNight } from "./useNight";
-
-/** The five moods' colours, worst first: the bar breaks from the right, so what's left gets greyer. */
-const STEPS = ["#a3a7a9", "#b8a894", "#ccaa80", "#e1ab6b", "#f5ac56"];
-const STRIPES = `linear-gradient(90deg, ${STEPS.map((c, i) => `${c} ${i * 20}% ${(i + 1) * 20}%`).join(", ")})`;
 
 /** Where the WHO starts calling a night heavy drinking (60 g), in units of 10 g. */
 const HEAVY = 6;

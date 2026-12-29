@@ -48,6 +48,8 @@ export default defineSchema({
     isAdmin: v.optional(v.boolean()), // profiles.group === "admin"
     // "A buddy is drinking near you" alerts. Off: false (unset is on).
     nearbyAlerts: v.optional(v.boolean()),
+    // A new account that hasn't seen the welcome screens yet.
+    welcome: v.optional(v.boolean()),
     // Signed up with Google: there's no password to change or to ask for.
     googleOnly: v.optional(v.boolean()),
     // Ninja mode: nobody else sees any of their visits, or that they were on someone's (lib/buddies.ts). Off when unset.

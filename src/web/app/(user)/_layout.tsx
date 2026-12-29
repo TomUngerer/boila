@@ -15,6 +15,7 @@ import { menuOn } from "../../ui/menuOn";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { invitedBy, keepInvite, takeInvite } from "../../ui/invited";
+import { welcomed } from "../../ui/welcomed";
 import { refreshAlerts } from "../../ui/pushOn";
 import { flush } from "../../ui/pendingDrinks";
 import { useStickMan } from "../../ui/stickMan";
@@ -71,12 +72,15 @@ function Invited() {
  */
 export default function UserLayout() {
   const { userId } = useAuth();
+  const { data: me } = useMe();
   const path = useCleanPath();
   // Readable before making an account: the sign-up form links to them.
   if (!userId && (path === "/settings/privacy-policy" || path === "/settings/terms-and-conditions")) return <main className="shell-main" id="main"><Slot /></main>;
   if (!userId) return <SignedOut />;
   // A switched-off feature's addresses lead back to Today.
   if (!FEATURES.crawls && (path === "/crawls" || path.startsWith("/crawls/"))) return <Redirect href="/" />;
+  // A new account starts with what Boilà does; one that came by an invite link sees who invited them first.
+  if (me?.welcome && !welcomed() && path === "/" && !invitedBy()) return <Redirect href="/welcome" />;
   const withMenu = menuOn(path);
   return (
     <ShellContext.Provider value={true}>

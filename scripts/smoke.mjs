@@ -67,6 +67,18 @@ const steps = [
   "# sign up, confirm through the dev inbox, land signed in",
   `signup ${USER}@boila.test ${PASSWORD} ${USER}`,
   "verify",
+
+  "# a new account starts with the welcome screens, once",
+  ...screen("/", "welcome", "Check in, log your drinks"),
+  assert(`location.pathname === "/welcome"`, "A new account didn't start with the welcome screens"),
+  "click Next",
+  "expect Keep an eye on your life",
+  "click Next",
+  "expect Find your mates",
+  "click Next",
+  "click Let's go",
+  "sleep 800",
+  assert(`location.pathname === "/"`, "The welcome screens didn't end on Today"),
   ...screen("/", "today", "Ready to start?"),
 
   "# log a drink: check in at a place (searched, not the nearby ones, which",

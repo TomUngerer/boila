@@ -46,6 +46,7 @@ export const me = query({
       isAdmin: !!u.isAdmin,
       nearbyAlerts: u.nearbyAlerts !== false,
       ninja: !!u.ninja,
+      welcome: !!u.welcome,
       googleOnly: !!u.googleOnly,
     };
   },
@@ -66,6 +67,7 @@ const profileInput = {
   city: v.optional(v.string()),
   nearby_alerts: v.optional(v.boolean()),
   ninja: v.optional(v.boolean()),
+  welcome: v.optional(v.boolean()),
   image: v.optional(v.union(v.id("_storage"), v.null())),
   email: v.optional(v.string()),
 };
@@ -86,7 +88,10 @@ export const updateMe = mutation({
       if (taken && taken._id !== id) throw new ConvexError({ code: "USERNAME_TAKEN", message: "That username is taken." });
       patch.username = username;
       if (u.userNumber === undefined) patch.userNumber = await nextUserNumber(ctx);
-      if (u.username === undefined) await hailFromFounder(ctx, id, username);
+      if (u.username === undefined) {
+        patch.welcome = true;
+        await hailFromFounder(ctx, id, username);
+      }
     }
     if (a.f_name !== undefined) patch.firstName = a.f_name.trim();
     if (a.l_name !== undefined) patch.lastName = a.l_name.trim();
@@ -101,6 +106,7 @@ export const updateMe = mutation({
       if (!a.nearby_alerts) patch.lastPos = undefined; // off: forget where they were
     }
     if (a.ninja !== undefined) patch.ninja = a.ninja;
+    if (a.welcome !== undefined) patch.welcome = a.welcome || undefined;
     if (a.email !== undefined && u.email === undefined) patch.email = a.email.trim().toLowerCase();
     if (a.image !== undefined) {
       if (u.imageId && u.imageId !== a.image) await ctx.storage.delete(u.imageId);

@@ -13,7 +13,7 @@ function kindOf(pathname: string): Kind {
   const s = pathname.split("/").filter((x) => x && !x.startsWith("("));
   const last = s.at(-1) ?? "";
   if (!s.length) return "today";
-  if (s[0] === "check-in" || s[0] === "invite-out") return "step";
+  if (s[0] === "check-in" || s[0] === "invite-out" || s[0] === "welcome") return "step";
   if (last === "new" || last === "edit" || last.startsWith("edit-") || last.startsWith("new-") || last === "password" || pathname === "/settings/profile") return "form";
   if (s[0] === "explore") return "explore";
   if (s[0] === "calendar") return "calendar";
