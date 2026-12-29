@@ -4402,11 +4402,11 @@ p.small .link { font-size: inherit; }
 .life-row { display: flex; align-items: center; gap: 10px; }
 .life-face { flex: none; width: 30px; height: 30px; }
 .life-face .face { display: block; --skin: color-mix(in srgb, var(--tint) var(--cheer), #a3a7a9); --teeth: #fff; color: #1f1f1f; }
-/* A groove like the search bar, and what's left sits in it like its button. */
-.life-bar { --floor: #dce2e4; --wall: #b3bcbf; --rim: #ffffff; position: relative; flex: 1; height: 32px; border-radius: 5px; background: var(--floor); box-shadow: inset 0 2px 0 var(--wall), 0 1px 0 var(--rim); }
-@media (prefers-color-scheme: dark) { .life-bar { --floor: #1d1e21; --wall: #000000; --rim: #34363b; } }
-.life-room { position: absolute; inset: 6px 4px 4px; }
-.life-fill { position: absolute; inset: 0; border-radius: 3px; background: var(--edges) bottom / 100% var(--lip) no-repeat, var(--faces); clip-path: inset(0 calc(100% - var(--life)) 0 0 round 3px); }
+/* Flat, with an outline like the face's; light in the dark, like the mug's. */
+.life-bar { position: relative; flex: 1; height: 30px; border: 2px solid var(--ink); background: #dce2e4; }
+@media (prefers-color-scheme: dark) { .life-bar { background: #1d1e21; } }
+.life-room { position: absolute; inset: 0; }
+.life-fill { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--life)) 0 0); }
 .life-fill[data-broken] { clip-path: polygon(0 0, calc(var(--life) + 1px) 0, calc(var(--life) - 4px) 24%, calc(var(--life) + 2px) 47%, calc(var(--life) - 3px) 71%, calc(var(--life) - 1px) 100%, 0 100%); }
 .life-bits { position: absolute; top: 0; left: 0; width: 100%; height: 190px; pointer-events: none; }
 .life p { margin: 7px 0 0; font: 400 15px/1.15 var(--font); color: var(--muted); text-wrap: balance; }

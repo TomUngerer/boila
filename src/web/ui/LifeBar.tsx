@@ -11,13 +11,9 @@ import { useNight } from "./useNight";
 /** With no rough mornings to go by yet: the most in a day advised in France (Santé publique France), in units of 10 g. */
 const ADVISED = 2;
 
-/** The edge under the bar, as on a button. */
-const LIP = 4;
-
-/** The five moods' colours and their edges, worst first: the bar breaks from the right, so what's left gets greyer. */
-const STEPS: [face: string, edge: string][] = [["#a3a7a9", "#74787a"], ["#b8a894", "#857766"], ["#ccaa80", "#967752"], ["#e1ab6b", "#a7763e"], ["#f5ac56", "#b8752a"]];
-const stripes = (n: 0 | 1) => `linear-gradient(90deg, ${STEPS.map((s, i) => `${s[n]} ${i * 20}% ${(i + 1) * 20}%`).join(", ")})`;
-const PAINT = { "--faces": stripes(0), "--edges": stripes(1), "--lip": `${LIP}px` } as React.CSSProperties;
+/** The five moods' colours, worst first: the bar breaks from the right, so what's left gets greyer. */
+const STEPS = ["#a3a7a9", "#b8a894", "#ccaa80", "#e1ab6b", "#f5ac56"];
+const STRIPES = `linear-gradient(90deg, ${STEPS.map((c, i) => `${c} ${i * 20}% ${(i + 1) * 20}%`).join(", ")})`;
 
 /** What the bar last showed, so the drink logged on another screen takes its piece once you're back. */
 let shown: { night: number; had: number } | null = null;
@@ -46,7 +42,7 @@ export default function LifeBar({ next = 0 }: { next?: number }) {
       setSeen(had);
       if (had <= was || !bar.current || !canvas.current || leftAfter(was) <= 0) return;
       stop.current(); // the last piece, if it's still falling
-      stop.current = crumble(canvas.current, { w: bar.current.clientWidth, h: bar.current.clientHeight }, leftAfter(was), leftAfter(had), { steps: STEPS, lip: LIP });
+      stop.current = crumble(canvas.current, { w: bar.current.clientWidth, h: bar.current.clientHeight }, leftAfter(was), leftAfter(had), STEPS);
       if (!reducedMotion()) bar.current.animate([{ transform: "none" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(-2px)" }, { transform: "none" }], { duration: 200 });
       haptic("thud");
     }, had > was ? 500 : 0);
@@ -71,8 +67,8 @@ export default function LifeBar({ next = 0 }: { next?: number }) {
       <div className="life-row">
         <span className="life-face"><Face id={mood} size={30} /></span>
         <div className="life-bar" role="meter" aria-label={t("Your life tonight")} aria-valuemin={0} aria-valuemax={full} aria-valuenow={Math.max(0, left)} aria-valuetext={says}>
-          <div className="life-room" ref={bar} style={PAINT}>
-            <span className="life-fill" data-broken={(life > 0 && life < 1) || undefined} style={{ "--life": `${life * 100}%` } as React.CSSProperties} />
+          <div className="life-room" ref={bar}>
+            <span className="life-fill" data-broken={(life > 0 && life < 1) || undefined} style={{ "--life": `${life * 100}%`, background: STRIPES } as React.CSSProperties} />
             <canvas className="life-bits" ref={canvas} aria-hidden="true" />
           </div>
         </div>
