@@ -3925,6 +3925,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .place { padding-top: 6px; }
 .place-head { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .place-head .me-facts { flex-wrap: wrap; font-size: 16px; }
+.me-facts a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
 .place-head .me-facts:empty { display: none; }
 .place-head .here-now { align-self: center; }
 .open-now[data-open] { color: var(--open); }

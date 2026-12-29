@@ -58,6 +58,7 @@ const ATTRIBUTES: { type: "location" | "drink"; name: string; icon: string; desc
   { type: "location", name: "Karaoke", icon: "microphone", description: "Your turn to sing." },
   { type: "location", name: "Pub games", icon: "bullseye", description: "Pool, darts or table football." },
   { type: "location", name: "Late-night food", icon: "burger", description: "The kitchen's still open after 11 pm." },
+  { type: "drink", name: "Rice beer", icon: "bowl-rice", description: "Brewed with rice as well as malt." },
   { type: "drink", name: "Organic", icon: "leaf", description: "Certified organic." },
   { type: "drink", name: "Gluten free", icon: "bread-slice", description: "Made without gluten." },
   { type: "drink", name: "Local", icon: "map-marker-alt", description: "Brewed or made in Provence." },
@@ -306,7 +307,9 @@ export const fillDrinks = internalMutation({
     const existing = new Map((await ctx.db.query("drinks").take(5000)).map((d) => [key(d.name), d]));
     let added = 0, filled = 0;
     const LOCAL = ["Côtes de Provence rosé", "Bandol rosé", "Bandol rouge", "Cassis blanc", "Pastis Henri Bardouin"].map((name) => ({ name, attrs: ["Local"] }));
-    const rows: { name: string; brewery?: string; country?: string; subtype?: string; abv?: number; attrs?: string[] }[] = [...drinksData.drinks, ...LOCAL];
+    // Going by the ingredients on their labels.
+    const RICE = ["Asahi Super Dry", "Chang", "Budweiser"].map((name) => ({ name, attrs: ["Rice beer"] }));
+    const rows: { name: string; brewery?: string; country?: string; subtype?: string; abv?: number; attrs?: string[] }[] = [...drinksData.drinks, ...LOCAL, ...RICE];
     for (const d of rows) {
       const attributeIds = (d.attrs ?? []).map((a) => traits.get(a)).filter((id): id is Id<"attributes"> => id !== undefined);
       const sub = d.subtype ? subtypes.get(d.subtype) : undefined;
@@ -332,14 +335,14 @@ export const fillDrinks = internalMutation({
 /** Websites that are gone, or that spammers have taken over (checked 29 December 2026). */
 const DEAD_SITES = /lamerveilleuse\.org|vertigobarfood\.com|lamaisonhantee\.net|grandbardesgoudes\.com|manneken-pis-marseille\.fr|elachedecuba\.com|lebierepauljack\.com|u-percut\.fr|barakajeux\.com|club27fr|damdys\.fr/i;
 
-/** Adds the amenities above that a database seeded earlier doesn't have yet. Can be run again: `npx convex run seed:amenities` */
+/** Adds the amenities and drink labels above that a database seeded earlier doesn't have yet. Can be run again: `npx convex run seed:amenities` */
 export const amenities = internalMutation({
   args: {},
   handler: async (ctx) => {
     const has = new Set((await ctx.db.query("attributes").take(200)).map((a) => a.name));
-    const missing = ATTRIBUTES.filter((a) => a.type === "location" && !has.has(a.name));
+    const missing = ATTRIBUTES.filter((a) => !has.has(a.name));
     for (const a of missing) await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...a });
-    return `Amenities added: ${missing.map((a) => a.name).join(", ") || "none, all there"}.`;
+    return `Added: ${missing.map((a) => a.name).join(", ") || "none, all there"}.`;
   },
 });
 

@@ -1978,6 +1978,109 @@
    "country": "United States",
    "subtype": "Short drink",
    "abv": 16
+  },
+  {
+   "name": "Kirin Ichiban",
+   "brewery": "Kirin",
+   "country": "Japan",
+   "subtype": "Lager",
+   "abv": 5
+  },
+  {
+   "name": "Sapporo Premium",
+   "brewery": "Sapporo",
+   "country": "Japan",
+   "subtype": "Lager",
+   "abv": 4.7
+  },
+  {
+   "name": "Hitachino Nest Red Rice Ale",
+   "brewery": "Kiuchi",
+   "country": "Japan",
+   "subtype": "Amber",
+   "abv": 7,
+   "attrs": [
+    "Rice beer"
+   ]
+  },
+  {
+   "name": "Hitachino Nest White Ale",
+   "brewery": "Kiuchi",
+   "country": "Japan",
+   "subtype": "Wheat",
+   "abv": 5.5
+  },
+  {
+   "name": "Tsingtao",
+   "brewery": "Tsingtao",
+   "country": "China",
+   "subtype": "Lager",
+   "abv": 4.7,
+   "attrs": [
+    "Rice beer"
+   ]
+  },
+  {
+   "name": "Lucky Buddha",
+   "brewery": "Lucky Buddha",
+   "country": "China",
+   "subtype": "Lager",
+   "abv": 4.8,
+   "attrs": [
+    "Rice beer"
+   ]
+  },
+  {
+   "name": "Beerlao",
+   "brewery": "Lao Brewery",
+   "country": "Laos",
+   "subtype": "Lager",
+   "abv": 5,
+   "attrs": [
+    "Rice beer"
+   ]
+  },
+  {
+   "name": "Saigon Special",
+   "brewery": "Sabeco",
+   "country": "Vietnam",
+   "subtype": "Lager",
+   "abv": 4.9
+  },
+  {
+   "name": "333",
+   "brewery": "Sabeco",
+   "country": "Vietnam",
+   "subtype": "Lager",
+   "abv": 5.3
+  },
+  {
+   "name": "Bintang",
+   "brewery": "Multi Bintang",
+   "country": "Indonesia",
+   "subtype": "Lager",
+   "abv": 4.7
+  },
+  {
+   "name": "Kingfisher",
+   "brewery": "United Breweries",
+   "country": "India",
+   "subtype": "Lager",
+   "abv": 4.8
+  },
+  {
+   "name": "Cass Fresh",
+   "brewery": "OB",
+   "country": "South Korea",
+   "subtype": "Lager",
+   "abv": 4.5
+  },
+  {
+   "name": "Angkor",
+   "brewery": "Cambrew",
+   "country": "Cambodia",
+   "subtype": "Lager",
+   "abv": 5
   }
  ]
 }

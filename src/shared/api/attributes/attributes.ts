@@ -18,6 +18,15 @@ export const usePlaceAttributes = () => {
 	})
 }
 
+/** What a drink can be labelled: organic, rice beer… */
+export const useDrinkAttributes = () => {
+	return useQuery<Attribute[]>({
+		queryKey: ["attributes", "all"],
+		queryFn: () => q(api.catalog.attributeList, {}) as Promise<Attribute[]>,
+		select: (all) => all.filter((a) => a.type === "drink"),
+	})
+}
+
 export const useAttributeByIds = (ids: number[]) => {
 	return useQuery<Attribute[]>({
 		queryKey: ["attributes", ids],

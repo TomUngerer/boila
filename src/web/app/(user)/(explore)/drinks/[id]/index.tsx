@@ -8,6 +8,7 @@ import { useIsDrinkDisliked, useToggleUserDislikedDrink } from "@/api/dislikes/d
 import { useIsAdmin } from "@/api/me";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
 import { calculateUnits } from "@/helpers/calculateUnits";
+import { countryName } from "@/helpers/countries";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../../../router";
@@ -34,7 +35,7 @@ export default function DrinkPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const num = Number(id);
   const { userId } = useAuth();
-  const { getString } = useStrings();
+  const { getString, language } = useStrings();
   const queryClient = useQueryClient();
   const { data: drink, isPending, isError } = useDrink(num);
   const { data: logs = [] } = useVisitListByDrink(num);
@@ -57,6 +58,7 @@ export default function DrinkPage() {
   };
 
   const people = new Set(logs.map((l: any) => l.visit?.user?.user_id)).size;
+  const country = drink?.country?.name ? countryName(drink.country.name, language) : null;
   const mine = logs.filter((l: any) => l.visit?.user?.user_id === userId);
   const totalMl = logs.reduce((a: number, l: any) => a + l.ml, 0);
   const myMl = mine.reduce((a: number, l: any) => a + l.ml, 0);
@@ -91,7 +93,7 @@ export default function DrinkPage() {
             <p className="me-facts">
               {drink.alcohol_percentage ? <span>{wine ? "~" : ""}{abv(drink.alcohol_percentage)}</span> : null}
               {drink.subtype?.name || drink.type?.name ? <span>{drink.subtype?.name || drink.type?.name}</span> : null}
-              {drink.country?.name ? <span>{drink.country.name}</span> : null}
+              {country ? <span><Link href={`/explore?tab=drinks&q=${encodeURIComponent(country)}`} aria-label={t("More from %{country}", { country })}>{country}</Link></span> : null}
             </p>
             <EditWaiting kind="drink" num={num} />
           </header>
