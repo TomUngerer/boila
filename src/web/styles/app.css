@@ -3805,7 +3805,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .face--2 { --cheer: 75%; }
 .face--3 { --cheer: 50%; }
 .face--4 { --cheer: 25%; }
-.face--5 { --cheer: 0%; }
+.face--5, .face--6 { --cheer: 0%; }
 .felt { position: relative; padding-left: 32px; }
 .felt .face { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
 

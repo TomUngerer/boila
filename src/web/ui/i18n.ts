@@ -463,7 +463,7 @@ const FR: Record<string, string> = {
   "and you are buddies!": "et toi, vous êtes potes !",
   "Your life tonight": "Ta barre de vie ce soir",
   "Units before a rough morning": "Unités avant un réveil difficile",
-  "Units before a heavy night": "Unités avant une grosse soirée",
+  "A heavy night starts at %{n} units": "Grosse soirée dès %{n} unités",
   "That's a heavy night": "C'est une grosse soirée",
   "Beer background (test)": "Bière en fond (essai)",
   "Tomorrow could be rough": "Demain risque de piquer",
