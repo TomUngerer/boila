@@ -196,6 +196,7 @@ export default defineSchema({
     userId: v.id("users"),
     status: v.union(v.literal("waiting"), v.literal("approved"), v.literal("refused")),
     changes: v.array(v.object({ field: v.string(), from: editValue, to: editValue })),
+    menu: v.optional(v.array(v.object({ drinkId: v.id("drinks"), gone: v.boolean() }))), // what a place serves, already live (menus.ts)
     at: v.number(), // when it was last sent
     reviewedBy: v.optional(v.id("users")),
     reason: v.optional(v.string()),
@@ -204,11 +205,14 @@ export default defineSchema({
     .index("by_user", ["userId", "status", "added"])
     .index("by_target", ["kind", "num"]),
 
-  /** location_drinks: which drinks a place serves (from what people logged there). */
+  /** location_drinks: which drinks a place serves, from what people logged there or added by hand (lib/menu.ts). */
   locationDrinks: defineTable({
     locationId: v.id("locations"),
     drinkId: v.id("drinks"),
     visitDrinkId: v.optional(v.id("visitDrinks")),
+    byHand: v.optional(v.boolean()), // stays when the logs behind it go
+    confirmedAt: v.optional(v.number()), // last logged or added
+    goneAt: v.optional(v.number()), // not there any more
   })
     .index("by_location", ["locationId", "drinkId"])
     .index("by_drink", ["drinkId"])
@@ -245,7 +249,8 @@ export default defineSchema({
     .index("by_visit", ["visitId", "timestamp"])
     .index("by_user_time", ["userId", "timestamp"])
     .index("by_drink_time", ["drinkId", "timestamp"])
-    .index("by_location_time", ["locationId", "timestamp"]),
+    .index("by_location_time", ["locationId", "timestamp"])
+    .index("by_location_drink", ["locationId", "drinkId"]),
 
   /** Phones that get notifications with the app closed (push.ts). */
   pushDevices: defineTable({

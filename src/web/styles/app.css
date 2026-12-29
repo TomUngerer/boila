@@ -4629,3 +4629,7 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 @media (min-width: 1260px) and (prefers-color-scheme: dark) { .shell-rest { color: #3b3e44; } }
 .beer-backdrop { animation: beer-in 0.5s ease-out; }
 @keyframes beer-in { from { opacity: 0; } }
+
+/* A place's drinks and a drink's places: the button under the list. */
+.section > .menu-add { justify-self: start; align-self: flex-start; margin: 0 0 12px; }
+.section > p.muted { margin: 0; }

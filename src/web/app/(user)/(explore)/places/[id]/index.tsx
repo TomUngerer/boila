@@ -1,3 +1,8 @@
+import { useState } from "react";
+import { useSetGone } from "@/api/menus";
+import { ago } from "../../../../../ui/ago";
+import Button from "../../../../../ui/Button";
+import { friendlyError } from "../../../../../ui/errors";
 import PlaceMap from "../../../../../ui/PlaceMap";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
@@ -182,13 +187,32 @@ function Hours({ locationId, kind }: { locationId: number; kind: "opening" | "ha
   );
 }
 
+/** What they serve: from what's logged here, and what people add. Editing takes off what has gone. */
 function Drinks({ locationId }: { locationId: number }) {
-  const { getString } = useStrings();
-  const { data = [] } = useDrinkListByLocation(locationId);
-  if (!data.length) return null;
+  const { data = [], isPending } = useDrinkListByLocation(locationId);
+  const [editing, setEditing] = useState(false);
+  const gone = useSetGone();
+  const drinks = data as any[];
+  const set = async (d: any, isGone: boolean) => {
+    try {
+      await gone.mutateAsync({ place: locationId, drink: d.id, gone: isGone });
+      if (isGone) toast(t("%{name} taken off the list", { name: d.name }), "success", { action: { label: t("Undo"), run: () => void set(d, false) } });
+    } catch (e) {
+      toast(friendlyError(e, t("Couldn't save. Try again.")), "error");
+    }
+  };
+  if (isPending) return null;
+  const edit = editing && drinks.length > 0;
   return (
-    <Section title={getString("location.beers_logged")}>
-      <StackList items={data as any[]} row={(d) => <DrinkRow drink={d} press onClick={() => router.push(`/drinks/${d.id}`)} />} />
+    <Section title={t("What they serve")} link={drinks.length ? <button type="button" className="section-link" aria-pressed={edit} onClick={() => setEditing(!edit)}>{t(edit ? "Done" : "Edit")}</button> : null}>
+      {edit ? <p className="muted">{t("Not there any more? Take it off the list.")}</p> : null}
+      {drinks.length ? (
+        <StackList items={drinks} row={(d) => (
+          <DrinkRow drink={d} press="main" note={edit && d.confirmed_at ? t("Last seen %{when}", { when: ago(d.confirmed_at) }) : undefined} onClick={() => router.push(`/drinks/${d.id}`)}
+            end={edit ? <button type="button" className="icon-btn" disabled={gone.isPending} aria-label={t("%{name} isn't there any more", { name: d.name })} onClick={() => set(d, true)}><Icon name="xmark" /></button> : undefined} />
+        )} />
+      ) : <p className="muted">{t("Nobody has said yet. Seen the taps?")}</p>}
+      <Button variant="light" className="menu-add" press={() => router.push(`/search/menu?place=${locationId}`)}><Icon name="plus" size={14} /> {t("Add what they serve")}</Button>
     </Section>
   );
 }

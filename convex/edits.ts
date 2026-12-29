@@ -10,6 +10,7 @@ import { getMember, requireAdmin, requireMember } from "./lib/auth";
 import { notify } from "./lib/notify";
 import { byNum, iso, nameIn } from "./lib/ids";
 import { editKind, editValue } from "./schema";
+import { revertMenu } from "./menus";
 import { addHours, locationFields } from "./places";
 
 type Kind = Infer<typeof editKind>;
@@ -226,7 +227,12 @@ export const toReview = query({
           now: same(now[c.field], c.from) ? undefined : { value: await shown(ctx, e.kind, c.field, now[c.field], language) },
         });
       }
-      out.push({ id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added, name: row?.name ?? null, username: user?.username ?? null, created_at: iso(e.at), changes });
+      const menu = [];
+      for (const m of e.menu ?? []) {
+        const d = await ctx.db.get("drinks", m.drinkId);
+        if (d) menu.push({ num: d.num, name: d.name, gone: m.gone });
+      }
+      out.push({ id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added, name: row?.name ?? null, username: user?.username ?? null, created_at: iso(e.at), changes, ...(e.menu ? { menu } : {}) });
     }
     return out;
   },
@@ -286,6 +292,11 @@ export const removeAdded = mutation({
     const me = await requireAdmin(ctx);
     const e = await waitingEdit(ctx, id);
     if (!e.added) throw bad("Only something newly added can be removed.");
+    if (e.menu) { // only the drinks: the place itself stays
+      await revertMenu(ctx, e);
+      await ctx.db.patch("edits", id, { status: "refused", reviewedBy: me._id });
+      return null;
+    }
     const row = await find(ctx, e.kind, e.num);
     if (row && e.kind === "place") {
       const l = row._id as Id<"locations">;

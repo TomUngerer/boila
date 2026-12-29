@@ -10,6 +10,7 @@ import { getMember, requireMember } from "./lib/auth";
 import { areBuddies, viewer } from "./lib/buddies";
 import { notify } from "./lib/notify";
 import { byNum, iso, mustNum, parseTime } from "./lib/ids";
+import { serve, unserve } from "./lib/menu";
 import { calculateUnits, round } from "./lib/units";
 
 /** The next 8 AM after `t` (calculateExpireTime), in Paris. */
@@ -286,7 +287,12 @@ export const updateVisit = mutation({
     await ctx.db.patch("visits", visitRow._id, patch);
     if (patch.locationId) {
       const rows = await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visitRow._id)).take(500);
-      for (const r of rows) await ctx.db.patch("visitDrinks", r._id, { locationId: patch.locationId });
+      for (const r of rows) {
+        await ctx.db.patch("visitDrinks", r._id, { locationId: patch.locationId });
+        if (patch.locationId === r.locationId) continue;
+        await unserve(ctx, r.locationId, r.drinkId);
+        await serve(ctx, { ...r, locationId: patch.locationId });
+      }
     }
     return { id: visitRow._id };
   },
@@ -337,11 +343,7 @@ export const insertVisitDrink = mutation({
       // A drink can't be logged in the future; a minute of clock drift is allowed.
       timestamp: Math.min(parseTime(args.timestamp), Date.now() + 60_000),
     });
-    const served = await ctx.db
-      .query("locationDrinks")
-      .withIndex("by_location", (q) => q.eq("locationId", visitRow.locationId).eq("drinkId", drink._id))
-      .first();
-    if (!served) await ctx.db.insert("locationDrinks", { locationId: visitRow.locationId, drinkId: drink._id, visitDrinkId: id });
+    await serve(ctx, (await ctx.db.get("visitDrinks", id))!);
     await notifyNearbyBuddies(ctx, visitRow, me, drink.name, Math.min(parseTime(args.timestamp), Date.now() + 60_000));
     return { id };
   },
@@ -383,19 +385,29 @@ export const saveVisitDrinks = mutation({
       if (old) {
         keep.add(String(old._id));
         await ctx.db.patch("visitDrinks", old._id, row);
+        if (old.drinkId !== row.drinkId) {
+          await unserve(ctx, old.locationId, old.drinkId);
+          await serve(ctx, { ...old, ...row });
+        }
       } else {
-        await ctx.db.insert("visitDrinks", { visitId: visitRow._id, userId: me._id, locationId: visitRow.locationId, ...row });
+        const id = await ctx.db.insert("visitDrinks", { visitId: visitRow._id, userId: me._id, locationId: visitRow.locationId, ...row });
+        await serve(ctx, (await ctx.db.get("visitDrinks", id))!);
         await notifyNearbyBuddies(ctx, visitRow, me, drink.name, row.timestamp);
       }
     }
-    for (const r of existing) if (!keep.has(String(r._id))) await ctx.db.delete("visitDrinks", r._id);
+    for (const r of existing) if (!keep.has(String(r._id))) await dropDrink(ctx, r);
     return null;
   },
 });
 
+async function dropDrink(ctx: MutationCtx, r: Doc<"visitDrinks">) {
+  await ctx.db.delete("visitDrinks", r._id);
+  await unserve(ctx, r.locationId, r.drinkId);
+}
+
 async function deleteDrinks(ctx: MutationCtx, visitId: Id<"visits">) {
   const rows = await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visitId)).take(500);
-  for (const r of rows) await ctx.db.delete("visitDrinks", r._id);
+  for (const r of rows) await dropDrink(ctx, r);
 }
 
 export const deleteDrinksByVisit = mutation({
@@ -412,7 +424,7 @@ export const deleteVisitDrink = mutation({
   handler: async (ctx, args) => {
     const me = await requireMember(ctx);
     const r = await ctx.db.get("visitDrinks", args.id);
-    if (r && r.userId === me._id) await ctx.db.delete("visitDrinks", r._id);
+    if (r && r.userId === me._id) await dropDrink(ctx, r);
     return null;
   },
 });
@@ -424,7 +436,7 @@ export const deleteVisitDrinks = mutation({
     const { visit: visitRow } = await ownVisit(ctx, args.visitId);
     for (const id of args.ids.slice(0, 500)) {
       const r = await ctx.db.get("visitDrinks", id);
-      if (r && r.visitId === visitRow._id) await ctx.db.delete("visitDrinks", r._id);
+      if (r && r.visitId === visitRow._id) await dropDrink(ctx, r);
     }
     return null;
   },
@@ -441,7 +453,8 @@ export const restoreVisitDrinks = mutation({
     for (const d of args.drinks.slice(0, 500)) {
       if (!(d.ml >= 10) || d.ml > 3000) throw new ConvexError({ code: "SIZE", message: "Enter a size between 10 and 3000 ml." });
       const drink = await mustNum(ctx, "drinks", d.drink_id);
-      await ctx.db.insert("visitDrinks", { visitId: visitRow._id, userId: me._id, locationId: visitRow.locationId, drinkId: drink._id, ml: d.ml, abv: d.alcohol_percentage, timestamp: Math.min(parseTime(d.timestamp), Date.now() + 60_000) });
+      const id = await ctx.db.insert("visitDrinks", { visitId: visitRow._id, userId: me._id, locationId: visitRow.locationId, drinkId: drink._id, ml: d.ml, abv: d.alcohol_percentage, timestamp: Math.min(parseTime(d.timestamp), Date.now() + 60_000) });
+      await serve(ctx, (await ctx.db.get("visitDrinks", id))!);
     }
     return null;
   },

@@ -52,11 +52,19 @@ function Card({ e }: { e: ToReview }) {
       <header>
         <h2>{e.name ? <Link href={page}>{e.name}</Link> : t("This was deleted")}</h2>
         <p className="muted">
-          {t(e.added ? (e.kind === "place" ? "New place" : "New drink") : e.kind === "place" ? "Place" : "Drink")}
+          {t(e.menu ? "What they serve" : e.added ? (e.kind === "place" ? "New place" : "New drink") : e.kind === "place" ? "Place" : "Drink")}
           {e.username ? <> · <Link href={`/@${e.username}`}>@{e.username}</Link></> : null}
           {" · "}{formatDistance(new Date(e.created_at), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}
         </p>
       </header>
+      {e.menu?.length ? (
+        <dl>
+          {[false, true].map((gone) => {
+            const drinks = e.menu!.filter((d) => d.gone === gone);
+            return drinks.length ? <div key={String(gone)}><dt>{t(gone ? "Taken off" : "Added")}</dt><dd>{drinks.map((d, i) => <span key={d.num}>{i ? ", " : ""}<Link href={`/drinks/${d.num}`}>{d.name}</Link></span>)}</dd></div> : null;
+          })}
+        </dl>
+      ) : null}
       {changes.length || moved ? (
         <dl>
           {changes.map((c) => (
@@ -73,7 +81,7 @@ function Card({ e }: { e: ToReview }) {
         </dl>
       ) : null}
       <div className="btn-row">
-        <Button variant="light" disabled={review.isPending} onClick={() => setAsking(e.added ? "remove" : "refuse")}>{t(e.added ? "Remove" : "Refuse")}</Button>
+        <Button variant="light" disabled={review.isPending} onClick={() => setAsking(e.added ? "remove" : "refuse")}>{t(e.menu ? "Undo" : e.added ? "Remove" : "Refuse")}</Button>
         <Button loading={review.isPending && !asking} onClick={() => run({ id: e.id, act: "approve", at: e.at }, t(e.added ? "Kept" : "Change approved"))}>{t(e.added ? "Keep" : "Approve")}</Button>
       </div>
       <Sheet open={asking === "refuse"} onClose={() => setAsking(null)} title={t("Reject this change?")}>
@@ -84,11 +92,11 @@ function Card({ e }: { e: ToReview }) {
           <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "refuse", reason }, t("Change rejected"))}>{t("Refuse")}</Button>
         </div>
       </Sheet>
-      <Sheet open={asking === "remove"} onClose={() => setAsking(null)} title={t("Remove %{name}?", { name: e.name ?? "" })}>
-        <p>{t("It disappears for everyone. This can't be undone.")}</p>
+      <Sheet open={asking === "remove"} onClose={() => setAsking(null)} title={e.menu ? t("Undo these changes?") : t("Remove %{name}?", { name: e.name ?? "" })}>
+        <p>{t(e.menu ? "The list goes back to what it was. The place stays." : "It disappears for everyone. This can't be undone.")}</p>
         <div className="btn-row">
           <Button variant="light" press={() => setAsking(null)}>{t("Cancel")}</Button>
-          <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "remove" }, t("Removed"))}>{t("Remove")}</Button>
+          <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "remove" }, t(e.menu ? "Undone" : "Removed"))}>{t(e.menu ? "Undo" : "Remove")}</Button>
         </div>
       </Sheet>
     </article>

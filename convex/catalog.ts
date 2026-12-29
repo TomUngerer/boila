@@ -65,7 +65,7 @@ export const drinkCount = query({
   handler: async (ctx) => (await ctx.db.query("drinks").take(10000)).length,
 });
 
-/** Drinks people have logged at a place (useDrinkListByLocation). */
+/** Drinks people have logged somewhere: for Home and Away. What a bar serves is menus.drinksAt. */
 export const drinksByLocation = query({
   args: { locationId: v.union(v.number(), v.null()), language: lang },
   handler: async (ctx, args) => {

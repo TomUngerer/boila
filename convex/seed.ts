@@ -7,6 +7,7 @@
  *   npx convex run seed:marseille    # bars, pubs and cavistes (OpenStreetMap)
  *   npx convex run seed:drinks       # the drinks catalogue
  */
+import { serve, unserve } from "./lib/menu";
 import { v } from "convex/values";
 import { env, internalMutation, type MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
@@ -572,7 +573,7 @@ export const removeTestUsers = internalMutation({
       for (const row of await ctx.db.query("wellbeing").withIndex("by_user_date", (q) => q.eq("userId", u._id)).take(1000)) await del("wellbeing", row._id);
       for (const row of await ctx.db.query("visitAttendees").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("visitAttendees", row._id);
       for (const visit of await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", u._id)).take(1000)) {
-        for (const row of await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(1000)) await del("visitDrinks", row._id);
+        for (const row of await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(1000)) { await del("visitDrinks", row._id); await unserve(ctx, row.locationId, row.drinkId); }
         for (const row of await ctx.db.query("visitAttendees").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(1000)) await del("visitAttendees", row._id);
         await del("visits", visit._id);
       }
@@ -688,5 +689,27 @@ export const fakeUsers = internalMutation({
     for (const i of [6, 8, 11, 13]) await visit(i, i + 2, now - (3 + i / 2) * HOUR, 2, false);
     for (const i of [7, 9, 12, 14]) await visit(i, i + 1, evening(1, i * 8), 2, false);
     return `${added.size} people, ${visits} visits, ${logged} drinks${buddy ? `, buddies with @${buddy.username}` : ""}. Out now: ${out.join(", ") || "nobody"}.`;
+  },
+});
+
+/**
+ * Once, after menus.ts goes live: what's been logged so far fills what each place serves. Safe to run again.
+ *   npx convex run seed:fillMenus
+ */
+export const fillMenus = internalMutation({
+  args: {},
+  returns: v.object({ logs: v.number(), removed: v.number(), served: v.number() }),
+  handler: async (ctx) => {
+    let removed = 0;
+    for (const r of await ctx.db.query("locationDrinks").take(5000)) {
+      const l = await ctx.db.get("locations", r.locationId);
+      if (l && !l.special && (r.byHand || r.confirmedAt)) continue;
+      // Rows from before had no date, and some were for Home, Away or a log that's been removed: the logs below put back the rest.
+      await ctx.db.delete("locationDrinks", r._id);
+      removed++;
+    }
+    const logs = await ctx.db.query("visitDrinks").take(5000);
+    for (const log of logs) await serve(ctx, log);
+    return { logs: logs.length, removed, served: (await ctx.db.query("locationDrinks").take(5000)).length };
   },
 });

@@ -1,12 +1,15 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDrink } from "@/api/drinks";
+import { usePlacesWith } from "@/api/menus";
+import { ago } from "../../../../../ui/ago";
+import Button from "../../../../../ui/Button";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { useVisitListByDrink } from "@/api/visits/visits_by_drink";
 import { useIsDrinkFavourited, useToggleUserFavouriteDrink } from "@/api/favourites/drinks";
 import { useIsDrinkDisliked, useToggleUserDislikedDrink } from "@/api/dislikes/drinks";
 import { useIsAdmin } from "@/api/me";
-import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
+import { LOCATION_HOME_ID } from "@/constants/Data";
 import { calculateUnits } from "@/helpers/calculateUnits";
 import { countryName } from "@/helpers/countries";
 import { useAuth } from "@/providers/AuthProvider";
@@ -63,9 +66,6 @@ export default function DrinkPage() {
   const mine = logs.filter((l: any) => l.visit?.user?.user_id === userId);
   const totalMl = logs.reduce((a: number, l: any) => a + l.ml, 0);
   const myMl = mine.reduce((a: number, l: any) => a + l.ml, 0);
-  const places = [...new Map(
-    logs.map((l: any) => l.visit?.location).filter((l: any) => l && l.id !== LOCATION_HOME_ID && l.id !== LOCATION_AWAY_ID).map((l: any) => [l.id, l]),
-  ).values()] as any[];
   const seen = new Set<string>();
   const recent = logs.filter((l: any) => l.visit?.location?.id !== LOCATION_HOME_ID).filter((l: any) => {
     const u = l.visit?.user?.user_id;
@@ -115,7 +115,7 @@ export default function DrinkPage() {
             ]} />
           ) : null}
           <div className="split split--drink">
-            {!wine && places.length ? <aside><FoundAt places={places} /></aside> : null}
+            {!wine ? <aside><FoundAt drink={num} /></aside> : null}
             <div className="stack">
               {drink.attributes?.length ? <Amenities ids={drink.attributes as any} /> : null}
               {drink.alcohol_percentage ? <Units abv={drink.alcohol_percentage} kind={kindOf(drink)} /> : null}
@@ -138,20 +138,20 @@ export default function DrinkPage() {
   );
 }
 
-/** The places it's been logged at, nearest first with how far they are; in the order they were logged when the phone doesn't say where it is. */
-function FoundAt({ places }: { places: any[] }) {
-  const { getString } = useStrings();
+/** The places that serve it, nearest first with how far they are; by name when the phone doesn't say where it is. */
+function FoundAt({ drink }: { drink: number }) {
+  const { data: places = [], isPending } = usePlacesWith(drink);
   const { data: near, isDefault } = useNearbyLocations(Infinity);
   const list = useMemo(() => {
-    const byId = new Map((near as any[]).map((l) => [l.id, l]));
-    // `near` has each place's type and address too.
-    return places
-      .map((p) => { const l = byId.get(p.id); return l ? { ...l, distance: isDefault ? undefined : l.distance } : p; })
-      .sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || 0);
+    const far = new Map((near as any[]).map((l) => [l.id, l.distance]));
+    return places.map((p) => (isDefault ? p : { ...p, distance: far.get(p.id) })).sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || 0);
   }, [places, near, isDefault]);
+  if (isPending) return null;
   return (
-    <Section title={getString("drink.found_at")}>
-      <StackList items={list} row={(p) => <LocationRow location={p} press onClick={() => router.push(`/places/${p.id}`)} />} />
+    <Section title={t("Where to find it")}>
+      {list.length ? <StackList items={list} row={(p) => <LocationRow location={p} note={p.confirmed_at ? t("Last seen %{when}", { when: ago(p.confirmed_at) }) : undefined} press onClick={() => router.push(`/places/${p.id}`)} />} />
+        : <p className="muted">{t("Nobody has said yet. Seen it somewhere?")}</p>}
+      <Button variant="light" className="menu-add" press={() => router.push(`/search/places?includeHome=isFalse&drink=${drink}`)}><Icon name="plus" size={14} /> {t("Add a place")}</Button>
     </Section>
   );
 }

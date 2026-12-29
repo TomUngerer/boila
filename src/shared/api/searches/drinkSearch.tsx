@@ -66,8 +66,10 @@ const useDrinkSearch = (
 		const results =
 			normalizedQuery.length > 0
 				? drinksData
-						.map((drink) => ({ drink, s: score(drink) + (localDrinkIds.has(drink.id) ? 5 : 0) + of(drink) }))
+						.map((drink) => ({ drink, s: score(drink) }))
+						// Poured here, or one you like: ahead of the others that match, never instead of matching.
 						.filter((x) => x.s > 0)
+						.map(({ drink, s }) => ({ drink, s: s + (localDrinkIds.has(drink.id) ? 5 : 0) + of(drink) }))
 						.sort((a, b) => b.s - a.s)
 						.map((x) => x.drink)
 						.slice(0, maxDrinks)

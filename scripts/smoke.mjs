@@ -58,6 +58,16 @@ const screen = (path, name, ...expects) => [`goto ${path}`, "check", ...expects.
 /** Fails the run (driver prints ERROR) when the JS throws. */
 const assert = (js, message) => `eval (() => { if (!(${js})) throw new Error(${JSON.stringify(message)}); return "ok"; })()`;
 
+/** Change what BAR serves, as the app does. Before "add", the hidden visit must have left no trace of its 1664. */
+const menu = (call, args) => `eval (async () => {
+  const { api, m, q } = await import("/src/shared/lib/convex.ts");
+  const bar = (await q(api.places.locationList, {})).find((l) => l.name === ${JSON.stringify(BAR)}).id;
+  const had = (await q(api.menus.drinksAt, { place: bar })).some((d) => d.id === 1);
+  await m(api.menus.${call}, { place: bar, ${args} });
+  if (had !== ${call === "setGone"}) throw new Error("What a bar serves: a hidden visit showed, or adding by hand didn't");
+  return "ok";
+})()`.replace(/\s*\n\s*/g, " ");
+
 const steps = [
   "# signed out",
   ...screen("/sign-in", "sign-in", "Sign in"),
@@ -117,8 +127,10 @@ const steps = [
   "ss logged-calendar",
 
   "# the tabs",
-  // Mid-session, Explore lists what's been poured at your bar ("All drinks" otherwise).
+  // Mid-session, Explore starts with what your bar serves. A hidden visit's drinks aren't added to that; one put on the list by hand is.
+  menu("add", "drinks:[1]"),
   ...screen("/explore?tab=drinks", "explore-drinks", `Poured at ${BAR}`),
+  menu("setGone", "drink:1,gone:true"),
   "click Places",
   "check",
   "sleep 1500",
@@ -182,6 +194,7 @@ const steps = [
   ...screen("/places/edit-hours", "place-hours"),
   ...screen("/search/people", "search-people"),
   ...screen("/search/drink-types", "search-drink-types"),
+  ...screen("/search/menu?place=417", "search-menu"),
 
   "# desktop layout (labelled sidebar from 1100px)",
   "viewport 1280 800",

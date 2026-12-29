@@ -57,7 +57,8 @@ const round = (icon: ReactNode) => <span className="item-media item-media--round
 /** A rounded tile for a kind of thing (a drink, a type of place), quieter than the round black disc. */
 const tile = (icon: ReactNode) => <span className="item-media item-media--tile">{icon}</span>;
 
-export function LocationRow({ location, ...act }: Act & { location: any }) {
+/** `note`: said instead of its address. */
+export function LocationRow({ location, note, ...act }: Act & { location: any; note?: string }) {
   if (!location) return null;
   const special = location.id === LOCATION_HOME_ID || location.id === LOCATION_AWAY_ID;
   const icon = location.id === LOCATION_HOME_ID ? "house" : location.id === LOCATION_AWAY_ID ? "plane" : "location-dot";
@@ -67,7 +68,7 @@ export function LocationRow({ location, ...act }: Act & { location: any }) {
       {...act}
       media={tile(<Icon name={placeIcon(location.type?.name)} size={18} />)}
       title={<span className="marked"><span>{location.name}</span><PlaceMark id={location.id} /></span>}
-      sub={[location.type?.name, location.address].filter(Boolean).join(" · ") || undefined}
+      sub={[location.type?.name, note ?? location.address].filter(Boolean).join(" · ") || undefined}
       meta={location.distance ? howFar(location.distance) : undefined}
     />
   );
@@ -94,7 +95,8 @@ export function ActivityRow({ logs, ...act }: Act & { logs: any[] }) {
   );
 }
 
-export function DrinkRow({ drink, ...act }: Act & { drink: any }) {
+/** `note`: said instead of its brewery and style. `where`: instead of its style only. */
+export function DrinkRow({ drink, note, where, ...act }: Act & { drink: any; note?: ReactNode; where?: string }) {
   if (!drink) return null;
   const icon = drinkIcon(drink);
   const info = [drink.subtype?.name, drink.type?.name && drink.type?.name !== drink.subtype?.name ? drink.type.name : null].filter(Boolean).join(" · ");
@@ -103,7 +105,7 @@ export function DrinkRow({ drink, ...act }: Act & { drink: any }) {
       {...act}
       media={tile(<Icon name={icon} size={22} />)}
       title={<span className="marked"><span>{drink.name}</span><DrinkMark id={drink.id} /></span>}
-      sub={[drink.brewery && String(drink.brewery).toLowerCase() !== String(drink.name).toLowerCase() ? drink.brewery : null, info].filter(Boolean).join(" · ") || undefined}
+      sub={note ?? ([drink.brewery && String(drink.brewery).toLowerCase() !== String(drink.name).toLowerCase() ? drink.brewery : null, where ?? info].filter(Boolean).join(" · ") || undefined)}
       meta={drink.alcohol_percentage != null ? abv(drink.alcohol_percentage) : undefined}
     />
   );

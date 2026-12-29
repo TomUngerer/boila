@@ -32,6 +32,7 @@ import TypeChips from "../../../ui/TypeChips";
 import { isMine, useMine, type Mine } from "../../../ui/mine";
 import ExploreMap, { PlaceChips } from "../../../ui/ExploreMap";
 import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
+import { usePlaceCounts } from "@/api/menus";
 import { useCoordinates } from "@/api/geolocalisation/coords";
 import { useBuddies } from "@/api/friends";
 import { CountUp } from "../../../ui/motion";
@@ -233,6 +234,7 @@ function Drinks(p: PaneProps) {
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const d of marked) if (d.type) c[d.type.id] = (c[d.type.id] ?? 0) + 1; return c; }, [marked]);
   const go = (m: Mine | null, ty: string | null, ticks = has) => router.replace({ pathname: "/explore", params: { tab: ADDRESS.drinks, ...(m ? { mine: m } : {}), ...(ty ? { type: ty } : {}), ...(ticks.length ? { has: ticks.join(",") } : {}) } });
   const searching = !!p.query.trim();
+  const { data: at = {} } = usePlaceCounts();
   const filtered = searching ? null : mine;
   const heading = searching ? "" : names(labels, has);
   return (
@@ -254,7 +256,7 @@ function Drinks(p: PaneProps) {
         const real = found.filter((d) => exact(d, q));
         return real.length ? real : found;
       }}
-      row={(d) => <DrinkRow drink={d} press onClick={() => p.open(d)} />} />
+      row={(d) => <DrinkRow drink={d} press where={searching && at[d.id] ? t(at[d.id] === 1 ? "At 1 place" : "At %{n} places", { n: at[d.id] }) : undefined} onClick={() => p.open(d)} />} />
     </>
   );
 }
