@@ -4023,11 +4023,14 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 @media (prefers-color-scheme: dark) { .list--stack { --hollow: #000000; } }
 .list--stack .item--more { justify-content: center; min-height: 48px; font: 400 16px/1.15 var(--font); }
 /* A drink's places: first on a phone, on the right when there's room. */
-/* Explore's drinks: a long list, so shorter rows, closer together. */
-.explore[data-tab="drinks"] .list--panel { gap: 8px; }
-.explore[data-tab="drinks"] .list--panel .item.item { min-height: 0; height: 50px; }
-.explore[data-tab="drinks"] .list--panel .item.item .item-body { padding-block: 0; }
-.explore[data-tab="drinks"] .list--panel .item.item :is(.item-media--tile, .item-meta) { height: 30px; }
+/* Explore's lists are long, so shorter rows, closer together. */
+.explore .list--panel { gap: 8px; }
+.explore .list--panel .item.item { min-height: 0; height: 50px; }
+.explore .list--panel .item.item .item-body { padding-block: 0; }
+.explore .list--panel .item.item :is(.item-media--tile, .item-meta) { height: 30px; }
+/* "Buddy up" fits the row; it can be tapped over the row's whole height. */
+.explore .list--panel .item .btn { position: relative; min-height: 30px; margin-bottom: 4px; }
+.explore .list--panel .item .btn::after { content: ""; position: absolute; inset: -9px 0 -11px; }
 
 /* ------------------------------------------------ Empty slots: "New group", "Add a visit", a drink or people to add */
 /* A missing block, the size and corners of the one that would fill it: a dashed outline sunk into the page, its far wall in shadow along the top (as in .search, only fainter: it's empty).

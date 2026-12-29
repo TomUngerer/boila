@@ -107,13 +107,13 @@ export function DrinkRow({ drink, ...act }: Act & { drink: any }) {
   );
 }
 
-export function UserRow({ user, follow = true, ...act }: Act & { user: any; follow?: boolean }) {
+export function UserRow({ user, follow = true, photo = 48, ...act }: Act & { user: any; follow?: boolean; photo?: number }) {
   if (!user) return null;
   return (
     <Row
       {...act}
       end={act.end ?? (follow ? <FollowButton userId={user.user_id} size="small" /> : undefined)}
-      media={<Avatar userId={user.user_id} size={48} />}
+      media={<Avatar userId={user.user_id} size={photo} />}
       title={user.username}
       sub={[user.f_name, user.l_name].filter(Boolean).join(" ")}
     />

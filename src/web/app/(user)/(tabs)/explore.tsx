@@ -301,7 +301,7 @@ function Users(p: PaneProps) {
     <Pane {...p} recent={searching || show === "all" ? p.recent : []} all={listed} isPending={isPending || buddiesPending} error={error} idKey="user_id" rank={rank} list={`people ${show}`}
       recentTitle={getString("explore.recent_users")} suggestedTitle={show === "buddies" ? t("Your buddies") : show === "others" ? t("Not buddies yet") : t("Everyone")}
       matches={(u, q) => [u.username, u.f_name, u.l_name, `${u.f_name} ${u.l_name}`].some((s) => normalizeString(s ?? "").includes(q))}
-      row={(u) => <UserRow user={u} press="main" onClick={() => p.open(u)} />} />
+      row={(u) => <UserRow user={u} photo={36} press="main" onClick={() => p.open(u)} />} />
     </>
   );
 }
