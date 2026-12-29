@@ -3766,6 +3766,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* ------------------------------------------------ Calendar and profiles, in the same look */
 /* .slab: any page whose tabs, buttons and cards take the logo's lettering, square corners and depth. */
 .slab .btn--light { --face: var(--surface); --edge-c: #cdd4d6; color: var(--ink); }
+.slab .btn--danger { --face: #b3203c; --edge-c: #7a1127; color: #ffffff; }
 @media (prefers-color-scheme: light) { .slab .btn--grey { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; } } /* dark: like the others */
 .slab .btn .icon, .slab .btn i { font-size: 14px; }
 .slab .card, .slab .stat { border-radius: 5px; box-shadow: none; }
@@ -3870,6 +3871,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 @media (max-width: 374px) { .page--me .btn-row .btn :is(i, svg) { display: none; } } /* only room for the words */
 @media (prefers-color-scheme: dark) {
 	.slab .btn--light { --face: #34363b; --edge-c: #1f2023; }
+	.slab .btn--danger { --face: #b3203c; --edge-c: #6b0f22; color: #ffffff; }
 	.cal .total h2:not(.total--day h2) { background: #4a4d55; }
 	.day:disabled { color: #5c5f66; }
 	.day[data-today]:not([aria-current]) .day-name { color: #ffe3bf; }

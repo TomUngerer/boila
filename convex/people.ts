@@ -4,6 +4,7 @@
  */
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError, v } from "convex/values";
+import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { areBuddies } from "./lib/buddies";
@@ -27,7 +28,8 @@ export const me = query({
     if (!u) return null;
     return {
       user_id: u._id,
-      email: u.email ?? null,
+      // Sign-in keeps the confirmed address; the profile only has what sign-up typed, if anything.
+      email: (await ctx.runQuery(components.authEmail.verifiedEmails.getPrimaryEmail, { userId: u._id })) ?? u.email ?? null,
       username: u.username ?? null,
       f_name: u.firstName ?? "",
       l_name: u.lastName ?? "",

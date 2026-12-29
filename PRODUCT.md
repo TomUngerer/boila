@@ -40,12 +40,16 @@ Boilà is the Pints of Nice Android app (v1.1.4) rebuilt for the web and centred
 
 - **Sections:** Today, Explore, Calendar, Me, Settings.
 - **Visits:** place, drinks with size and strength, who you were with. A visit can be private.
-- **Units and wellbeing:** estimated alcohol units, and a note of how you felt the day after (Great to Awful). Units are estimates, not medical advice.
-- **Buddies** ("Potes" in French): following is one-way. New sign-ups and @boilatom become buddies both ways.
+- **Units and wellbeing:** estimated alcohol units (about 10 g of pure alcohol each), and a note of how you felt the day after (Great to Awful). Today warns when tonight reaches the amount that left you groggy or worse before. Units are estimates, not medical advice.
+- **Going out together:** Today shows which buddies are out and where; say you're on the way, or invite buddies to a bar.
+- **Buddies** ("Potes" in French): both people say yes, by a request or a personal invite link. Only buddies, and people added to a visit, see it. New sign-ups get a buddy request from @boilatom.
 - **Nearby alerts:** sent when a buddy logs a drink within 1.5 km, once per visit, never for private visits. They are on by default and can be turned off in Preferences.
 - **Location:** the last position is rounded to about 100 m, ignored after 2 hours, and cleared when alerts are turned off.
 - **Pub crawls:** built but switched off since 26 December 2026 (`FEATURES.crawls`). Phones need a way in before they come back.
-- **Not available:** push notifications, Google sign-in, maps on place pages.
+- **Phone notifications:** off until turned on in Preferences. On iPhone they need Boilà on the home screen.
+- **Corrections:** what members add shows at once; their changes to a place or drink wait for an admin.
+- **Deleting an account:** in Settings › My account, with the password.
+- **Not available:** Google sign-in.
 
 ## Brand Commitments
 
@@ -54,7 +58,8 @@ Boilà is the Pints of Nice Android app (v1.1.4) rebuilt for the web and centred
 
 ## Evidence on Hand
 
-- 354 Marseille places in `convex/data/marseille-bars.json`, from OpenStreetMap. The data is under the ODbL, so OpenStreetMap contributors must be credited.
+- 453 Marseille places in `convex/data/marseille-bars.json`, from OpenStreetMap, with addresses from the Base Adresse Nationale and the business register. OpenStreetMap data is under the ODbL, so its contributors must be credited.
+- 321 drinks. Many strengths are usual label figures, and cocktails are estimates.
 - There are no testimonials, user numbers or press. Don't invent any.
 
 ## Product Principles
@@ -68,4 +73,4 @@ Boilà is the Pints of Nice Android app (v1.1.4) rebuilt for the web and centred
 
 - When to launch publicly, and what must change first.
 - What someone with no buddies on the app should see.
-- Whether the @boilatom auto-buddy rule stays after a public launch.
+- Whether @boilatom keeps asking every new member after a public launch.
