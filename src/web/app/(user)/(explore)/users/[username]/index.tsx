@@ -12,15 +12,15 @@ import { t } from "../../../../../ui/i18n";
 export default function UserPage() {
   const { userId } = useAuth();
   const { username, ponsh } = useLocalSearchParams<{ username: string; ponsh?: string }>();
-  const { data: user, isPending, isError } = useUser(username ?? null);
+  const { data: user, isPending, isError } = useUser(username ?? null, ponsh);
   return (
     <>
-      <Screen options={{ title: username ? `@${username}` : "", headerShown: !user }} />
+      <Screen options={{ title: username ? `@${user?.username ?? username}` : "", headerShown: !user }} />
       {isError ? <div className="page"><Empty title={t("No one goes by that name.")} action={<Link href="/explore?tab=people" className="btn btn--small">{t("Find people")}</Link>} /></div>
         : isPending || !user ? <Loading /> : (
         <div className="page page--wide page--me page--them slab">
           <div className="split split--profile">
-            <aside><ProfileHeader user={user} code={ponsh} /></aside>
+            <aside><ProfileHeader user={user} code={user.invites ? ponsh : undefined} /></aside>
             <div className="stack">
               <Nights id={user.user_id} own={user.user_id === userId} />
             </div>

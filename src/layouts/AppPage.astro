@@ -12,6 +12,7 @@ import startCheck from "./startCheck.js?raw";
  */
 interface Props { title: string; path?: string }
 const { title, path } = Astro.props;
+const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur ce que tu bois.";
 ---
 <!doctype html>
 <html lang="en">
@@ -55,6 +56,14 @@ const { title, path } = Astro.props;
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Boilà" />
     <title>{title}</title>
+    {/* How a shared link looks in a chat: the same for every page, an invite most of all. Whole addresses, as chats need. */}
+    <meta name="description" content={ABOUT} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Boilà" />
+    <meta property="og:title" content="Boilà · Marseille" />
+    <meta property="og:description" content={ABOUT} />
+    <meta property="og:image" content="https://boila.app/app-icons/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" href="/favicon.png" />
     {/* Liquorstore, the logo's lettering, for the big buttons. Adobe Fonts only allows it from its own servers, so it isn't
         kept for offline: Squada One stands in. Loaded as "print" first, so it never holds up the page. */}
