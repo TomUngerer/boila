@@ -499,9 +499,8 @@ button {
 		font-weight: 800;
 		font-size: 18px;
 	}
-	.nav-brand .nav-brand-name {
-		display: none;
-	}
+	.nav-brand .wordmark { width: 50px; height: auto; }
+	.nav-brand:empty::after { content: ""; height: 17px; } /* while loading (Skeleton.tsx): as tall as the word */
 	.nav-list {
 		flex: 0;
 		flex-direction: column;
@@ -542,12 +541,11 @@ button {
 		align-items: center;
 		gap: var(--s3);
 		margin-bottom: var(--s3);
-		padding: var(--s2) var(--s3);
+		padding: var(--s2) calc(var(--s3) + 4px); /* starts where the icons do */
 		font-size: 22px;
 	}
-	.nav-brand .nav-brand-name {
-		display: inline;
-	}
+	.nav-brand .wordmark { width: auto; height: 22px; }
+	.nav-brand:empty::after { height: 22px; }
 	.nav-item {
 		flex-direction: row;
 		justify-content: flex-start;
@@ -1595,7 +1593,7 @@ button.item:hover {
 	border-radius: 50%;
 	flex: none;
 }
-.glass > img {
+.glass > :is(img, svg) {
 	position: relative;
 	width: auto;
 }
@@ -2744,6 +2742,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	transition: none;
 	animation: foam-in 0.7s cubic-bezier(0.3, 1.2, 0.5, 1) 0.4s backwards;
 }
+.glass > .glass-foam[data-on]:is([data-still], .glass-gone *) { animation: none; }
 @keyframes foam-in {
 	0% { transform: translateY(-40%) scale(0.5); opacity: 0; }
 	35% { transform: translateY(4%) scale(1.12, 0.82); opacity: 1; }
@@ -2765,7 +2764,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .period-label > span[data-dir="none"] { --from: 0px; }
 @keyframes period-in { from { opacity: 0; transform: translateX(var(--from, 0)); } }
 .amount-swap .amount-part { animation: part-in 0.4s var(--ease) both; }
-@keyframes part-in { from { opacity: 0; transform: translateY(8px) scale(0.92); } }
+@keyframes part-in { from { opacity: 0; } }
 .amount-swap .amount-plus { animation: part-in 0.4s var(--ease) 60ms both; }
 
 /* ---------- swipe between periods ---------- */
@@ -2791,8 +2790,12 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .swipe-zone[data-dragging] .swipe-move {
 	transition: none;
 }
-.amount-swap[data-dir="next"], .cal-day[data-dir="next"] { animation: swap-from-right 0.32s var(--ease); }
-.amount-swap[data-dir="prev"], .cal-day[data-dir="prev"] { animation: swap-from-left 0.32s var(--ease); }
+/* Only the glass follows the finger, not its light. Away while the next one isn't known yet. */
+.amount-swap .glass-in { translate: var(--dx); opacity: var(--there); transition: translate 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s; }
+.swipe-zone[data-dragging] .amount-swap .glass-in { transition: none; }
+.amount-swap[data-waiting] .glass-in:not(.glass-gone) { opacity: 0; transition: none; }
+.cal-day[data-dir="next"] { animation: swap-from-right 0.32s var(--ease); }
+.cal-day[data-dir="prev"] { animation: swap-from-left 0.32s var(--ease); }
 @keyframes swap-from-right { from { opacity: 0; transform: translateX(48px); } }
 @keyframes swap-from-left { from { opacity: 0; transform: translateX(-48px); } }
 
@@ -4595,6 +4598,7 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 @media (prefers-color-scheme: dark) { .slab .cheers:not([data-sent]) { --face: var(--tint); --edge-c: #b8742a; color: #222222; } } /* the dark rules win otherwise */
 /* In the dark, second-line text is cream; the menu's other tabs stay gray, or they'd outshine the one you're on. */
 @media (prefers-color-scheme: dark) { .nav-item:not([aria-current]) { color: #a4a6ab; } }
+@media (prefers-color-scheme: dark) { .nav-brand { color: #f3e3c8; } }
 
 /* The calendar before the first visit: how it works. */
 .cal-intro { padding: 20px 18px; border-radius: 5px; background: var(--surface); }
@@ -4672,3 +4676,34 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 @media (prefers-color-scheme: dark) { .note-cheers { color: var(--tint); } }
 /* A line of text you can tap: more room for the thumb than it looks. */
 .outing-mates { margin: -10px 0; padding: 10px 0; font: inherit; color: var(--ink); }
+
+/* Another glass for Today: arrows either side, in the circle's own colour (in the dark, the side lights'), with more room for the thumb than they show. */
+.glass-bar { display: flex; align-items: center; justify-content: center; }
+.glass-bar > .glass { position: relative; z-index: 1; }
+.glass-arrow { display: grid; place-items: center; flex: none; width: 56px; height: 64px; margin: 0 24px; padding: 0; border: 0; background: none; color: var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.glass-arrow svg { transition: scale 0.12s ease; }
+.today:has(> .beer-backdrop) .glass-arrow { color: #000000; }
+.today:has(> .beer-backdrop) .glass-arrow svg { opacity: 0.08; }
+.glass-arrow:active svg { scale: 0.8; }
+.glass-gone { position: absolute; inset: 0; pointer-events: none; }
+.glass-drink { transform-box: fill-box; transform-origin: 50% 0; transition: translate 0.6s var(--ease); }
+@media (prefers-color-scheme: dark) { .glass-arrow, .today:has(> .beer-backdrop) .glass-arrow { color: #f3e3c8; } .glass-arrow svg, .today:has(> .beer-backdrop) .glass-arrow svg { opacity: 0.28; } } /* the side lights' */
+@media (prefers-reduced-motion: reduce) { .glass-drink, .glass-arrow svg { transition: none; } }
+/* In the dark, Today's glass and the totals' (.amount) stand in the spotlight: a cream one, with a smaller, fainter one either
+   side. They throw its shadow on the wall both ways, down to the floor. On Today the lights stop there too. */
+@media (prefers-color-scheme: dark) {
+	.glass--disc.glass--lit, .today:has(> .beer-backdrop) .glass--disc.glass--lit { background: rgba(243, 227, 200, 0.8); }
+	.glass-bar > .glass--lit { zoom: 1.15; clip-path: inset(-60px -200px 12%); margin-bottom: -14px; } /* what's cut off below takes no room */
+	.glass-bar .glass-arrow { margin: 24px 34px 0; } /* level with the middle of the glass */
+	.glass--lit { z-index: 0; } /* the side lights stay over the card */
+	.glass--lit::before, .glass--lit::after { content: ""; position: absolute; z-index: -1; inset: 9.5%; border-radius: 50%; background: rgba(243, 227, 200, 0.28); translate: -43%; }
+	.glass--lit::after { translate: 43%; }
+	.amount:has(.amount-plus) .glass--lit::before, .amount:has(.amount-plus) .glass--lit::after { content: none; } /* side by side, one light each */
+	.amount:has(.amount-plus) { --there: 1; }
+	.amount:has(.amount-plus) .glass--lit { clip-path: circle(50%); } /* and each glass is only seen in its own, sliding too */
+	.glass--disc.glass--lit > .glass-in { transform: translateY(-12%) scale(0.8125); } /* all at one level, with room for a pint's foam */
+	.glass--lit .glass-in { filter: drop-shadow(9px 7px 0 rgba(70, 45, 10, 0.22)) drop-shadow(-9px 7px 0 rgba(70, 45, 10, 0.22)); clip-path: inset(-60px -60px 0); }
+	.glass--lit .glass-shadow, .glass--lit .glass-shade { display: none; }
+	.glass--lit .glass-inside { background: #e2d4bb; } /* the glass is clear, but the shadow behind doesn't show through it */
+	.glass--lit .glass-pane { fill: #e2d4bb; }
+}

@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef } from "react";
+import { AWAY, slideAway, slideIn } from "./clink";
 import { reducedMotion } from "./motionPrefs";
 
 /**
- * Between Today and the check-in steps, the circles roll. Going on (starting, confirming, logging) they go off to the
- * right and the next ones roll in from the left; cancelling or going back is the other way round.
+ * Between Today and the check-in steps, the steps' circles roll and Today's glass slides (clink.ts). Going on (starting,
+ * confirming, logging) they go off to the right and the next ones come in from the left; cancelling or going back is the
+ * other way round.
  * Leave with `rollAway(() => router…)`; what arrives rolls in by itself.
  */
 type Side = "today" | "step";
@@ -21,7 +23,7 @@ const GAP = 45;
 /** Longer than this between the two (a slow screen, another page in between): it's just there. */
 const FRESH = 700;
 
-/** Today's circle, or the steps' three, the one in front first. */
+/** The steps' three circles, the one in front first. */
 const circles = (el: HTMLElement, back: boolean) => {
   const all = [...(el.closest("ol")?.querySelectorAll<HTMLElement>(".steps-item") ?? [el])];
   return back ? all : all.reverse();
@@ -48,11 +50,14 @@ export function useCircle<T extends HTMLElement>(side: Side) {
     left = null;
     way = null;
     if (from && from.side !== side && performance.now() - from.at < FRESH && !reducedMotion()) {
-      // The pin's own entrance is for when it doesn't roll in.
-      el.closest("ol")?.getAnimations({ subtree: true }).forEach((a) => { if (a instanceof CSSAnimation) a.finish(); });
-      const all = circles(el, back);
-      const x = toEdge(all, back ? "right" : "left");
-      all.forEach((c, i) => c.animate([{ transform: rolled(c, x) }, { transform: rolled(c, 0) }], { duration: IN, delay: i * GAP, easing: "cubic-bezier(0.2, 0.75, 0.3, 1)", fill: "backwards" }));
+      if (side === "today") slideIn(el, back ? -1 : 1);
+      else {
+        // The pin's own entrance is for when it doesn't roll in.
+        el.closest("ol")?.getAnimations({ subtree: true }).forEach((a) => { if (a instanceof CSSAnimation) a.finish(); });
+        const all = circles(el, back);
+        const x = toEdge(all, back ? "right" : "left");
+        all.forEach((c, i) => c.animate([{ transform: rolled(c, x) }, { transform: rolled(c, 0) }], { duration: IN, delay: i * GAP, easing: "cubic-bezier(0.2, 0.75, 0.3, 1)", fill: "backwards" }));
+      }
     }
     return () => { left = { side, at: performance.now() }; };
   }, [side]);
@@ -60,23 +65,27 @@ export function useCircle<T extends HTMLElement>(side: Side) {
 }
 
 let leaving = false;
-/** Rolls the circle on screen away, then goes. `back`: cancelling, or going back. */
+/** Rolls the circles on screen away, or slides the glass, then goes. `back`: cancelling, or going back. */
 export function rollAway(go: () => void, back = false) {
   if (leaving) return;
   const el = [...document.querySelectorAll<HTMLElement>(".today-glass .glass, .steps-item[aria-current]")].find((e) => e.offsetWidth);
   way = back ? "back" : "on";
   if (!el || reducedMotion()) return go();
   leaving = true;
+  if (el.matches(".glass")) return leave(slideAway(el, back ? -1 : 1), AWAY, go);
   const all = circles(el, back);
   const x = toEdge(all, back ? "left" : "right");
-  const moves = all.map((c) => c.animate([
+  leave(all.map((c) => c.animate([
     { transform: rolled(c, 0), easing: "cubic-bezier(0.3, 0, 0.3, 1)" },
     { transform: rolled(c, back ? LEAN : -LEAN), offset: LEAN_PART, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)" },
     { transform: rolled(c, x) },
-  ], { duration: OUT, fill: "forwards" }));
+  ], { duration: OUT, fill: "forwards" })), OUT, go);
+}
+
+function leave(moves: Animation[], after: number, go: () => void) {
   setTimeout(() => {
     leaving = false;
     go();
     setTimeout(() => moves.forEach((m) => m.cancel()), 500); // still here after all: show it again
-  }, OUT);
+  }, after);
 }

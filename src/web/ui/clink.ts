@@ -14,37 +14,113 @@ let wobble: (Animation | undefined)[] = [];
 const stop = () => { for (const a of wobble) a?.cancel(); };
 let hold: { id: number; x: number; lean: number; tipping: boolean } | null = null;
 
+/** The one that stands there, not the one being sent off (sendOff). */
+const HERE = ".glass-in:not(.glass-gone)";
+
 /** The glass without its shadow, which stays on the ground. */
-const rock = (glass: HTMLElement) => glass.querySelector<HTMLElement>(".glass-rock");
+const rock = (glass: HTMLElement) => glass.querySelector<HTMLElement>(`${HERE} .glass-rock`);
 
 /** What's in it, unless it's empty or full to the foam. */
-const beer = (glass: HTMLElement) => glass.querySelector<HTMLElement>(".glass-liquid[data-level]");
+const beer = (glass: HTMLElement) => glass.querySelector<HTMLElement>(`${HERE} [data-level]`);
 
-/** It stands on the corner it leans over: the right one when it leans right. Where they are in its box (BeerAmount.tsx). */
-const corner = (lean: number) => (lean > 0 ? "72% 100%" : "28% 100%");
+/** It stands on the corner it leans over: the right one when it leans right. `data-foot`: how far they are from its middle, in % of its box (BeerAmount.tsx). */
+const corner = (glass: HTMLElement, lean: number) => `${50 + Math.sign(lean) * Number(rock(glass)?.dataset.foot ?? 22)}% 100%`;
 
 /** Rocks from corner to corner until it stands still. `leans`: the furthest point of each swing, in degrees. */
-function settle(glass: HTMLElement, leans: number[], duration: number, tipped = false) {
+function settle(glasses: HTMLElement | HTMLElement[], leans: number[], duration: number, tipped = false) {
   dispatchEvent(new Event(CLINK));
   if (reducedMotion()) return haptic();
   stop();
   // Flat on the ground between two swings: that's where it changes corners, unseen. Smaller swings are quicker.
   // Each landing is felt, closer and closer together, as a glass sounds on a table.
-  const frames: Keyframe[] = [], beats: { at: number; ms: number }[] = [], times = leans.map((d) => 0.12 + Math.abs(d) / Math.abs(leans[0]));
-  let at = 0;
-  const all = times.reduce((a, b) => a + b, 0) - (tipped ? times[0] / 2 : 0);
-  leans.forEach((d, i) => {
-    const o = { transformOrigin: corner(d) }, half = times[i] / 2 / all;
-    if (i || !tipped) { frames.push({ ...o, rotate: "0deg", offset: at, easing: "ease-out" }); at += half; }
-    frames.push({ ...o, rotate: `${d}deg`, offset: at, easing: "ease-in" });
-    at = Math.min(1, at + half);
-    frames.push({ ...o, rotate: "0deg", offset: i === leans.length - 1 ? 1 : at });
-    beats.push({ at: at * duration, ms: LANDS[i] ?? 5 });
+  const all = [glasses].flat(), beats: { at: number; ms: number }[] = [], times = leans.map((d) => 0.12 + Math.abs(d) / Math.abs(leans[0]));
+  const whole = times.reduce((a, b) => a + b, 0) - (tipped ? times[0] / 2 : 0);
+  wobble = all.flatMap((glass, n) => {
+    const frames: Keyframe[] = [];
+    let at = 0;
+    leans.forEach((d, i) => {
+      const o = { transformOrigin: corner(glass, d) }, half = times[i] / 2 / whole;
+      if (i || !tipped) { frames.push({ ...o, rotate: "0deg", offset: at, easing: "ease-out" }); at += half; }
+      frames.push({ ...o, rotate: `${d}deg`, offset: at, easing: "ease-in" });
+      at = Math.min(1, at + half);
+      frames.push({ ...o, rotate: "0deg", offset: i === leans.length - 1 ? 1 : at });
+      if (!n) beats.push({ at: at * duration, ms: LANDS[i] ?? 5 });
+    });
+    // The beer turns the other way by as much: level.
+    const level = frames.map(({ rotate, offset, easing }) => ({ rotate: `${-parseFloat(String(rotate))}deg`, offset, ...(easing ? { easing } : {}) }));
+    return [rock(glass)?.animate(frames, { duration }), beer(glass)?.animate(level as Keyframe[], { duration })];
   });
-  // The beer turns the other way by as much: level.
-  const level = frames.map(({ rotate, offset, easing }) => ({ rotate: `${-parseFloat(String(rotate))}deg`, offset, ...(easing ? { easing } : {}) }));
-  wobble = [rock(glass)?.animate(frames, { duration }), beer(glass)?.animate(level as Keyframe[], { duration })];
   knocks(beats);
+}
+
+/** Slid along the bar, it goes this far, in px. */
+const SLIDE = 150;
+let landing = 0, gone: HTMLElement[] = [];
+
+/** How much is left to see of a glass `dx` px off its place: none by the edge of its light. */
+export const there = (dx: number) => Math.min(1, Math.max(0, (63 - Math.abs(dx)) / 51));
+
+/** The glass there now is sent off along the bar, as a copy: the next one takes its place. `to`: 1 to the right, -1 to the left. Several go together. `near`: it fades by the edge of its light. */
+export function sendOff(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near = false) {
+  clearTimeout(landing);
+  stop();
+  for (const old of gone) old.remove();
+  gone = [];
+  if (reducedMotion()) return;
+  for (const glass of [glasses].flat()) {
+    const it = glass.querySelector<HTMLElement>(HERE);
+    if (!it) continue;
+    // Where a finger has taken it, and how faded it is there (profile.tsx).
+    const now = getComputedStyle(it), from = parseFloat(now.translate) || 0, seen = Number(now.opacity), moved = seen < 1;
+    const copy = it.cloneNode(true) as HTMLElement;
+    gone.push(copy);
+    copy.classList.add("glass-gone");
+    glass.append(copy);
+    copy.animate([{ translate: `${from}px`, opacity: seen }, { opacity: seen, offset: moved ? 0 : near ? 0.08 : 0.35 }, { opacity: 0, offset: moved ? 0.3 : near ? 0.42 : 1 }, { translate: `${to * SLIDE}px`, opacity: 0 }], { duration: 260, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)", fill: "forwards" }).onfinish = () => copy.remove();
+  }
+}
+
+/** The next one slides in as from a barman's hand: fast, slower and slower, then it stops and tips a little the way it was going. */
+export function slideIn(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near = false) {
+  if (reducedMotion()) return;
+  const duration = 440, all = [glasses].flat();
+  for (const glass of all) {
+    const it = glass.querySelector<HTMLElement>(HERE);
+    it?.getAnimations().forEach((a) => a.id === "slide" && a.cancel());
+    it?.animate([
+      { translate: `${-to * SLIDE}px`, opacity: 0, easing: "cubic-bezier(0.25, 0.6, 0.5, 1)" },
+      { opacity: 0, offset: near ? 0.2 : 0 },
+      { opacity: 1, offset: near ? 0.5 : 0.3 },
+      { translate: `${to * 5}px`, opacity: 1, offset: 0.86, easing: "ease-out" },
+      { translate: "0", opacity: 1 },
+    ], { duration, id: "slide" });
+  }
+  // Its slide is felt, lighter and lighter; then it lands.
+  knocks([0, 45, 95, 155, 230].map((at, i) => ({ at, ms: 5 - Math.min(i, 3) })));
+  landing = window.setTimeout(() => { if (all[0]?.isConnected) settle(all, [7, -4, 2, -0.8].map((d) => d * to), 600); }, duration * 0.8);
+}
+
+/** How long it takes to leave for a check-in's steps, in ms: it draws back and tips a little first, then goes, flat on the bar again. Its circle stays. */
+export const AWAY = 400;
+export function slideAway(glass: HTMLElement, to: 1 | -1): Animation[] {
+  clearTimeout(landing);
+  stop();
+  const it = glass.querySelector<HTMLElement>(HERE), going = "cubic-bezier(0.5, 0, 0.9, 0.6)", ready = 0.42;
+  const moves = [
+    it?.animate([
+      { translate: "0", opacity: 1, easing: "cubic-bezier(0.3, 0, 0.3, 1)" },
+      { translate: `${-to * 14}px`, opacity: 1, offset: ready, easing: going },
+      { opacity: 1, offset: 0.65 },
+      { translate: `${to * SLIDE}px`, opacity: 0 },
+    ], { duration: AWAY, fill: "forwards" }),
+    rock(glass)?.animate([
+      { transformOrigin: corner(glass, -to), rotate: "0deg", easing: "cubic-bezier(0.3, 0, 0.3, 1)" },
+      { transformOrigin: corner(glass, -to), rotate: `${-to * 7}deg`, offset: ready, easing: "ease-in" },
+      { transformOrigin: corner(glass, -to), rotate: "0deg", offset: 0.7 },
+      { transformOrigin: corner(glass, -to), rotate: "0deg" },
+    ], { duration: AWAY, fill: "forwards" }),
+  ];
+  return moves.filter((m) => !!m);
 }
 
 /** The glass on Today, just for fun: a tap makes it wobble, a swipe tips it with the finger. Nothing is logged. `onTap` may take the tap for itself. */
@@ -70,7 +146,7 @@ export function rocking(onTap: () => boolean) {
       }
       hold.lean = TIP * Math.tanh(by / 80);
       const el = rock(e.currentTarget);
-      el?.style.setProperty("transform-origin", corner(hold.lean));
+      el?.style.setProperty("transform-origin", corner(e.currentTarget, hold.lean));
       el?.style.setProperty("rotate", `${hold.lean}deg`);
       beer(e.currentTarget)?.style.setProperty("rotate", `${-hold.lean}deg`);
     },

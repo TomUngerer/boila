@@ -11,7 +11,7 @@ import { api, q } from "@/lib/convex";
 import Avatar from "../../ui/Avatar";
 import Face from "../../ui/Face";
 import Icon from "../../ui/Icon";
-import Logo, { Wordmark } from "../../ui/Logo";
+import { Wordmark } from "../../ui/Logo";
 import { t } from "../../ui/i18n";
 import { FEATURES } from "../../ui/features";
 import { menuOn } from "../../ui/menuOn";
@@ -124,8 +124,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
   return (
     <nav className="nav" aria-label={t("Main")} data-hidden={hiddenOnPhone}>
       <Link href="/" className="nav-brand" aria-label={t("Boilà, Today")}>
-        <Logo size={44} />
-        <span className="nav-brand-name"><Wordmark height={26} /></span>
+        <Wordmark height={26} />
       </Link>
       <ul className="nav-list">
         {items.map((it) => (

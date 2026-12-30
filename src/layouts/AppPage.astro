@@ -26,8 +26,8 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
     <!-- Theme preference (Settings → Theme), before the first paint: see src/web/ui/theme.ts. -->
     <script is:inline>
       try {
-        // Light until another is chosen (src/web/ui/theme.ts).
-        var theme = "light";
+        // The phone's or computer's until another is chosen (src/web/ui/theme.ts).
+        var theme = "system";
         try { theme = localStorage.getItem("boila-theme") || theme; } catch (e) {}
         if (theme === "light" || theme === "dark") {
           document.documentElement.dataset.theme = theme;

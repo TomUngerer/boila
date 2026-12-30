@@ -481,6 +481,8 @@ const FR: Record<string, string> = {
   "Unread": "Non lues",
   "Read": "Lues",
   "Not read": "Non lue",
+  "Next glass": "Verre suivant",
+  "Previous glass": "Verre précédent",
   "Mark read": "Lue",
   "Mark as read": "Marquer comme lue",
   "Mark as unread": "Marquer comme non lue",

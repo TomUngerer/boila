@@ -1,8 +1,9 @@
 /** Profile parts shared by Me and other people's pages. */
 import { thisDay } from "@/helpers/night";
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CountUp } from "./motion";
 import { useSwipe } from "./swipe";
+import { sendOff, slideIn, there } from "./clink";
 import { addDays, addMonths, addWeeks, differenceInHours, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, subDays } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useBuddies } from "@/api/friends";
@@ -131,6 +132,7 @@ export function UserTotals({ userId }: { userId: string }) {
 }
 
 type Period = "day" | "week" | "month" | "total";
+const PERIODS: Period[] = ["day", "week", "month", "total"];
 
 /** Day / Week / Month / Total: how much, where, with how many people. */
 export function PeriodStats({ userId }: { userId: string }) {
@@ -141,10 +143,10 @@ export function PeriodStats({ userId }: { userId: string }) {
   const byPeriod = useUserVisitStatsByPeriod(userId, date, period === "total" ? "day" : period);
   const total = useUserVisitStats(userId);
   const s: any = period === "total" ? total.data : byPeriod.data;
-  const loading = period === "total" ? total.isPending : byPeriod.isPending;
+  const loading = period === "total" ? total.isPending : byPeriod.isPending || byPeriod.isPlaceholderData; // still the last period's figures
 
   const dir = useRef<"prev" | "next" | "none">("none");
-  const step = (n: number) => (dir.current = n < 0 ? "prev" : "next", setDate((d) => (period === "day" ? addDays(d, n) : period === "week" ? addWeeks(d, n) : addMonths(d, n))));
+  const step = (n: number) => (dir.current = n < 0 ? "prev" : "next", leave(n < 0 ? 1 : -1), setDate((d) => (period === "day" ? addDays(d, n) : period === "week" ? addWeeks(d, n) : addMonths(d, n))));
   const now = thisDay();
   const atNow = period === "day" ? isSameDay(date, now) : period === "week" ? isSameWeek(date, now, { weekStartsOn: 1 }) : isSameMonth(date, now);
   const label = useMemo(() => {
@@ -158,17 +160,32 @@ export function PeriodStats({ userId }: { userId: string }) {
   const unitTotal = s?.totalUnits ?? 0;
   const met = s?.totalAttendees ?? 0;
   // What the two drawings show: they wait for the next period's figures, so the glass doesn't drain and refill in between.
-  const [drawn, setDrawn] = useState({ ml: 0, met: 0 });
-  const ml = Math.round(s?.totalMl ?? 0);
-  if (!loading && (drawn.ml !== ml || drawn.met !== met)) setDrawn({ ml, met });
+  const [drawn, setDrawn] = useState({ ml: 0, met: 0, of: "" });
+  const ml = Math.round(s?.totalMl ?? 0), of = `${period}-${label}`;
+  const waiting = drawn.of !== of;
+  if (!loading && (drawn.ml !== ml || drawn.met !== met || drawn.of !== of)) setDrawn({ ml, met, of });
+
+  // Its light stays: one period's glass is sent off along the bar, and the next one's slides in once it's known (clink.ts).
+  const amount = useRef<HTMLDivElement>(null), going = useRef<1 | -1 | 0>(0);
+  const glasses = () => [...(amount.current?.querySelectorAll<HTMLElement>(".glass--disc") ?? [])];
+  function leave(to: 1 | -1) {
+    going.current = to;
+    const all = glasses();
+    if (!waiting) sendOff(all, to, all.length === 1);
+  }
+  useLayoutEffect(() => {
+    const all = glasses();
+    if (going.current) slideIn(all, going.current, all.length === 1);
+    going.current = 0;
+  }, [drawn.of]);
 
   return (
     <section className="card stack period-card" aria-label={t("Your drinking by period")}>
       <Segmented<Period>
         label={t("Period")}
         value={period}
-        onChange={(p) => { dir.current = "none"; setPeriod(p); setDate(thisDay()); }}
-        options={(["day", "week", "month", "total"] as Period[]).map((p) => ({ value: p, label: getString(`me.${p}`) }))}
+        onChange={(p) => { dir.current = "none"; if (p !== period) leave(PERIODS.indexOf(p) > PERIODS.indexOf(period) ? -1 : 1); setPeriod(p); setDate(thisDay()); }}
+        options={PERIODS.map((p) => ({ value: p, label: getString(`me.${p}`) }))}
       />
       <div className="period-nav">
         {period !== "total" ? <button type="button" className="icon-btn" aria-label={t("Previous")} onClick={() => step(-1)}><Icon name="chevron-left" /></button> : <span />}
@@ -178,9 +195,11 @@ export function PeriodStats({ userId }: { userId: string }) {
       {/* Swiping anywhere here changes the period, but only the glass moves with the finger:
           the place / units / mates row stays put and its numbers count to the new values. */}
       <div className="swipe-zone" {...swipe.handlers} data-dragging={swipe.dragging || undefined}>
-      <div className="swipe-move" style={{ transform: swipe.dx ? `translateX(${swipe.dx}px) rotate(${swipe.dx / 60}deg)` : undefined, opacity: swipe.dx ? 1 - Math.min(Math.abs(swipe.dx) / 400, 0.4) : undefined }}>
-        {loading ? <div className="skeleton" style={{ height: 150 }} /> : <div className="amount-swap" key={`${period}-${label}`} data-dir={dir.current}><BeerAmount ml={ml} size={70} /></div>}
-      </div>
+      {!drawn.of ? <div className="skeleton" style={{ height: 150 }} /> : (
+        <div ref={amount} className="amount-swap" data-waiting={waiting || undefined} style={{ "--dx": `${swipe.dx}px`, "--there": there(swipe.dx) } as CSSProperties}>
+          <BeerAmount ml={drawn.ml} size={70} round={drawn.of} />
+        </div>
+      )}
       <Stats tight items={[
         { icon: <Icon name="location-dot" />, label: getString(venues === 1 ? "me.stat_place" : "me.stat_places"), value: <CountUp value={venues} /> },
         { icon: <Glass ml={drawn.ml} />, label: getString(unitTotal === 1 ? "me.stat_unit" : "me.stat_units"), value: <CountUp value={unitTotal} /> },

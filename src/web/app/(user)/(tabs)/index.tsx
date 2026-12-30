@@ -1,5 +1,5 @@
 import { thisDay } from "@/helpers/night";
-import { useEffect, useState, type HTMLAttributes } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes } from "react";
 import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
@@ -13,9 +13,10 @@ import useStrings from "@/constants/strings";
 import { Link, router, Screen } from "../../../router";
 import PlaceLink from "../../../ui/PlaceLink";
 import { notAPlace } from "../../../ui/placePage";
-import { rocking } from "../../../ui/clink";
+import { rocking, sendOff, slideIn } from "../../../ui/clink";
 import BigButton from "../../../ui/BigButton";
-import { BeerGlass } from "../../../ui/drink/BeerAmount";
+import { AnyGlass } from "../../../ui/drink/BeerAmount";
+import { KINDS, savedGlass, saveGlass } from "../../../ui/drink/glasses";
 import { rollAway, useCircle } from "../../../ui/circle";
 import { CountUp } from "../../../ui/motion";
 import { usePendingDrinks } from "../../../ui/pendingDrinks";
@@ -195,9 +196,29 @@ export default function Today() {
   );
 }
 
-/** The mug, on a circle that gives way to the check-in steps'. */
+/** Your glass, on a circle that gives way to the check-in steps'. The arrows slide another kind along the bar. */
 function TodayGlass({ ml, touch }: { ml: number; touch: HTMLAttributes<HTMLSpanElement> }) {
-  return <BeerGlass ref={useCircle<HTMLSpanElement>("today")} ml={ml} size={82} bg touch={touch} />;
+  const circle = useCircle<HTMLSpanElement>("today");
+  const [kind, setKind] = useState(savedGlass);
+  const slid = useRef<1 | -1 | null>(null);
+  useLayoutEffect(() => {
+    if (slid.current && circle.current) slideIn(circle.current, slid.current);
+    slid.current = null;
+  }, [kind, circle]);
+  /** The next one comes from the side of the arrow. */
+  const change = (by: 1 | -1) => {
+    const next = KINDS[(KINDS.indexOf(kind) + by + KINDS.length) % KINDS.length], to = by === 1 ? -1 : 1;
+    if (circle.current) sendOff(circle.current, to);
+    slid.current = to;
+    saveGlass(next);
+    setKind(next);
+  };
+  const arrow = (by: 1 | -1) => (
+    <button type="button" className="glass-arrow" aria-label={t(by === 1 ? "Next glass" : "Previous glass")} onClick={() => change(by)}>
+      <svg viewBox="0 0 14 18" width="14" height="18" aria-hidden="true" style={by === 1 ? undefined : { transform: "scaleX(-1)" }}><path d="M3 3 11 9 3 15Z" fill="currentColor" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" /></svg>
+    </button>
+  );
+  return <div className="glass-bar">{arrow(-1)}<AnyGlass ref={circle} kind={kind} ml={ml} size={82} touch={touch} />{arrow(1)}</div>;
 }
 
 /** Drinks logged without signal, still waiting to be sent. */
