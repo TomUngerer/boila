@@ -65,6 +65,10 @@ const SHOWN: Record<string, string> = {
 };
 
 const FR: Record<string, string> = {
+  "%{n} bottle caps for you when someone new joins with your link.": "%{n} capsules pour toi quand quelqu'un s'inscrit avec ton lien.",
+  "joined Boilà thanks to you. You earned %{n} bottle caps!": "a rejoint Boilà grâce à toi. Tu gagnes %{n} capsules !",
+  "Someone who joins with your invite link earns you %{n}.": "Quelqu'un qui s'inscrit avec ton lien d'invitation t'en rapporte %{n}.",
+  "Someone who joined with your link": "Quelqu'un qui s'est inscrit avec ton lien",
   "Too many tries. Try again in %{n} minutes.": "Trop d'essais. Réessaie dans %{n} minutes.",
   "Too many tries. Try again in %{n} seconds.": "Trop d'essais. Réessaie dans %{n} secondes.",
   "Passwords are at least %{n} characters.": "Le mot de passe doit faire au moins %{n} caractères.",
@@ -466,7 +470,7 @@ const FR: Record<string, string> = {
   "The Boilà cap": "La capsule Boilà",
   "Your corrections go live straight away": "Tes corrections sont en ligne tout de suite",
   "Their corrections go live straight away": "Ses corrections sont en ligne tout de suite",
-  "From %{p} points, we may give you this one: your corrections then go live straight away": "À partir de %{p} points, on peut te donner celle-ci : tes corrections sont alors en ligne tout de suite",
+  "From %{p} points for places and drinks, we may give you this one: your corrections then go live straight away": "À partir de %{p} points pour des lieux et des boissons, on peut te donner celle-ci : tes corrections sont alors en ligne tout de suite",
   "has %{p} points. Do they get the Boilà cap?": "a %{p} points. Tu lui donnes la capsule Boilà ?",
   "Boilà caps": "Capsules Boilà",
   "%{n} to decide": "%{n} à décider",

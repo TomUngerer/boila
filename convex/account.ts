@@ -61,6 +61,9 @@ async function purgeBatch(ctx: MutationCtx, userId: Id<"users">, username: strin
   const fans = await ctx.db.query("friends").withIndex("by_friend", (q) => q.eq("friendId", userId)).take(BATCH);
   for (const r of fans) await ctx.db.delete("friends", r._id);
   if (fans.length) return false;
+  const brought = await ctx.db.query("users").withIndex("by_invited_by", (q) => q.eq("invitedBy", userId)).take(BATCH);
+  for (const r of brought) await ctx.db.patch("users", r._id, { invitedBy: undefined });
+  if (brought.length) return false;
   const toasted = await ctx.db.query("cheers").withIndex("by_friend", (q) => q.eq("friendId", userId)).take(BATCH);
   for (const r of toasted) await ctx.db.delete("cheers", r._id);
   if (toasted.length) return false;

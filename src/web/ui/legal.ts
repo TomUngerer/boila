@@ -22,7 +22,7 @@ export const PRIVACY: Both = {
         "Your nights out: the places you check in to (or what you call somewhere that isn't on the map), when, who was with you, and the drinks you log.",
         "How you felt the next day, if you say so.",
         "The places and drinks you like, don't like or have tried.",
-        "Your mates, mate groups, invitations, notifications, and when you last sent a mate a cheers.",
+        "Your mates, mate groups, invitations, whose invite link you joined with, notifications, and when you last sent a mate a cheers.",
         "Places and drinks you add, the changes you suggest or make, the bottle caps and points you earn for them, and whether you have the Boilà cap.",
         "If you allow notifications: the address your browser gives us to reach your phone.",
       ],
@@ -92,7 +92,7 @@ export const PRIVACY: Both = {
         "Tes sorties : les lieux où tu passes (ou le nom que tu donnes à un endroit qui n'est pas sur la carte), quand, avec qui, et les verres que tu ajoutes.",
         "Comment tu te sentais le lendemain, si tu le dis.",
         "Les lieux et les boissons que tu aimes, que tu n'aimes pas ou que tu as essayés.",
-        "Tes potes, groupes, invitations, notifications, et la dernière fois que tu as dit santé à un pote.",
+        "Tes potes, groupes, invitations, la personne dont le lien t'a fait venir, notifications, et la dernière fois que tu as dit santé à un pote.",
         "Les lieux et boissons que tu ajoutes, les modifications que tu proposes ou que tu fais, les capsules et les points que tu gagnes pour ça, et si tu as la capsule Boilà.",
         "Si tu acceptes les notifications : l'adresse que ton navigateur nous donne pour joindre ton téléphone.",
       ],
@@ -177,7 +177,7 @@ export const TERMS: Both = {
     { title: "What you add", body: [
       "Your photo and everything you log stay yours. You let Boilà store them and show them as the privacy policy says, for as long as you have an account.",
       "Places, drinks and corrections you add are for everyone. Boilà can keep, change or remove them, even after you leave. Only add what's true and what you have the right to share.",
-      "Good additions and corrections can earn bottle caps, which are worth points. They're for fun: they have no money value. From 100 points, Boilà can give you the Boilà cap: most of your corrections then show straight away, without waiting for an admin. Boilà decides who gets it and can take it back.",
+      "Good additions and corrections can earn bottle caps, which are worth points. So does someone new who signs up with your invite link and becomes your mate. They're for fun: they have no money value. From 100 points for places and drinks, Boilà can give you the Boilà cap: most of your corrections then show straight away, without waiting for an admin. Boilà decides who gets it and can take it back.",
       "If what you add is wrong or made up, Boilà can stop you adding and correcting places and drinks. The rest of the app keeps working.",
     ] },
     { title: "Bars and drinks", body: [
@@ -217,7 +217,7 @@ export const TERMS: Both = {
     { title: "Ce que tu ajoutes", body: [
       "Ta photo et tout ce que tu ajoutes restent à toi. Tu permets à Boilà de les garder et de les montrer comme le dit la politique de confidentialité, tant que tu as un compte.",
       "Les lieux, boissons et corrections que tu ajoutes sont pour tout le monde. Boilà peut les garder, les modifier ou les retirer, même après ton départ. N'ajoute que ce qui est vrai et que tu as le droit de partager.",
-      "Les bons ajouts et les bonnes corrections peuvent rapporter des capsules, qui valent des points. C'est pour s'amuser : elles n'ont aucune valeur en argent. À partir de 100 points, Boilà peut te donner la capsule Boilà : la plupart de tes corrections s'affichent alors tout de suite, sans attendre un admin. Boilà décide qui la reçoit et peut la reprendre.",
+      "Les bons ajouts et les bonnes corrections peuvent rapporter des capsules, qui valent des points. Une nouvelle personne qui s'inscrit avec ton lien et devient ton pote t'en rapporte aussi. C'est pour s'amuser : elles n'ont aucune valeur en argent. À partir de 100 points pour des lieux et des boissons, Boilà peut te donner la capsule Boilà : la plupart de tes corrections s'affichent alors tout de suite, sans attendre un admin. Boilà décide qui la reçoit et peut la reprendre.",
       "Si ce que tu ajoutes est faux ou inventé, Boilà peut t'empêcher d'ajouter et de corriger des lieux et des boissons. Le reste de l'appli continue de marcher.",
     ] },
     { title: "Les bars et les boissons", body: [

@@ -1,5 +1,5 @@
 /** The phones that get notifications, and what each one says there. The sending itself: pushSend.ts. */
-import { EDITOR_POINTS } from "./lib/caps";
+import { EDITOR_POINTS, INVITE_CAPS } from "./lib/caps";
 import { opensAt } from "./lib/opens";
 import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
@@ -48,6 +48,7 @@ function words(n: Doc<"notifications">, fr: boolean) {
   switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" || n.kind === "cap" || n.kind === "editor" ? n.kind : undefined) {
     case "follow": return fr ? `${who} veut t'ajouter comme pote.` : `${who} wants to add you as a mate.`;
     case "buddies": return fr ? `${who} et toi, vous êtes maintenant potes !` : `You and ${who} are now mates!`;
+    case "invited": return fr ? `${who} a rejoint Boilà grâce à toi. Tu gagnes ${INVITE_CAPS.n} capsules !` : `${who} joined Boilà thanks to you. You earned ${INVITE_CAPS.n} bottle caps!`;
     case "cheers": return fr ? `${who} te dit Santé !` : `${who} says Cheers!`;
     case "cheers_back": return fr ? `${who} te répond Santé !` : `${who} answers Cheers!`;
     case "with": return fr ? `${who} a indiqué être avec toi ${where}.` : `${who} checked in with you ${where}.`;

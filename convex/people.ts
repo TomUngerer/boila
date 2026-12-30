@@ -311,6 +311,9 @@ export const relationships = query({
   },
 });
 
+/** Joined with a link, not just opened one: the account is no older than this. */
+const JUST_JOINED = 24 * 3600_000;
+
 /**
  * Ask someone to be buddies, or say yes to them. `code`: from their own invite link, which is their yes in advance,
  * so you're buddies at once.
@@ -326,11 +329,18 @@ export const follow = mutation({
     const mine = await row(self._id, other._id);
     let theirs = !!(await row(other._id, self._id));
     if (mine && theirs) return null;
-    if (!theirs && args.code && other.inviteCode === args.code) {
+    const invited = !!args.code && other.inviteCode === args.code;
+    if (!theirs && invited) {
       await ctx.db.insert("friends", { userId: other._id, friendId: self._id });
       theirs = true;
     } else if (mine) return null;
     if (!mine) await ctx.db.insert("friends", { userId: self._id, friendId: other._id });
+    // Just signed up, and from this link: it earns whoever shared it their caps, once for each new person.
+    if (invited && !self.invitedBy && Date.now() - self._creationTime < JUST_JOINED) {
+      await ctx.db.patch("users", self._id, { invitedBy: other._id });
+      await notify(ctx, { userId: other._id, body: `@${self.username} joined Boilà with your link and is now your buddy.`, kind: "invited", actor: self.username });
+      return null;
+    }
     await notify(ctx, theirs
       ? { userId: other._id, body: `You and @${self.username} are buddies.`, kind: "buddies", actor: self.username }
       : { userId: other._id, body: `@${self.username} wants to buddy up with you.`, kind: "follow", actor: self.username });

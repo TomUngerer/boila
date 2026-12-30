@@ -656,6 +656,7 @@ export const removeTestUsers = internalMutation({
         await del("visits", visit._id);
       }
       for (const crawl of await ctx.db.query("crawls").withIndex("by_creator", (q) => q.eq("creatorId", u._id)).take(1000)) await ctx.db.patch("crawls", crawl._id, { creatorId: undefined });
+      for (const row of await ctx.db.query("users").withIndex("by_invited_by", (q) => q.eq("invitedBy", u._id)).take(1000)) await ctx.db.patch("users", row._id, { invitedBy: undefined });
       if (u.imageId) await ctx.storage.delete(u.imageId);
     }
     // Other people's rows that list them.

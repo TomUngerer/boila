@@ -3437,7 +3437,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .today-amount small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
 .today-amount small:first-child { margin: 0 0 4px; }
 .today-amount small b, .today-places { color: var(--ink); }
-.today-go { display: flex; flex-direction: column; gap: 16px; width: 270px; max-width: 100%; }
+.today-go { display: flex; flex-direction: column; gap: 16px; width: 310px; max-width: 100%; }
 .today-row { display: flex; align-items: stretch; gap: 10px; }
 .today-near { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 15px; text-wrap: balance; color: var(--muted); }
 .today-near b { font-weight: 400; color: var(--ink); }
@@ -4687,3 +4687,5 @@ html[data-mrs] :is(.glass, .life-face, .feel-emoji, .felt, .limit-face, .toast-i
 /* Home and Away: white on the grey, side by side on the smallest phones too, so the list below is in sight. */
 .tile .small.muted { color: #ffffff; }
 @media (max-width: 340px) { .step .btn-row:has(> .tile) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .step .btn-row > .tile { min-width: 0; padding-inline: 8px; gap: 8px; } }
+/* What an invite is worth, on the page that has the link. */
+.invite-caps { display: flex; align-items: center; justify-content: center; gap: 12px; max-width: 310px; margin: 0 auto; font: 400 16px/1.25 var(--font); color: var(--ink); text-align: left; }

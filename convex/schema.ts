@@ -21,7 +21,7 @@ export const attributeType = v.union(v.literal("drink"), v.literal("location"));
 export const editKind = v.union(v.literal("place"), v.literal("drink"));
 /** Bottle caps (lib/caps.ts): what they're worth, and what for. */
 export const capColour = v.union(v.literal("white"), v.literal("red"), v.literal("blue"), v.literal("black"), v.literal("gold"));
-export const capFor = v.union(v.literal("place"), v.literal("drink"), v.literal("menu"));
+export const capFor = v.union(v.literal("place"), v.literal("drink"), v.literal("menu"), v.literal("invite"));
 /** A form's value: a text, a number (or the number of a type or country), numbers (of amenities), or rows of hours. */
 export const editValue = v.union(v.null(), v.string(), v.number(), v.array(v.number()), v.array(v.object({ days: v.array(v.number()), open_time: v.string(), close_time: v.string() })));
 
@@ -56,6 +56,8 @@ export default defineSchema({
     editor: v.optional(v.union(v.literal("asked"), v.literal("yes"), v.literal("no"))),
     // "A buddy is drinking near you" alerts. Off: false (unset is on).
     nearbyAlerts: v.optional(v.boolean()),
+    // Whose invite link they joined with: that person has bottle caps for it (caps.ts).
+    invitedBy: v.optional(v.id("users")),
     // A new account that hasn't seen the welcome screens yet.
     welcome: v.optional(v.boolean()),
     // Signed up with Google: there's no password to change or to ask for.
@@ -74,6 +76,7 @@ export default defineSchema({
     .index("by_email", ["email"])
     .index("by_admin", ["isAdmin"])
     .index("by_invite", ["inviteCode"])
+    .index("by_invited_by", ["invitedBy"])
     .searchIndex("search_username", { searchField: "username" }),
 
   avatarTypes: defineTable({
@@ -105,7 +108,7 @@ export default defineSchema({
     seenAt: v.optional(v.number()),
     readAt: v.optional(v.number()),
     // What happened, so the app can phrase it in the reader's language.
-    kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"), v.literal("cap"), v.literal("editor"), v.literal("editor_ask"), v.literal("live_edit"), v.literal("live_add"), v.literal("cheers"), v.literal("cheers_back"))),
+    kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("invited"), v.literal("edit_ok"), v.literal("edit_no"), v.literal("cap"), v.literal("editor"), v.literal("editor_ask"), v.literal("live_edit"), v.literal("live_add"), v.literal("cheers"), v.literal("cheers_back"))),
     actor: v.optional(v.string()),
     place: v.optional(v.string()),
     // The place's number, when it's about one with a page. "nearby": also the drink, how far it was, and the visit (one alert per visit).

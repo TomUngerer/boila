@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useCaps, useIsEditor } from "@/api/caps";
 import { useSetEditor } from "@/api/edits";
 import { useIsAdmin } from "@/api/me";
-import { CAPS, COLOURS, EDITOR_POINTS, type CapColour, type CapFor } from "../../../convex/lib/caps";
+import { CAPS, COLOURS, EDITOR_POINTS, INVITE_CAPS, type CapColour, type CapFor } from "../../../convex/lib/caps";
 import BoilaCap from "./BoilaCap";
 import Button from "./Button";
 import Cap from "./Cap";
@@ -17,7 +17,7 @@ import { toast } from "./toast";
 const SIZE = 46, STEP = 34;
 /** How many of one colour its stack shows; the number under it says them all. */
 const TALL = 10;
-const FOR: [CapFor, string][] = [["place", "A place added or corrected"], ["drink", "A drink added or corrected"], ["menu", "What a place serves"]];
+const FOR: [CapFor, string][] = [["place", "A place added or corrected"], ["drink", "A drink added or corrected"], ["menu", "What a place serves"], ["invite", "Someone who joined with your link"]];
 
 /** In a row, newest first, as long as there's room for them all; then in stacks, one for each colour, like poker chips. */
 function Pile({ caps }: { caps: { colour: CapColour; what: CapFor }[] }) {
@@ -95,7 +95,7 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
         )}
       </PressButton>
       <Sheet open={open} onClose={() => setOpen(false)} title={t("Bottle caps")}>
-        <p>{t("You earn one when a place or drink you add or correct is approved. The more useful it is, the more it's worth.")}</p>
+        <p>{t("You earn one when a place or drink you add or correct is approved. The more useful it is, the more it's worth.")} {t("Someone who joins with your invite link earns you %{n}.", { n: INVITE_CAPS.n })}</p>
         <ul className="cap-list">
           {COLOURS.map((c) => {
             const n = caps.filter((x) => x.colour === c).length;
@@ -110,7 +110,7 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
         </ul>
         <p className="cap-boila">
           <BoilaCap size={52} />
-          <span className="cap-start"><b>{t("The Boilà cap")}</b><span className="muted">{editor ? t(own ? "Your corrections go live straight away" : "Their corrections go live straight away") : t("From %{p} points, we may give you this one: your corrections then go live straight away", { p: EDITOR_POINTS })}</span></span>
+          <span className="cap-start"><b>{t("The Boilà cap")}</b><span className="muted">{editor ? t(own ? "Your corrections go live straight away" : "Their corrections go live straight away") : t("From %{p} points for places and drinks, we may give you this one: your corrections then go live straight away", { p: EDITOR_POINTS })}</span></span>
         </p>
         {isAdmin && !own ? <GiveCap userId={userId} editor={editor} /> : null}
         <ul className="cap-key">{FOR.map(([what, words]) => <li key={what}><Cap colour="white" print={what} size={34} /> {t(words)}</li>)}</ul>

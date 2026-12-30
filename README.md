@@ -68,8 +68,8 @@ with `node scripts/email-images.mjs`. Release the site before the backend when p
 - "Continue with Google" is there beside email and password (`AUTH_GOOGLE_CLIENT_ID` and `AUTH_GOOGLE_CLIENT_SECRET`, set on
   the backend only). It suggests a username from the person's name.
 - Phone notifications are web push (`convex/push.ts`, `pushSend.ts`), with the `VAPID_*` keys set on the backend.
-- What members add or correct is looked over by admins and earns bottle caps (`convex/edits.ts`, `convex/lib/caps.ts`). At 100
-  points the admins are asked whether that person gets the Boilà cap; with it, corrections go live at once, except a
+- What members add or correct is looked over by admins and earns bottle caps (`convex/edits.ts`, `convex/lib/caps.ts`). So does
+  someone new who joins with their invite link (`INVITE_CAPS`), but only points for places and drinks count here: at 100, the admins are asked whether that person gets the Boilà cap; with it, corrections go live at once, except a
   place's name and address, and the admins are told of each.
 
 ## Writing conventions

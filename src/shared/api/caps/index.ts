@@ -11,4 +11,4 @@ export const useEditsLive = () => useIsEditor(useAuth().userId ?? "")
 
 /** Someone's bottle caps, newest first. Everyone can see them. */
 export const useCaps = (user: string) =>
-	useQuery({ queryKey: ["caps", user], queryFn: () => q(api.caps.of, { user: user as any }), enabled: !!user })
+	useQuery({ queryKey: ["caps", user], queryFn: () => q(api.caps.of, { user: user as any, invites: true }), enabled: !!user })

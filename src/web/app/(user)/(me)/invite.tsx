@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { api, m } from "@/lib/convex";
+import { INVITE_CAPS } from "../../../../../convex/lib/caps";
 import BigButton from "../../../ui/BigButton";
+import Cap from "../../../ui/Cap";
 import Icon from "../../../ui/Icon";
 import QRCode from "../../../ui/QRCode";
 import { qrPng } from "../../../ui/qrSvg";
@@ -40,6 +42,7 @@ export default function Invite() {
         <p className="invite-name">@{me.username}</p>
       </div>
       <p className="muted">{t("People you know can open this link to become your mate. They'll be able to see where you're out, so only share it with people you trust.")}</p>
+      <p className="invite-caps"><Cap colour={INVITE_CAPS.colour} print="invite" size={44} /> <span>{t("%{n} bottle caps for you when someone new joins with your link.", { n: INVITE_CAPS.n })}</span></p>
       <div className="invite-more">
         <BigButton tone="grey" onClick={copy}><Icon name="link" size={15} /> {t("Copy link")}</BigButton>
         <BigButton tone="grey" onClick={download}><Icon name="download" size={15} /> {t("Download")}</BigButton>
