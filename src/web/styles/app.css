@@ -4668,3 +4668,5 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .note-act.btn { position: absolute; left: 72px; bottom: 16px; }
 .slab .note-join.btn.btn { --face: #e4e9ea; --edge-c: #b9c2c5; color: #222222; }
 @media (prefers-color-scheme: dark) { .slab .note-join.btn.btn { --face: #cfd3d6; --edge-c: #8d9397; color: #222222; } }
+.note-cheers { color: #e07800; } /* the orange, a little deeper: it has to be read on white */
+@media (prefers-color-scheme: dark) { .note-cheers { color: var(--tint); } }

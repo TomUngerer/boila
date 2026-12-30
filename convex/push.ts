@@ -47,8 +47,8 @@ function words(n: Doc<"notifications">, fr: boolean) {
   switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" || n.kind === "cap" ? n.kind : undefined) {
     case "follow": return fr ? `${who} veut t'ajouter comme pote.` : `${who} wants to add you as a mate.`;
     case "buddies": return fr ? `${who} et toi, vous êtes maintenant potes !` : `You and ${who} are now mates!`;
-    case "cheers": return fr ? `${who} te dit santé !` : `${who} says cheers!`;
-    case "cheers_back": return fr ? `${who} te répond santé !` : `${who} says cheers back!`;
+    case "cheers": return fr ? `${who} te dit Santé !` : `${who} says Cheers!`;
+    case "cheers_back": return fr ? `${who} te répond Santé !` : `${who} answers Cheers!`;
     case "with": return fr ? `${who} a indiqué être avec toi ${where}.` : `${who} checked in with you ${where}.`;
     case "join": return fr ? `${who} est en route vers ${at}` : `${who} is on the way to ${at}`;
     case "invite": return fr ? `${who} veut te voir à ${at}` : `${who} wants you at ${at}`;
