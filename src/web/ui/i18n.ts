@@ -672,6 +672,8 @@ const FR: Record<string, string> = {
   "New password": "Nouveau mot de passe",
   "Password changed": "Mot de passe changé",
   "Couldn't change the password. Try again.": "Pas réussi à changer le mot de passe. Réessaie.",
+  "Beer behind Today": "Bière en fond d'écran",
+  "It moves when you tilt your phone": "Elle bouge quand tu penches ton téléphone",
   "Preferred language": "Langue préférée",
   "Language": "Langue",
   "Usernames can't be changed.": "Le nom d'utilisateur ne peut pas changer.",

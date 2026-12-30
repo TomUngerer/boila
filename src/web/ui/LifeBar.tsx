@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import useStrings from "@/constants/strings";
 import { thisDay } from "@/helpers/night";
 import { WELLBEING_STATES } from "@/constants/Data";
 import { crumble } from "./crumble";
 import Face from "./Face";
 import { haptic } from "./haptics";
 import { nf, t } from "./i18n";
-import { STEPS, STRIPES } from "./lifeSteps";
+import { BLUE_STEPS, BLUE_STRIPES, STEPS, STRIPES } from "./lifeSteps";
 import { reducedMotion } from "./motionPrefs";
 import { lifeLeft, useNight } from "./useNight";
 
@@ -22,6 +23,7 @@ let shown: { night: number; had: number } | null = null;
  */
 export default function LifeBar() {
   const { own, steps, had, ready } = useNight();
+  const { isMarseillais } = useStrings();
   const night = +thisDay();
   const bar = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -39,7 +41,7 @@ export default function LifeBar() {
       setSeen(had);
       if (had <= was || !bar.current || !canvas.current || leftAfter(was) <= 0) return;
       stop.current(); // the last piece, if it's still falling
-      stop.current = crumble(canvas.current, { w: bar.current.clientWidth, h: bar.current.clientHeight }, leftAfter(was), leftAfter(had), STEPS);
+      stop.current = crumble(canvas.current, { w: bar.current.clientWidth, h: bar.current.clientHeight }, leftAfter(was), leftAfter(had), isMarseillais ? BLUE_STEPS : STEPS);
       if (!reducedMotion()) bar.current.animate([{ transform: "none" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(-2px)" }, { transform: "none" }], { duration: 200 });
       haptic("thud");
     }, had > was ? 500 : 0);
@@ -72,7 +74,7 @@ export default function LifeBar() {
         <span className="life-face"><Face id={step + 1} size={46} /></span>
         <div className="life-bar" role="meter" aria-label={t("Your night so far")} aria-valuemin={0} aria-valuemax={full} aria-valuenow={Math.max(0, left)} aria-valuetext={`${score} ${says}`} data-left={life > 0 || undefined}>
           <div className="life-room" ref={bar}>
-            <span className="life-fill" data-broken={(life > 0 && life < 1) || undefined} style={{ "--life": `${life * 100}%`, background: STRIPES } as React.CSSProperties} />
+            <span className="life-fill" data-broken={(life > 0 && life < 1) || undefined} style={{ "--life": `${life * 100}%`, background: isMarseillais ? BLUE_STRIPES : STRIPES } as React.CSSProperties} />
             <canvas className="life-bits" ref={canvas} aria-hidden="true" />
           </div>
         </div>

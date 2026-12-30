@@ -26,6 +26,7 @@
 	--solid: #222222; /* dark fills: primary buttons, pressed chips, the Calendar bar */
 	--key: #3a3a3a; /* the black buttons' face: light enough for their black edge to show */
 	--tint: #f5ac56;
+	--tint-edge: #b8742a; /* the lip under it */
 	--tint-ink: var(--ink); /* text and icons on light orange */
 	--line: #dfe5e7; /* the APK's lgray, in the background's blue-grey */
 	--muted: #5e5e5e; /* the APK's gray, darkened to pass AA on white, #ecf0f1 and the #dfe5e7 tabs */
@@ -239,7 +240,7 @@ button {
 	border-radius: 4px;
 }
 ::selection {
-	background: rgba(245, 172, 86, 0.35);
+	background: color-mix(in srgb, var(--tint) 35%, transparent);
 }
 .sr-only {
 	position: absolute;
@@ -820,7 +821,7 @@ button {
 .textarea:focus {
 	outline: none;
 	border-color: var(--tint);
-	box-shadow: 0 0 0 3px rgba(245, 172, 86, 0.3);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tint) 30%, transparent);
 }
 .input[aria-invalid="true"] {
 	border-color: var(--red-ink);
@@ -1678,7 +1679,7 @@ a.today-place:hover {
 	transition: background-color 0.15s;
 }
 .size[aria-pressed="true"] .size-icon {
-	background: rgba(245, 172, 86, 0.6);
+	background: color-mix(in srgb, var(--tint) 60%, transparent);
 	box-shadow: 0 0 0 2px var(--tint);
 }
 .item-media--round {
@@ -3363,7 +3364,7 @@ label.menu-row:is(:active, [data-down]) {
 	box-shadow: 0 4px 0 #cdd4d6;
 	animation: new-version 0.3s var(--ease);
 }
-.new-version button { min-height: 40px; padding: 0 16px; border-radius: 5px; background: var(--tint); box-shadow: 0 4px 0 #b8742a; color: #222222; font: inherit; }
+.new-version button { min-height: 40px; padding: 0 16px; border-radius: 5px; background: var(--tint); box-shadow: 0 4px 0 var(--tint-edge); color: #222222; font: inherit; }
 .new-version button:active { transform: translateY(4px); box-shadow: none; }
 @keyframes new-version { from { opacity: 0; transform: translateY(-8px); } }
 @media (prefers-color-scheme: dark) { .new-version { background: #34363b; box-shadow: 0 4px 0 #1f2023; } }
@@ -3431,7 +3432,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .big[data-small] { flex: 0 0 72px; padding: 6px; }
 .big[data-tone="grey"] { --face: #737577; --edge-c: #4a4c4e; }
 .big[data-tone="grey"] small { color: #eceff0; }
-.big[data-tone="tint"] { --face: var(--tint); --edge-c: #b8742a; color: #222222; }
+.big[data-tone="tint"] { --face: var(--tint); --edge-c: var(--tint-edge); color: #222222; }
 .big[data-tone="tint"] small { color: #222222; }
 .big[data-tone="paper"] { --face: #ffffff; --edge-c: #cdd4d6; color: #222222; }
 .big[data-tone="paper"] small { color: #5e5e5e; }
@@ -3552,7 +3553,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .picker .item-media--tile { border-radius: 50%; background: var(--tile, rgba(34, 34, 34, 0.06)); }
 .picker .item-meta { padding: 0; background: none; box-shadow: none; font-size: 15px; color: var(--muted); }
 .picker .list--short .item { min-height: 52px; }
-.picker .item[aria-current="true"], .picker .list--picked .item { --face: var(--tint); --edge-c: #b8742a; color: #222222; }
+.picker .item[aria-current="true"], .picker .list--picked .item { --face: var(--tint); --edge-c: var(--tint-edge); color: #222222; }
 .picker .list--picked .item-sub, .picker .list--picked .icon-btn { color: #222222; }
 .picker .empty .big { flex: none; width: 270px; max-width: 100%; margin-top: var(--s2); }
 /* The box has its own clear button. */
@@ -4099,7 +4100,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 .btn { --lip: 4px; --face: var(--key); --edge-c: #000000; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); color: #ffffff; font: 400 18px/1.15 var(--font); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 .btn--small { font-size: 16px; }
 .btn--block { min-height: 54px; font-size: 20px; }
-.btn--primary { --face: var(--tint); --edge-c: #b8742a; color: #222222; }
+.btn--primary { --face: var(--tint); --edge-c: var(--tint-edge); color: #222222; }
 .btn--light { --face: var(--surface); --edge-c: #cdd4d6; color: var(--ink); }
 .btn--danger { --face: #b3203c; --edge-c: #7a1127; }
 :is(.auth-card, .sheet-panel) .btn--light { --face: var(--bg); } /* white on white wouldn't show */
@@ -4126,7 +4127,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 @media (prefers-color-scheme: dark) {
 	.btn { --face: #4a4d55; --edge-c: #2a2c31; color: #ececee; }
 	.btn--light, .select, .picker-btn, :is(.auth-card, .sheet-panel) :is(.btn--light, .select) { --face: #34363b; --edge-c: #1f2023; --line: #50535c; }
-	.btn--primary { --face: var(--tint); --edge-c: #b8742a; color: #222222; }
+	.btn--primary { --face: var(--tint); --edge-c: var(--tint-edge); color: #222222; }
 	.btn--danger { --face: #b3203c; --edge-c: #6b0f22; color: #ffffff; }
 	.input, .textarea { --floor: #1d1e21; --wall: #000000; --rim: #34363b; }
 	.input::placeholder, .textarea::placeholder { color: #a6a8ab; }
@@ -4279,7 +4280,7 @@ p.small .link { font-size: inherit; }
 @media (prefers-reduced-motion: reduce) { .opt { transition: none; } }
 
 /* The warning from your past mornings: orange once the next drink would take you there, a quiet line before. */
-.limit { display: flex; align-items: center; gap: 12px; width: 270px; max-width: 100%; margin: 14px auto 0; padding: 10px 14px; border-radius: 5px; background: #f5ac56; box-shadow: 0 2px 0 #b8752a; color: #222; text-align: left; }
+.limit { display: flex; align-items: center; gap: 12px; width: 270px; max-width: 100%; margin: 14px auto 0; padding: 10px 14px; border-radius: 5px; background: var(--tint); box-shadow: 0 2px 0 var(--tint-edge); color: #222; text-align: left; }
 .today-glass { max-width: 100%; }
 .limit p { margin: 0; font: 400 16px/1.15 var(--font); }
 .limit b { display: block; font-weight: 400; }
@@ -4358,7 +4359,7 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .review del { color: var(--muted); text-decoration: line-through; }
 .review del .muted { display: inline-block; text-decoration: none; }
 .review-hours { display: block; }
-.review-now { margin: 6px 0 0; padding: 6px 10px; border-radius: 5px; background: #f5ac56; color: #222; font-size: 14px; }
+.review-now { margin: 6px 0 0; padding: 6px 10px; border-radius: 5px; background: var(--tint); color: #222; font-size: 14px; }
 .review .btn-row { margin-top: 16px; }
 .reviews.slab .btn--light { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; }
 @media (prefers-color-scheme: dark) { .review { box-shadow: 0 2px 0 #1f2023; } }
@@ -4462,8 +4463,8 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .cheers[data-sent] svg { animation: clink 0.5s var(--ease); }
 @keyframes clink { 0% { transform: none; } 35% { transform: scale(1.25) rotate(-8deg); } 60% { transform: scale(0.95) rotate(5deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cheers[data-sent] svg { animation: none; } }
-.slab .cheers:not([data-sent]), .slab .editor-acts .btn--primary { --face: var(--tint); --edge-c: #b8742a; color: #222222; }
-@media (prefers-color-scheme: dark) { .slab .cheers:not([data-sent]), .slab .editor-acts .btn--primary { --face: var(--tint); --edge-c: #b8742a; color: #222222; } } /* the dark rules win otherwise */
+.slab .cheers:not([data-sent]), .slab .editor-acts .btn--primary { --face: var(--tint); --edge-c: var(--tint-edge); color: #222222; }
+@media (prefers-color-scheme: dark) { .slab .cheers:not([data-sent]), .slab .editor-acts .btn--primary { --face: var(--tint); --edge-c: var(--tint-edge); color: #222222; } } /* the dark rules win otherwise */
 /* In the dark, second-line text is cream; the menu's other tabs stay gray, or they'd outshine the one you're on. */
 @media (prefers-color-scheme: dark) { .nav-item:not([aria-current]) { color: #a4a6ab; } }
 @media (prefers-color-scheme: dark) { .nav-brand { color: #f3e3c8; } }
@@ -4622,3 +4623,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* The languages' flags. The hairline shows a white edge on a white row. */
 .flag { display: inline-block; width: 0.9em; height: 0.6em; margin: 0 0.22em 0 0.05em; border-radius: 1px; vertical-align: 0.06em; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15); }
+
+/* Marseillais: the blue of Marseille's flag instead of orange. The life bar's own stripes: ui/lifeSteps.ts. */
+html[data-mrs] { --tint: #39a6d8; --tint-edge: #22749b; }
+@media (prefers-color-scheme: dark) { html[data-mrs] { --tint-ink: #7cc6ea; } }
+html[data-mrs] :is(.glass, .life-face, .feel-emoji, .felt, .limit-face, .toast-icon) { --tint: #f5ac56; } /* but beer stays beer, and faces orange */

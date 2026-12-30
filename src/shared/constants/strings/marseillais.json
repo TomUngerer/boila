@@ -7,7 +7,7 @@
   "%{n} waiting to send": "Y en a %{n} qui attendent de partir",
   "Another one logged": "Et un de plus dans la besace",
   "Invite mates out": "Allez, rameute les collègues !",
-  "Beer off": "Y a plus de bière, peuchère",
+  "Beer off": "Y a plus de pastis, peuchère",
   "nothing drunk here yet": "T'as encore rien bu ici",
   "nothing drunk yet!": "Toujours rien dans le cornet !",
   "home.latest_visit.amount_drunk": "Verres sifflés :",
@@ -354,5 +354,8 @@
   "ml drunk": "ml sifflés",
   "ml drunk (one)": "ml sifflé",
   "L drunk": "L sifflés",
-  "L drunk (one)": "L sifflé"
+  "L drunk (one)": "L sifflé",
+  "Beer behind Today": "Pastis en fond d'écran",
+  "It moves when you tilt your phone": "Il bouge quand tu penches ton téléphone",
+  "Beer on tap": "Pastis servi !"
 }

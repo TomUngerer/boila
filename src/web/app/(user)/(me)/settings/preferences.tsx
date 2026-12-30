@@ -10,6 +10,9 @@ import { AlertsSetting } from "../../../../ui/PhoneAlerts";
 import { Loading } from "../../../../ui/State";
 import { toast } from "../../../../ui/toast";
 import { t } from "../../../../ui/i18n";
+import { beerOn, isPhone, saveBeer } from "../../../../ui/beerTest";
+import { saveGlass } from "../../../../ui/drink/glasses";
+import { useTilt } from "../../../../ui/useTilt";
 import { getTheme, setTheme, type Theme } from "../../../../ui/theme";
 
 /** Theme (this device), language (the account): each saves as soon as it changes. */
@@ -18,6 +21,8 @@ export default function Preferences() {
   const { data: me } = useMe();
   const update = useUpdateMe();
   const [theme, setThemeState] = useState<Theme>(getTheme);
+  const [beer, setBeer] = useState(beerOn);
+  const tilts = useTilt();
   if (!me) return <Loading />;
   const m = me as any;
   const save = (updates: { language?: string; nearby_alerts?: boolean }) =>
@@ -34,9 +39,11 @@ export default function Preferences() {
             options={[{ value: "light", label: t("Light") }, { value: "dark", label: t("Dark") }, { value: "system", label: t("System") }]}
           />
         } />
+        {/* Only where there can be any: a phone that says how it's held. */}
+        {isPhone() && tilts ? <MenuSwitch icon="beer-glass-full" label={t("Beer behind Today")} sub={t("It moves when you tilt your phone")} checked={beer} onChange={(on) => { setBeer(on); saveBeer(on); }} /> : null}
       </MenuGroup>
       <MenuGroup title={t("Language")}>
-        <MenuSelect icon="language" label={t("Preferred language")} value={m.language || "en"} onChange={(language) => save({ language })} options={ACCOUNT_LANGUAGES.map((l) => ({ value: l.value, label: <><Flag of={l.value} /> {l.label}</> }))} />
+        <MenuSelect icon="language" label={t("Preferred language")} value={m.language || "en"} onChange={(language) => { if (language === "mrs" && m.language !== "mrs") saveGlass("pastis"); save({ language }); }} options={ACCOUNT_LANGUAGES.map((l) => ({ value: l.value, label: <><Flag of={l.value} /> {l.label}</> }))} />
       </MenuGroup>
       <AlertsSetting />
       <MenuGroup title={t("Notifications")} note={t("Get a notification when a mate logs a drink within 1.5 km. Your location is used while the app is open.")}>

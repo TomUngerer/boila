@@ -10,7 +10,10 @@ import { feelTaps } from "../ui/haptics";
 function LanguageSync({ children }: { children: ReactNode }) {
   const { language, isMarseillais } = useStrings();
   setLang(language, isMarseillais);
-  if (typeof document !== "undefined") document.documentElement.lang = language;
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = language;
+    document.documentElement.toggleAttribute("data-mrs", isMarseillais); // blue instead of orange (app.css)
+  }
   try { localStorage.setItem("boila-lang", language); } catch { /* blocked storage */ }
   return <Fragment key={`${language}${isMarseillais}`}>{children}</Fragment>;
 }

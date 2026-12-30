@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import useStrings from "@/constants/strings";
 import { CLINK } from "./clink";
 import { reducedMotion } from "./motionPrefs";
 import { lifeLeft, useNight } from "./useNight";
@@ -16,6 +17,8 @@ const LOWER = 0.25;
 const wave = (x: number, shift: number) => WAVE * (0.62 * Math.sin(x / 21 + shift) + 0.38 * Math.sin(x / 12.5 + shift * 2.3));
 /** How much of the beer shows. */
 const BEER = 0.5;
+/** Pastis is cloudy: less of the page shows through. */
+const CLOUDY = 0.72;
 /** The fizz dies down over this many seconds. Bubbles that reach the head make it grow; after the last one it sinks to FLAT. */
 const FIZZ_FOR = 5, FLAT = 0.5, GROW_FOR = 4, SINK_FOR = 4;
 /** The pint as it was when Today was last open: coming back to it doesn't pour a new one. */
@@ -31,6 +34,11 @@ const LOOK = {
   light: { beer: ["#ffc93c", "#f6a81c", "#dd7f0a"], edge: "rgba(140, 66, 0, 0.38)", glow: "rgba(255, 240, 150, 0.6)", back: "rgba(190, 104, 6, 0.45)", head: "#ffffff", foam: 1, bubble: 0.9 },
   dark: { beer: ["#b06a0c", "#8a4a06", "#4f2502"], edge: "rgba(20, 8, 0, 0.55)", glow: "rgba(255, 176, 60, 0.28)", back: "rgba(40, 18, 0, 0.5)", head: "#ffffff", foam: 0.3, bubble: 0.5 },
 };
+/** Marseillais: a pastis instead, flat and cloudy, with no head and no bubbles. */
+const PASTIS: Record<keyof typeof LOOK, (typeof LOOK)["light"]> = {
+  light: { ...LOOK.light, beer: ["#fdf0a4", "#f6e07c", "#ecca55"], edge: "rgba(150, 112, 0, 0.24)", glow: "rgba(255, 253, 220, 0.6)" },
+  dark: { ...LOOK.dark, beer: ["#a08a35", "#7d6a26", "#4a3d12"], edge: "rgba(20, 14, 0, 0.5)", glow: "rgba(255, 236, 140, 0.22)" },
+};
 
 /**
  * A pint behind Today: up to the top bar at the start of the night, lower with every drink. It stays level as the phone
@@ -39,6 +47,7 @@ const LOOK = {
  */
 export default function BeerBackdrop() {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const { isMarseillais: pastis } = useStrings();
   const { steps, had, ready } = useNight();
   const life = ready && had !== undefined ? lifeLeft(had, steps) : null;
   const wake = useRef((_knock?: boolean) => {});
@@ -76,9 +85,9 @@ export default function BeerBackdrop() {
     const goal = () => full * (pint.level ?? 0);
     /** The head shrinks with the last of the beer, to a line of tiny bubbles at the very bottom. */
     const room = () => 0.1 + 0.9 * Math.min(1, Math.max(0, height / full) / 0.7);
-    const thick = () => room() * pint.head;
+    const thick = () => (pastis ? 0 : room() * pint.head);
     /** A head that sinks comes down onto the beer: the beer itself stays where it was. */
-    const sunk = () => FOAM * (room() - thick());
+    const sunk = () => (pastis ? 0 : FOAM * (room() - thick()));
     /** The surface: one smooth line, bending only a little while it swings. */
     const top = (x: number) => { const u = x / W - 0.5; return H - height - W * (lean * u + 0.01 * sway * Math.sin(2 * Math.PI * u)); };
 
@@ -91,7 +100,7 @@ export default function BeerBackdrop() {
     };
 
     const draw = (now: number) => {
-      const look = getComputedStyle(el).getPropertyValue("--beer-dark").trim() === "1" ? LOOK.dark : LOOK.light;
+      const look = (pastis ? PASTIS : LOOK)[getComputedStyle(el).getPropertyValue("--beer-dark").trim() === "1" ? "dark" : "light"];
       const surface = H - height;
       const body = (lift: number) => {
         ctx.beginPath();
@@ -118,9 +127,16 @@ export default function BeerBackdrop() {
       light.addColorStop(0, look.glow); light.addColorStop(1, faded(look.glow));
       ctx.fillStyle = light;
       ctx.fillRect(0, 0, W, H);
-      // The shadow of the head on the beer.
+      // The shadow of the head on the beer. Pastis has a paler line along the top instead, where the light catches it.
+      if (pastis) {
+        ctx.beginPath();
+        for (let i = 0; i <= COLS; i++) { const x = (i / COLS) * W; ctx.lineTo(x, at(x)); }
+        ctx.strokeStyle = look.glow;
+        ctx.lineWidth = 8;
+        ctx.stroke();
+      }
       const under = ctx.createLinearGradient(0, surface + depth * 0.6, 0, surface + depth * 0.6 + 46);
-      under.addColorStop(0, look.back); under.addColorStop(1, faded(look.back));
+      under.addColorStop(0, pastis ? faded(look.back) : look.back); under.addColorStop(1, faded(look.back));
       ctx.fillStyle = under;
       ctx.fillRect(0, 0, W, H);
       for (const b of bubbles) {
@@ -136,10 +152,11 @@ export default function BeerBackdrop() {
 
       // Half there, so the page reads through it; the head has its own strength: whole on a pale page, or it would be lost.
       ctx.globalCompositeOperation = "destination-in";
-      ctx.fillStyle = `rgba(0, 0, 0, ${BEER})`;
+      ctx.fillStyle = `rgba(0, 0, 0, ${pastis ? CLOUDY : BEER})`;
       ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = "source-over";
 
+      if (pastis) return;
       // The head: white right through, between two waves that aren't the same.
       foam.clearRect(0, 0, W, H);
       foam.fillStyle = look.head;
@@ -163,7 +180,7 @@ export default function BeerBackdrop() {
       let moving = false;
       for (let k = 0; k < 4; k++) moving = step(dt / 4) || moving; // small steps: the waves stay steady
       pint.fizz *= Math.exp(-dt / FIZZ_FOR);
-      if (pint.fizz < 0.04) pint.fizz = 0;
+      if (pint.fizz < 0.04 || pastis) pint.fizz = 0;
       // Bubbles reaching the head feed it. It holds while they're on their way up, and sinks after the last one.
       const fizzing = pint.fizz > 0 || bubbles.length > 0;
       if (now < fedUntil) pint.head += (1 - pint.head) * (1 - Math.exp(-dt / GROW_FOR));
@@ -181,7 +198,7 @@ export default function BeerBackdrop() {
         if (b.y < top(b.x) + sunk() + FOAM * 0.5 * thick()) { bubbles.splice(i, 1); fedUntil = now + 700; }
       }
       draw(now);
-      frame = moving || fizzing || pint.head - FLAT > 0.01 ? requestAnimationFrame(tick) : 0;
+      frame = moving || fizzing || (!pastis && pint.head - FLAT > 0.01) ? requestAnimationFrame(tick) : 0;
     };
     wake.current = (knock) => {
       if (pint.level === null) return; // tonight's drinks aren't in yet
@@ -214,6 +231,6 @@ export default function BeerBackdrop() {
     addEventListener("resize", resized);
     if (!calm) { addEventListener("devicemotion", tilt); addEventListener(CLINK, knocked); }
     return () => { cancelAnimationFrame(frame); wake.current = () => {}; removeEventListener("resize", resized); removeEventListener("devicemotion", tilt); removeEventListener(CLINK, knocked); };
-  }, []);
+  }, [pastis]);
   return <canvas className="beer-backdrop" ref={canvas} aria-hidden="true" />;
 }

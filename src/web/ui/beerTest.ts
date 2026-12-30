@@ -1,5 +1,5 @@
 /** The beer behind Today, only on phones: it's made to be tilted. On from the start, in the installed app
- * and in a browser. Seven quick taps on the glass turn it on or off, on this phone. */
+ * and in a browser. A switch in Preferences turns it on or off, on this phone, and so do seven quick taps on the glass. */
 /** Was "boila-beer" while it was being tried out: choices from then don't count. */
 const KEY = "boila-beer-on";
 const TAPS = 7;
@@ -7,7 +7,7 @@ const TAPS = 7;
 const GAP = 700;
 let taps = 0, last = 0;
 
-const isPhone = () => typeof matchMedia !== "undefined" && matchMedia("(hover: none) and (pointer: coarse) and (max-width: 699px)").matches;
+export const isPhone = () => typeof matchMedia !== "undefined" && matchMedia("(hover: none) and (pointer: coarse) and (max-width: 699px)").matches;
 
 export const beerOn = () => { try { return isPhone() && (localStorage.getItem(KEY) ?? "1") === "1"; } catch { return false; } };
 
@@ -20,6 +20,9 @@ export function tapGlass(): boolean | null {
   if (taps < TAPS) return null;
   taps = 0;
   const on = !beerOn();
-  try { localStorage.setItem(KEY, on ? "1" : "0"); } catch { /* blocked storage: it can't stay on */ }
+  saveBeer(on);
   return on;
 }
+
+/** From Settings, under Preferences. */
+export function saveBeer(on: boolean) { try { localStorage.setItem(KEY, on ? "1" : "0"); } catch { /* blocked storage: it can't stay */ } }
