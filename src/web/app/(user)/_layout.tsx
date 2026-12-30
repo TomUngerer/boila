@@ -2,7 +2,7 @@ import { thisDay } from "@/helpers/night";
 import BoilaCapWon from "../../ui/BoilaCapWon";
 import CarriedToast from "../../ui/CarriedToast";
 import { useAuth } from "@/providers/AuthProvider";
-import { useReadNotification } from "@/api/notifications";
+import { useReadNotification, useUnreadCount } from "@/api/notifications";
 import { useMe } from "@/api/me";
 import { Link, Redirect, router, Slot, useCleanPath } from "../../router";
 import { ShellContext } from "../../routing";
@@ -114,6 +114,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
   const { data: me } = useMe();
   const day = thisDay().getDate();
   const man = useStickMan(userId);
+  const unread = useUnreadCount();
   const is = (p: string) => (p === "/" ? path === "/" : path === p || path.startsWith(p + "/"));
   // The section a page belongs to stays lit in the menu.
   const inExplore = path.startsWith("/@") || is("/drinks") || is("/places");
@@ -151,8 +152,8 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
         </li>
       </ul>
       <div className="nav-extra">
-        <Link href="/notifications" className="nav-item" aria-current={is("/notifications") ? "page" : undefined}>
-          <span className="nav-icon"><Icon name="bell" size={20} /></span>
+        <Link href="/notifications" className="nav-item" aria-current={is("/notifications") ? "page" : undefined} aria-label={unread ? t("Notifications, %{n} unread", { n: unread }) : undefined}>
+          <span className="nav-icon"><Icon name="bell" size={20} />{unread ? <span className="bell-dot" aria-hidden="true" /> : null}</span>
           <span className="nav-label">{t("Notifications")}</span>
         </Link>
         {/* The sidebar only (like this whole group): on phones Stats is the button at the top of Me. */}

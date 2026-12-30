@@ -3083,7 +3083,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	min-height: 44px;
 }
 
-/* Notifications: one line each; unread ones keep a tinted dot. */
+/* On the bell, while something is unread: the same orange dot as in the list. */
 .bell-dot {
 	content: "";
 	position: absolute;
@@ -3092,9 +3092,10 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	width: 9px;
 	height: 9px;
 	border-radius: 50%;
-	background: var(--red);
+	background: var(--tint);
 	box-shadow: 0 0 0 2px var(--bg);
 }
+.nav-icon:has(> .bell-dot) { position: relative; }
 .bell { position: relative; }
 .bell .bell-dot { top: 8px; right: 8px; }
 
@@ -4368,11 +4369,13 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 .notes .visit-row-body .muted { font-size: 14px; }
 .note-text { color: var(--muted); }
 .note-text b { color: var(--ink); }
-.notes .visit-row-time { position: relative; width: 56px; color: var(--ink); }
+.notes .visit-row-time { width: 56px; color: var(--ink); }
 .notes .swipe-action { border-radius: inherit; }
 .notes li:last-child .swipe-action { border-radius: 0 0 5px 5px; }
 .notes li:only-child .swipe-action { border-radius: 5px; }
-.notes .visit-row[data-unread] .visit-row-time::after { content: ""; position: absolute; top: 6px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--tint); }
+.notes .visit-row[data-unread] { position: relative; }
+.notes .visit-row[data-unread]::after { content: ""; position: absolute; top: 10px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--tint); }
+.notes .visit-row[data-unread] .visit-row-body { padding-right: 28px; } /* the words stop before the dot */
 
 /* Text to read: a block, not a button, so a smaller lip. */
 .prose { gap: 14px; }

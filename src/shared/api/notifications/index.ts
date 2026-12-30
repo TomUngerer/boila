@@ -24,7 +24,7 @@ export type Notification = {
 	created_at: string
 	/** Opened, or ticked off with the rest. */
 	read: boolean
-	/** Shown in the list since it came: no dot on the bell. */
+	/** Shown in the list since it came. */
 	seen: boolean
 }
 
@@ -39,10 +39,10 @@ export const useNotifications = () => {
 	})
 }
 
-/** How many came since the list was last opened: the dot on the bell. */
-export const useNewCount = () => {
+/** How many are unread: the dot on the bell. */
+export const useUnreadCount = () => {
 	const { data = [] } = useNotifications()
-	return data.filter((n) => !n.seen && !n.read).length
+	return data.filter((n) => !n.read).length
 }
 
 /** The list is on screen. */
