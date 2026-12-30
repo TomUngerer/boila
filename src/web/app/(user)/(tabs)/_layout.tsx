@@ -1,4 +1,4 @@
-import { Link, Tabs } from "../../../router";
+import { Tabs } from "../../../router";
 import { IconButton } from "../../../ui/Button";
 import Icon from "../../../ui/Icon";
 import { t } from "../../../ui/i18n";

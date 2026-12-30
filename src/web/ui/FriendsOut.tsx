@@ -4,7 +4,6 @@ import { plansShown, useJoin, useOutings } from "@/api/outings";
 import { hasPage, placeName } from "./placePage";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { useAuth } from "@/providers/AuthProvider";
-import { Link } from "../router";
 import Avatar from "./Avatar";
 import PressButton from "./PressButton";
 import { friendlyError } from "./errors";

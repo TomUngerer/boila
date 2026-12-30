@@ -8,7 +8,6 @@ import { MenuGroup, MenuRow, MenuSwitch } from "../../../../ui/Menu";
 import { getTheme } from "../../../../ui/theme";
 import { toast } from "../../../../ui/toast";
 import Button from "../../../../ui/Button";
-import Icon from "../../../../ui/Icon";
 import InstallRow from "../../../../ui/InstallRow";
 import Sheet from "../../../../ui/Sheet";
 import { t } from "../../../../ui/i18n";

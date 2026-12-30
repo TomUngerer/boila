@@ -7,8 +7,6 @@
  * within an AuthProvider". Import from "@/providers/AuthProvider".
  */
 import { createContext, useContext } from "react"
-import { useConvexAuth, useQuery } from "convex/react"
-import { api } from "@/lib/convex"
 
 export type AuthContextValue = {
 	loading: boolean
@@ -27,11 +25,4 @@ export const useAuth = () => {
 		throw new Error("useAuth must be used within an AuthProvider")
 	}
 	return context
-}
-
-/** Signed in but the sign-up profile (username...) isn't saved yet. */
-export function useNeedsProfile() {
-	const { isAuthenticated } = useConvexAuth()
-	const me = useQuery(api.people.me, isAuthenticated ? {} : "skip")
-	return !!me && me.needsProfile
 }

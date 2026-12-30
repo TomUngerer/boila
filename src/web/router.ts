@@ -10,20 +10,8 @@
  * the components (a file must export only components to hot-swap).
  */
 export {
-  matchPath,
-  resolveHref,
   router,
   useCleanPath,
-  useFocusEffect,
-  useGlobalSearchParams,
   useLocalSearchParams,
-  useLocationState,
-  useNavigation,
-  usePathname,
-  useRootNavigationState,
-  useRouter,
-  useSegments,
-  webRoutes,
-  type ScreenOptions,
 } from "./routing";
-export { ErrorBoundary, ExpoRouterRoot, Link, Loading, Redirect, Screen, Slot, Stack, Tabs } from "./RouterViews";
+export { ExpoRouterRoot, Link, Loading, Redirect, Screen, Slot, Stack, Tabs } from "./RouterViews";

@@ -1,7 +1,3 @@
-interface WellbeingProps {
-  currentDate: Date
-}
-
 interface ThresholdData {
   min: number;
   avg: number;

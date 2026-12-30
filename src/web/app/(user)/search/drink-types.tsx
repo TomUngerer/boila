@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useDrinkTypeList } from "@/api/drinks/drink_type";
 import { useSelectedDrinkTypeQuery } from "@/api/selected";
 import useStrings from "@/constants/strings";

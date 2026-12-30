@@ -4,4 +4,4 @@
  * Refresh to hot-swap it. Import from here, as the Android app did.
  */
 export { default } from "./AuthProviderView"
-export { useAuth, useNeedsProfile } from "./authContext"
+export { useAuth } from "./authContext"

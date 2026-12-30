@@ -38,11 +38,6 @@ export const ml = (n: number) => `${Math.round(n)}\u00a0ml`;
 /** "320 m", "1.2 km", as the lists write it. */
 export const howFar = (m: number) => (m <= 500 ? `${Math.round(m)} m` : `${nf(m / 1000)} km`);
 
-/** "à 512 m" / "512 m away"; kilometres from 1000 m. */
-export function distance(m: number) {
-  return t("%{d} away", { d: m >= 1000 ? `${nf(m / 1000)} km` : `${Math.round(m)} m` });
-}
-
 /** English shown in place of names and explanations that come from the database, where the old wording is the key. */
 const SHOWN: Record<string, string> = {
   "ml drunk (one)": "ml drunk",
@@ -792,7 +787,6 @@ const FR: Record<string, string> = {
   "Joined in": "Inscrit en",
   "Male": "Homme",
   "Female": "Femme",
-  "Non-binary": "Non binaire",
   "Other people": "D'autres gens",
   "No one to add yet": "Personne à ajouter pour l'instant",
   "No one goes by that name.": "Personne ne s'appelle comme ça.",

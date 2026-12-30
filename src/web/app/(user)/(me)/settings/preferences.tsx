@@ -19,7 +19,6 @@ export default function Preferences() {
   const [theme, setThemeState] = useState<Theme>(getTheme);
   if (!me) return <Loading />;
   const m = me as any;
-  const lang = LANGUAGES.find((l) => l.value === (m.language || "en"));
   const save = (updates: { language?: string; nearby_alerts?: boolean }) =>
     update.mutate({ updates }, { onSuccess: () => toast(getString("settings.profile_updated")) });
   return (

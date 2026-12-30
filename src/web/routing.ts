@@ -5,7 +5,7 @@
  * re-run it: the location store and the contexts stay the same objects.
  * Import everything from "./router".
  */
-import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { cancelRestore, restoreSpot, saveSpot } from "./carry";
 
 // ------------------------------------------------------------ the route tree
@@ -223,7 +223,6 @@ export const router = {
     emit();
   },
 };
-export const useRouter = () => router;
 
 // ------------------------------------------------------------------ hooks
 
@@ -237,35 +236,6 @@ export function useLocalSearchParams<T = Record<string, string>>(): T {
     new URLSearchParams(search).forEach((val, k) => (out[k] = val));
     return out as T;
   }, [dyn, search]);
-}
-export const useGlobalSearchParams = useLocalSearchParams;
-export function usePathname() {
-  return useLocationState().pathname;
-}
-export function useSegments() {
-  return usePathname().split("/").filter(Boolean);
-}
-export function useFocusEffect(effect: () => void | (() => void)) {
-  // A screen is focused while it's shown.
-  useEffect(effect, [effect]);
-}
-export function useNavigation() {
-  const sink = useContext(OptionsContext);
-  return useMemo(
-    () => ({
-      setOptions: (o: ScreenOptions) => sink?.(o),
-      goBack: router.back,
-      canGoBack: router.canGoBack,
-      navigate: (name: string, params?: Record<string, unknown>) => router.push({ pathname: name, params }),
-      addListener: () => () => {},
-      getState: () => ({ routes: [] }),
-      dispatch: () => {},
-    }),
-    [sink],
-  );
-}
-export function useRootNavigationState() {
-  return { key: "root" };
 }
 
 export type ScreenOptions = {

@@ -195,7 +195,7 @@ async function streets() {
  * street 9 times in 10, but the right number only 3 in 4. So the number is given when the register, which knows the
  * business itself, names the same street; otherwise the street alone.
  */
-function address(bar, near, business, names) {
+function address(near, business, names) {
   if (!near?.result_street || Number(near.result_distance) > 15) return {};
   const street = names.get(plain(near.result_street.replace(/ rn \d+$/i, ""))) ?? near.result_street.replace(/(^|[\s'-])(?!(?:de|du|des|la|le|les|et|d|l)\b)([a-zà-ÿ])/g, (_, a, b) => a + b.toUpperCase());
   const reg = (business?.adresse ?? "").replace(/\s*13\d{3}\s.*$/, "").match(/^(\d+)\s*(BIS|TER)?\s+([A-Z].*)$/);
@@ -257,7 +257,7 @@ for (const b of [...bars]) {
     closed.push(`${b.name} (${business.date_fermeture})${before.has(b.osmId) ? "" : ", not added"}`);
     if (!before.has(b.osmId)) { bars.splice(bars.indexOf(b), 1); continue; }
   }
-  if (!b.address) Object.assign(b, address(b, at, business, names));
+  if (!b.address) Object.assign(b, address(at, business, names));
   b.postcode ??= at?.result_postcode && Number(at.result_distance) <= 50 ? at.result_postcode : undefined;
   delete b.siret;
 }

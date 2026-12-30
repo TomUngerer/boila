@@ -4,7 +4,7 @@ import { usePress } from "./usePress";
 
 const nothing = () => {};
 
-type Look = { variant?: "default" | "primary" | "light" | "danger" | "outline" | "text"; size?: "large" | "small"; block?: boolean; loading?: boolean };
+type Look = { variant?: "default" | "primary" | "light" | "danger"; size?: "large" | "small"; block?: boolean; loading?: boolean };
 
 function cls({ variant = "default", size = "large", block }: Look, extra = "") {
   return ["btn", variant !== "default" && `btn--${variant}`, size === "small" && "btn--small", block && "btn--block", extra].filter(Boolean).join(" ");
