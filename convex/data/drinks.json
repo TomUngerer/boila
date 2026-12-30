@@ -3416,6 +3416,70 @@
    "country": "Belgium",
    "subtype": "Fruit beer",
    "abv": 7
+  },
+  {
+   "name": "Paolina",
+   "brewery": "Brasserie Paolina",
+   "country": "France",
+   "subtype": "Pale ale",
+   "abv": 6
+  },
+  {
+   "name": "Gallia Western",
+   "brewery": "Gallia",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 6
+  },
+  {
+   "name": "Gallia East Machine",
+   "brewery": "Gallia",
+   "country": "France",
+   "subtype": "IPA",
+   "abv": 5
+  },
+  {
+   "name": "Fischer Doreleï",
+   "brewery": "Fischer",
+   "country": "France",
+   "subtype": "Amber",
+   "abv": 6.3
+  },
+  {
+   "name": "London Mule",
+   "country": "United Kingdom",
+   "subtype": "Long drink",
+   "abv": 10
+  },
+  {
+   "name": "Jamaican Mule",
+   "country": "Jamaica",
+   "subtype": "Long drink",
+   "abv": 10
+  },
+  {
+   "name": "Caïpiroska",
+   "country": "Brazil",
+   "subtype": "Short drink",
+   "abv": 22
+  },
+  {
+   "name": "St-Germain Spritz",
+   "country": "France",
+   "subtype": "Long drink",
+   "abv": 8
+  },
+  {
+   "name": "Italicus Spritz",
+   "country": "Italy",
+   "subtype": "Long drink",
+   "abv": 8
+  },
+  {
+   "name": "Basil Frozen",
+   "country": "France",
+   "subtype": "Long drink",
+   "abv": 10
   }
  ]
 }

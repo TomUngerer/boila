@@ -7,7 +7,7 @@
  *   npx convex run seed:marseille    # bars, pubs and cavistes (OpenStreetMap)
  *   npx convex run seed:drinks       # the drinks catalogue
  */
-import { serve, unserve } from "./lib/menu";
+import { onMenu, serve, unserve } from "./lib/menu";
 import { v } from "convex/values";
 import { env, internalMutation, type MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -17,6 +17,7 @@ import { expiresAfter } from "./visits";
 import marseilleData from "./data/marseille-bars.json";
 import corrections from "./data/place-corrections.json";
 import details from "./data/place-details.json";
+import boards from "./data/menu-boards.json";
 import { notify } from "./lib/notify";
 import { EDITOR_POINTS } from "./lib/caps";
 import drinksData from "./data/drinks.json";
@@ -474,6 +475,34 @@ export const fillDetails = internalMutation({
         if (!check) for (const h of rows) await ctx.db.insert(table, { num: await nextNum(ctx, table), locationId: l._id, days: h.days, openTime: h.open, closeTime: h.close });
       }
       if (did.length) said.push(`${d.name}: ${did.join(", ")}`);
+    }
+    return check ? ["Nothing changed, only checked:", ...said] : said;
+  },
+});
+
+/**
+ * Adds what's on the menus of convex/data/menu-boards.json to what those places serve. Safe on the live database: what's
+ * already listed stays as it is, and so does what someone has said is gone. Run seed:fillDrinks first, for the new drinks.
+ * `check: true` only says what it would do. Can be run again.
+ *
+ *   npx convex run seed:fillBoards '{"check":true}'
+ */
+export const fillBoards = internalMutation({
+  args: { check: v.optional(v.boolean()) },
+  returns: v.array(v.string()),
+  handler: async (ctx, { check }) => {
+    const said: string[] = [];
+    const drinkOf = new Map((await ctx.db.query("drinks").take(5000)).map((d) => [d.name, d._id]));
+    for (const b of boards.places) {
+      const found = (await ctx.db.query("locations").withSearchIndex("search_name", (q) => q.search("name", b.name)).take(20)).filter((l) => l.name === b.name && l.address === b.address);
+      if (found.length !== 1) { said.push(`${b.name}: left alone (${found.length} with that name and address)`); continue; }
+      for (const name of b.drinks) {
+        const drinkId = drinkOf.get(name);
+        if (!drinkId) { said.push(`${b.name}: no drink called ${name}`); continue; }
+        if (await onMenu(ctx, found[0]._id, drinkId)) continue;
+        if (!check) await ctx.db.insert("locationDrinks", { locationId: found[0]._id, drinkId, byHand: true, confirmedAt: Date.now() });
+        said.push(`${b.name}: ${name}`);
+      }
     }
     return check ? ["Nothing changed, only checked:", ...said] : said;
   },
