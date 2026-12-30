@@ -3804,7 +3804,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* .slab: any page whose tabs, buttons and cards take the logo's lettering, square corners and depth. */
 .slab .btn--light { --face: var(--surface); --edge-c: #cdd4d6; color: var(--ink); }
 .slab .btn--danger { --face: #b3203c; --edge-c: #7a1127; color: #ffffff; }
-.slab .btn--grey { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; } /* dark: like the others (.btn--light, below) */
+.slab .btn--grey { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; } /* dark: at the end */
 .slab .btn .icon, .slab .btn i { font-size: 14px; }
 .slab .card, .slab .stat { border-radius: 5px; box-shadow: none; }
 .slab .card-title, .slab .stat dd, .slab .stat dt, .slab .period-label, .slab .hours, .slab .found-at a, .slab .empty-title, .slab .profile-counts, .slab .count-link { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
@@ -4759,3 +4759,6 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 /* While one is open, the page behind stays where it is. */
 html:has(.sheet[open]) { overflow: hidden; }
 .sheet-panel { overscroll-behavior: contain; }
+
+/* The profile's periods and its Invite button: the grey of the other buttons, light enough for their edge to show on the card. */
+@media (prefers-color-scheme: dark) { .slab .period-card .segmented button:not([aria-pressed="true"]), .slab .btn.btn--grey { --face: #4a4d55; --edge-c: #2f3137; } }
