@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatDistance } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useReview, useSetStopped, useToReview, type EditValue, type ToReview } from "@/api/edits";
@@ -6,7 +6,7 @@ import { useAttributes } from "@/api/attributes/attributes";
 import { useIsAdmin } from "@/api/me";
 import useStrings from "@/constants/strings";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
-import { Link } from "../../../../router";
+import { Link, router, useLocalSearchParams } from "../../../../router";
 import { CAPS, COLOURS, type CapColour } from "../../../../../../convex/lib/caps";
 import Button from "../../../../ui/Button";
 import Cap from "../../../../ui/Cap";
@@ -22,7 +22,17 @@ import { toast } from "../../../../ui/toast";
 /** Admins: what members suggested, and what they added, to approve or not. */
 export default function Review() {
   const { data: isAdmin, isPending: asking } = useIsAdmin();
-  const { data = [], isPending, error, refetch } = useToReview();
+  const { data = [], isPending, isFetchedAfterMount, error, refetch } = useToReview();
+  // From a notification: that change, or its page if it's been dealt with since. Once, on a fresh list.
+  const { kind, num } = useLocalSearchParams<{ kind?: string; num?: string }>();
+  const went = useRef(false);
+  useEffect(() => {
+    if (went.current || !isAdmin || !isFetchedAfterMount || error || !num || (kind !== "place" && kind !== "drink")) return;
+    went.current = true;
+    const e = data.find((x) => x.kind === kind && x.num === Number(num));
+    if (e) document.getElementById(`review-${e.id}`)?.scrollIntoView({ block: "start" });
+    else router.replace(`/${kind}s/${Number(num)}`);
+  }, [isAdmin, isFetchedAfterMount, error, data, kind, num]);
   if (asking || isPending) return <div className="page"><SkeletonList /></div>;
   if (error) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
   if (!isAdmin) return <div className="page"><Empty title={t("Only admins can see this.")} /></div>;
@@ -64,7 +74,7 @@ function Card({ e }: { e: ToReview }) {
   const moved = typeof to.latitude === "number" || typeof to.longitude === "number";
   const changes = e.changes.filter((c) => c.field !== "latitude" && c.field !== "longitude");
   return (
-    <article className="review">
+    <article className="review" id={`review-${e.id}`}>
       <header>
         <h2>{e.name ? <Link href={page}>{e.name}</Link> : t("This was deleted")}</h2>
         <p className="muted">

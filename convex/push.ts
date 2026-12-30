@@ -1,4 +1,5 @@
 /** The phones that get notifications, and what each one says there. The sending itself: pushSend.ts. */
+import { opensAt } from "./lib/opens";
 import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { env, internalMutation, internalQuery, mutation, query } from "./_generated/server";
@@ -62,10 +63,6 @@ function words(n: Doc<"notifications">, fr: boolean) {
   }
 }
 
-/** What it opens. */
-const opens = (n: Doc<"notifications">) =>
-  n.kind === "invite" || n.kind === "join" ? "/" : n.kind === "review" ? "/settings/review" : n.kind === "cheers" || n.kind === "cheers_back" ? `/@${n.actor}` : n.drinkNum ? `/drinks/${n.drinkNum}` : n.kind !== "follow" && n.placeNum ? `/places/${n.placeNum}` : "/notifications";
-
 export const toSend = internalQuery({
   args: { id: v.id("notifications") },
   handler: async (ctx, { id }) => {
@@ -75,10 +72,11 @@ export const toSend = internalQuery({
     const phones = await ctx.db.query("pushDevices").withIndex("by_user", (q) => q.eq("userId", user._id)).take(MAX_PHONES);
     // About tonight: no use tomorrow.
     const tonight = n.kind === "invite" || n.kind === "join" || n.kind === "nearby" || n.kind === "with";
+    const to = opensAt({ kind: n.kind, actor: n.actor, place: n.placeNum, drink: n.drinkNum }, true) ?? "/notifications";
     return {
       phones: phones.map((p) => ({ id: p._id, endpoint: p.endpoint, keys: { p256dh: p.p256dh, auth: p.auth } })),
       tonight,
-      payload: JSON.stringify({ body: words(n, user.language === "fr"), url: `${opens(n)}?note=${n._id}`, tag: String(n._id) }),
+      payload: JSON.stringify({ body: words(n, user.language === "fr"), url: `${to}${to.includes("?") ? "&" : "?"}note=${n._id}`, tag: String(n._id) }),
     };
   },
 });

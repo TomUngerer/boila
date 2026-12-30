@@ -4662,3 +4662,9 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 @media (prefers-color-scheme: dark) { .cap[data-colour="black"] img { filter: brightness(1.45); } }
 .review-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; }
 .review-acts .btn { min-width: 0; padding-inline: 6px; }
+.review { scroll-margin-top: 90px; }
+/* A notification you can answer: its button sits under its text, on the row. */
+.notes .swipe-front:has(.note-act) .visit-row-body { padding-bottom: 62px; }
+.note-act.btn { position: absolute; left: 72px; bottom: 16px; }
+.slab .note-join.btn.btn { --face: #e4e9ea; --edge-c: #b9c2c5; color: #222222; }
+@media (prefers-color-scheme: dark) { .slab .note-join.btn.btn { --face: #cfd3d6; --edge-c: #8d9397; color: #222222; } }

@@ -39,7 +39,7 @@ async function go(ctx: MutationCtx, me: Doc<"users">, hostId: Id<"users">, place
   // On the way to one place at a time; invitations from others stay.
   for (const o of await allOf(ctx, me._id)) if (o.status === "going" || o.hostId === hostId || o.expires <= Date.now()) await ctx.db.delete("outings", o._id);
   await ctx.db.insert("outings", { userId: me._id, hostId, locationId: place._id, status: "going", at: Date.now(), expires });
-  await notify(ctx, { userId: hostId, body: `@${me.username} is on the way to ${place.name}.`, kind: "join", actor: me.username, place: place.name });
+  await notify(ctx, { userId: hostId, body: `@${me.username} is on the way to ${place.name}.`, kind: "join", actor: me.username, place: place.name, placeNum: place.num });
 }
 
 /** "I'm coming": to a mate who's out, or yes to an invitation. */
@@ -93,7 +93,7 @@ export const invite = mutation({
       if (had && had.expires > now && had.locationId === place._id) { asked++; continue; }
       if (had) await ctx.db.delete("outings", had._id);
       await ctx.db.insert("outings", { userId, hostId: me._id, locationId: place._id, status: "invited", at: now, expires: expiresAfter(now) });
-      await notify(ctx, { userId, body: `@${me.username} wants you at ${place.name}.`, kind: "invite", actor: me.username, place: place.name });
+      await notify(ctx, { userId, body: `@${me.username} wants you at ${place.name}.`, kind: "invite", actor: me.username, place: place.name, placeNum: place.num });
       asked++;
     }
     return asked;

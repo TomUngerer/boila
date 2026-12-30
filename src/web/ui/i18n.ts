@@ -479,6 +479,8 @@ const FR: Record<string, string> = {
   "This app is meant for phones really...": "Cette appli est plutôt faite pour les téléphones...",
   "Unread": "Non lues",
   "Read": "Lues",
+  "Not read": "Non lue",
+  "Mark as unread": "Marquer comme non lue",
   "Mark all as read": "Tout marquer comme lu",
   "says cheers!": "te dit santé !",
   "says cheers back!": "te répond santé !",

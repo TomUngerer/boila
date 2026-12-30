@@ -175,6 +175,7 @@ async function setAttendees(ctx: MutationCtx, visitId: Id<"visits">, ids: Id<"us
       kind: "with",
       actor: me?.username ?? undefined,
       place: place?.name ?? undefined,
+      placeNum: place && !place.special ? place.num : undefined,
     });
   }
 }

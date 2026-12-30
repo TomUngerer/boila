@@ -730,15 +730,24 @@ export const fakeReview = internalMutation({
     if (!me) throw new Error(`No user @${to}.`);
     const FAKE = "(made up)";
     if (remove) {
-      const edits = (await ctx.db.query("edits").take(5000)).filter((e) => e.reason === FAKE);
+      const edits = (await ctx.db.query("edits").take(5000)).filter((e) => e.reason === FAKE && (e.userId === me._id || e.status === "waiting"));
       const notes = (await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", me._id)).take(5000)).filter((n) => n.body === FAKE);
-      for (const e of edits) await ctx.db.delete("edits", e._id);
+      for (const e of edits) {
+        const l = e.status === "waiting" && e.menu ? await ctx.db.query("locations").withIndex("by_num", (q) => q.eq("num", e.num)).unique() : null;
+        for (const d of l ? e.menu! : []) {
+          const on = await ctx.db.query("locationDrinks").withIndex("by_location", (q) => q.eq("locationId", l!._id).eq("drinkId", d.drinkId)).first();
+          if (on) await ctx.db.delete("locationDrinks", on._id);
+        }
+        await ctx.db.delete("edits", e._id);
+      }
       for (const n of notes) await ctx.db.delete("notifications", n._id);
+      const host = await byName("theo.panier");
+      for (const o of host ? await ctx.db.query("outings").withIndex("by_user", (q) => q.eq("userId", me._id).eq("hostId", host._id)).take(10) : []) await ctx.db.delete("outings", o._id);
       return `Removed ${edits.length} suggestions and caps, ${notes.length} notifications.`;
     }
     const who = async (username: string) => (await byName(username)) ?? (() => { throw new Error("Run seed:fakeUsers first."); })();
     const bars = (await ctx.db.query("locations").take(5000)).filter((l) => l.osmId && !l.special && !l.instagram && !l.wifi).slice(0, 8);
-    const beers = (await ctx.db.query("drinks").take(5000)).filter((d) => d.brewery && !d.name.startsWith("Test ")).slice(0, 8);
+    const beers = (await ctx.db.query("drinks").take(5000)).filter((d) => d.brewery && !d.name.startsWith("Test ")).slice(0, 40);
     if (bars.length < 8 || beers.length < 8) throw new Error("Not enough bars or drinks here.");
     const MIN = 60_000, now = Date.now();
     let minutes = 200;
@@ -759,7 +768,8 @@ export const fakeReview = internalMutation({
     await suggest("hugo_duvel", { kind: "place", num: bars[1].num, added: false, changes: [{ field: "instagram", from: null, to: "un.bar.marseille" }] });
     await suggest("yanis_vp", { kind: "place", num: bars[2].num, added: false, changes: [{ field: "wifi", from: null, to: "caca boudin" }] });
     const menu = [];
-    for (const d of beers.slice(1, 4)) {
+    for (const d of beers) {
+      if (menu.length === 3) break;
       const on = await ctx.db.query("locationDrinks").withIndex("by_location", (q) => q.eq("locationId", bars[3]._id).eq("drinkId", d._id)).first();
       if (on) continue;
       await ctx.db.insert("locationDrinks", { locationId: bars[3]._id, drinkId: d._id, byHand: true, confirmedAt: now });
@@ -777,10 +787,18 @@ export const fakeReview = internalMutation({
     const tell = (n: Omit<Doc<"notifications">, "_id" | "_creationTime" | "userId" | "body">) => ctx.db.insert("notifications", { userId: me._id, body: FAKE, ...n });
     await tell({ kind: "edit_no", place: bars[7].name, placeNum: bars[7].num, reason: "Déjà à jour" });
     await tell({ kind: "nearby", actor: "camille.rouge", place: bars[4].name, placeNum: bars[4].num, drink: "Bandol rouge", metres: 200 });
+    await ctx.db.insert("outings", { userId: me._id, hostId: (await who("theo.panier"))._id, locationId: bars[5]._id, status: "invited", at: now, expires: expiresAfter(now) });
     await tell({ kind: "invite", actor: "theo.panier", place: bars[5].name, placeNum: bars[5].num });
+    const sofia = await who("sofia_gt");
+    // Answering a cheers is for mates.
+    for (const [x, y] of [[me._id, sofia._id], [sofia._id, me._id]] as const) {
+      if (!(await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", x)).take(1000)).some((f) => f.friendId === y)) await ctx.db.insert("friends", { userId: x, friendId: y });
+    }
+    const raised = await ctx.db.query("cheers").withIndex("by_user", (q) => q.eq("userId", sofia._id).eq("friendId", me._id)).unique();
+    if (raised) await ctx.db.patch("cheers", raised._id, { at: now }); else await ctx.db.insert("cheers", { userId: sofia._id, friendId: me._id, at: now });
     await tell({ kind: "cheers", actor: "sofia_gt" });
     // The last one the real way: it also goes to their phone, if it gets notifications.
-    await notify(ctx, { userId: me._id, body: FAKE, kind: "review", actor: "sam_stout", place: bars[3].name });
+    await notify(ctx, { userId: me._id, body: FAKE, kind: "review", actor: "sam_stout", place: bars[3].name, placeNum: bars[3].num });
     return `${menu.length ? 7 : 6} suggestions to review, 5 caps and 10 notifications for @${to}.`;
   },
 });

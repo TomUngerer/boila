@@ -24,6 +24,7 @@ import type * as lib_emails from "../lib/emails.js";
 import type * as lib_ids from "../lib/ids.js";
 import type * as lib_menu from "../lib/menu.js";
 import type * as lib_notify from "../lib/notify.js";
+import type * as lib_opens from "../lib/opens.js";
 import type * as lib_units from "../lib/units.js";
 import type * as likes from "../likes.js";
 import type * as menus from "../menus.js";
@@ -60,6 +61,7 @@ declare const fullApi: ApiFromModules<{
   "lib/ids": typeof lib_ids;
   "lib/menu": typeof lib_menu;
   "lib/notify": typeof lib_notify;
+  "lib/opens": typeof lib_opens;
   "lib/units": typeof lib_units;
   likes: typeof likes;
   menus: typeof menus;

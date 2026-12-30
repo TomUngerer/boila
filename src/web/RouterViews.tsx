@@ -52,12 +52,13 @@ export function Redirect({ href }: { href: Href }) {
  *  take [data-down]). Text links and the menu go at once. */
 const SOLID = /(^| )(btn|item|item-main|tally|visit-row|visit-row-body|me-round|slot|out-now-item|map-card|menu-row)( |$)/;
 
-export function Link({ href, asChild, children, replace, style, className, onPress: _p, ...rest }: { href: Href; asChild?: boolean; children: ReactNode; replace?: boolean; style?: any; className?: string; [k: string]: any }) {
-  const go = () => (replace ? router.replace(href) : router.push(href));
+export function Link({ href, asChild, children, replace, style, className, onPress: _p, onClick: also, ...rest }: { href: Href; asChild?: boolean; children: ReactNode; replace?: boolean; style?: any; className?: string; [k: string]: any }) {
+  // `also`: what else a tap does (a notification is read). With the page's opening, not before: it may take this link off the screen.
+  const go = () => { also?.(); if (replace) router.replace(href); else router.push(href); };
   const solid = SOLID.test(className ?? "");
   const press = usePress(go);
   const onClick = (e?: { preventDefault?: () => void; metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean }) => {
-    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; // let the browser open a new tab
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return void also?.(); // let the browser open a new tab
     e?.preventDefault?.();
     solid ? press.onClick() : go();
   };

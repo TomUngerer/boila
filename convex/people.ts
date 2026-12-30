@@ -406,10 +406,13 @@ export const notifications = query({
     const rows = await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", self._id)).order("desc").take(100);
     // "@mate is having a…" says where they were: gone while that mate is a ninja.
     const ninjas = new Set<string>();
-    for (const name of new Set(rows.flatMap((n) => (n.kind === "nearby" && n.actor ? [n.actor] : [])))) {
-      if ((await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", name)).first())?.ninja) ninjas.add(name);
+    const ids = new Map<string, Id<"users">>();
+    for (const name of new Set(rows.flatMap((n) => (n.actor && (n.kind === "nearby" || n.kind === "cheers" || n.kind === "cheers_back") ? [n.actor] : [])))) {
+      const u = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", name)).first();
+      if (u) ids.set(name, u._id);
+      if (u?.ninja) ninjas.add(name);
     }
-    return rows.filter((n) => n.deletedAt === undefined && !(n.kind === "nearby" && n.actor && ninjas.has(n.actor))).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, drink_id: n.drinkNum ?? null, reason: n.reason ?? null, cap: n.cap ?? null, cap_for: n.capFor ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined, seen: n.seenAt !== undefined || n.readAt !== undefined }));
+    return rows.filter((n) => n.deletedAt === undefined && !(n.kind === "nearby" && n.actor && ninjas.has(n.actor))).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, actor_id: (n.actor && ids.get(n.actor)) ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, drink_id: n.drinkNum ?? null, reason: n.reason ?? null, cap: n.cap ?? null, cap_for: n.capFor ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined, seen: n.seenAt !== undefined || n.readAt !== undefined }));
   },
 });
 
@@ -448,6 +451,18 @@ export const readNotification = mutation({
     const id = ctx.db.normalizeId("notifications", args.id);
     const n = id && (await ctx.db.get("notifications", id));
     if (n && n.userId === self._id && n.readAt === undefined) await ctx.db.patch("notifications", n._id, { readAt: Date.now() });
+    return null;
+  },
+});
+
+/** Put back with the unread ones, to come back to. They've seen it, so no dot on the bell. */
+export const unreadNotification = mutation({
+  args: { id: v.id("notifications") },
+  returns: v.null(),
+  handler: async (ctx, { id }) => {
+    const self = await requireMember(ctx);
+    const n = await ctx.db.get("notifications", id);
+    if (n && n.userId === self._id && n.readAt !== undefined) await ctx.db.patch("notifications", id, { readAt: undefined, seenAt: n.seenAt ?? Date.now() });
     return null;
   },
 });

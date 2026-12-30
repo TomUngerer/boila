@@ -1,9 +1,13 @@
 import { useEffect, type ReactNode } from "react";
 import { formatDistance } from "date-fns";
 import { fr } from "date-fns/locale";
-import { useDeleteNotification, useMarkNotificationsRead, useNotifications, useReadNotification, useSeeNotifications, type Notification } from "@/api/notifications";
+import { useDeleteNotification, useMarkNotificationsRead, useNotifications, useReadNotification, useUnreadNotification, useSeeNotifications, type Notification } from "@/api/notifications";
 import useStrings from "@/constants/strings";
-import { Link } from "../../../router";
+import { Link, router } from "../../../router";
+import { useCheers } from "@/api/friends";
+import { useJoin, useOutings } from "@/api/outings";
+import { opensAt } from "../../../../../convex/lib/opens";
+import Button from "../../../ui/Button";
 import Cap from "../../../ui/Cap";
 import Icon from "../../../ui/Icon";
 import { Cheers, Dancers } from "../../../ui/StepArt";
@@ -23,6 +27,7 @@ export default function Notifications() {
   const see = useSeeNotifications();
   const markAll = useMarkNotificationsRead();
   const read = useReadNotification();
+  const putBack = useUnreadNotification();
   const del = useDeleteNotification();
   const remove = async (id: string) => {
     try { await del.mutateAsync(id); return true; }
@@ -36,7 +41,8 @@ export default function Notifications() {
   const list = (some: Notification[]) => (
       <ul className="notes" data-read={some[0].read || undefined}>
         {some.map((n) => (
-          <SwipeRow key={n.id} remove={{ label: t("Delete"), name: t("Delete this notification"), icon: "trash", run: () => remove(n.id) }}>
+          <SwipeRow key={n.id} edit={n.read ? { label: t("Not read"), name: t("Mark as unread"), icon: "envelope", run: () => putBack.mutate(n.id, { onError: (e) => toast(friendlyError(e, t("Couldn't save. Try again.")), "error") }) } : undefined}
+            remove={{ label: t("Delete"), name: t("Delete this notification"), icon: "trash", run: () => remove(n.id) }}>
             <Row n={n} onOpen={() => { if (!n.read) read.mutate(n.id); }}>
               <span className="visit-row-time" aria-hidden="true">{n.cap ? <Cap colour={n.cap} print={n.cap_for ?? "place"} size={38} /> : n.kind === "nearby" ? <Icon name="location-dot" size={18} /> : n.kind === "with" || n.kind === "invite" ? <Dancers n={2} /> : n.kind === "join" ? <Icon name="person-walking" size={18} /> : n.kind === "review" ? <Icon name="pen" size={18} /> : n.kind === "edit_ok" ? <Icon name="check" size={18} /> : n.kind === "edit_no" ? <Icon name="xmark" size={18} /> : <Cheers />}</span>
               <span className="visit-row-body">
@@ -44,6 +50,10 @@ export default function Notifications() {
                 <span className="muted">{formatDistance(new Date(n.created_at), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
               </span>
             </Row>
+            {(n.kind === "cheers" || n.kind === "cheers_back") && n.actor_id && data.find((x) => x.actor_id === n.actor_id && x.kind?.startsWith("cheers"))?.id === n.id
+              ? <CheersBack to={n.actor_id} onDone={() => { if (!n.read) read.mutate(n.id); }} /> : null}
+            {n.kind === "invite" && data.find((x) => x.kind === "invite" && x.actor === n.actor)?.id === n.id
+              ? <JoinThem host={n.actor} onDone={() => { if (!n.read) read.mutate(n.id); }} /> : null}
           </SwipeRow>
         ))}
       </ul>
@@ -58,9 +68,33 @@ export default function Notifications() {
   );
 }
 
-/** Opens what it's about: the place, or else the person. With neither, a tap marks it read. */
+/** Under their latest cheers, while it's waiting for yours. */
+function CheersBack({ to, onDone }: { to: string; onDone: () => void }) {
+  const { state, busy, send } = useCheers(to);
+  if (state !== "back") return null;
+  const run = async () => {
+    try { await send(); toast(t("Cheers sent")); onDone(); } catch (e) { toast(friendlyError(e, t("Couldn't send it. Try again.")), "error"); }
+  };
+  return <Button size="small" variant="primary" className="note-act cheers" loading={busy} onClick={run}><Cheers />{t("Cheers back!")}</Button>;
+}
+
+/** Under an invitation, until you've said yes or it's over. Today then shows the way there. */
+function JoinThem({ host, onDone }: { host: string | null; onDone: () => void }) {
+  const { data } = useOutings();
+  const join = useJoin();
+  const plan = data?.plans.find((p) => p.host === host && !p.going);
+  if (!plan) return null;
+  const run = async () => {
+    try { await join.mutateAsync(plan.host_id); onDone(); router.push("/"); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); }
+  };
+  return <Button size="small" variant="light" className="note-act note-join" loading={join.isPending} onClick={run}>{t("Join")}</Button>;
+}
+
+/** Opens what it's about (convex/lib/opens.ts). With nothing to open, a tap marks it read. */
 function Row({ n, onOpen, children }: { n: Notification; onOpen: () => void; children: ReactNode }) {
-  const href = n.kind === "invite" || n.kind === "join" ? "/" : n.kind === "review" ? "/settings/review" : n.drink_id ? `/drinks/${n.drink_id}` : n.kind !== "follow" && n.place_id && hasPage(n.place_id) ? `/places/${n.place_id}` : n.actor ? `/@${n.actor}` : null;
+  const { data: out } = useOutings();
+  const on = n.kind === "invite" ? !!out?.plans.some((p) => p.host === n.actor) : !!n.actor && !!out?.coming.includes(n.actor);
+  const href = opensAt({ kind: n.kind, actor: n.actor, place: n.place_id && hasPage(n.place_id) ? n.place_id : null, drink: n.drink_id }, on);
   if (href) return <Link href={href} className="visit-row" data-unread={!n.read || undefined} onClick={onOpen}>{children}</Link>;
   return n.read ? <div className="visit-row">{children}</div> : <PressButton className="visit-row" data-unread onClick={onOpen}>{children}</PressButton>;
 }

@@ -1,5 +1,5 @@
 import type { CapColour, CapFor } from "../../../../convex/lib/caps"
-import { api, m, q } from "@/lib/convex"
+import { api, m, mNow, q } from "@/lib/convex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/providers/AuthProvider"
 
@@ -8,6 +8,8 @@ export type Notification = {
 	body: string
 	kind: "follow" | "buddies" | "with" | "nearby" | "review" | "join" | "invite" | "edit_ok" | "edit_no" | "cap" | "cheers" | "cheers_back" | null
 	actor: string | null
+	/** "cheers", "cheers_back": who, to answer them. */
+	actor_id?: string | null
 	place: string | null
 	/** "nearby": the place's id, the drink and how far it was (rounded to 100 m). */
 	place_id: number | null
@@ -60,6 +62,20 @@ export const useReadNotification = () => {
 		mutationFn: (id: string) => m(api.people.readNotification, { id }),
 		onMutate: (id) => {
 			queryClient.setQueryData<Notification[]>(["notifications", userId], (all) => all?.map((n) => (n.id === id ? { ...n, read: true } : n)))
+		},
+		onSettled: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+	})
+}
+
+/** Back with the unread ones: at once here, then on the server. */
+export const useUnreadNotification = () => {
+	const { userId } = useAuth()
+	const queryClient = useQueryClient()
+	return useMutation({
+		networkMode: "always",
+		mutationFn: (id: string) => mNow(api.people.unreadNotification, { id: id as any }),
+		onMutate: (id) => {
+			queryClient.setQueryData<Notification[]>(["notifications", userId], (all) => all?.map((n) => (n.id === id ? { ...n, read: false, seen: true } : n)))
 		},
 		onSettled: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
 	})

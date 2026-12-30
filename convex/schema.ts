@@ -104,7 +104,7 @@ export default defineSchema({
     kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"), v.literal("cap"), v.literal("cheers"), v.literal("cheers_back"))),
     actor: v.optional(v.string()),
     place: v.optional(v.string()),
-    // "nearby": the place's number, the drink, how far it was, and the visit (one alert per visit).
+    // The place's number, when it's about one with a page. "nearby": also the drink, how far it was, and the visit (one alert per visit).
     placeNum: v.optional(v.number()),
     drink: v.optional(v.string()),
     // "edit_ok", "edit_no": the drink it was about (or placeNum), and why not.

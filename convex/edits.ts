@@ -159,7 +159,7 @@ export const submit = mutation({
     if (waiting.length >= MAX_WAITING) throw new ConvexError({ code: "TOO_MANY", message: "Too many suggestions waiting." });
     await ctx.db.insert("edits", { kind, num, added: false, userId: me._id, status: "waiting", changes, at: Date.now() });
     for (const admin of await ctx.db.query("users").withIndex("by_admin", (q) => q.eq("isAdmin", true)).take(20)) {
-      await notify(ctx, { userId: admin._id, body: `@${me.username} suggested a change to ${row.name}.`, kind: "review", actor: me.username, place: row.name });
+      await notify(ctx, { userId: admin._id, body: `@${me.username} suggested a change to ${row.name}.`, kind: "review", actor: me.username, place: row.name, ...(kind === "place" ? { placeNum: num } : { drinkNum: num }) });
     }
     return "waiting";
   },

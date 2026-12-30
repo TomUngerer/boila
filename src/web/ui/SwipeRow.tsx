@@ -14,7 +14,7 @@ const FAR = 0.38;
 let closeOpen: (() => void) | null = null;
 
 /**
- * A row that slides off like a lid, with an action under each end: swipe it to the right to edit, to the left to remove. Two stops: a short swipe leaves
+ * A row that slides off like a lid, with an action under each end: swipe it to the right to edit (or whatever `edit` does), to the left to remove. Two stops: a short swipe leaves
  * the action open, to tap; a longer one buzzes, and does it when you let go (pull back to change your mind). Without `edit` it only goes to the left.
  * A row can hold others (a visit and its drinks): each takes the touches that start on it. `as`: a div outside a list.
  */
