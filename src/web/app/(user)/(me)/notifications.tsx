@@ -20,7 +20,7 @@ import { friendlyError } from "../../../ui/errors";
 import { t } from "../../../ui/i18n";
 import { hasPage, notAPlace } from "../../../ui/placePage";
 
-/** What happened: what you haven't opened yet, then the rest. Swipe one to the left to delete it. */
+/** What happened: what you haven't opened yet, then the rest. Swipe one to the left to delete it, to the right to move it to the other list. */
 export default function Notifications() {
   const { language } = useStrings();
   const { data = [], isPending } = useNotifications();
@@ -41,7 +41,8 @@ export default function Notifications() {
   const list = (some: Notification[]) => (
       <ul className="notes" data-read={some[0].read || undefined}>
         {some.map((n) => (
-          <SwipeRow key={n.id} edit={n.read ? { label: t("Not read"), name: t("Mark as unread"), icon: "envelope", run: () => putBack.mutate(n.id, { onError: (e) => toast(friendlyError(e, t("Couldn't save. Try again.")), "error") }) } : undefined}
+          <SwipeRow key={n.id} edit={n.read ? { label: t("Not read"), name: t("Mark as unread"), icon: "envelope", run: () => putBack.mutate(n.id, { onError: (e) => toast(friendlyError(e, t("Couldn't save. Try again.")), "error") }) }
+            : { label: t("Mark read"), name: t("Mark as read"), icon: "envelope-open", run: () => read.mutate(n.id) }}
             remove={{ label: t("Delete"), name: t("Delete this notification"), icon: "trash", run: () => remove(n.id) }}>
             <Row n={n} onOpen={() => { if (!n.read) read.mutate(n.id); }}>
               <span className="visit-row-time" aria-hidden="true">{n.cap ? <Cap colour={n.cap} print={n.cap_for ?? "place"} size={38} /> : n.kind === "nearby" ? <Icon name="location-dot" size={18} /> : n.kind === "with" || n.kind === "invite" ? <Dancers n={2} /> : n.kind === "join" ? <Icon name="person-walking" size={18} /> : n.kind === "review" ? <Icon name="pen" size={18} /> : n.kind === "edit_ok" ? <Icon name="check" size={18} /> : n.kind === "edit_no" ? <Icon name="xmark" size={18} /> : <Cheers />}</span>
