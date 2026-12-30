@@ -4,6 +4,7 @@ import { normalizeString } from "@/helpers/normalizeString";
 import { useAuth } from "@/providers/AuthProvider";
 import { Screen } from "../router";
 import { SearchInput, Segmented } from "./Field";
+import { ButtonLink } from "./Button";
 import { UserRow } from "./rows";
 import { Empty, SkeletonList } from "./State";
 import { useAboveKeyboard } from "./aboveKeyboard";
@@ -43,7 +44,10 @@ export default function Relationships({ id, title, type }: { id: string; title: 
         <Segmented<Tab> label={t("Show")} value={tab} onChange={setTab} options={tabs.map((k) => ({ value: k, label: label(k) }))} />
         {loading ? <SkeletonList rows={4} /> : rows.length ? (
           <ul className="list list--cards">{rows.map((u) => <li key={u.user_id}><UserRow user={u.user} href={`/@${u.user.username}`} follow={u.user_id !== userId} /></li>)}</ul>
-        ) : <Empty title={find ? t("No one goes by that name.") : tab === "mutual" ? t("No mates in common yet.") : tab === "asked" ? t("No requests.") : t("No mates yet.")} />}
+        ) : <Empty title={find ? t("No one goes by that name.") : tab === "mutual" ? t("No mates in common yet.") : tab === "asked" ? t("No requests.") : t("No mates yet.")}
+          action={isMe && !find && tab === "friends" ? <div className="stack empty-ways"><ButtonLink href="/invite">{t("Invite friends")}</ButtonLink><ButtonLink href="/explore?tab=people" variant="light">{t("Find people")}</ButtonLink></div> : undefined}>
+          {isMe && !find && tab === "friends" ? t("Invite someone, or find them by name in Explore.") : null}
+        </Empty>}
       </div>
     </>
   );

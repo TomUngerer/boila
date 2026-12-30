@@ -129,7 +129,7 @@ export default function LocationPage() {
             {hereNow ? <p className="here-now" id="here-now"><Icon name="location-dot" size={14} /> {t("You're here")}</p> : null}
             {location.address ? <p className="me-user">{[location.address, [location.postcode, location.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</p> : null}
             {/* Always a line, filled or not, so the buttons below never move. */}
-            <p className="me-facts place-hours"><OpenNow locationId={num} /></p>
+            <p className="me-facts place-hours"><OpenNow locationId={num} edit={canEdit ? edit : undefined} /></p>
             <EditWaiting kind="place" num={num} />
           </header>
           {/* Already here: drinks are logged on Today. */}
@@ -141,12 +141,12 @@ export default function LocationPage() {
           )}
           {waiting ? <SkBelow /> : <>
           {location.website || (location as any).phone || location.instagram || location.wifi || (hereNow && map) ? (
-            <div className="place-links">
+            <div className="place-links" data-few={[location.website, location.instagram, (location as any).phone, location.wifi, hereNow && map].filter(Boolean).length < 3 || undefined}>
               {hereNow ? map : null}
-              {location.website ? <PressLink className="link-tile" href={location.website} target="_blank" rel="noreferrer" aria-label={t("Website")}><Icon name="globe" size={20} /></PressLink> : null}
-              {location.instagram ? <PressLink className="link-tile" href={`https://instagram.com/${location.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="instagram" brand size={22} /></PressLink> : null}
-              {(location as any).phone ? <PressLink className="link-tile" href={`tel:${(location as any).phone}`} aria-label={t("Call %{n}", { n: (location as any).phone })}><Icon name="phone" size={19} /></PressLink> : null}
-              {location.wifi ? <PressButton className="link-tile" onClick={copyWifi} aria-label={`${getString("location.wifi")} ${location.wifi}. ${t("Copy")}`}><Icon name="wifi" size={19} /></PressButton> : null}
+              {location.website ? <PressLink className="link-tile" href={location.website} target="_blank" rel="noreferrer" aria-label={t("Website")}><Icon name="globe" size={20} /><span className="link-word">{t("Website")}</span></PressLink> : null}
+              {location.instagram ? <PressLink className="link-tile" href={`https://instagram.com/${location.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="instagram" brand size={22} /><span className="link-word">{"Instagram"}</span></PressLink> : null}
+              {(location as any).phone ? <PressLink className="link-tile" href={`tel:${(location as any).phone}`} aria-label={t("Call %{n}", { n: (location as any).phone })}><Icon name="phone" size={19} /><span className="link-word">{t("Call")}</span></PressLink> : null}
+              {location.wifi ? <PressButton className="link-tile" onClick={copyWifi} aria-label={`${getString("location.wifi")} ${location.wifi}. ${t("Copy")}`}><Icon name="wifi" size={19} /><span className="link-word">{t("Wifi password")}</span></PressButton> : null}
             </div>
           ) : null}
 
@@ -176,10 +176,11 @@ export default function LocationPage() {
   );
 }
 
-/** "Open until 23:00", "Closed · opens at 18:00", or nothing when we don't know the hours. */
-function OpenNow({ locationId }: { locationId: number }) {
+/** "Open until 23:00", "Closed · opens at 18:00", or that nobody has said, with the way to. */
+function OpenNow({ locationId, edit }: { locationId: number; edit?: () => void }) {
   const { data } = useLocationOpeningHours(locationId as any);
-  if (!data?.length) return null;
+  if (!data) return null;
+  if (!data.length) return <span>{t("Hours unknown")}{edit ? <> <button type="button" className="hours-add" onClick={edit}>{t("Add them")}</button></> : null}</span>;
   const { open, at } = openNow(data as any);
   return <span className="open-now" data-open={open || undefined}>{open ? t("Open until %{time}", { time: time(at!) }) : at ? t("Closed, opens at %{time}", { time: time(at) }) : t("Closed now")}</span>;
 }

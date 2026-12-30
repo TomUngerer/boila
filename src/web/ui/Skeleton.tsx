@@ -33,7 +33,7 @@ function kindOf(pathname: string): Kind {
 }
 /** Titles that are always the same, as their layouts give them. Without a line here, a screen's title is grey while it loads. */
 const TITLES: Record<string, string> = {
-  "/notifications": "Notifications", "/invite": "Invite friends", "/groups": "Mate groups", "/groups/new": "New mate group", "/stats": "Your stats",
+  "/notifications": "Notifications", "/invite": "Invite friends", "/groups": "Mate groups", "/groups/new": "New mate group", "/stats": "Drinks and places",
   "/settings": "Settings", "/settings/profile": "My profile", "/settings/account": "My account", "/settings/password": "Change password",
   "/settings/preferences": "Preferences", "/settings/privacy-policy": "Privacy policy", "/settings/terms-and-conditions": "Terms and conditions",
 };
@@ -85,7 +85,7 @@ const BODY: Record<Kind, () => ReactNode> = {
   step: () => (
     <div className="page flow step step--list picker">
       <div className="step-title"><Box h={26} w={180} /></div>
-      <div className="steps"><Box h={100} w={100} round /><Box h={70} w={70} round /><Box h={60} w={60} round /></div>
+      <div className="steps">{([[64, "Place"], [48, "People"], [42, "Drinks"]] as const).map(([d, en]) => <span key={en} className="steps-cell"><Box h={d} w={d} round /><span className="steps-word"><Say en={en} /></span></span>)}</div>
       <div className="step-body"><div className="sk-lines sk-mid" style={{ paddingBottom: 20 }}><Box h={24} w={220} /></div><Search /><SkRows rows={4} /></div>
     </div>
   ),
@@ -115,7 +115,7 @@ const BODY: Record<Kind, () => ReactNode> = {
   me: () => (
     <div className="page page--wide page--me">
       <div className="split split--profile">
-        <aside className="stack"><div className="me-corners"><span className="me-round"><Icon name="chart-simple" size={20} /></span><span className="me-round"><Icon name="gear" size={22} /></span></div><div className="me-head"><div className="me-top" /><div className="me-photo"><Box h={136} w={136} round /></div><h1 className="me-name"><Word w={150} /></h1><p className="me-user"><Word w={100} /></p></div><Box h={52} /></aside>
+        <aside className="stack"><div className="me-corners"><span className="me-round"><Icon name="bookmark" size={19} /></span><span className="me-round"><Icon name="gear" size={22} /></span></div><div className="me-head"><div className="me-top" /><div className="me-photo"><Box h={136} w={136} round /></div><h1 className="me-name"><Word w={150} /></h1><p className="me-user"><Word w={100} /></p></div><Box h={52} /></aside>
         <div className="stack"><Box h={320} /><Lines /></div>
       </div>
     </div>
@@ -221,7 +221,7 @@ export default function Skeleton({ path, part = "body", label = "Loading" }: { p
           <li><span className="nav-item nav-item--me" aria-current={/^\/(me|stats|settings|groups|invite)(\/|$)/.test(path) ? "page" : undefined}><span className="nav-icon"><span className="avatar skeleton" style={{ width: 44, height: 44 }} /></span><span className="nav-label"><Say en="Me" /></span></span></li>
         </ul>
         <div className="nav-extra">
-          {([["bell", "Notifications", "/notifications"], ["chart-simple", "Stats", "/stats"], ["gear", "Settings", "/settings"]] as const).map(([icon, en, to]) => (
+          {([["bell", "Notifications", "/notifications"], ["bookmark", "Drinks and places", "/stats"], ["gear", "Settings", "/settings"]] as const).map(([icon, en, to]) => (
             <span key={to} className="nav-item" aria-current={path === to || path.startsWith(`${to}/`) ? "page" : undefined}><span className="nav-icon"><Icon name={icon} size={20} /></span><span className="nav-label"><Say en={en} /></span></span>
           ))}
         </div>

@@ -158,8 +158,8 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
         </Link>
         {/* The sidebar only (like this whole group): on phones Stats is the button at the top of Me. */}
         <Link href="/stats" className="nav-item" aria-current={is("/stats") ? "page" : undefined}>
-          <span className="nav-icon"><Icon name="chart-simple" size={20} /></span>
-          <span className="nav-label">{t("Stats")}</span>
+          <span className="nav-icon"><Icon name="bookmark" size={19} /></span>
+          <span className="nav-label">{t("Drinks and places")}</span>
         </Link>
         <Link href="/settings" className="nav-item" aria-current={is("/settings") ? "page" : undefined}>
           <span className="nav-icon"><Icon name="gear" size={20} /></span>

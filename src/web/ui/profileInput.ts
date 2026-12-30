@@ -10,13 +10,26 @@ export function maxDob() {
   return d.toISOString().slice(0, 10);
 }
 
-/** Returns an error message, or null when everything is fine. */
-export function checkProfile(p: ProfileInput, taken: string[] = []): string | null {
-  for (const r of [isValidFirstName(p.firstName.trim()), isValidLastName(p.lastName.trim()), isValidUsername(p.username.trim(), taken)]) if (!r.isValid) return r.message;
-  if (!p.dob) return "Enter your date of birth.";
-  if (p.dob > maxDob()) return "You must be at least 18 years old.";
-  return null;
+export type ProfileErrors = Partial<Record<keyof ProfileInput, string>>;
+
+/** What's wrong with each field, to say beside it; empty when everything is fine. */
+export function profileErrors(p: ProfileInput): ProfileErrors {
+  const errors: ProfileErrors = {};
+  const first = isValidFirstName(p.firstName.trim()), last = isValidLastName(p.lastName.trim()), username = isValidUsername(p.username.trim(), []);
+  if (!first.isValid) errors.firstName = first.message;
+  if (!last.isValid) errors.lastName = last.message;
+  if (!username.isValid) errors.username = username.message;
+  if (!p.dob) errors.dob = "Enter your date of birth.";
+  else if (p.dob > maxDob()) errors.dob = "You must be at least 18 years old.";
+  return errors;
 }
+
+/** Once the errors are drawn: to the first field that has one. */
+export const toFirstError = (form: HTMLElement | null) => requestAnimationFrame(() => {
+  const field = form?.querySelector<HTMLElement>('[aria-invalid="true"]');
+  field?.focus({ preventScroll: true });
+  field?.scrollIntoView({ block: "center" });
+});
 
 /**
  * A free username made from a name: "Éloïse Le Goff" gives eloiselegoff, then eloiselegoff1, eloiselegoff2…

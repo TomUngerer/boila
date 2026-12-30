@@ -15,6 +15,7 @@ import PlaceMark from "./PlaceMark";
 import MineChips, { type MineFilter } from "./MineChips";
 import { currentLang, t } from "./i18n";
 import { haptic } from "./haptics";
+import { reducedMotion } from "./motionPrefs";
 import { useLastPersonByPlace, type PlacePerson } from "@/api/visits";
 import TypeChips from "./TypeChips";
 import LabelFilter, { type Labels } from "./LabelFilter";
@@ -28,6 +29,12 @@ const PIN = (on: boolean) =>
     iconSize: [28, 38],
     iconAnchor: [14, 38],
   });
+/** Many places close together, drawn as one with how many. */
+const GROUP = (n: number) => L.divIcon({ className: "map-group-wrap", html: `<span class="map-group">${n}</span>`, iconSize: [44, 44], iconAnchor: [22, 22] });
+/** From this zoom on, every place has its own pin. */
+const APART = 15;
+/** Pins this near each other on the screen, in pixels, make a group. */
+const CELL = 80;
 /** How many places the map frames around you. */
 const NEAREST = 8;
 const ME = L.divIcon({ className: "map-me-wrap", html: '<span class="map-me"></span>', iconSize: [18, 18], iconAnchor: [9, 9] });
@@ -110,7 +117,7 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
     markers.current.forEach((mk) => mk.remove());
     markers.current.clear();
     for (const p of shown) {
-      const mk = L.marker([Number(p.latitude), Number(p.longitude)], { icon: PIN(p.id === selected), title: p.name, zIndexOffset: p.id === selected ? 10000 : 0, keyboard: true, riseOnHover: true }).addTo(m);
+      const mk = L.marker([Number(p.latitude), Number(p.longitude)], { icon: PIN(p.id === selected), title: p.name, zIndexOffset: p.id === selected ? 10000 : 0, keyboard: true, riseOnHover: true });
       mk.on("click", () => { chosen.current = true; fromPin.current = true; haptic("tick"); setSelected(p.id); });
       markers.current.set(p.id, mk);
     }
@@ -124,6 +131,37 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
       m.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 80], paddingBottomRight: [40, 150], maxZoom: 16, animate: false });
     }
   }, [shown, me?.latitude, me?.longitude]);
+
+  // Zoomed out, places close together become one group; the chosen one keeps its pin.
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    let groups: L.Marker[] = [];
+    const draw = () => {
+      groups.forEach((g) => g.remove());
+      groups = [];
+      const zoom = m.getZoom();
+      const cells = new Map<string, Place[]>();
+      for (const p of shown) {
+        const at = m.project([Number(p.latitude), Number(p.longitude)], zoom);
+        const key = zoom >= APART || p.id === selected ? `p${p.id}` : `${Math.floor(at.x / CELL)}|${Math.floor(at.y / CELL)}`;
+        cells.set(key, [...(cells.get(key) ?? []), p]);
+      }
+      for (const near of cells.values()) {
+        const together = near.length > 2;
+        for (const p of near) { const mk = markers.current.get(p.id); if (together) mk?.remove(); else mk?.addTo(m); }
+        if (!together) continue;
+        const bounds = L.latLngBounds(near.map((p) => [Number(p.latitude), Number(p.longitude)] as [number, number]));
+        const mid: [number, number] = [near.reduce((n, p) => n + Number(p.latitude), 0) / near.length, near.reduce((n, p) => n + Number(p.longitude), 0) / near.length];
+        const g = L.marker(mid, { icon: GROUP(near.length), title: t("%{n} places, tap to zoom in", { n: near.length }), keyboard: true }).addTo(m);
+        g.on("click", () => { chosen.current = true; haptic("tick"); m.setView(bounds.getCenter(), Math.min(APART, Math.max(zoom + 2, m.getBoundsZoom(bounds))), { animate: !reducedMotion() }); });
+        groups.push(g);
+      }
+    };
+    draw();
+    m.on("zoomend", draw);
+    return () => { m.off("zoomend", draw); groups.forEach((g) => g.remove()); };
+  }, [shown, selected, me?.latitude, me?.longitude]);
 
   // You.
   useEffect(() => {

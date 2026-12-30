@@ -3,7 +3,10 @@ import useStrings from "@/constants/strings";
 import { thisDay } from "@/helpers/night";
 import { WELLBEING_STATES } from "@/constants/Data";
 import { crumble } from "./crumble";
+import Button from "./Button";
 import Face from "./Face";
+import Icon from "./Icon";
+import Sheet from "./Sheet";
 import { haptic } from "./haptics";
 import { nf, t } from "./i18n";
 import { BLUE_STEPS, BLUE_STRIPES, STEPS, STRIPES } from "./lifeSteps";
@@ -28,6 +31,7 @@ export default function LifeBar() {
   const bar = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stop = useRef(() => {});
+  const [asking, setAsking] = useState(false);
   const [seen, setSeen] = useState(() => (shown?.night === night ? shown.had : undefined));
   const full = steps[steps.length - 1];
   const leftAfter = (units: number) => lifeLeft(units, steps);
@@ -79,7 +83,15 @@ export default function LifeBar() {
           </div>
         </div>
       </div>
-      <p><span>{says}</span> <b className="tabular">{score}</b></p>
+      <p><span>{says}</span> <button type="button" className="life-score" aria-label={`${score}. ${t("What does this count?")}`} onClick={() => setAsking(true)}><b className="tabular">{score}</b> <Icon name="circle-question" size={14} /></button></p>
+      <Sheet open={asking} onClose={() => setAsking(false)} title={t("Your life bar")}>
+        <div className="stack-sm units-sheet">
+          <p>{t("It starts the night full, at %{full}. Each unit of alcohol takes one off: you have %{left} left.", { full: nf(full), left: nf(Math.max(0, left)) })}</p>
+          <p>{t("The lower it gets, the rougher tomorrow could be.")} {t(own ? "It's set from how you felt after your past nights." : "Say how you feel the day after, and it will learn what suits you.")}</p>
+          <p className="small muted">{t("It's a guide, not a target, and never a sign that you can drive.")}</p>
+          <Button press={() => setAsking(false)}>{t("Got it")}</Button>
+        </div>
+      </Sheet>
     </div>
   );
 }

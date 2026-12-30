@@ -4,14 +4,24 @@ import { EXACT } from "./exact";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { LANGUAGES } from "@/constants/Data";
-import { router } from "../router";
+import { Link, router } from "../router";
 import Button from "./Button";
 import { TextField } from "./Field";
 import Flag from "./Flag";
 import { BeerGlass } from "./drink/BeerAmount";
 import { t } from "./i18n";
 
-export function AuthCard({ title, sub, children, hero }: { title: string; sub?: ReactNode; children: ReactNode; hero?: boolean }) {
+/** At the top of both forms, so whichever one you need is in sight. */
+function AuthTabs({ on }: { on: "in" | "up" }) {
+  return (
+    <nav className="auth-tabs">
+      <Link href="/sign-in" replace aria-current={on === "in" ? "page" : undefined}>{t("I have an account")}</Link>
+      <Link href="/sign-up" replace aria-current={on === "up" ? "page" : undefined}>{t("Create an account")}</Link>
+    </nav>
+  );
+}
+
+export function AuthCard({ title, sub, children, hero, tabs }: { tabs?: "in" | "up"; title: string; sub?: ReactNode; children: ReactNode; hero?: boolean }) {
   // The tab's title: in the page's HTML it's in English. Signing in has a greeting for a heading, so it's named here.
   const { getString } = useStrings();
   const tab = hero ? getString("auth.login.title") : title;
@@ -19,6 +29,7 @@ export function AuthCard({ title, sub, children, hero }: { title: string; sub?: 
   return (
     <div className="auth">
       <div className="auth-card">
+        {tabs ? <AuthTabs on={tabs} /> : null}
         {hero ? <span className="auth-hero"><BeerGlass ml={500} size={88} /></span> : null}
         <h1 className="auth-title">{title}</h1>
         {sub ? <p className="auth-sub">{sub}</p> : null}
@@ -28,10 +39,10 @@ export function AuthCard({ title, sub, children, hero }: { title: string; sub?: 
   );
 }
 
-export function PasswordField({ label, value, onChange, autoComplete, hint, autoFocus }: { label: string; value: string; onChange: (v: string) => void; autoComplete: string; hint?: string; autoFocus?: boolean }) {
+export function PasswordField({ label, value, onChange, autoComplete, hint, error, autoFocus }: { error?: string; label: string; value: string; onChange: (v: string) => void; autoComplete: string; hint?: string; autoFocus?: boolean }) {
   const [shown, setShown] = useState(false);
   return (
-    <TextField label={label} hint={hint} type={shown ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} autoFocus={autoFocus} {...EXACT} required
+    <TextField label={label} hint={hint} error={error} type={shown ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} autoFocus={autoFocus} {...EXACT} required
       action={<button type="button" className="field-action" onClick={() => setShown((s) => !s)} aria-pressed={shown}>{shown ? t("Hide") : t("Show")}</button>} />
   );
 }

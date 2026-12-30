@@ -127,7 +127,7 @@ export default function DrinkPage() {
             {!wine ? <aside><FoundAt drink={num} /></aside> : null}
             <div className="stack">
               {drink.attributes?.length ? <Amenities ids={drink.attributes as any} /> : null}
-              {drink.alcohol_percentage ? <Units abv={drink.alcohol_percentage} kind={kindOf(drink)} /> : null}
+              {drink.alcohol_percentage ? <Units abv={drink.alcohol_percentage} kind={kindOf(drink)} usual={Number(lastMl(num, kindOf(drink))) || USUAL[kindOf(drink)]} /> : null}
               {!wine && totalMl > 0 ? (
                 <div className="grid grid--2">
                   <Card title={getString("drink.total_amount_consumed")}><BeerAmount ml={totalMl} size={50} /></Card>
@@ -167,10 +167,11 @@ function FoundAt({ drink }: { drink: number }) {
   );
 }
 
-function Units({ abv: drinkAbv, kind }: { abv: number; kind: Kind }) {
+/** Opens on `usual`, the size the button above adds. */
+function Units({ abv: drinkAbv, kind, usual }: { abv: number; kind: Kind; usual: number }) {
   const { getString } = useStrings();
   const sizes = SIZES[kind];
-  const [sizeMl, setSizeMl] = useState(sizes[0].ml);
+  const [sizeMl, setSizeMl] = useState((sizes.find((s) => s.ml === usual) ?? sizes[0]).ml);
   const units = calculateUnits(sizeMl, drinkAbv);
   return (
     <Card title={<span className="spread grow">{getString("drink.units_calculator")}<span className="units-out" aria-live="polite">{fmtUnits(units)}</span></span>}>

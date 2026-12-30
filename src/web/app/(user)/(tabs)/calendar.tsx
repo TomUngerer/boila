@@ -199,7 +199,7 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
     <article className="visit">
       <header className="visit-head">
         <div className="visit-time">
-          <time>{format(new Date(visit.timestamp), currentLang() === "fr" ? "H' h 'mm" : "HH:mm")}</time>
+          <time>{format(new Date(visit.timestamp), "HH:mm")}</time>
           {visit.is_private ? <span className="visit-private" title={t("Private visit")}><Icon name="ninja" size={18} label={t("Private visit")} /></span> : null}
         </div>
         <h3 className="visit-name">{visit.location ? <><PlaceLink id={visit.location.id}>{name}</PlaceLink> <PlaceMark id={visit.location.id} tick={false} /></> : name}</h3>
@@ -231,10 +231,9 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
               );
             })}
           </ul>
-          {runs.length < drinks.length ? (
-            <button type="button" className="link small visit-expand" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
-              {expanded ? t("Hide") : t("Show each drink")} ({drinks.length})
-            </button>
+          {/* The arrow opens a run; this closes it again. */}
+          {expanded && runs.length < drinks.length ? (
+            <button type="button" className="link small visit-expand" onClick={() => setExpanded(false)}>{t("Hide")}</button>
           ) : null}
         </>
       ) : <p className="muted small">{t("No drinks logged.")}</p>}

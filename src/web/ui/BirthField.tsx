@@ -17,9 +17,10 @@ export default function BirthField({ value, onChange, max, label, ...wrap }: Wra
   }, [shown]);
   const iso = toIso(shown);
   const error = shown.length < 10 ? undefined : !iso ? t("That date doesn't exist.") : iso > max ? t("You must be at least 18 years old.") : undefined;
+  const wrong = error ?? wrap.error;
   return (
     <span ref={input} style={{ display: "contents" }}>
-      <TextField {...wrap} label={label} error={error} value={shown} inputMode="numeric" autoComplete="bday" placeholder={t("DD/MM/YYYY")} required
+      <TextField {...wrap} label={label} error={wrong} value={shown} inputMode="numeric" autoComplete="bday" placeholder={t("DD/MM/YYYY")} required
         action={<DateButton title={label} value={iso} min="1920-01-01" max={max} start="1995-06-15" onChange={(v) => { setShown(v.split("-").reverse().join("/")); onChange(v); }} />}
         onChange={(e) => {
           const { value: typed, selectionStart: at } = e.target;

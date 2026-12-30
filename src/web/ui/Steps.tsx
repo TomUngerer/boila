@@ -10,7 +10,7 @@ import { useCircle } from "./circle";
 import { t } from "./i18n";
 
 /** Circle sizes: the current step, its neighbour, the one after. */
-const SIZE = [100, 70, 60];
+const SIZE = [64, 48, 42];
 /** The step shown last, so the circles grow and shrink from there: each step is its own screen. */
 let last: number | null = null;
 /** How full the glass was, so it drains from there. */
@@ -50,12 +50,13 @@ export default function Steps({ at, ml = 500, friends, onConfirm }: { at: 0 | 1 
         {steps.map((s, i) => {
           const size = SIZE[Math.abs(i - big)];
           return (
-            <li key={s.href}>
+            <li key={s.href} className="steps-cell">
               <button ref={i === at ? circle : undefined} type="button" className="steps-item" aria-label={s.done ? `${s.label}, ${t("done")}` : s.label} aria-current={i === at ? "step" : undefined}
                 data-on={i === big || undefined} disabled={i !== at && !visit && !(onConfirm && i === at + 1)} style={{ width: size, height: size }}
                 onClick={() => { if (i === at) return; haptic(); if (onConfirm) return onConfirm(s.href); s.prepare?.(); router.replace(s.href as any); }}>
                 <span className="steps-art" style={{ transform: `scale(${size / 100})` }}>{s.art}</span>
               </button>
+              <span className="steps-word" aria-hidden="true" data-on={i === big || undefined}>{s.label}</span>
             </li>
           );
         })}

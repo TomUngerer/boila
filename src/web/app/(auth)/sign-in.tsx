@@ -34,10 +34,10 @@ export default function SignIn() {
     setLinkBusy(true);
     const { error: authError } = await supabase.auth.signInWithOtp({ email });
     setLinkBusy(false);
-    authError ? setError(authError.message) : setSent(t("We sent a sign-in link to %{email}. It works for 10 minutes.", { email: email.trim() }));
+    authError ? setError(authError.message) : setSent(t("If an account uses %{email}, a sign-in link is on its way. It works for 10 minutes.", { email: email.trim() }));
   };
   return (
-    <AuthCard hero title={getString("auth.login.welcome")} sub={getString("auth.login.welcome_sub")}>
+    <AuthCard hero tabs="in" title={getString("auth.login.welcome")} sub={getString("auth.login.welcome_sub")}>
       <GoogleButton />
       <form className="stack" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
         <TextField label={getString("auth.login.email_label")} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={getString("auth.login.email_placeholder")} required />
@@ -49,7 +49,6 @@ export default function SignIn() {
       </form>
       <nav className="auth-links">
         <Link href="/forgot-password" className="link">{getString("auth.forgot_password_link")}</Link>
-        <Link href="/sign-up" className="link">{getString("auth.sign_up_link")}</Link>
       </nav>
     </AuthCard>
   );

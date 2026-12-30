@@ -8,7 +8,7 @@ export default function StatsLayout() {
 				headerStyle: { backgroundColor: "var(--bg)" },
 				headerShadowVisible: false,
 			}}>
-			<Stack.Screen name="index" options={{ title: "Your stats" }} />
+			<Stack.Screen name="index" options={{ title: "Drinks and places" }} />
 			<Stack.Screen name="drinks" options={{ title: "Drinks you've had" }} />
 			<Stack.Screen
 				name="favourite-drinks"

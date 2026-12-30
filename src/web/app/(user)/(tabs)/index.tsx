@@ -167,7 +167,6 @@ export default function Today() {
           <PendingNote />
           {/* With no life left, the way home is right by the glass; otherwise it comes last. */}
           {canGoHome ? <GetHome /> : null}
-          {out ? invite : null}
           <Coming />
         </section>
 
@@ -179,9 +178,11 @@ export default function Today() {
                 <BigButton tone={drunk ? "ink" : "tint"} className="today-log" onClick={logDrink} sub={say("drinks.subtitle")}>{say(drunk ? "drinks.title" : "no_drinks.title")}</BigButton>
                 {drunk ? <SameAgain visit={visit} last={lastDrink} /> : null}
               </div>
-              {/* Black while it's the next thing to do: just arrived, nobody added yet. */}
-              <BigButton tone={attendees.length || drinks.length ? "grey" : "ink"} onClick={addPeople} sub={say(attendees.length ? "users.subtitle" : "no_users.subtitle")}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
-              <BigButton tone="grey" onClick={() => moveOn()} sub={say("location.subtitle")}>{say("location.title")}</BigButton>
+              {/* The less usual two share a row. Black while it's the next thing to do: just arrived, nobody added yet. */}
+              <div className="today-pair">
+                <BigButton tone={attendees.length || drinks.length ? "grey" : "ink"} onClick={addPeople}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
+                <BigButton tone="grey" onClick={() => moveOn()}>{say("location.title")}</BigButton>
+              </div>
             </>
           ) : (
             <BigButton className="today-checkin" onClick={() => moveOn()}>{say("first.subtitle")}</BigButton>
@@ -192,7 +193,7 @@ export default function Today() {
             </button>
           ) : null}
         </div>
-        {out ? null : invite}
+        {invite}
         {canGoHome ? <GetHome /> : null}
         {visit ? <FriendsOut except={attendees.map(String)} at={visit.location?.id} /> : null}
       </div>

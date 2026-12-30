@@ -69,7 +69,7 @@ const strings_en = {
 		action_buttons: {
 			first: {
 				title: "Ready to start?",
-				subtitle: "Add your location",
+				subtitle: "Say where you are",
 			},
 			location: {
 				title: "Moved on?",

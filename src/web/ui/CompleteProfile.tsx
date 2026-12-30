@@ -1,12 +1,12 @@
 /** Signed in, but no profile yet (signed up with Google or by link, or in another browser). */
 import { Wordmark } from "./Logo";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api, q } from "@/lib/convex";
 import { authFns } from "@/lib/supabase";
 import Button from "./Button";
 import ProfileFields from "./ProfileFields";
-import { checkProfile, EMPTY_PROFILE, suggestUsername, type ProfileInput } from "./profileInput";
+import { EMPTY_PROFILE, profileErrors, suggestUsername, toFirstError, type ProfileErrors, type ProfileInput } from "./profileInput";
 import { AuthCard } from "./auth";
 import { t } from "./i18n";
 
@@ -27,14 +27,18 @@ export default function CompleteProfile() {
   }, [name]);
   const p: ProfileInput = { ...EMPTY_PROFILE, username: suggested, firstName: me?.f_name ?? "", lastName: me?.l_name ?? "", ...typed };
   const [error, setError] = useState("");
+  const [wrong, setWrong] = useState<ProfileErrors>({});
+  const form = useRef<HTMLFormElement>(null);
+  const say = (errors: ProfileErrors) => { setWrong(errors); toFirstError(form.current); };
   const [busy, setBusy] = useState(false);
   const save = async () => {
     setError("");
-    const bad = checkProfile(p);
-    if (bad) return setError(bad);
+    const errors = profileErrors(p);
+    if (Object.keys(errors).length) return say(errors);
+    setWrong({});
     setBusy(true);
     try {
-      if (await isTaken(p.username.trim())) return setError(t("That username is taken. Try another one."));
+      if (await isTaken(p.username.trim())) return say({ username: "That username is taken. Try another one." });
       await updateMe({ updates: { username: p.username.trim(), f_name: p.firstName.trim(), l_name: p.lastName.trim(), dob: p.dob, language: document.documentElement.lang === "fr" ? "fr" : "en" } });
     } catch (e: any) {
       setError(e?.data?.message ?? t("Something went wrong. Give it another go."));
@@ -47,8 +51,8 @@ export default function CompleteProfile() {
       <header className="auth-top"><span className="auth-brand"><Wordmark height={26} /></span></header>
       <main>
         <AuthCard title={t("One last step")} sub={t("Tell us a little about yourself so your mates can find you.")}>
-          <form className="stack" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
-            <ProfileFields value={p} onChange={(x) => setTyped((o) => ({ ...o, ...x }))} />
+          <form ref={form} className="stack" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
+            <ProfileFields value={p} errors={wrong} onChange={(x) => { setTyped((o) => ({ ...o, ...x })); setWrong((o) => ({ ...o, ...Object.fromEntries(Object.keys(x).map((k) => [k, undefined])) })); }} />
             {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
             <p className="center small muted">{t("By creating an account you accept the")} <a className="link" href="/settings/terms-and-conditions" target="_blank">{t("terms and conditions")}</a>.</p>
             <Button type="submit" block loading={busy}>{t("Save and start")}</Button>

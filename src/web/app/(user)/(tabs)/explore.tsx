@@ -1,3 +1,4 @@
+import { ButtonLink } from "../../../ui/Button";
 import type { ReactElement } from "react";
 import { useMemo, useState } from "react";
 import { useDrinkList } from "@/api/drinks";
@@ -106,6 +107,7 @@ export default function Explore() {
         <div className="explore-search" ref={searchBox}>
           <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, style, country, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
         </div>
+        <h1 className="sr-only">{t("Explore")}</h1>
         <div className="explore-bar">
           <Segmented<Tab>
             label={t("What to explore")}
@@ -138,7 +140,7 @@ const names = (all: { id: number; name: string }[], ids: number[]) => all.filter
 type PaneProps = { query: string; recent: any[]; open: (x: any) => void; clear: () => void };
 
 /** The shared shape of the three panes: results when searching; recent + suggested otherwise. */
-function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, list: listKey, first }: PaneProps & {
+function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, list: listKey, first, browse }: PaneProps & {
   all: any[] | undefined; matches: (x: any, q: string) => boolean; row: (x: any) => ReactElement; isPending: boolean; error: unknown;
   recentTitle: string; suggestedTitle: string; idKey?: string; newHref?: string;
   /** Puts the list in suggestion order; without it the section is honestly "everything". */
@@ -147,6 +149,8 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   order?: (results: any[], q: string) => any[];
   /** Names what is listed (its filters too), for how far it had been scrolled. */
   list: string;
+  /** What to list when not searching, if that isn't everything. */
+  browse?: any[];
   /** Some to list first, under a title of their own. */
   first?: { title: string; has: (x: any) => boolean };
 }) {
@@ -163,7 +167,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
     const found = list.filter((x) => matches(x, q));
     return order ? order(found, q) : found;
   }, [list, query]);
-  const suggested = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey])));
+  const suggested = (rank ? rank(browse ?? list) : browse ?? list).filter((x) => !recentIds.has(String(x[idKey])));
   const leading = first ? suggested.filter(first.has) : [];
   const others = first ? suggested.filter((x) => !first.has(x)) : suggested;
   const searching = !!query.trim();
@@ -183,7 +187,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
     <>
       {recentNow.length ? <Section title={recentTitle} link={<button type="button" className="section-link" onClick={clear}>{t("Clear")}</button>}>{grid(recentNow)}</Section> : null}
       {leading.length ? <Section title={first!.title}>{grid(leading)}</Section> : null}
-      {others.length ? <Section title={leading.length ? t("Other drinks") : suggestedTitle}>{grid(others.slice(0, n))}{tail}</Section> : leading.length ? null : <Empty title={t("Nothing here yet")} />}
+      {others.length ? <Section title={leading.length ? t("Other drinks") : suggestedTitle}>{grid(others.slice(0, n))}{tail}</Section> : leading.length || (browse && recentNow.length) ? null : <Empty title={t("Nothing here yet")} />}
     </>
   );
 }
@@ -242,7 +246,7 @@ function Drinks(p: PaneProps) {
     {!searching && !isPending ? (
       <div className="map-chips map-chips--static" role="group" aria-label={t("Filter drinks")}>
         <LabelFilter kind="drinks" options={labels} value={has} onChange={(x) => go(mine, type, x)} all={all} list={all.filter((d) => isType(d) && (!mine || ids[mine].has(Number(d.id))))} />
-        <MineChips counts={yours} total={total} value={mine} onChange={(m) => go(m, type)} done={t("You've had it")} />
+        <MineChips counts={yours} total={total} value={mine} onChange={(m) => go(m, type)} done={t("You've had it")} doneShort={t("Had it")} />
         <TypeChips types={types} value={type} onChange={(ty) => go(mine, ty)} counts={counts} />
       </div>
     ) : null}
@@ -305,7 +309,7 @@ function Locations(p: PaneProps) {
     router.replace({ pathname: "/explore", params: next });
   };
   const onType = (ty: string | null) => go({ type: ty });
-  const filter = { counts: yours, total, value: mine, onChange: (m: Mine | null) => go({ mine: m }), done: t("You've been here") };
+  const filter = { counts: yours, total, value: mine, onChange: (m: Mine | null) => go({ mine: m }), done: t("You've been here"), doneShort: t("Been there") };
   const labels: Labels = { kind: "places", options: amenities, value: has, onChange: (x) => go({ has: x }), all: places, list: places.filter((l: any) => (!type || l.type?.name === type) && (!mine || ids[mine].has(Number(l.id)))) };
   const me = coords && (coords as any).accuracy > 0 ? { latitude: Number((coords as any).latitude), longitude: Number((coords as any).longitude) } : null;
   if (!p.query.trim() && view === "map" && !computer) {
@@ -329,33 +333,19 @@ function Users(p: PaneProps) {
   const { getString } = useStrings();
   const { userId } = useAuth();
   const { data, isPending, error } = useUserList();
-  // Everyone, your buddies, or the others (someone you've only asked isn't one yet). In the address, for the way back.
+  // Your mates. Anyone else only comes up when you look for them by name: nobody browses the members.
   const { buddies, isPending: buddiesPending } = useBuddies(userId);
-  const { people } = useLocalSearchParams<{ people?: string }>();
-  const show = people === "buddies" || people === "others" ? people : "all";
   const mates = useMemo(() => new Set(buddies.map((b) => String(b.user_id))), [buddies]);
-  const isMate = (u: any) => mates.has(String(u.user_id));
   const others = useMemo(() => (data ?? []).filter((u: any) => u.user_id !== userId), [data, userId]);
-  const n = others.filter(isMate).length;
-  const chips: [typeof show, string, number][] = [["all", t("All"), others.length], ["buddies", t("Mates"), n], ["others", t("Not mates yet"), others.length - n]];
   const searching = !!p.query.trim();
-  const listed = searching || show === "all" ? others : others.filter((u: any) => isMate(u) === (show === "buddies"));
-  // New faces first.
-  const rank = (list: any[]) => [...list].sort((a, b) => Number(isMate(a)) - Number(isMate(b)));
+  const yours = useMemo(() => others.filter((u: any) => mates.has(String(u.user_id))), [others, mates]);
+  const loading = isPending || buddiesPending;
+  if (!searching && !loading && !error && !yours.length && !p.recent.length) return <Empty title={t("Know someone here?")} action={<ButtonLink href="/invite" variant="light">{t("Invite friends")}</ButtonLink>}>{t("Search their name or username to add them.")}</Empty>;
   return (
     <>
-    {!searching && !isPending && !buddiesPending && (n || show !== "all") ? (
-      <div className="map-chips map-chips--static" role="group" aria-label={t("Filter people")}>
-        {chips.map(([k, label, count]) => (
-          <button key={k} type="button" className="map-chip" aria-pressed={show === k} disabled={!count && show !== k} onClick={() => { haptic("tick"); router.replace({ pathname: "/explore", params: k === "all" ? { tab: ADDRESS.users } : { tab: ADDRESS.users, people: k } }); }}>
-            {label}<span className="map-chip-n"><CountUp value={count} ms={350} /></span>
-          </button>
-        ))}
-      </div>
-    ) : null}
-    <Pane {...p} recent={searching || show === "all" ? p.recent : []} all={listed} isPending={isPending || buddiesPending} error={error} idKey="user_id" rank={rank} list={`people ${show}`}
-      recentTitle={getString("explore.recent_users")} suggestedTitle={show === "buddies" ? t("Your mates") : show === "others" ? t("Not mates yet") : t("Everyone")}
-      matches={(u, q) => [u.username, u.f_name, u.l_name, `${u.f_name} ${u.l_name}`].some((s) => normalizeString(s ?? "").includes(q))}
+    <Pane {...p} all={others} browse={yours} isPending={loading} error={error} idKey="user_id" list="people"
+      recentTitle={getString("explore.recent_users")} suggestedTitle={t("Your mates")}
+      matches={(u, q) => [u.username, u.f_name, u.l_name, `${u.f_name} ${u.l_name}`].some((s) => normalizeString(s ?? "").includes(q)) && (q.length > 1 || mates.has(String(u.user_id)))}
       row={(u) => <UserRow user={u} photo={36} press="main" onClick={() => p.open(u)} />} />
     </>
   );

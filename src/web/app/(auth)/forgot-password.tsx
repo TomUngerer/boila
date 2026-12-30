@@ -24,7 +24,7 @@ export default function ForgotPassword() {
     authError ? setError(authError.message) : setSent(true);
   };
   if (sent) return (
-    <AuthCard title={t("Check your email")} sub={<>{t("We sent a link to")} <strong>{email.trim()}</strong>{t(". Open it in this browser within 10 minutes to choose a new password.")}</>}>
+    <AuthCard title={t("Check your email")} sub={<>{t("If an account uses")} <strong>{email.trim()}</strong>{t(", a link is on its way. Open it in this browser within 10 minutes to choose a new password.")}</>}>
       <Button variant="light" block onClick={() => setSent(false)}>{t("Use another email")}</Button>
       <nav className="auth-links"><Link href="/sign-in" className="link">{getString("auth.sign_in_link")}</Link></nav>
     </AuthCard>
