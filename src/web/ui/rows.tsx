@@ -62,7 +62,7 @@ const tile = (icon: ReactNode) => <span className="item-media item-media--tile">
 export function LocationRow({ location, note, ...act }: Act & { location: any; note?: string }) {
   if (!location) return null;
   const special = location.id === LOCATION_HOME_ID || location.id === LOCATION_AWAY_ID;
-  const icon = location.id === LOCATION_HOME_ID ? "house" : location.id === LOCATION_AWAY_ID ? "plane" : "location-dot";
+  const icon = location.id === LOCATION_HOME_ID ? "house" : location.id === LOCATION_AWAY_ID ? "shrug" : "location-dot";
   if (special) return <Row {...act} media={round(<Icon name={icon} size={20} />)} title={placeName(location)} />;
   return (
     <Row

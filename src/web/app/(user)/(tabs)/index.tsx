@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes } fro
 import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
-import { useFriendsOut, useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
+import { useDaysOutBefore, useFriendsOut, useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
 import { useWellbeing } from "@/api/wellbeing";
 import { format, startOfDay, subDays } from "date-fns";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
@@ -12,7 +12,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen } from "../../../router";
 import PlaceLink from "../../../ui/PlaceLink";
-import { notAPlace } from "../../../ui/placePage";
+import { notAPlace, placeName } from "../../../ui/placePage";
 import { rocking, sendOff, slideIn } from "../../../ui/clink";
 import BigButton from "../../../ui/BigButton";
 import { AnyGlass } from "../../../ui/drink/BeerAmount";
@@ -47,6 +47,10 @@ export default function Today() {
   const { data: today } = useUserVisitStatsByPeriod(userId, thisDay(), "day");
   const { data: todays } = useUserVisitListByPeriod(userId, thisDay(), "day");
   const { data: nearby, isDefault } = useNearbyLocations(2, false);
+
+  // The first day out, the second ("round two"), then any other. Blank while it loads, so the words don't change under your eyes.
+  const before = useDaysOutBefore(userId);
+  const greeting = before.data ?? (before.fetchStatus === "fetching" ? undefined : 2);
 
   // Who's out goes first, so give it a moment: arriving late, it would push the buttons down under your thumb.
   const mates = useFriendsOut(userId);
@@ -118,7 +122,7 @@ export default function Today() {
   // Just got to a bar, nothing drunk there yet ("Welcome to Home / Shop" would be odd).
   const arrived = !!visit && !drinks.length && !(ml > 0) && visit.location.id !== LOCATION_HOME_ID && visit.location.id !== LOCATION_AWAY_ID;
   // At home or out of town: "You're at home", not "Drinks logged at".
-  const away = visit ? notAPlace(visit.location.id) : null;
+  const away = visit && !visit.location.label ? notAPlace(visit.location.id) : null;
   const canGoHome = (today?.totalUnits ?? 0) > 0 || ml > 0;
   const out = !!visit || canGoHome;
   const invite = <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite mates out")}</Link>;
@@ -137,10 +141,10 @@ export default function Today() {
         {/* Not out yet: where your mates are helps you choose. At a bar, your glass comes first. */}
         {!visit ? <FriendsOut max={2} /> : null}
         <section className="today-glass" aria-label={away ? `${t("You're")} ${away}` : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}>
-          {!visit && me?.f_name ? <p className="today-hi">{t("Hi %{name}!", { name: me.f_name })}</p> : null}
+          {!visit && me?.f_name ? <p className="today-hi">{greeting === undefined ? "\u00a0" : t(greeting === 1 ? "Welcome back, %{name}!" : "Hi %{name}!", { name: me.f_name })}</p> : null}
           <div className="today-where">
             <p>{arrived ? t("Welcome to") : away ? t("You're") : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}</p>
-            {visit ? <PlaceLink id={visit.location.id} className="today-place">{away ?? visit.location.name}</PlaceLink>
+            {visit ? <PlaceLink id={visit.location.id} className="today-place">{away ?? placeName(visit.location)}</PlaceLink>
               // Between two bars, or after the last one: what today adds up to.
               : <p className="today-place">{today ? amountOf(today.totalMl ?? 0) || getString("home.latest_visit.nothing") : "\u00a0"}</p>}
             {!visit && (today?.totalUnits ?? 0) > 0 ? <p className="today-none">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</p> : null}
@@ -159,7 +163,7 @@ export default function Today() {
               <small>{t("So far:")}</small>
               <b>{amountOf(today?.totalMl ?? 0)}</b> <span aria-hidden="true">•</span> <span className="muted">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</span>
             </p>
-          ) : visit ? null : <p className="today-amount today-ready"><Ready fresh={!((today?.totalUnits ?? 0) > 0)} first={say("first.title")} /></p>}
+          ) : visit ? null : <p className="today-amount today-ready">{greeting === undefined ? "\u00a0" : greeting === 0 ? say("first.title") : t(greeting === 1 ? "Ready for round two?" : "Ready for another round?")}</p>}
           <PendingNote />
           {/* With no life left, the way home is right by the glass; otherwise it comes last. */}
           {canGoHome ? <GetHome /> : null}
@@ -226,13 +230,6 @@ function PendingNote() {
   const pending = usePendingDrinks();
   if (!pending.length) return null;
   return <p className="pending-note" role="status"><i className="fa-solid fa-cloud-arrow-up" aria-hidden="true" /> {t("%{n} waiting to send", { n: pending.length })}</p>;
-}
-
-/** Above the button to go out: "Ready to start?", or "Ready for round two?" the day after a night out, with nothing drunk since. */
-function Ready({ fresh, first }: { fresh: boolean; first: string }) {
-  const { userId } = useAuth();
-  const { data } = useUserVisitListByPeriod(userId, subDays(thisDay(), 1), "day");
-  return fresh && (data as any)?.visits?.length ? t("Ready for round two?") : first;
 }
 
 /** The day after a night out (until the evening, for late risers), and not once you're out again: one tap to say how it went. */

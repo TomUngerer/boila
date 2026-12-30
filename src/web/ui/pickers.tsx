@@ -10,6 +10,7 @@ import useStrings from "@/constants/strings";
 import type { ReactNode } from "react";
 import { router } from "../router";
 import BigButton from "./BigButton";
+import Icon from "./Icon";
 import PressButton from "./PressButton";
 import { SearchInput } from "./Field";
 import { DrinkRow, LocationRow, UserRow } from "./rows";
@@ -42,8 +43,8 @@ export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep 
             <span><span>{t("At home")}</span> <span className="small muted">{t("or at a shop")}</span></span>
           </PressButton>
           <PressButton className="tile" onClick={() => onPick({ id: LOCATION_AWAY_ID, name: LOCATION_AWAY_NAME })}>
-            <i className="fa-solid fa-plane" aria-hidden="true" />
-            <span><span>{t("Away")}</span> <span className="small muted">{t("not in Marseille")}</span></span>
+            <Icon name="shrug" />
+            <span><span>{t("Away")}</span> <span className="small muted">{t("cinema, food…")}</span></span>
           </PressButton>
         </div>
       ) : null}

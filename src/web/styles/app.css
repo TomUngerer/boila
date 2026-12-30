@@ -4769,3 +4769,11 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* The profile's periods and its Invite button: the grey of the other buttons, light enough for their edge to show on the card. */
 @media (prefers-color-scheme: dark) { .slab .period-card .segmented button:not([aria-pressed="true"]), .slab .btn.btn--grey { --face: #4a4d55; --edge-c: #2f3137; } }
+
+/* The shrug beside "Away": wide, so it gives a little room back. */
+.picker .tile:has(svg) { gap: 10px; padding-inline: 12px; }
+.tile > svg { flex: none; }
+.step .where-field { width: 100%; padding: 4px 0 8px; border: 0; }
+
+/* Before 1.0: it isn't finished yet (appVersion.ts). */
+.auth-wip { padding: 0 20px 12px; text-align: center; text-wrap: balance; color: var(--muted); font: 400 16px/1.3 var(--font); }

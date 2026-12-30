@@ -1,4 +1,4 @@
-import { version } from "../../../../../../package.json";
+import { VERSION } from "../../../../ui/appVersion";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useIsAdmin, useMe, useUpdateMe } from "@/api/me";
@@ -67,7 +67,7 @@ export default function Settings() {
       <MenuGroup>
         <MenuRow onClick={() => setConfirm(true)} icon="arrow-right-from-bracket" label={t("Sign out")} tone="danger" />
       </MenuGroup>
-      <p className="center small muted">Boilà · Marseille · v{version}<br /><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("Maps © OpenStreetMap contributors")}</a></p>
+      <p className="center small muted">Boilà · Marseille · v{VERSION}<br /><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("Maps © OpenStreetMap contributors")}</a></p>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={t("Sign out?")}>
         <p>{t("You'll need your email and password to get back in.")}</p>
         {waiting ? <p className="bold">{t("Drinks not sent yet: %{n}. Signing out deletes them.", { n: waiting })}</p> : null}

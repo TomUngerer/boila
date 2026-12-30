@@ -44,7 +44,7 @@ export const unregister = mutation({
 function words(n: Doc<"notifications">, fr: boolean) {
   const who = `@${n.actor}`, at = n.place ?? "";
   // The two that aren't places: "at home", not "at Home / Shop".
-  const where = at === "Home / Shop" ? (fr ? "à la maison" : "at home") : at === "Away" ? (fr ? "hors de Marseille" : "away from Marseille") : `${fr ? "à" : "at"} ${at}`;
+  const where = at === "Home / Shop" ? (fr ? "à la maison" : "at home") : at === "Away" ? (fr ? "ailleurs" : "somewhere else") : `${fr ? "à" : "at"} ${at}`;
   switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" || n.kind === "cap" || n.kind === "editor" ? n.kind : undefined) {
     case "follow": return fr ? `${who} veut t'ajouter comme pote.` : `${who} wants to add you as a mate.`;
     case "buddies": return fr ? `${who} et toi, vous êtes maintenant potes !` : `You and ${who} are now mates!`;

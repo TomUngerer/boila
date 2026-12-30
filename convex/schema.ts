@@ -241,6 +241,8 @@ export default defineSchema({
     expires: v.number(),
     isPrivate: v.boolean(),
     attendeeIds: v.array(v.id("users")),
+    /** "Away" only: what they call it ("Cinema"). Words on this visit, never a place on the map. */
+    where: v.optional(v.string()),
   })
     .index("by_user_time", ["userId", "timestamp"])
     .index("by_location_time", ["locationId", "timestamp"]),

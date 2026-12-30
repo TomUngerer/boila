@@ -52,7 +52,7 @@ export default function EditVisit() {
     if (!draft.location) return setError(getString("edit_visit.location_error"));
     setError("");
     try {
-      await update.mutateAsync({ id, timestamp: draft.date, location_id: draft.location.id, attendee_ids: draft.attendeeIds, is_private_session: draft.isPrivate });
+      await update.mutateAsync({ id, timestamp: draft.date, location_id: draft.location.id, where: draft.location.label ?? "", attendee_ids: draft.attendeeIds, is_private_session: draft.isPrivate });
       // One transaction: if it fails, the visit keeps its drinks and the form keeps your edits.
       await saveDrinks.mutateAsync({
         visitId: id,

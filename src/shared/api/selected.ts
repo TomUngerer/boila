@@ -11,7 +11,7 @@ export const useSelectedCountryQuery = () => {
 };
 
 export const useSelectedLocationQuery = () => {
-	return useQuery<{ id: number; name: string } | null>({
+	return useQuery<{ id: number; name: string; label?: string } | null>({
 		queryKey: ["selected", "location"],
 		queryFn: () => null, // Initially, no location is selected
 		enabled: false, // This query won't run automatically
@@ -20,7 +20,7 @@ export const useSelectedLocationQuery = () => {
 
 export const useSetSelectedLocation = () => {
 	const queryClient = useQueryClient();
-	return (location: { id: number; name: string } | null) => {
+	return (location: { id: number; name: string; label?: string } | null) => {
 		queryClient.setQueryData(["selected", "location"], location);
 	};
 };

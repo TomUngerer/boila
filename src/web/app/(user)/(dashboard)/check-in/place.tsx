@@ -16,6 +16,8 @@ import Steps from "../../../../ui/Steps";
 import { Checkbox } from "../../../../ui/Field";
 import Icon from "../../../../ui/Icon";
 import NinjaNote from "../../../../ui/NinjaNote";
+import WhereField from "../../../../ui/WhereField";
+import { isAway, placeName } from "../../../../ui/placePage";
 import { LocationPicker } from "../../../../ui/pickers";
 
 /** Step 1 of a check-in: where you are. */
@@ -42,14 +44,17 @@ export default function AddLocation() {
   const update = useUpdateUserVisit();
   const loading = insert.isPending || update.isPending;
 
+  const label = isAway(selected) ? (selected?.label ?? "").trim() : "";
+
   /** `to`: the step tapped instead of the button. */
   function checkIn(locationId: number | null, to = "/check-in/people") {
     setError(null);
     if (loading || loadingVisit) return; // not before we know whether tonight is hidden
     if (!locationId) return setError(t("Choose a place first."));
     const now = new Date();
-    const fields = { timestamp: now, location_id: locationId, expires: calculateExpireTime(now), is_private_session: isPrivate };
-    const same = !!current?.id && Number(current.location?.id) === locationId;
+    const fields = { timestamp: now, location_id: locationId, expires: calculateExpireTime(now), is_private_session: isPrivate, where: label };
+    // "Cinema" then "Restaurant" are two places, though both are "Away". Naming one that had no name isn't moving.
+    const same = !!current?.id && Number(current.location?.id) === locationId && (!here?.label || here.label === label);
     // Moving on: whoever was with you probably still is. They're picked on the next step, to untick whoever left;
     // skipping that step takes them along.
     const company: string[] = current?.attendees ?? [];
@@ -78,6 +83,7 @@ export default function AddLocation() {
     if (loading) return;
     select(l);
     setChanging(false);
+    if (isAway(l)) return; // first, what they call it
     if (loadingVisit) return; // the button takes over, once we know whether tonight is hidden
     setGoing(true);
     checkIn(Number(l.id));
@@ -94,7 +100,7 @@ export default function AddLocation() {
   );
   const q = currentLang() === "fr" ? "\u202f?" : "?";
   const picked = selected && !changing && !going ? selected : null;
-  const unsaved = !!picked && (Number(picked.id) !== Number(here?.id) || isPrivate !== !!current?.is_private);
+  const unsaved = !!picked && (Number(picked.id) !== Number(here?.id) || label !== (here?.label ?? "") || isPrivate !== !!current?.is_private);
   return (
     <Step
       title={getString(current ? "home.actions.location.new_title" : "home.actions.location.title")}
@@ -103,10 +109,11 @@ export default function AddLocation() {
       list={!picked}
       foot={picked ? <BigButton loading={loading} disabled={loadingVisit} onClick={() => checkIn(Number(picked.id))}>{getString("home.actions.location.button")}</BigButton> : null}
     >
-      {here && Number(here.id) !== Number(picked?.id) ? <p className="step-note">{getString("home.actions.location.moved_on")} <b>{here.name}</b>{q}</p> : null}
+      {here && Number(here.id) !== Number(picked?.id) ? <p className="step-note">{getString("home.actions.location.moved_on")} <b>{placeName(here)}</b>{q}</p> : null}
       {picked ? (
         <>
-          <BigButton tone="tint" onClick={() => { setError(null); setChanging(true); }} sub={t("change")}>{picked.name}</BigButton>
+          <BigButton tone="tint" onClick={() => { setError(null); setChanging(true); }} sub={t("change")}>{placeName({ id: picked.id, name: picked.name })}</BigButton>
+          <WhereField now />
           {hideBox}
           {error ? <p className="field-error" role="alert">{error}</p> : null}
         </>

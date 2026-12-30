@@ -1,4 +1,4 @@
-import { DAY_STARTS } from "@/helpers/night"
+import { DAY_STARTS, thisDay } from "@/helpers/night"
 import { api, mNow, q } from "@/lib/convex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
@@ -64,6 +64,16 @@ export const useUserVisitListByPeriod = (
 	})
 }
 
+/** Days out before today: 0, 1, or 2 for "more". */
+export const useDaysOutBefore = (userId: string | null) => {
+	const { start } = periodBounds(thisDay(), "day")
+	return useQuery({
+		queryKey: ["user_visits", userId, "days_before", format(start, "dd/MM/yyyy")],
+		queryFn: () => q(api.visits.daysOutBefore, { before: start.getTime() }) as Promise<number>,
+		enabled: !!userId,
+	})
+}
+
 export const useUserVisitLatest = (userId: string | null) => {
 	return useQuery({
 		queryKey: ["user_visits", userId, "latest"],
@@ -97,6 +107,7 @@ const visitFields = (visit: any) => ({
 	expires: visit.expires,
 	is_private_session: visit.is_private_session,
 	attendee_ids: visit.attendee_ids,
+	where: visit.where,
 })
 
 export const useInsertUserVisit = () => {
@@ -132,7 +143,7 @@ export const useDeleteUserVisit = () => {
 	})
 }
 
-export type FriendOut = { user_id: string; username: string; location: { id: number; name: string }; since: string }
+export type FriendOut = { user_id: string; username: string; location: { id: number; name: string; label?: string }; since: string }
 
 /** Friends who checked in or drank somewhere within the hour, not privately; refreshed every two minutes. */
 export const useFriendsOut = (userId: string | null) => {

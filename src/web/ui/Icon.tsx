@@ -23,6 +23,8 @@ export default function Icon({ name, size, color, style, className = "", label, 
   const css: CSSProperties = { fontSize: size, color, ...style };
   const drawn = DRAWN[name];
   if (drawn) return <svg className={className} viewBox={`0 ${-(drawn[3] ?? 0)} ${drawn[0]} ${drawn[1]}`} height="1em" width={`${drawn[0] / drawn[1]}em`} fill="currentColor" style={css} {...a11y}>{drawn[2].split("|").map((d) => <path key={d} d={d} />) /* apart where they overlap, or they'd cut holes in each other */}</svg>;
+  // ¯\_(ツ)_/¯, in lines: as text, its face depends on the phone's fonts.
+  if (name === "shrug") return <svg className={className} viewBox="0 0 120 36" height="0.9em" width="3em" fill="none" stroke="currentColor" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" style={css} {...a11y}><path d="M3 5h11M18 5l8 25M28 33h11M48 4q-9 14 0 28M54 11l2 6M62 10l2 6M71 10q-2 13-14 16M74 4q9 14 0 28M81 33h11M94 30l8-25M106 5h11" /></svg>;
   const code = ICOMOON[name];
   if (code) return <i className={`ico ${className}`} style={css} {...a11y}>{String.fromCharCode(code)}</i>;
   const weight = brand ? "brands" : regular ? "regular" : "solid";

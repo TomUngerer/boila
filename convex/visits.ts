@@ -46,6 +46,16 @@ async function stillOut(ctx: QueryCtx, visit: Doc<"visits">, now: number) {
 
 type Viewer = Awaited<ReturnType<typeof viewer>>;
 
+/** `label`: what they call somewhere that isn't on the map ("Cinema"). */
+const placeOf = (visit: Doc<"visits">, place: Doc<"locations"> | null) => ({
+  id: place?.num ?? 0,
+  name: place?.name ?? "Unknown place",
+  ...(visit.where && place?.special === "away" ? { label: visit.where } : {}),
+});
+
+const WHERE_MAX = 40;
+const cleanWhere = (s: string | undefined) => s?.replace(/\s+/g, " ").trim().slice(0, WHERE_MAX) || undefined;
+
 async function visitShape(ctx: QueryCtx, visit: Doc<"visits">, who: Viewer) {
   const location = await ctx.db.get("locations", visit.locationId);
   const rows = await ctx.db
@@ -74,7 +84,7 @@ async function visitShape(ctx: QueryCtx, visit: Doc<"visits">, who: Viewer) {
     expires: iso(visit.expires),
     attendees: (await who.company(visit)) as string[],
     drinks,
-    location: { id: location?.num ?? 0, name: location?.name ?? "Unknown place" },
+    location: placeOf(visit, location),
     is_private: visit.isPrivate,
     totalMl,
     totalUnits,
@@ -111,6 +121,22 @@ export const visitsByPeriod = query({
       amount += d.ml;
     }
     return { visits, totalMl: parseFloat((amount / 1000).toFixed(3)), totalUnits: round(units, 2) };
+  },
+});
+
+/** How many days you'd been out before this one: 0, 1, or 2 for "more". For the greeting on Today. Only ever your own. */
+export const daysOutBefore = query({
+  args: { before: v.number() },
+  returns: v.number(),
+  handler: async (ctx, { before }) => {
+    const me = await getMember(ctx);
+    if (!me) return 0;
+    const lastBefore = (t: number) =>
+      ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", me._id).lt("timestamp", t)).order("desc").first();
+    const last = await lastBefore(before);
+    if (!last) return 0;
+    // That visit's day began at 8, a day before the 8 o'clock that ends it.
+    return (await lastBefore(expiresAfter(last.timestamp) - 24 * 3600_000)) ? 2 : 1;
   },
 });
 
@@ -251,6 +277,8 @@ const visitInput = {
   is_private_session: v.optional(v.boolean()),
   attendee_ids: v.optional(v.array(v.id("users"))),
   user_id: v.optional(v.any()),
+  /** Kept for "Away" only. Empty: no name. */
+  where: v.optional(v.string()),
 };
 
 export const insertVisit = mutation({
@@ -266,6 +294,7 @@ export const insertVisit = mutation({
       expires: args.expires !== undefined ? parseTime(args.expires) : expiresAfter(timestamp),
       isPrivate: args.is_private_session ?? false,
       attendeeIds: args.attendee_ids ?? [],
+      where: location.special === "away" ? cleanWhere(args.where) : undefined,
     });
     await setAttendees(ctx, id, args.attendee_ids ?? []);
     if (timestamp > Date.now() - 60 * 60_000) await arrived(ctx, me._id, location._id);
@@ -288,6 +317,9 @@ export const updateVisit = mutation({
       patch.attendeeIds = args.attendee_ids;
       await setAttendees(ctx, visitRow._id, args.attendee_ids);
     }
+    const place = await ctx.db.get("locations", patch.locationId ?? visitRow.locationId);
+    if (place?.special !== "away") patch.where = undefined;
+    else if (args.where !== undefined) patch.where = cleanWhere(args.where);
     await ctx.db.patch("visits", visitRow._id, patch);
     if (patch.locationId) {
       const rows = await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visitRow._id)).take(500);
@@ -758,7 +790,7 @@ export const friendsOut = query({
       if (!visitRow || visitRow.isPrivate || !(await stillOut(ctx, visitRow, args.now))) continue;
       const [user, place] = await Promise.all([ctx.db.get("users", f.friendId), ctx.db.get("locations", visitRow.locationId)]);
       if (!user?.username || user.ninja || !place) continue;
-      out.push({ user_id: user._id, username: user.username, location: { id: place.num, name: place.name }, since: iso(visitRow.timestamp) });
+      out.push({ user_id: user._id, username: user.username, location: placeOf(visitRow, place), since: iso(visitRow.timestamp) });
     }
     return out.sort((a, b) => (a.since < b.since ? 1 : -1));
   },

@@ -29,7 +29,7 @@ export default function NewVisit() {
     if (!draft.location) return setError(getString("add_visit.location_error"));
     setError("");
     try {
-      const { id } = await insertVisit.mutateAsync({ user_id: userId, timestamp: draft.date, location_id: draft.location.id, expires: calculateExpireTime(draft.date), is_private_session: draft.isPrivate, attendee_ids: draft.attendeeIds });
+      const { id } = await insertVisit.mutateAsync({ user_id: userId, timestamp: draft.date, location_id: draft.location.id, where: draft.location.label ?? "", expires: calculateExpireTime(draft.date), is_private_session: draft.isPrivate, attendee_ids: draft.attendeeIds });
       await insertDrinks.mutateAsync(draft.drinks.map((d) => ({ timestamp: new Date(d.date), drink_id: d.drink.id, ml: d.amount, user_visit_id: id, alcohol_percentage: d.drink.alcohol_percentage })));
       await queryClient.invalidateQueries({ queryKey: ["user_visits"] });
       resetSelection(queryClient);

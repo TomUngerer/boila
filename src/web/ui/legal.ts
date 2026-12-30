@@ -19,7 +19,7 @@ export const PRIVACY: Both = {
       [
         "Your account: email address, password (scrambled, so nobody can read it), name, username, date of birth, language and city.",
         "If you add them: a photo, your gender, height and weight.",
-        "Your nights out: the places you check in to, when, who was with you, and the drinks you log.",
+        "Your nights out: the places you check in to (or what you call somewhere that isn't on the map), when, who was with you, and the drinks you log.",
         "How you felt the next day, if you say so.",
         "The places and drinks you like, don't like or have tried.",
         "Your mates, mate groups, invitations, notifications, and when you last sent a mate a cheers.",
@@ -34,7 +34,7 @@ export const PRIVACY: Both = {
     { title: "Who sees what", body: [
       [
         "Anyone with an account: your username, name, photo, mates, bottle caps and Boilà cap, and the places and drinks you like or don't like.",
-        "Your mates, and people you add to a visit: where you were, when, with whom and what you drank. Mates nearby can be told when you log a drink.",
+        "Your mates, and people you add to a visit: where you were (with the name you gave it, if it isn't on the map), when, with whom and what you drank. Mates nearby can be told when you log a drink.",
         "Boilà's admins: the places and drinks you add or correct, with your username, so they can check them.",
         "Only you: private visits, how you felt, your email address, date of birth, gender, height and weight.",
       ],
@@ -89,7 +89,7 @@ export const PRIVACY: Both = {
       [
         "Ton compte : adresse e-mail, mot de passe (brouillé, donc illisible pour tout le monde), nom, nom d'utilisateur, date de naissance, langue et ville.",
         "Si tu les ajoutes : une photo, ton genre, ta taille et ton poids.",
-        "Tes sorties : les lieux où tu passes, quand, avec qui, et les verres que tu ajoutes.",
+        "Tes sorties : les lieux où tu passes (ou le nom que tu donnes à un endroit qui n'est pas sur la carte), quand, avec qui, et les verres que tu ajoutes.",
         "Comment tu te sentais le lendemain, si tu le dis.",
         "Les lieux et les boissons que tu aimes, que tu n'aimes pas ou que tu as essayés.",
         "Tes potes, groupes, invitations, notifications, et la dernière fois que tu as dit santé à un pote.",
@@ -104,7 +104,7 @@ export const PRIVACY: Both = {
     { title: "Qui voit quoi", body: [
       [
         "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes potes, tes capsules, ta capsule Boilà, et les lieux et boissons que tu aimes ou n'aimes pas.",
-        "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais, quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu ajoutes un verre.",
+        "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais (avec le nom que tu as donné, si ce n'est pas sur la carte), quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu ajoutes un verre.",
         "Les admins de Boilà : les lieux et boissons que tu ajoutes ou corriges, avec ton nom d'utilisateur, pour pouvoir les vérifier.",
         "Toi seulement : les sorties privées, comment tu te sentais, ton adresse e-mail, ta date de naissance, ton genre, ta taille et ton poids.",
       ],
