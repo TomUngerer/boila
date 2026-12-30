@@ -1,15 +1,47 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useCaps } from "@/api/caps";
 import { useIsAdmin } from "@/api/me";
-import { CAPS, COLOURS, type CapFor } from "../../../convex/lib/caps";
+import { CAPS, COLOURS, type CapColour, type CapFor } from "../../../convex/lib/caps";
 import Cap from "./Cap";
 import PressButton from "./PressButton";
 import Sheet from "./Sheet";
 import { useCanEdit } from "./editing";
 import { nf, t } from "./i18n";
 
-const SHOWN = 11;
+/** In a row: how wide one is, and how far the next one lies from it. */
+const SIZE = 46, STEP = 34;
+/** How many of one colour its stack shows; the number under it says them all. */
+const TALL = 10;
 const FOR: [CapFor, string][] = [["place", "A place added or corrected"], ["drink", "A drink added or corrected"], ["menu", "What a place serves"]];
+
+/** In a row, newest first, as long as there's room for them all; then in stacks, one for each colour, like poker chips. */
+function Pile({ caps }: { caps: { colour: CapColour; what: CapFor }[] }) {
+  const [room, setRoom] = useState(0);
+  const watch = useCallback((el: HTMLSpanElement | null) => {
+    if (!el) return;
+    setRoom(el.clientWidth); // before it's drawn
+    const o = new ResizeObserver(() => setRoom(el.clientWidth));
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  const stacks = COLOURS.map((colour) => ({ colour, held: caps.filter((c) => c.colour === colour) })).filter((x) => x.held.length);
+  return (
+    <span ref={watch} className="cap-room" aria-hidden="true">
+      {!room ? null : SIZE + STEP * (caps.length - 1) <= room ? (
+        <span className="cap-row">{caps.map((c, i) => <span key={i} style={{ width: STEP, marginTop: (i * 7) % 10 }}><Cap colour={c.colour} print={c.what} size={SIZE} turn={((i * 37) % 50) - 25} /></span>)}</span>
+      ) : (
+        <span className="cap-stacks">
+          {stacks.map(({ colour, held }) => (
+            <span key={colour} className="cap-stack">
+              <span>{held.slice(0, TALL).reverse().map((c, i) => <span key={i} style={{ translate: `${((i * 5 + colour.length) % 4) - 1.5}px 0` }}><Cap colour={colour} print={c.what} size={SIZE} turn={36} /></span>)}</span>
+              <b>{nf(held.length)}</b>
+            </span>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
 
 /** The pile on a profile. Someone with none has no pile; on your own, it says how to start one. */
 export default function CapPile({ userId, own }: { userId: string; own?: boolean }) {
@@ -25,7 +57,7 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
       <PressButton className="card cap-pile" onClick={() => setOpen(true)}>
         {caps.length ? (
           <>
-            <span className="cap-heap">{caps.slice(0, SHOWN).map((c, i) => <span key={i} style={{ marginTop: (i * 7) % 10 }}><Cap colour={c.colour} print={c.what} size={46} turn={((i * 37) % 50) - 25} /></span>)}</span>
+            <Pile caps={caps} />
             <span className="cap-points"><b>{nf(points)}</b> {t(points === 1 ? "point" : "points")}</span>
             <span className="sr-only">{t(caps.length === 1 ? "%{n} bottle cap" : "%{n} bottle caps", { n: caps.length })}</span>
           </>

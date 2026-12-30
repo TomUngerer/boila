@@ -147,7 +147,7 @@ export default function Today() {
             {visit && !(ml > 0) ? <p className="today-none">{t((today?.totalUnits ?? 0) > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
           </div>
           {me?.ninja ? <Link href="/settings" className="today-private"><Icon name="ninja" size={16} /> {t("Ninja mode")}</Link> : visit?.is_private ? <p className="today-private"><Icon name="ninja" size={16} /> {t("Private visit")}</p> : null}
-          <TodayGlass ml={ml} touch={glass} />
+          <TodayGlass units={visit?.totalUnits ?? 0} drunk={ml > 0} touch={glass} />
           {ml > 0 ? (
             <p className="today-amount">
               <b>{amountOf(ml)}</b> <span aria-hidden="true">•</span> <span className="muted"><CountUp value={visit?.totalUnits ?? 0} pop /> {unitWord(visit?.totalUnits ?? 0)}</span>
@@ -159,7 +159,7 @@ export default function Today() {
               <small>{t("So far:")}</small>
               <b>{amountOf(today?.totalMl ?? 0)}</b> <span aria-hidden="true">•</span> <span className="muted">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</span>
             </p>
-          ) : visit ? null : <p className="today-amount today-ready">{say("first.title")}</p>}
+          ) : visit ? null : <p className="today-amount today-ready"><Ready fresh={!((today?.totalUnits ?? 0) > 0)} first={say("first.title")} /></p>}
           <PendingNote />
           {/* With no life left, the way home is right by the glass; otherwise it comes last. */}
           {canGoHome ? <GetHome /> : null}
@@ -197,7 +197,7 @@ export default function Today() {
 }
 
 /** Your glass, on a circle that gives way to the check-in steps'. The arrows slide another kind along the bar. */
-function TodayGlass({ ml, touch }: { ml: number; touch: HTMLAttributes<HTMLSpanElement> }) {
+function TodayGlass({ units, drunk, touch }: { units: number; drunk: boolean; touch: HTMLAttributes<HTMLSpanElement> }) {
   const circle = useCircle<HTMLSpanElement>("today");
   const [kind, setKind] = useState(savedGlass);
   const slid = useRef<1 | -1 | null>(null);
@@ -218,7 +218,7 @@ function TodayGlass({ ml, touch }: { ml: number; touch: HTMLAttributes<HTMLSpanE
       <svg viewBox="0 0 14 18" width="14" height="18" aria-hidden="true" style={by === 1 ? undefined : { transform: "scaleX(-1)" }}><path d="M3 3 11 9 3 15Z" fill="currentColor" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" /></svg>
     </button>
   );
-  return <div className="glass-bar">{arrow(-1)}<AnyGlass ref={circle} kind={kind} ml={ml} size={82} touch={touch} />{arrow(1)}</div>;
+  return <div className="glass-bar">{arrow(-1)}<AnyGlass ref={circle} kind={kind} units={units} drunk={drunk} size={82} touch={touch} />{arrow(1)}</div>;
 }
 
 /** Drinks logged without signal, still waiting to be sent. */
@@ -226,6 +226,13 @@ function PendingNote() {
   const pending = usePendingDrinks();
   if (!pending.length) return null;
   return <p className="pending-note" role="status"><i className="fa-solid fa-cloud-arrow-up" aria-hidden="true" /> {t("%{n} waiting to send", { n: pending.length })}</p>;
+}
+
+/** Above the button to go out: "Ready to start?", or "Ready for round two?" the day after a night out, with nothing drunk since. */
+function Ready({ fresh, first }: { fresh: boolean; first: string }) {
+  const { userId } = useAuth();
+  const { data } = useUserVisitListByPeriod(userId, subDays(thisDay(), 1), "day");
+  return fresh && (data as any)?.visits?.length ? t("Ready for round two?") : first;
 }
 
 /** The day after a night out (until the evening, for late risers), and not once you're out again: one tap to say how it went. */

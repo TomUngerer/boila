@@ -58,6 +58,8 @@ const ctx = await chromium.launchPersistentContext(join(OUT, "profile"), {
   // SCHEME=dark renders with prefers-color-scheme: dark (the app follows the system theme).
   colorScheme: process.env.SCHEME === "dark" ? "dark" : "light",
 });
+// The app opens in French; these commands look for the English labels. BOILA_LANG=fr leaves it as a new visitor gets it.
+if (process.env.BOILA_LANG !== "fr") await ctx.addInitScript(() => { try { localStorage.getItem("boila-lang") ?? localStorage.setItem("boila-lang", "en"); } catch { /* about:blank */ } });
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 page.setDefaultTimeout(10000);
 const errors = [];
@@ -132,12 +134,7 @@ async function run(line) {
       await field("First name").fill("Test");
       await field("Last name").fill("Driver");
       await field("Username").fill(username);
-      // The app's own date wheels: tapping an option turns its column to it. Stops at whatever day is in the middle.
-      await field("birth").click();
-      await page.getByRole("option", { name: "1990", exact: true }).click();
-      await page.waitForTimeout(700);
-      await page.locator(".sheet .big").click();
-      await page.locator("dialog[open]").waitFor({ state: "detached" });
+      await field("birth").pressSequentially("01011990"); // the slashes come by themselves
       await field("Email").fill(email);
       await page.locator("input[autocomplete=new-password]").fill(password);
       await page.locator("form button[type=submit]").click();

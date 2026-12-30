@@ -1,4 +1,5 @@
 /** Shared pieces of the signed-out screens. */
+import useStrings from "@/constants/strings";
 import { EXACT } from "./exact";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -6,14 +7,18 @@ import { LANGUAGES } from "@/constants/Data";
 import { router } from "../router";
 import Button from "./Button";
 import { TextField } from "./Field";
-import Logo from "./Logo";
+import { BeerGlass } from "./drink/BeerAmount";
 import { t } from "./i18n";
 
 export function AuthCard({ title, sub, children, hero }: { title: string; sub?: ReactNode; children: ReactNode; hero?: boolean }) {
+  // The tab's title: in the page's HTML it's in English. Signing in has a greeting for a heading, so it's named here.
+  const { getString } = useStrings();
+  const tab = hero ? getString("auth.login.title") : title;
+  useEffect(() => { document.title = `${tab} · Boilà`; }, [tab]);
   return (
     <div className="auth">
       <div className="auth-card">
-        {hero ? <span className="auth-hero"><Logo size={104} /></span> : null}
+        {hero ? <span className="auth-hero"><BeerGlass ml={500} size={88} /></span> : null}
         <h1 className="auth-title">{title}</h1>
         {sub ? <p className="auth-sub">{sub}</p> : null}
         {children}
@@ -33,7 +38,7 @@ export function PasswordField({ label, value, onChange, autoComplete, hint, auto
 /** EN / FR switch, kept in ["selected", "language"] like the APK. */
 export function LanguageSwitch() {
   const queryClient = useQueryClient();
-  const [lang, setLang] = useState<string>(() => (queryClient.getQueryData(["selected", "language"]) as string) || "en");
+  const [lang, setLang] = useState<string>(() => (queryClient.getQueryData(["selected", "language"]) as string) || "fr");
   useEffect(() => { queryClient.setQueryData(["selected", "language"], lang); }, [lang]);
   return (
     <div className="lang-switch" role="group" aria-label={t("Language")}>

@@ -31,14 +31,14 @@ const useStrings = () => {
 	const { data: selectedLanguage } = useSelectedLanguageQuery()
 
 	const { data: userData, error: userError, isLoading: userLoading } = useMe()
-	// Known on the first frame when this phone has it saved, so a French screen doesn't start in English.
-	const [language, setLanguage] = useState<LanguageValues>(() => ((userId ? userData?.language : selectedLanguage) === "fr" ? "fr" : "en"))
+	// French until someone picks English. Known on the first frame when this phone has it saved, so a French screen doesn't start in English.
+	const [language, setLanguage] = useState<LanguageValues>(() => ((userId && userData ? userData.language || "en" : selectedLanguage) === "en" ? "en" : "fr"))
 	const [currentStrings, setCurrentStrings] = useState<any>(() => (language === "fr" ? strings_fr : strings_en))
 
 	useEffect(() => {
 		if (!userId) {
-			setCurrentStrings(selectedLanguage === "fr" ? strings_fr : strings_en)
-			setLanguage(selectedLanguage || "en")
+			setCurrentStrings(selectedLanguage === "en" ? strings_en : strings_fr)
+			setLanguage(selectedLanguage || "fr")
 		} else if (userData && !userLoading && !userError) {
 			switch (userData.language) {
 				case "fr":

@@ -44,7 +44,7 @@ export const useSelectedUsersQuery = () => {
 export const useSelectedLanguageQuery = () => {
 	return useQuery<LanguageValues>({
 		queryKey: ["selected", "language"],
-		queryFn: () => "en", // Initially, English is selected
+		queryFn: () => "fr", // Initially, French is selected
 		enabled: false, // This query won't run automatically
 	});
 };

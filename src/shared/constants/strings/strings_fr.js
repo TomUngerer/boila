@@ -2,7 +2,7 @@ const strings_fr = {
 	app_name: "Boilà",
 	auth: {
 		login: {
-			welcome: "Bienvenue à Marseille",
+			welcome: "T'es à Marseille ?",
 			welcome_sub: "Vois quels potes sont de sortie, retrouve-les et garde un œil sur ce que tu bois.",
 			title: "Connexion",
 			email_label: "Email",

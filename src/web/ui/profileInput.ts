@@ -17,3 +17,17 @@ export function checkProfile(p: ProfileInput, taken: string[] = []): string | nu
   if (p.dob > maxDob()) return "You must be at least 18 years old.";
   return null;
 }
+
+/**
+ * A free username made from a name: "Éloïse Le Goff" gives eloiselegoff, then eloiselegoff1, eloiselegoff2…
+ * Nothing when the name can't make one (another alphabet, too short, rude) or too many are taken.
+ */
+export async function suggestUsername(name: string, isTaken: (username: string) => Promise<boolean>) {
+  const base = name.toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[^a-z0-9]/g, "").slice(0, 20);
+  if (!isValidUsername(base).isValid) return "";
+  for (let n = 0; n < 30; n++) {
+    const end = n ? String(n) : "", username = base.slice(0, 20 - end.length) + end;
+    if (!(await isTaken(username))) return username;
+  }
+  return "";
+}

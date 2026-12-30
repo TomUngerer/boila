@@ -2705,7 +2705,9 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .auth-shell main { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 8px 16px calc(var(--safe-b) + 24px); }
 .auth { width: 100%; max-width: 440px; }
 .auth-card { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 28px 22px 22px; display: flex; flex-direction: column; gap: 16px; }
-.auth-hero { align-self: center; }
+.auth-hero { align-self: center; margin: 8px 0 6px; }
+.auth-hero .glass--disc { background: var(--bg); } /* a circle in the light too; in the dark it's the spotlight, at the end of this file */
+.auth-hero .glass-in { transform: translateY(-3%) scale(0.8125); } /* as in the spotlight: the pint and its foam fit in it */
 .auth-title { font-size: 24px; font-weight: 800; text-align: center; line-height: 1.2; }
 .auth-sub { text-align: center; color: var(--muted); margin-top: -8px; line-height: 1.45; }
 .auth-sub strong { color: var(--ink); }
@@ -3756,6 +3758,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .search input { caret-color: var(--ink); }
 .search input:placeholder-shown { caret-color: transparent; }
 .search-go { --lip: 4px; --face: var(--key); --edge-c: #000000; flex: none; align-self: flex-start; display: grid; place-items: center; width: 48px; height: 40px; margin: 4px 6px 0 0; padding: 0; border: 0; border-radius: 5px; background: var(--face); color: #ffffff; font-size: 17px; box-shadow: 0 var(--lip) 0 var(--edge-c); cursor: pointer; transition: background-color 0.15s, transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.input-action .search-go { margin: 0 3px 4px 0; } /* in a field: room for its edge below, as in the search box */
 .search-go:active { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) {
 	.search { --floor: #1d1e21; --wall: #000000; --rim: #34363b; }
@@ -4453,6 +4456,7 @@ p.small .link { font-size: inherit; }
 .glass--disc { background: var(--line); }
 .glass--bare { background: none; } /* in a day's or a drink's total: a circle and a shadow in the dark only */
 .glass--bare .glass-shadow { display: none; }
+.auth-hero .glass-shadow { display: block; } /* it stands on its circle, as in the logo */
 .today:has(> .beer-backdrop) .glass--disc { background: rgba(0, 0, 0, 0.08); }
 /* In the dark the circle is light, so the glass keeps its black drawing, and all of it stands inside: black on black
    wouldn't show. Empty, it's in the middle; it comes down with the first drink, leaving room for the foam. */
@@ -4644,8 +4648,15 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .cap text { fill: #ffffff; }
 .cap[data-colour="white"] text, .cap[data-colour="gold"] text { fill: #222222; }
 .cap-pile { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; border: 0; color: var(--ink); font: 400 16px/1.25 var(--font); text-align: left; cursor: pointer; }
-.cap-heap { display: flex; flex: 1; min-width: 0; align-items: flex-start; padding-right: 46px; }
-.cap-heap > span { flex: 0 1 34px; min-width: 0; }
+.cap-room { flex: 1; min-width: 0; }
+.cap-row { display: flex; align-items: flex-start; }
+.cap-stacks { display: flex; align-items: flex-end; gap: 6px; }
+@media (max-width: 400px) { .cap-stacks { zoom: 0.82; } } /* five stacks and a long total, on a narrow phone */
+.cap-stack { display: grid; justify-items: center; gap: 6px; }
+.cap-stack > span { display: flex; flex-direction: column-reverse; } /* from the ground up: each lies on the one before */
+.cap-stack > span > span { display: flex; }
+.cap-stack > span > span:not(:first-child) { margin-bottom: -35px; }
+.cap-stack b { color: var(--muted); font: 400 16px/1 var(--font); }
 .cap-points { flex: none; color: var(--muted); text-align: center; }
 .cap-points b { display: block; color: var(--ink); font: 400 26px/1 var(--font); }
 .cap-start { display: grid; gap: 2px; }
@@ -4690,11 +4701,11 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 @media (prefers-color-scheme: dark) { .glass-arrow, .today:has(> .beer-backdrop) .glass-arrow { color: #f3e3c8; } .glass-arrow svg, .today:has(> .beer-backdrop) .glass-arrow svg { opacity: 0.28; } } /* the side lights' */
 @media (prefers-reduced-motion: reduce) { .glass-drink, .glass-arrow svg { transition: none; } }
 /* In the dark, Today's glass and the totals' (.amount) stand in the spotlight: a cream one, with a smaller, fainter one either
-   side. They throw its shadow on the wall both ways, down to the floor. On Today the lights stop there too. */
+   side. They throw its shadow on the wall both ways, down to the floor. */
 @media (prefers-color-scheme: dark) {
 	.glass--disc.glass--lit, .today:has(> .beer-backdrop) .glass--disc.glass--lit { background: rgba(243, 227, 200, 0.8); }
-	.glass-bar > .glass--lit { zoom: 1.15; clip-path: inset(-60px -200px 12%); margin-bottom: -14px; } /* what's cut off below takes no room */
-	.glass-bar .glass-arrow { margin: 24px 34px 0; } /* level with the middle of the glass */
+	.glass-bar > .glass--lit { zoom: 1.15; }
+	.glass-bar .glass-arrow { margin: 6px 34px 0; } /* level with the middle of the glass */
 	.glass--lit { z-index: 0; } /* the side lights stay over the card */
 	.glass--lit::before, .glass--lit::after { content: ""; position: absolute; z-index: -1; inset: 9.5%; border-radius: 50%; background: rgba(243, 227, 200, 0.28); translate: -43%; }
 	.glass--lit::after { translate: 43%; }

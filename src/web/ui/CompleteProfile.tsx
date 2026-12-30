@@ -1,20 +1,31 @@
 /** Signed in, but no profile yet (signed up with Google or by link, or in another browser). */
 import { Wordmark } from "./Logo";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api, q } from "@/lib/convex";
 import { authFns } from "@/lib/supabase";
 import Button from "./Button";
 import ProfileFields from "./ProfileFields";
-import { checkProfile, EMPTY_PROFILE, type ProfileInput } from "./profileInput";
+import { checkProfile, EMPTY_PROFILE, suggestUsername, type ProfileInput } from "./profileInput";
 import { AuthCard } from "./auth";
 import { t } from "./i18n";
+
+const isTaken = (username: string): Promise<boolean> => q((api as any).people.usernameTaken, { username });
 
 export default function CompleteProfile() {
   const updateMe = useMutation((api as any).people.updateMe);
   const me = useQuery(api.people.me, {}); // Google gives a name to start from
   const [typed, setTyped] = useState<Partial<ProfileInput>>({});
-  const p: ProfileInput = { ...EMPTY_PROFILE, firstName: me?.f_name ?? "", lastName: me?.l_name ?? "", ...typed };
+  // …and a username made from it, theirs to change.
+  const [suggested, setSuggested] = useState("");
+  const name = `${me?.f_name ?? ""}${me?.l_name ?? ""}`;
+  useEffect(() => {
+    if (!name) return;
+    let here = true;
+    suggestUsername(name, isTaken).then((u) => { if (here) setSuggested(u); }, () => { /* no signal: they type their own */ });
+    return () => { here = false; };
+  }, [name]);
+  const p: ProfileInput = { ...EMPTY_PROFILE, username: suggested, firstName: me?.f_name ?? "", lastName: me?.l_name ?? "", ...typed };
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const save = async () => {
@@ -23,7 +34,7 @@ export default function CompleteProfile() {
     if (bad) return setError(bad);
     setBusy(true);
     try {
-      if (await q((api as any).people.usernameTaken, { username: p.username.trim() })) return setError(t("That username is taken. Try another one."));
+      if (await isTaken(p.username.trim())) return setError(t("That username is taken. Try another one."));
       await updateMe({ updates: { username: p.username.trim(), f_name: p.firstName.trim(), l_name: p.lastName.trim(), dob: p.dob, language: document.documentElement.lang === "fr" ? "fr" : "en" } });
     } catch (e: any) {
       setError(e?.data?.message ?? t("Something went wrong. Give it another go."));

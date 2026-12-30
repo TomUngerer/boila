@@ -109,9 +109,10 @@ export function TimeField({ value, onChange, step = 5, ...wrap }: FieldProps & {
   return <><OpenField {...wrap} shown={value} onClick={ask} />{sheet}</>;
 }
 
-export function DateField({ value, onChange, min, max, start, ...wrap }: FieldProps & { min: string; max: string; start?: string }) {
-  const [ask, sheet] = useAsk((close) => <DateSheet title={wrap.label} onClose={close} value={value} onPick={onChange} min={min} max={max} start={start} />);
-  return <><OpenField {...wrap} shown={value ? format(new Date(`${value}T12:00:00`), "d MMMM yyyy", { locale: locale() }) : undefined} placeholder={t("Choose a date")} onClick={ask} />{sheet}</>;
+/** The wheels, for a date that can also be typed: a button at the end of a date of birth (BirthField.tsx), like the search box's. */
+export function DateButton({ title, value, onChange, min, max, start }: { title: string; value: string; onChange: (v: string) => void; min: string; max: string; start?: string }) {
+  const [ask, sheet] = useAsk((close) => <DateSheet title={title} onClose={close} value={value >= min && value <= max ? value : ""} onPick={onChange} min={min} max={max} start={start} />);
+  return <><button type="button" className="search-go" aria-haspopup="dialog" aria-label={t("Choose a date")} onClick={ask}><Icon name="cake-candles" size={17} /></button>{sheet}</>;
 }
 
 // ------------------------------------------- the visit form's day and time

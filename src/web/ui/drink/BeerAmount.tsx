@@ -6,6 +6,8 @@ import { GLASSES, type Glass, type Kind } from "./glasses";
 
 const KEG = 30000;
 const PINT = 500;
+/** How many units fill Today's glass, whichever it is: about a pint of beer. */
+const FULL = 1.75;
 const MUG = {
   body: "m101.33 166.18c-.23-.35-.34-.77-.34-1.19v-162.76c0-1.23-1-2.23-2.23-2.23h-93.76c-1.23 0-2.23 1-2.23 2.23v163.21c0 .42-.13.83-.34 1.19-1.91 3.13-2.96 7.31-2.14 9.84.52 1.6 1.31 2.6 2.49 3.22 1.54.82 3.76.99 6.94.99h84.61c3 0 5.13-.15 6.66-.84 1.33-.62 2.21-1.64 2.77-3.37.86-2.65-.33-7.12-2.42-10.28zm-12.12-6.01c0 1.23-1 2.22-2.22 2.22h-70.22c-1.23 0-2.23-1-2.23-2.22v-143.93c0-1.23 1-2.23 2.23-2.23h70.22c1.23 0 2.22 1 2.22 2.23z",
   handle: "m129.29 52.11-.15 49.2c-.03 8.62-6.13 15.59-13.64 15.57l-17.74-.05.04-14.55 7.79.02c6.38.02 11.58-5.91 11.6-13.24l.07-24.77c.02-7.33-5.14-13.29-11.52-13.31l-7.79-.02.04-14.55 17.74.05c7.51.02 13.57 7.03 13.55 15.65z",
@@ -17,17 +19,17 @@ type Held = { ref?: Ref<HTMLSpanElement>; touch?: HTMLAttributes<HTMLSpanElement
 /** What was in Today's glass when it was last on screen: it comes back with it, foam and all, and only what's new is poured. */
 let shown = 0;
 
-/** Today's glass, of the kind that's been picked. The circle stays; only what's on it changes. */
-export function AnyGlass({ kind, ml = 0, size = 80, ref, touch }: { kind: Kind; ml?: number; size?: number } & Held) {
+/** Today's glass, of the kind that's been picked. It fills by units, not ml: 2 cl of spirits count for more than a drop. The circle stays; only what's on it changes. */
+export function AnyGlass({ kind, units = 0, drunk = false, size = 80, ref, touch }: { kind: Kind; units?: number; drunk?: boolean; size?: number } & Held) {
   const poured = useMounted();
-  const [before] = useState(() => Math.min(shown, ml));
-  useEffect(() => { shown = ml; }, [ml]);
-  const now = poured ? ml : before;
+  const [before] = useState(() => Math.min(shown, units));
+  useEffect(() => { shown = units; }, [units]);
+  const fill = Math.min((poured ? units : before) / FULL, 1);
   const box = { width: size * 1.3, height: size * 1.3 };
   return (
     // Only the mug comes down with the first drink, for its foam.
-    <span ref={ref} {...touch} className="glass glass--disc glass--lit" data-empty={kind !== "beer" || !ml || undefined} style={box} aria-hidden="true">
-      {kind === "beer" ? <Mug ml={now} size={size} on /> : <Drawn key={kind} kind={kind} ml={now} size={size} />}
+    <span ref={ref} {...touch} className="glass glass--disc glass--lit" data-empty={kind !== "beer" || !units || undefined} style={box} aria-hidden="true">
+      {kind === "beer" ? <Mug fill={fill} size={size} on /> : <Drawn key={kind} kind={kind} fill={fill} drunk={drunk} size={size} />}
     </span>
   );
 }
@@ -37,16 +39,15 @@ export function BeerGlass({ ml = 0, size = 80, bg = false, round }: { ml?: numbe
   const on = useMounted();
   return (
     <span className={bg ? "glass glass--disc" : "glass glass--disc glass--bare glass--lit"} data-empty={!ml || undefined} style={{ width: size * 1.3, height: size * 1.3 }} aria-hidden="true">
-      <Mug key={round} ml={ml} size={size} on={on} />
+      <Mug key={round} fill={Math.min(ml / PINT, 1)} size={size} on={on} />
     </span>
   );
 }
 
-function Mug({ ml, size, on }: { ml: number; size: number; on: boolean }) {
-  const fill = Math.min(ml / PINT, 1);
-  // Full already when it arrives: its foam is just there. It drops in only when the glass gets to a pint.
-  const [still, setStill] = useState(on && ml >= PINT);
-  if (still && ml < PINT) setStill(false);
+function Mug({ fill, size, on }: { fill: number; size: number; on: boolean }) {
+  // Full already when it arrives: its foam is just there. It drops in only when the glass gets full.
+  const [still, setStill] = useState(on && fill >= 1);
+  if (still && fill < 1) setStill(false);
   const box = { width: size * 1.3, height: size * 1.3 };
   return (
     <span className="glass glass-in" style={box}>
@@ -54,18 +55,18 @@ function Mug({ ml, size, on }: { ml: number; size: number; on: boolean }) {
       <span className="glass-shadow" style={{ width: size * 0.66, height: size * 0.047, left: size * 0.36, top: size * 1.275 }} />
       <span className="glass glass-rock" style={box}>
         <span className="glass-inside" style={{ width: size * 0.46, height: size * 0.95 }}>
-          {/* Under a pint, its surface stays level while the glass tips (clink.ts). A full one has its foam on top. */}
+          {/* Until it's full, its surface stays level while the glass tips (clink.ts). A full one has its foam on top. */}
           <span className="glass-liquid" data-level={(fill > 0 && fill < 1) || undefined} style={{ height: `${(on ? fill : 0) * 100}%` }} />
         </span>
         <svg viewBox="0 0 129.29 180.67" height={size} style={{ marginLeft: size * 0.14 }}><path className="glass-shade" d={MUG.shade} fill="#222222" opacity="0.2" /><path d={MUG.body} fill="#222222" /><path d={MUG.handle} fill="#222222" /></svg>
-        <img className="glass-foam" data-still={still || undefined} data-on={(on && ml >= PINT) || undefined} src="/assets/images/foam.svg" alt="" style={{ height: size * 0.64, bottom: size * 0.635 }} />
+        <img className="glass-foam" data-still={still || undefined} data-on={(on && fill >= 1) || undefined} src="/assets/images/foam.svg" alt="" style={{ height: size * 0.64, bottom: size * 0.635 }} />
       </span>
     </span>
   );
 }
 
 /** Any other glass (glasses.ts). */
-function Drawn({ kind, ml, size }: { kind: Exclude<Kind, "beer">; ml: number; size: number }) {
+function Drawn({ kind, fill, drunk, size }: { kind: Exclude<Kind, "beer">; fill: number; drunk: boolean; size: number }) {
   const g = GLASSES[kind];
   const [x, , w, h] = g.box, px = (size * g.tall) / h, foot = g.foot * px, side = size * 1.3, box = { width: side, height: side };
   return (
@@ -75,10 +76,10 @@ function Drawn({ kind, ml, size }: { kind: Exclude<Kind, "beer">; ml: number; si
         <svg viewBox={g.box.join(" ")} height={h * px} width={w * px}>
           {g.body ? <path d={g.body.shape} fill={g.body.colour} /> : null}
           {g.drink ? <path className="glass-pane" d={g.drink.inside} fill="none" /> : null}
-          {g.drink ? <Level drink={g.drink} id={`in-${kind}`} x={x + w / 2} far={w * 3} px={px} fill={Math.min(ml / g.drink.ml, 1)} /> : null}
+          {g.drink ? <Level drink={g.drink} id={`in-${kind}`} x={x + w / 2} far={w * 3} px={px} fill={fill} /> : null}
           {g.label ? <path d={g.label.shape} fill={g.label.colour} /> : null}
           {g.shade ? <path className="glass-shade" d={g.shade} fill="#222222" opacity={g.dark ?? 0.2} /> : null}
-          {g.opened && ml > 0 ? <path d={g.opened} fill="#222222" /> : null}
+          {g.opened && drunk ? <path d={g.opened} fill="#222222" /> : null}
           <path d={g.shape} fill="#222222" />
         </svg>
       </span>

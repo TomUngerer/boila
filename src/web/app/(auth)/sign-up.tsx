@@ -37,7 +37,7 @@ export default function SignUp() {
       if (await q((api as any).people.usernameTaken, { username: p.username.trim() })) return setError(t("That username is taken. Try another one."));
       const { error: authError } = await supabase.auth.signUp({ email, password, options: { data: {
         dob: p.dob, f_name: p.firstName.trim(), l_name: p.lastName.trim(), username: p.username.trim(), city: "mrs", // the only city for now
-        language: (queryClient.getQueryData(["selected", "language"]) as string) || "en",
+        language: (queryClient.getQueryData(["selected", "language"]) as string) || "fr",
       } } });
       authError ? setError(authError.message) : setSentTo(email.trim());
     } finally {

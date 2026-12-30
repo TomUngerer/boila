@@ -15,7 +15,7 @@ const { title, path } = Astro.props;
 const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur ce que tu bois.";
 ---
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -39,7 +39,7 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
       // Before the first paint: the language this phone last used, and whether to show this page's placeholder
       // (a page for someone signed in, and someone is).
       try {
-        if (localStorage.getItem("boila-lang") === "fr") document.documentElement.lang = "fr";
+        if (localStorage.getItem("boila-lang") === "en") document.documentElement.lang = "en";
         if (signedIn && localStorage.getItem("boila-session")) document.documentElement.dataset.pre = "";
       } catch (e) {}
     </script>
