@@ -77,7 +77,7 @@ function Drawn({ kind, ml, size }: { kind: Exclude<Kind, "beer">; ml: number; si
           {g.drink ? <path className="glass-pane" d={g.drink.inside} fill="none" /> : null}
           {g.drink ? <Level drink={g.drink} id={`in-${kind}`} x={x + w / 2} far={w * 3} px={px} fill={Math.min(ml / g.drink.ml, 1)} /> : null}
           {g.label ? <path d={g.label.shape} fill={g.label.colour} /> : null}
-          {g.shade ? <path className="glass-shade" d={g.shade} fill="#222222" opacity="0.2" /> : null}
+          {g.shade ? <path className="glass-shade" d={g.shade} fill="#222222" opacity={g.dark ?? 0.2} /> : null}
           {g.opened && ml > 0 ? <path d={g.opened} fill="#222222" /> : null}
           <path d={g.shape} fill="#222222" />
         </svg>
