@@ -25,6 +25,7 @@ import { hasPage, placeName } from "./placePage";
 import Icon from "./Icon";
 import { Card, Stats } from "./detail";
 import { Segmented } from "./Field";
+import VisitDetails, { type Which } from "./VisitDetails";
 import { useSlant } from "./slant";
 import { FollowButton } from "./rows";
 import { t, units, nf } from "./i18n";
@@ -151,7 +152,7 @@ export function PeriodStats({ userId }: { userId: string }) {
   const atNow = period === "day" ? isSameDay(date, now) : period === "week" ? isSameWeek(date, now, { weekStartsOn: 1 }) : isSameMonth(date, now);
   const label = useMemo(() => {
     if (period === "day") return isSameDay(date, now) ? getString("me.today") : isSameDay(date, subDays(now, 1)) ? getString("me.yesterday") : format(date, "EEEE d MMMM", { locale });
-    if (period === "week") return atNow ? getString("me.this_week") : `Week of ${format(date, "d MMM", { locale })}`;
+    if (period === "week") return atNow ? getString("me.this_week") : t("Week of %{date}", { date: format(date, "d MMM", { locale }) });
     if (period === "month") return atNow ? getString("me.this_month") : format(date, "MMMM yyyy", { locale });
     return getString("me.total");
   }, [period, date, atNow, language]);
@@ -160,12 +161,14 @@ export function PeriodStats({ userId }: { userId: string }) {
   const unitTotal = s?.totalUnits ?? 0;
   const met = s?.totalAttendees ?? 0;
   // What the two drawings show: they wait for the next period's figures, so the glass doesn't drain and refill in between.
-  const [drawn, setDrawn] = useState({ ml: 0, met: 0, of: "" });
+  const [drawn, setDrawn] = useState({ ml: 0, units: 0, met: 0, of: "" });
   const ml = Math.round(s?.totalMl ?? 0), of = `${period}-${label}`;
   const waiting = drawn.of !== of;
-  if (!loading && (drawn.ml !== ml || drawn.met !== met || drawn.of !== of)) setDrawn({ ml, met, of });
+  if (!loading && (drawn.ml !== ml || drawn.units !== unitTotal || drawn.met !== met || drawn.of !== of)) setDrawn({ ml, units: unitTotal, met, of });
 
   // Its light stays: one period's glass is sent off along the bar, and the next one's slides in once it's known (clink.ts).
+  const [open, setOpen] = useState<Which | null>(null);
+  const press = (which: Which, name: string, n: number) => ({ name: t(name), run: () => setOpen(which), off: !n });
   const amount = useRef<HTMLDivElement>(null), going = useRef<1 | -1 | 0>(0);
   const glasses = () => [...(amount.current?.querySelectorAll<HTMLElement>(".glass--disc") ?? [])];
   function leave(to: 1 | -1) {
@@ -197,15 +200,17 @@ export function PeriodStats({ userId }: { userId: string }) {
       <div className="swipe-zone" {...swipe.handlers} data-dragging={swipe.dragging || undefined}>
       {!drawn.of ? <div className="skeleton" style={{ height: 150 }} /> : (
         <div ref={amount} className="amount-swap" data-waiting={waiting || undefined} style={{ "--dx": `${swipe.dx}px`, "--there": there(swipe.dx) } as CSSProperties}>
-          <BeerAmount ml={drawn.ml} size={70} round={drawn.of} />
+          {/* A day's glass fills by units, like Today's; longer than that, it's how much liquid. */}
+          <BeerAmount ml={drawn.ml} units={drawn.of.startsWith("day-") ? drawn.units : undefined} drunk size={70} round={drawn.of} />
         </div>
       )}
       <Stats tight items={[
-        { icon: <Icon name="location-dot" />, label: getString(venues === 1 ? "me.stat_place" : "me.stat_places"), value: <CountUp value={venues} /> },
-        { icon: <Glass ml={drawn.ml} />, label: getString(unitTotal === 1 ? "me.stat_unit" : "me.stat_units"), value: <CountUp value={unitTotal} /> },
-        { icon: <Dancers n={drawn.met} />, label: getString(met === 1 ? "me.stat_mate" : "me.stat_mates"), value: <CountUp value={met} /> },
+        { icon: <Icon name="location-dot" />, label: getString(venues === 1 ? "me.stat_place" : "me.stat_places"), value: <CountUp value={venues} />, press: press("places", "Where you went", venues) },
+        { icon: <Glass units={drawn.units} />, label: getString(unitTotal === 1 ? "me.stat_unit" : "me.stat_units"), value: <CountUp value={unitTotal} />, press: press("drinks", "What you drank", ml) },
+        { icon: <Dancers n={drawn.met} />, label: getString(met === 1 ? "me.stat_mate" : "me.stat_mates"), value: <CountUp value={met} />, press: press("mates", "Who you were with", met) },
       ]} />
       </div>
+      <VisitDetails which={open} onClose={() => setOpen(null)} date={date} period={period} label={label} />
     </section>
   );
 }

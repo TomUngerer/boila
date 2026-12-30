@@ -96,7 +96,7 @@ export default function UserLayout() {
       <PendingSync userId={userId} />
       <Alerts />
       <Invited />
-      <BoilaCapWon />
+      {path === "/welcome" ? null : <BoilaCapWon />}
       <CarriedToast />
       <AppNav path={path} hiddenOnPhone={!withMenu} userId={userId} />
       <main className={`shell-main ${withMenu ? "has-bottombar" : ""}`} id="main">

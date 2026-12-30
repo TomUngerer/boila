@@ -1,13 +1,13 @@
 import { useEffect, useState, type CSSProperties, type HTMLAttributes, type ReactElement, type Ref } from "react";
 import useStrings from "@/constants/strings";
+import { tappable } from "../clink";
 import { CountUp } from "../motion";
+import { t } from "../i18n";
 import { useMounted } from "../motionPrefs";
-import { GLASSES, type Glass, type Kind } from "./glasses";
+import { FULL, GLASSES, type Glass, type Kind } from "./glasses";
 
 const KEG = 30000;
 const PINT = 500;
-/** How many units fill Today's glass, whichever it is: about a pint of beer. */
-const FULL = 1.75;
 const MUG = {
   body: "m101.33 166.18c-.23-.35-.34-.77-.34-1.19v-162.76c0-1.23-1-2.23-2.23-2.23h-93.76c-1.23 0-2.23 1-2.23 2.23v163.21c0 .42-.13.83-.34 1.19-1.91 3.13-2.96 7.31-2.14 9.84.52 1.6 1.31 2.6 2.49 3.22 1.54.82 3.76.99 6.94.99h84.61c3 0 5.13-.15 6.66-.84 1.33-.62 2.21-1.64 2.77-3.37.86-2.65-.33-7.12-2.42-10.28zm-12.12-6.01c0 1.23-1 2.22-2.22 2.22h-70.22c-1.23 0-2.23-1-2.23-2.22v-143.93c0-1.23 1-2.23 2.23-2.23h70.22c1.23 0 2.22 1 2.22 2.23z",
   handle: "m129.29 52.11-.15 49.2c-.03 8.62-6.13 15.59-13.64 15.57l-17.74-.05.04-14.55 7.79.02c6.38.02 11.58-5.91 11.6-13.24l.07-24.77c.02-7.33-5.14-13.29-11.52-13.31l-7.79-.02.04-14.55 17.74.05c7.51.02 13.57 7.03 13.55 15.65z",
@@ -34,12 +34,12 @@ export function AnyGlass({ kind, units = 0, drunk = false, size = 80, ref, touch
   );
 }
 
-/** A glass that fills with orange up to `ml` (full, with foam, from a pint). Another `round` is another glass, poured already, on the same circle. */
-export function BeerGlass({ ml = 0, size = 80, bg = false, round }: { ml?: number; size?: number; bg?: boolean; round?: string }) {
+/** A glass that fills with orange up to `ml` (full, with foam, from a pint), or by `units` if they're given. Another `round` is another glass, poured already, on the same circle. */
+export function BeerGlass({ ml = 0, units, size = 80, bg = false, round }: { ml?: number; units?: number; size?: number; bg?: boolean; round?: string }) {
   const on = useMounted();
   return (
-    <span className={bg ? "glass glass--disc" : "glass glass--disc glass--bare glass--lit"} data-empty={!ml || undefined} style={{ width: size * 1.3, height: size * 1.3 }} aria-hidden="true">
-      <Mug key={round} fill={Math.min(ml / PINT, 1)} size={size} on={on} />
+    <span {...(bg ? {} : tappable)} className={bg ? "glass glass--disc" : "glass glass--disc glass--bare glass--lit"} data-empty={!ml || undefined} style={{ width: size * 1.3, height: size * 1.3 }} aria-hidden="true">
+      <Mug key={round} fill={Math.min(units === undefined ? ml / PINT : units / FULL, 1)} size={size} on={on} />
     </span>
   );
 }
@@ -106,25 +106,28 @@ function Level({ drink, id, x, far, px, fill }: { drink: NonNullable<Glass["drin
 export function Keg({ size = 80 }: { size?: number }) {
   const box = { width: size * 1.3, height: size * 1.3 };
   return (
-    <span className="glass glass--disc glass--bare glass--lit" style={box} aria-hidden="true">
+    <span {...tappable} className="glass glass--disc glass--bare glass--lit" style={box} aria-hidden="true">
       <span className="glass glass-in" style={box}>
         <span className="glass-shadow" style={{ width: size * 0.84, height: size * 0.047, left: size * 0.27, top: size * 1.275 }} />
-        <img src="/assets/images/keg.svg" alt="" style={{ height: size }} />
+        <span className="glass glass-rock" data-foot={26} style={box}><img src="/assets/images/keg.svg" alt="" style={{ height: size }} /></span>
       </span>
     </span>
   );
 }
 
-/** "1 keg + 3 pints + 250 mL", drawn as kegs and glasses, as on the APK's Today. `round`: what it's the total of, when that changes. */
-export default function BeerAmount({ ml = 0, size = 80, round }: { ml: number; size?: number; round?: string }) {
+/** "1 keg + 3 pints + 250 mL", drawn as kegs and glasses, as on the APK's Today. `round`: what it's the total of, when that changes.
+ * `units`: one glass instead, filled by those, with the ml under it. `drunk`: say that the ml are what was drunk, where units are shown too. */
+export default function BeerAmount({ ml = 0, units, drunk, size = 80, round }: { ml: number; units?: number; drunk?: boolean; size?: number; round?: string }) {
   const { getString } = useStrings();
   const kegs = Math.floor(ml / KEG);
   const pints = Math.floor((ml - kegs * KEG) / PINT);
   const rest = Math.round(ml - kegs * KEG - pints * PINT);
   const parts: { key: string; icon: ReactElement; n?: number; unit: string }[] = [];
-  if (kegs) parts.push({ key: "k", icon: <Keg size={size} />, n: kegs, unit: getString(kegs === 1 ? "units.keg" : "units.kegs") });
-  if (pints) parts.push({ key: "p", icon: <BeerGlass ml={PINT} size={size} round={round} />, n: pints, unit: getString(pints === 1 ? "units.pint" : "units.pints") });
-  if (rest) parts.push({ key: "m", icon: <BeerGlass ml={rest} size={size} round={round} />, n: rest, unit: "ml" });
+  const some = (n: number) => (drunk ? t(n < 2 ? "ml drunk (one)" : "ml drunk") : "ml");
+  if (units !== undefined && ml) parts.push({ key: "d", icon: <BeerGlass ml={ml} units={units} size={size} round={round} />, n: Math.round(ml), unit: some(ml) });
+  else if (kegs) parts.push({ key: "k", icon: <Keg size={size} />, n: kegs, unit: getString(kegs === 1 ? "units.keg" : "units.kegs") });
+  if (units === undefined && pints) parts.push({ key: "p", icon: <BeerGlass ml={PINT} size={size} round={round} />, n: pints, unit: getString(pints === 1 ? "units.pint" : "units.pints") });
+  if (units === undefined && rest) parts.push({ key: "m", icon: <BeerGlass ml={rest} size={size} round={round} />, n: rest, unit: some(rest) });
   if (!parts.length) parts.push({ key: "0", icon: <BeerGlass size={size} round={round} />, unit: getString("units.empty") });
   const said = parts.map((p) => (p.n ? `${p.n} ${p.unit}` : p.unit)).join(" + ");
   return (

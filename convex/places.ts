@@ -5,6 +5,7 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireAdmin, requireEditor } from "./lib/auth";
+import { tellLive } from "./lib/notify";
 import { byNum, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
 
 const lang = v.optional(v.string());
@@ -115,6 +116,7 @@ export const insertLocation = mutation({
     const id = await ctx.db.insert("locations", { attributeIds: [], favouriteCount: 0, ...f, name: f.name, num: n });
     // Live at once (they may be standing in it); an admin looks it over afterwards (edits.ts).
     if (!me.isAdmin) await ctx.db.insert("edits", { kind: "place", num: n, added: true, userId: me._id, status: "waiting", changes: [], at: Date.now() });
+    await tellLive(ctx, me, { kind: "place", num: n, name: f.name, added: true });
     await addHours(ctx, "openingHours", id, args.opening ?? []);
     await addHours(ctx, "happyHours", id, args.happy ?? []);
     return await locationShape(ctx, (await ctx.db.get("locations", id))!, args.language);

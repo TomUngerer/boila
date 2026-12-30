@@ -7,9 +7,13 @@ export default function Sheet({ open, onClose, title, middle, children }: { open
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // One that opens by itself starts at its title: no ring on a button nobody reached for.
+      if (middle) d.querySelector<HTMLElement>("#sheet-title")?.focus();
+    }
     if (!open && d.open) d.close();
-  }, [open]);
+  }, [open, middle]);
   return (
     <dialog
       ref={ref}

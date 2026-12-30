@@ -16,7 +16,7 @@ export default function BoilaCapWon() {
     <Sheet open={!!won && !inFlow()} onClose={close} middle>
       <div className="cap-won">
         <BoilaCap size={148} />
-        <h2 className="sheet-title" id="sheet-title">{t("You've got the Boilà cap!")}</h2>
+        <h2 className="sheet-title" id="sheet-title" tabIndex={-1}>{t("You've got the Boilà cap!")}</h2>
         <p>{t("Thanks for all your help. Your corrections now go live straight away.")}</p>
         <Button block onClick={() => { close(); router.push("/me"); }}>{t("See my caps")}</Button>
         <button type="button" className="link" onClick={close}>{t("Close")}</button>

@@ -59,7 +59,9 @@ function words(n: Doc<"notifications">, fr: boolean) {
     case "cap": return n.capFor === "menu"
       ? fr ? `Tu gagnes une capsule. Merci d'avoir dit ce qu'on y sert : ${at}` : `You earned a bottle cap. Thanks for saying what they serve: ${at}`
       : fr ? `Tu gagnes une capsule. Merci pour l'ajout : ${at}` : `You earned a bottle cap. Thanks for adding: ${at}`;
-    case "editor": return fr ? "Tu as la capsule Boilà ! Tes corrections sont maintenant en ligne tout de suite." : "You've got the Boilà cap! Your corrections now go live straight away.";
+    case "editor": return fr ? "Tu as reçu la capsule Boilà ! Tes corrections sont maintenant en ligne tout de suite." : "You've got the Boilà cap! Your corrections now go live straight away.";
+    case "live_edit": return fr ? `${who} a modifié ${at}. C'est déjà en ligne.` : `${who} changed ${at}. It's already live.`;
+    case "live_add": return fr ? `${who} a ajouté ${at}. C'est déjà en ligne.` : `${who} added ${at}. It's already live.`;
     case "editor_ask": return fr ? `${who} a ${EDITOR_POINTS} points. Tu lui donnes la capsule Boilà ?` : `${who} has ${EDITOR_POINTS} points. Do they get the Boilà cap?`;
     case "edit_no": return (fr ? `Ta modification n'a pas été acceptée : ${at}` : `Your suggested change wasn't approved: ${at}`) + (n.reason ? `. ${n.reason}` : "");
     default: return n.body;

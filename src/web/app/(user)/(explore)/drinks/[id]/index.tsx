@@ -8,7 +8,7 @@ import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { useVisitListByDrink } from "@/api/visits/visits_by_drink";
 import { useIsDrinkFavourited, useToggleUserFavouriteDrink } from "@/api/favourites/drinks";
 import { useIsDrinkDisliked, useToggleUserDislikedDrink } from "@/api/dislikes/drinks";
-import { useIsAdmin } from "@/api/me";
+import { useEditsLive } from "@/api/caps";
 import { LOCATION_HOME_ID } from "@/constants/Data";
 import { calculateUnits } from "@/helpers/calculateUnits";
 import { countryName } from "@/helpers/countries";
@@ -46,7 +46,7 @@ export default function DrinkPage() {
   const { data: logs = [] } = useVisitListByDrink(num);
   const { isFavourited, isLoading: favBusy } = useIsDrinkFavourited(num);
   const { isDisliked, isLoading: disBusy } = useIsDrinkDisliked(num);
-  const { data: isAdmin } = useIsAdmin();
+  const { data: live } = useEditsLive();
   const canEdit = useCanEdit();
   const fav = useToggleUserFavouriteDrink();
   const dis = useToggleUserDislikedDrink();
@@ -84,7 +84,7 @@ export default function DrinkPage() {
           <>
             <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" gone={isDisliked && !isFavourited} disabled={favBusy} onClick={() => { if (!fav.isPending) fav.mutate({ drinkId: num, isFavourite: isFavourited }); }} />
             <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" gone={isFavourited} disabled={disBusy} onClick={() => { if (!dis.isPending) dis.mutate({ drinkId: num, isDisliked }); }} />
-            {canEdit ? <HeroAction icon="pen" label={t(isAdmin ? "Edit drink" : "Suggest a change")} onClick={edit} /> : null}
+            {canEdit ? <HeroAction icon="pen" label={t(live ? "Edit drink" : "Suggest a change")} onClick={edit} /> : null}
           </>
         ) : null}
       />

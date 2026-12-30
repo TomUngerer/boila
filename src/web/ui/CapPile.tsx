@@ -85,7 +85,7 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
         ) : editor ? (
           <>
             <BoilaCap size={46} />
-            <span className="cap-start"><b>{t("The Boilà cap")}</b><span className="muted">{t("Their corrections go live straight away")}</span></span>
+            <span className="cap-start"><b>{t("The Boilà cap")}</b><span className="muted">{t(own ? "Your corrections go live straight away" : "Their corrections go live straight away")}</span></span>
           </>
         ) : (
           <>
@@ -110,7 +110,7 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
         </ul>
         <p className="cap-boila">
           <BoilaCap size={52} />
-          <span><b>{t("The Boilà cap")}</b> <span className="muted">{editor ? t("Their corrections go live straight away") : t("From %{p} points, we may give you this one: your corrections then go live straight away", { p: EDITOR_POINTS })}</span></span>
+          <span className="cap-start"><b>{t("The Boilà cap")}</b><span className="muted">{editor ? t(own ? "Your corrections go live straight away" : "Their corrections go live straight away") : t("From %{p} points, we may give you this one: your corrections then go live straight away", { p: EDITOR_POINTS })}</span></span>
         </p>
         {isAdmin && !own ? <GiveCap userId={userId} editor={editor} /> : null}
         <ul className="cap-key">{FOR.map(([what, words]) => <li key={what}><Cap colour="white" print={what} size={34} /> {t(words)}</li>)}</ul>

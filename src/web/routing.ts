@@ -210,6 +210,8 @@ export const router = {
   back: () => (store.current.idx > 0 ? history.back() : go("/", "replace")),
   /** Out of a flow, to Today: a real step back when that's where it was opened from. */
   home: () => ((history.state as { from?: string } | null)?.from === "/" && store.current.idx > 0 ? history.back() : go("/", "replace")),
+  /** Done with a form: to the page it was about, back if that's where you came from. */
+  backTo: (path: string) => ((history.state as { from?: string } | null)?.from === path && store.current.idx > 0 ? history.back() : go(path, "replace")),
   canGoBack: () => store.current.idx > 0,
   dismiss: () => router.back(),
   dismissAll: () => go("/", "replace"),

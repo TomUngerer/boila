@@ -11,7 +11,15 @@ const SLOP = 6;
 /** How hard it lands, swing after swing, in ms of buzz. */
 const LANDS = [28, 18, 12, 9, 5];
 let wobble: (Animation | undefined)[] = [];
-const stop = () => { for (const a of wobble) a?.cancel(); };
+/** `among`: only the glasses in there; the others go on rocking. */
+const stop = (among?: HTMLElement[]) => {
+  wobble = wobble.filter((a) => {
+    const el = (a?.effect as KeyframeEffect | null | undefined)?.target;
+    if (among && el && !among.some((g) => g.contains(el))) return true;
+    a?.cancel();
+    return false;
+  });
+};
 let hold: { id: number; x: number; lean: number; tipping: boolean } | null = null;
 
 /** The one that stands there, not the one being sent off (sendOff). */
@@ -30,12 +38,12 @@ const corner = (glass: HTMLElement, lean: number) => `${50 + Math.sign(lean) * N
 function settle(glasses: HTMLElement | HTMLElement[], leans: number[], duration: number, tipped = false) {
   dispatchEvent(new Event(CLINK));
   if (reducedMotion()) return haptic();
-  stop();
+  const all = [glasses].flat(), beats: { at: number; ms: number }[] = [], times = leans.map((d) => 0.12 + Math.abs(d) / Math.abs(leans[0]));
+  stop(all);
   // Flat on the ground between two swings: that's where it changes corners, unseen. Smaller swings are quicker.
   // Each landing is felt, closer and closer together, as a glass sounds on a table.
-  const all = [glasses].flat(), beats: { at: number; ms: number }[] = [], times = leans.map((d) => 0.12 + Math.abs(d) / Math.abs(leans[0]));
   const whole = times.reduce((a, b) => a + b, 0) - (tipped ? times[0] / 2 : 0);
-  wobble = all.flatMap((glass, n) => {
+  wobble.push(...all.flatMap((glass, n) => {
     const frames: Keyframe[] = [];
     let at = 0;
     leans.forEach((d, i) => {
@@ -49,7 +57,7 @@ function settle(glasses: HTMLElement | HTMLElement[], leans: number[], duration:
     // The beer turns the other way by as much: level.
     const level = frames.map(({ rotate, offset, easing }) => ({ rotate: `${-parseFloat(String(rotate))}deg`, offset, ...(easing ? { easing } : {}) }));
     return [rock(glass)?.animate(frames, { duration }), beer(glass)?.animate(level as Keyframe[], { duration })];
-  });
+  }));
   knocks(beats);
 }
 
@@ -123,6 +131,19 @@ export function slideAway(glass: HTMLElement, to: 1 | -1): Animation[] {
   return moves.filter((m) => !!m);
 }
 
+/** A tap makes it wobble, away from the finger. */
+function nudge(e: MouseEvent<HTMLElement>) {
+  const box = e.currentTarget.getBoundingClientRect(), to = e.clientX < box.left + box.width / 2 ? 1 : -1;
+  settle(e.currentTarget, [9, -5.5, 3, -1.2, 0.4].map((d) => d * to), 745);
+}
+
+/** A total's glasses and keg (BeerAmount.tsx), just for fun too. A swipe across them is for changing the period, not a tap. */
+let pressed = 0;
+export const tappable = {
+  onPointerDown(e: PointerEvent<HTMLElement>) { pressed = e.clientX; },
+  onClick(e: MouseEvent<HTMLElement>) { if (Math.abs(e.clientX - pressed) < SLOP) nudge(e); },
+};
+
 /** The glass on Today, just for fun: a tap makes it wobble, a swipe tips it with the finger. Nothing is logged. `onTap` may take the tap for itself. */
 export function rocking(onTap: () => boolean) {
   const end = (e: PointerEvent<HTMLElement>) => {
@@ -156,8 +177,7 @@ export function rocking(onTap: () => boolean) {
       const swiped = hold?.tipping; // a mouse clicks at the end of one too
       hold = null;
       if (swiped || onTap()) return;
-      const box = e.currentTarget.getBoundingClientRect(), to = e.clientX < box.left + box.width / 2 ? 1 : -1; // away from the finger
-      settle(e.currentTarget, [9, -5.5, 3, -1.2, 0.4].map((d) => d * to), 745);
+      nudge(e);
     },
   };
 }

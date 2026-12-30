@@ -8,6 +8,7 @@ import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { getMember, requireAdmin, requireEditor } from "./lib/auth";
+import { tellLive } from "./lib/notify";
 import { byNum, iso, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
 
 const lang = v.optional(v.string());
@@ -127,6 +128,7 @@ export const insertDrink = mutation({
     await ctx.db.insert("drinks", { attributeIds: [], favouriteCount: 0, ...f, name: f.name, num });
     // Live at once; an admin looks it over afterwards (edits.ts).
     if (!me.isAdmin) await ctx.db.insert("edits", { kind: "drink", num, added: true, userId: me._id, status: "waiting", changes: [], at: Date.now() });
+    await tellLive(ctx, me, { kind: "drink", num, name: f.name, added: true });
     return { id: num, name: f.name };
   },
 });

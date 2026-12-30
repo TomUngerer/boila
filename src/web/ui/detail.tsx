@@ -5,6 +5,7 @@ import { fr } from "date-fns/locale";
 import { useAttributeByIds, type Attribute } from "@/api/attributes/attributes";
 import useStrings from "@/constants/strings";
 import { Link, router } from "../router";
+import PressButton from "./PressButton";
 import Avatar from "./Avatar";
 import Button from "./Button";
 import Icon from "./Icon";
@@ -112,14 +113,15 @@ export function Card({ title, icon, children, className = "" }: { title?: ReactN
 }
 
 /** Big numbers in a row: "Total logs 12 · Unique 5 · Yours 2". */
-export function Stats({ items, tight }: { items: { label: ReactNode; value: ReactNode; icon?: ReactNode }[]; tight?: boolean }) {
+/** `press`: a figure that opens its details, and what the button is called. */
+export function Stats({ items, tight }: { items: { label: ReactNode; value: ReactNode; icon?: ReactNode; press?: { name: string; run: () => void; off?: boolean } }[]; tight?: boolean }) {
   return (
     <dl className={tight ? "stats stats--tight" : "stats"}>
       {items.map((s, i) => (
         <div key={i} className="stat">
           {s.icon ? <span className="stat-icon" aria-hidden="true">{s.icon}</span> : null}
           <dt>{s.label}</dt>
-          <dd>{s.value}</dd>
+          <dd>{s.value}{s.press ? <PressButton className="stat-press" aria-label={s.press.name} disabled={s.press.off} onClick={s.press.run} /> : null}</dd>
         </div>
       ))}
     </dl>

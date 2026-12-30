@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { PIN } from "./pin";
+import { FULL } from "./drink/glasses";
 
 /*
  * The drawings of the check-in steps, from the designer's SVGs (their shapes, in one colour that follows the theme).
@@ -29,13 +30,13 @@ export const PeopleArt = ({ friends }: { friends: boolean }) => (
   <Art>{friends ? draw([...DANCER_LEFT, ...DANCER_RIGHT]) : draw([WALKING])}</Art>
 );
 
-/** The same glass as a small icon. It fills from empty when it appears, then rises and drains with `ml`. */
-export const Glass = ({ ml }: { ml: number }) => {
+/** The same glass as a small icon. It fills from empty when it appears, then rises and drains with `units`. */
+export const Glass = ({ units }: { units: number }) => {
   const [level, setLevel] = useState(0);
   useEffect(() => {
-    const id = requestAnimationFrame(() => setLevel(ml > 0 ? Math.max(0.15, Math.min(ml / 500, 1) * 0.85) : 0)); // a sip still shows
+    const id = requestAnimationFrame(() => setLevel(units > 0 ? Math.max(0.15, Math.min(units / FULL, 1) * 0.85) : 0)); // a sip still shows
     return () => cancelAnimationFrame(id);
-  }, [ml]);
+  }, [units]);
   return (
     <svg height="17" width={(17 * 40) / 55} fill="currentColor" aria-hidden="true" viewBox="33.5 28 40 55">
       <rect className="step-liquid stat-liquid" data-empty={!level || undefined} x="37" y="33" width="26" height="45" style={{ transform: `scaleY(${level})` }} />

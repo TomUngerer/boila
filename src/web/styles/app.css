@@ -1643,6 +1643,11 @@ button.item:hover {
 	font-weight: 700;
 	margin: 0 var(--around, 20px);
 }
+/* Two or three: the circles are evenly spaced, whatever the words under them, with each + between two of them, level with their middles (a circle is 1.3 × the
+   drawing, --around 0.28 ×). */
+.amount:has(.amount-plus) { flex-wrap: nowrap; }
+.amount:has(.amount-plus) > .row { position: relative; flex: 0 1 108px; min-width: 0; justify-content: center; }
+.amount:has(.amount-plus) .amount-plus { position: absolute; left: 0; top: calc(var(--around) * 2.32); margin: 0; translate: -50% -50%; color: var(--muted); font-size: 20px; line-height: 1; }
 .amount-part > .glass { margin-inline: -80px; }
 .amount-part figcaption { white-space: nowrap; }
 .amount-part .tabular { font-variant-numeric: normal; }
@@ -2802,6 +2807,16 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 @keyframes swap-from-left { from { opacity: 0; transform: translateX(-48px); } }
 
 /* Number first, then one word under it ("2 / lieux"). The word stays the <dt> for screen readers. */
+.card .stats--tight { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* always the three side by side */
+/* One that opens its details: the whole figure is the target, and its circle is the button you see. */
+.stat:has(> dd > .stat-press) { position: relative; }
+.stat-press { position: absolute; inset: 0; padding: 0; border: 0; background: none; border-radius: 5px; cursor: pointer; }
+.stat-press:disabled { cursor: default; }
+.stat:has(.stat-press) .stat-icon { --lip: 4px; --face: #ecf0f1; --edge-c: #cdd4d6; width: 48px; height: 48px; margin-bottom: 6px; background: var(--face); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge-c), 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.stat:has(.stat-press:is(:active, [data-down])) .stat-icon { transform: translateY(var(--lip)); box-shadow: inset 0 0 0 1px var(--edge-c), 0 0 0 var(--edge-c); }
+.stat:has(.stat-press:disabled) .stat-icon { transform: translateY(var(--lip)); box-shadow: none; opacity: 0.5; } /* nothing to open */
+@media (prefers-color-scheme: dark) { .stat:has(.stat-press) .stat-icon { --face: #34363b; --edge-c: #111214; } }
+@media (prefers-reduced-motion: reduce) { .stat:has(.stat-press) .stat-icon { transition: none; } }
 .stats--tight .stat dt {
 	order: 2;
 	white-space: nowrap;
@@ -4450,7 +4465,8 @@ p.small .link { font-size: inherit; }
 .life p { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 0 50px; font: 400 15px/1.15 var(--font); color: var(--muted); text-align: left; }
 .life p b { flex: none; font-weight: 400; font-size: 18px; line-height: 17px; color: var(--ink); }
 /* Tapped and tipped (clink.ts): no zoom, nothing selected, and a swipe across it is the glass's own. */
-.today-glass .glass img { pointer-events: none; }
+.today-glass .glass img, .amount .glass img { pointer-events: none; }
+.amount .glass--disc { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .today-glass .glass { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 /* The glass on its circle. With beer behind it, the circle is a shadow of the beer's own colour. */
 .glass--disc { background: var(--line); }
@@ -4466,6 +4482,7 @@ p.small .link { font-size: inherit; }
 	.amount-part { gap: 8px; }
 	.glass--bare .glass-shadow { display: block; }
 	.amount:has(.amount-plus) .glass--disc { zoom: 0.8; } /* two or three in a row: room for the + */
+	.amount:has(.amount-plus) .amount-plus { top: calc(var(--around) * 2.32 * 0.8); }
 	.glass-in { transform: translateY(-10%) scale(0.8125); transform-origin: 50% 100%; }
 	.glass--disc[data-empty] > .glass-in { transform: translateY(-18.75%) scale(0.8125); }
 }
@@ -4598,8 +4615,8 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .cheers[data-sent] svg { animation: clink 0.5s var(--ease); }
 @keyframes clink { 0% { transform: none; } 35% { transform: scale(1.25) rotate(-8deg); } 60% { transform: scale(0.95) rotate(5deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cheers[data-sent] svg { animation: none; } }
-.slab .cheers:not([data-sent]) { --face: var(--tint); --edge-c: #b8742a; color: #222222; }
-@media (prefers-color-scheme: dark) { .slab .cheers:not([data-sent]) { --face: var(--tint); --edge-c: #b8742a; color: #222222; } } /* the dark rules win otherwise */
+.slab .cheers:not([data-sent]), .slab .editor-acts .btn--primary { --face: var(--tint); --edge-c: #b8742a; color: #222222; }
+@media (prefers-color-scheme: dark) { .slab .cheers:not([data-sent]), .slab .editor-acts .btn--primary { --face: var(--tint); --edge-c: #b8742a; color: #222222; } } /* the dark rules win otherwise */
 /* In the dark, second-line text is cream; the menu's other tabs stay gray, or they'd outshine the one you're on. */
 @media (prefers-color-scheme: dark) { .nav-item:not([aria-current]) { color: #a4a6ab; } }
 @media (prefers-color-scheme: dark) { .nav-brand { color: #f3e3c8; } }
@@ -4654,12 +4671,14 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 @media (max-width: 699px) { .sheet--middle .sheet-panel { inset: 50% 20px auto; transform: translateY(-50%); padding: var(--s5); border-radius: var(--r-lg); animation: sheet-in 0.22s var(--ease); } }
 @keyframes sheet-in { from { opacity: 0; } }
 .cap-won { display: grid; justify-items: center; gap: 14px; padding: 18px 4px 4px; text-align: center; font-family: var(--font); }
-.cap-won .sheet-title { font: 400 24px/1.15 var(--font); }
+.cap-won .sheet-title { font: 400 24px/1.15 var(--font); outline: none; }
 .cap-won p { margin: 0 0 6px; color: var(--muted); }
 .cap-won .cap { margin-bottom: 6px; animation: cap-won 420ms cubic-bezier(0.23, 1, 0.32, 1) both; } /* tossed on the bar: it lands flat */
 @keyframes cap-won { from { opacity: 0; transform: translateY(-36px) rotate(-28deg) scale(0.92); } }
 @media (prefers-reduced-motion: reduce) { .cap-won .cap { animation: none; } }
 .editor-acts { display: flex; gap: 8px; }
+.capped { position: relative; flex: none; display: block; line-height: 0; }
+.capped > .cap { position: absolute; left: -5px; top: -7px; }
 .cap-boila { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; }
 .cap-stacks { display: flex; align-items: flex-end; gap: 6px; }
 @media (max-width: 400px) { .cap-stacks { zoom: 0.82; } } /* five stacks and a long total, on a narrow phone */
@@ -4671,6 +4690,7 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .cap-points { flex: none; color: var(--muted); text-align: center; }
 .cap-points b { display: block; color: var(--ink); font: 400 26px/1 var(--font); }
 .cap-start { display: grid; gap: 2px; }
+.cap-boila .muted { font-size: 14px; }
 .cap-start b { font: 400 18px/1.2 var(--font); }
 .cap-list, .cap-key { margin: 0; padding: 0; list-style: none; }
 .cap-list { display: flex; justify-content: space-between; margin: 18px 0; }
@@ -4729,3 +4749,13 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 	.glass--lit .glass-inside { background: #e2d4bb; } /* the glass is clear, but the shadow behind doesn't show through it */
 	.glass--lit .glass-pane { fill: #e2d4bb; }
 }
+
+/* In the dark, a sheet stands out from the cards behind it: lighter than they are, with a thin edge, and they go darker. */
+@media (prefers-color-scheme: dark) {
+	.sheet::backdrop { background: rgba(0, 0, 0, 0.72); }
+	.sheet-panel { --surface: #292b30; --line: #43464e; box-shadow: 0 0 0 1px #43464e; }
+}
+
+/* While one is open, the page behind stays where it is. */
+html:has(.sheet[open]) { overflow: hidden; }
+.sheet-panel { overscroll-behavior: contain; }

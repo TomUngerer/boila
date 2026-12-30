@@ -7,6 +7,9 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { getMember, requireMember } from "./lib/auth";
+import { drinkShape } from "./catalog";
+import { locationShape } from "./places";
+import { hasBoilaCap } from "./lib/caps";
 import { areBuddies, viewer } from "./lib/buddies";
 import { notify } from "./lib/notify";
 import { byNum, iso, mustNum, parseTime } from "./lib/ids";
@@ -552,6 +555,38 @@ export const visitStatsByPeriod = query({
   args: { userId: v.union(v.id("users"), v.null()), start: v.number(), end: v.number() },
   handler: async (ctx, args) =>
     args.userId ? await statsOf(ctx, await visibleVisits(ctx, args.userId, args.start, args.end)) : await statsOf(ctx, []),
+});
+
+/** What's behind the profile's three figures, counted as statsOf does: where you went, what you drank and who with, the most first. Only ever your own. */
+export const myDetails = query({
+  args: { start: v.optional(v.number()), end: v.optional(v.number()), language: v.optional(v.string()) },
+  handler: async (ctx, { start, end, language }) => {
+    const me = await getMember(ctx);
+    const places = new Map<Id<"locations">, number>(), mates = new Map<string, number>();
+    const drinks = new Map<Id<"drinks">, { glasses: number; ml: number; units: number }>();
+    for (const vis of me ? await visibleVisits(ctx, me._id, start, end) : []) {
+      places.set(vis.locationId, (places.get(vis.locationId) ?? 0) + 1);
+      for (const id of vis.attendeeIds) mates.set(id, (mates.get(id) ?? 0) + 1);
+      for (const r of await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", vis._id)).take(500)) {
+        const n = drinks.get(r.drinkId) ?? { glasses: 0, ml: 0, units: 0 };
+        drinks.set(r.drinkId, { glasses: n.glasses + 1, ml: n.ml + r.ml, units: n.units + calculateUnits(r.ml, r.abv) });
+      }
+    }
+    const out = { places: [] as any[], drinks: [] as any[], mates: [] as any[] };
+    for (const [id, times] of [...places].sort((a, b) => b[1] - a[1])) {
+      const l = await ctx.db.get("locations", id);
+      if (l && !l.special) out.places.push({ ...(await locationShape(ctx, l, language, false)), times }); // home and away aren't places you went to
+    }
+    for (const [id, n] of [...drinks].sort((a, b) => b[1].units - a[1].units || b[1].glasses - a[1].glasses)) {
+      const d = await ctx.db.get("drinks", id);
+      if (d) out.drinks.push({ ...(await drinkShape(ctx, d, language)), glasses: n.glasses, ml: n.ml, units: round(n.units, 1) });
+    }
+    for (const [id, times] of [...mates].sort((a, b) => b[1] - a[1])) {
+      const u = await ctx.db.get("users", id as Id<"users">);
+      if (u?.username) out.mates.push({ user_id: u._id, username: u.username, editor: hasBoilaCap(u), times });
+    }
+    return out;
+  },
 });
 
 export const visitCount = query({

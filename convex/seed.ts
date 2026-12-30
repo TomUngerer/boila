@@ -17,6 +17,7 @@ import { expiresAfter } from "./visits";
 import marseilleData from "./data/marseille-bars.json";
 import corrections from "./data/place-corrections.json";
 import { notify } from "./lib/notify";
+import { EDITOR_POINTS } from "./lib/caps";
 import drinksData from "./data/drinks.json";
 
 const FR: Record<string, string> = {
@@ -830,5 +831,46 @@ export const fakeReview = internalMutation({
     // The last one the real way: it also goes to their phone, if it gets notifications.
     await notify(ctx, { userId: me._id, body: FAKE, kind: "review", actor: "sam_stout", place: bars[3].name, placeNum: bars[3].num });
     return `${menu.length ? 7 : 6} suggestions to review, 5 caps and 10 notifications for @${to}.`;
+  },
+});
+
+/**
+ * For trying Settings, Boilà caps: three of the made-up people (seed:fakeUsers) have the points and wait for an answer,
+ * one has the cap. The admins get the notifications. Dev backends only.
+ *   npx convex run seed:fakeEditors
+ *   npx convex run seed:fakeEditors '{"remove":true}'
+ */
+export const fakeEditors = internalMutation({
+  args: { remove: v.optional(v.boolean()) },
+  handler: async (ctx, { remove }) => {
+    if (env.DEV_EMAIL_INBOX !== "1") throw new Error("Made-up people are for dev backends only.");
+    const FAKE = "(made up editor)", MIN = 60_000, now = Date.now();
+    const PEOPLE = [
+      { username: "ines.hops", state: "asked", caps: ["gold", "black", "blue", "blue", "red", "white", "white"] },
+      { username: "karim13", state: "asked", caps: ["gold", "gold", "red", "white"] },
+      { username: "camille.rouge", state: "asked", caps: ["black", "black", "black", "blue", "blue", "red", "red", "white"] },
+      { username: "theo.panier", state: "yes", caps: ["gold", "gold", "black", "blue", "red", "red", "white", "white"] },
+    ] as const;
+    const bars = (await ctx.db.query("locations").take(200)).filter((l) => !l.special && !l.name.startsWith("Test ")).slice(0, 12);
+    const beers = (await ctx.db.query("drinks").take(200)).filter((d) => !d.name.startsWith("Test ")).slice(0, 12);
+    if (bars.length < 12 || beers.length < 12) throw new Error("Not enough bars or drinks here.");
+    const admins = await ctx.db.query("users").withIndex("by_admin", (q) => q.eq("isAdmin", true)).take(20);
+    for (const p of PEOPLE) {
+      const u = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", p.username)).first();
+      if (!u) throw new Error("Run seed:fakeUsers first.");
+      // From the start each time, so running it again changes nothing.
+      for (const x of await ctx.db.query("edits").withIndex("by_user", (q) => q.eq("userId", u._id).eq("status", "approved")).take(1000)) if (x.reason === FAKE) await ctx.db.delete("edits", x._id);
+      for (const who of [u, ...admins]) for (const n of await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", who._id)).order("desc").take(1000)) {
+        if (n.body === FAKE && (who._id === u._id || n.actor === p.username)) await ctx.db.delete("notifications", n._id);
+      }
+      await ctx.db.patch("users", u._id, { editor: remove ? undefined : p.state });
+      if (remove) continue;
+      for (const [i, cap] of p.caps.entries()) {
+        const drink = i % 3 === 1;
+        await ctx.db.insert("edits", { kind: drink ? "drink" : "place", num: (drink ? beers : bars)[i].num, added: false, userId: u._id, status: "approved", changes: [], at: now - (i + 1) * 1440 * MIN, cap, reason: FAKE });
+      }
+      if (p.state === "asked") for (const admin of admins) await notify(ctx, { userId: admin._id, kind: "editor_ask", actor: p.username, body: FAKE });
+    }
+    return remove ? "Removed." : `${PEOPLE.filter((p) => p.state === "asked").length} people with ${EDITOR_POINTS} points or more to decide on, 1 with the Boilà cap.`;
   },
 });

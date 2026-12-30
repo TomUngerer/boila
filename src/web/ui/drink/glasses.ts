@@ -2,6 +2,9 @@
 export type Kind = "beer" | "wine" | "cocktail" | "shot" | "pastis" | "can";
 export const KINDS: Kind[] = ["beer", "wine", "cocktail", "shot", "pastis", "can"];
 
+/** How many units fill a glass that goes by them (Today's, whichever it is, and the profile's day): about a pint of beer. */
+export const FULL = 1.75;
+
 /** A drawn glass. The beer mug has its own, with its foam (BeerAmount.tsx). Measures are the drawing's own, but for `tall`. */
 export type Glass = {
   /** The drawing's viewBox, cut close: its bottom is the ground. */

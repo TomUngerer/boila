@@ -9,6 +9,7 @@ import { drinkShape } from "./catalog";
 import { requireEditor } from "./lib/auth";
 import { byNum, iso, mustNum } from "./lib/ids";
 import { loggedThere, onMenu } from "./lib/menu";
+import { tellLive } from "./lib/notify";
 import { locationShape } from "./places";
 
 const lang = v.optional(v.string());
@@ -77,8 +78,9 @@ async function bar(ctx: MutationCtx, num: number) {
 }
 
 /** Tell the admins' list. Doing something and undoing it before they've looked leaves nothing to read. */
-async function note(ctx: MutationCtx, me: Doc<"users">, place: number, items: { drinkId: Id<"drinks">; gone: boolean }[]) {
+async function note(ctx: MutationCtx, me: Doc<"users">, l: Doc<"locations">, items: { drinkId: Id<"drinks">; gone: boolean }[]) {
   if (me.isAdmin || !items.length) return;
+  const place = l.num;
   const waiting = (await ctx.db.query("edits").withIndex("by_user", (q) => q.eq("userId", me._id).eq("status", "waiting").eq("added", true)).take(500))
     .find((e) => e.kind === "place" && e.num === place && e.menu);
   let menu = waiting?.menu ?? [];
@@ -90,7 +92,10 @@ async function note(ctx: MutationCtx, me: Doc<"users">, place: number, items: { 
   if (menu.length > MAX_WAITING) throw new ConvexError({ code: "TOO_MANY", message: "Too many suggestions waiting." });
   if (!menu.length) { if (waiting) await ctx.db.delete("edits", waiting._id); return; }
   if (waiting) await ctx.db.patch("edits", waiting._id, { menu, at: Date.now() });
-  else await ctx.db.insert("edits", { kind: "place", num: place, added: true, userId: me._id, status: "waiting", changes: [], menu, at: Date.now() });
+  else {
+    await ctx.db.insert("edits", { kind: "place", num: place, added: true, userId: me._id, status: "waiting", changes: [], menu, at: Date.now() });
+    await tellLive(ctx, me, { kind: "place", num: place, name: l.name });
+  }
 }
 
 /** These are served here. One that's already on the list is confirmed. */
@@ -109,7 +114,7 @@ export const add = mutation({
       else await ctx.db.patch("locationDrinks", row._id, { confirmedAt: Date.now(), ...(row.goneAt !== undefined ? { goneAt: undefined, byHand: true } : {}) });
       if (!row || row.goneAt !== undefined) added.push({ drinkId: d._id, gone: false });
     }
-    await note(ctx, me, place, added);
+    await note(ctx, me, l, added);
     return null;
   },
 });
@@ -125,7 +130,7 @@ export const setGone = mutation({
     const row = await onMenu(ctx, l._id, d._id);
     if (!row || (row.goneAt !== undefined) === gone) return null;
     await ctx.db.patch("locationDrinks", row._id, { goneAt: gone ? Date.now() : undefined });
-    await note(ctx, me, place, [{ drinkId: d._id, gone }]);
+    await note(ctx, me, l, [{ drinkId: d._id, gone }]);
     return null;
   },
 });

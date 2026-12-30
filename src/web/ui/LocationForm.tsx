@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useInsertLocation, useLocation } from "@/api/locations";
 import { usePlaceAttributes } from "@/api/attributes/attributes";
 import { useMyEdit, useSubmitEdit } from "@/api/edits";
-import { useIsAdmin } from "@/api/me";
+import { useEditsLive } from "@/api/caps";
 import { useLocationHappyHours, useLocationOpeningHours } from "@/api/locations/location_hours";
 import { useSelectedHappyHoursQuery, useSelectedLocationTypeQuery, useSelectedOpeningHoursQuery } from "@/api/selected";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
@@ -40,7 +40,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
   const key = `location-${locationId ?? "new"}`;
   const [d, set, clear] = useDraft<Info>(key, () => EMPTY);
   const { data: live, isPending } = useLocation(locationId as any);
-  const { data: isAdmin } = useIsAdmin();
+  const { data: editsLive } = useEditsLive();
   // What you suggested already and is still waiting: the form carries on from there.
   const { data: mine } = useMyEdit("place", locationId);
   const loc: any = live ? { ...live, ...mine } : live;
@@ -115,7 +115,8 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
       if (isNew && from === "explore") return router.replace(`/places/${id}`);
       // Added on the way through a check-in or a visit: back there, with it picked.
       if (isNew) queryClient.setQueryData(["selected", "location"], { id, name: data.name });
-      router.back();
+      if (isNew) router.back();
+      else router.backTo(`/places/${id}`);
     } catch (e: any) {
       setError(friendlyError(e, t("Couldn't save the place.")));
     } finally {
@@ -145,7 +146,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
 
   return (
     <form className="page page--wide form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <Screen options={{ title: isNew ? t("New place") : t(isAdmin ? "Edit place" : "Suggest a change"), headerTitleAlign: "center" }} />
+      <Screen options={{ title: isNew ? t("New place") : t(editsLive ? "Edit place" : "Suggest a change"), headerTitleAlign: "center" }} />
       <div className="split">
         <div className="stack">
           <TextField label={t("Name")} value={d.name} onChange={f("name")} placeholder={t("Place name")} autoComplete="off" autoCapitalize="words" required />
@@ -178,7 +179,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
           <Hours kind="happy" title={t("Happy hours")} rows={happy as any[]} />
         </div>
       </div>
-      <FormFoot error={error} label={isNew ? t("Add place") : t(isAdmin ? "Save changes" : "Suggest this change")} busy={busy} onCancel={() => { finish(); router.back(); }} />
+      <FormFoot error={error} label={isNew ? t("Add place") : t(editsLive ? "Save changes" : "Suggest this change")} busy={busy} onCancel={() => { finish(); router.back(); }} />
     </form>
   );
 }

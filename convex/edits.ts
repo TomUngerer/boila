@@ -10,7 +10,7 @@ import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } fr
 import { drinkFields } from "./catalog";
 import { getMember, requireAdmin, requireEditor } from "./lib/auth";
 import { CAPS, capFor, EDITOR_POINTS, suggestCap, type CapColour } from "./lib/caps";
-import { notify } from "./lib/notify";
+import { notify, notifyAdmins, tellLive } from "./lib/notify";
 import { byNum, iso, nameIn } from "./lib/ids";
 import { capColour, editKind, editValue } from "./schema";
 import { revertMenu } from "./menus";
@@ -155,6 +155,7 @@ export const submit = mutation({
       await apply(ctx, kind, num, live);
       await ctx.db.insert("edits", { kind, num, added: true, live: true, userId: me._id, status: "waiting", changes: live, at: Date.now() });
       changes = changes.filter((c) => !live.includes(c));
+      await tellLive(ctx, me, { kind, num, name: row.name });
     }
     // The form opens with what you suggested before, so what it sends now replaces that.
     const waiting = await waitingBy(ctx, me._id);
@@ -169,9 +170,7 @@ export const submit = mutation({
     }
     if (waiting.length >= MAX_WAITING) throw new ConvexError({ code: "TOO_MANY", message: "Too many suggestions waiting." });
     await ctx.db.insert("edits", { kind, num, added: false, userId: me._id, status: "waiting", changes, at: Date.now() });
-    for (const admin of await ctx.db.query("users").withIndex("by_admin", (q) => q.eq("isAdmin", true)).take(20)) {
-      await notify(ctx, { userId: admin._id, body: `@${me.username} suggested a change to ${row.name}.`, kind: "review", actor: me.username, place: row.name, ...(kind === "place" ? { placeNum: num } : { drinkNum: num }) });
-    }
+    if (!live.length) await notifyAdmins(ctx, { body: `@${me.username} suggested a change to ${row.name}.`, kind: "review", actor: me.username, place: row.name, ...(kind === "place" ? { placeNum: num } : { drinkNum: num }) });
     return live.length ? "partly" : "waiting";
   },
 });
@@ -298,9 +297,7 @@ async function askEditor(ctx: MutationCtx, id: Id<"users">) {
   const u = await ctx.db.get("users", id);
   if (!u || u.editor || u.isAdmin || u.noEdits || (await pointsOf(ctx, id)) < EDITOR_POINTS) return;
   await ctx.db.patch("users", id, { editor: "asked" });
-  for (const admin of await ctx.db.query("users").withIndex("by_admin", (q) => q.eq("isAdmin", true)).take(20)) {
-    await notify(ctx, { userId: admin._id, kind: "editor_ask", actor: u.username, body: `@${u.username} has ${EDITOR_POINTS} points. Do they get the Boilà cap?` });
-  }
+  await notifyAdmins(ctx, { kind: "editor_ask", actor: u.username, body: `@${u.username} has ${EDITOR_POINTS} points. Do they get the Boilà cap?` });
 }
 
 /** Take an editor's change back, but for what someone has changed again since. */

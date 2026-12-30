@@ -15,7 +15,7 @@ import { useUserVisitCurrent } from "@/api/visits";
 import { useIsLocationFavourited, useToggleUserFavouriteLocation } from "@/api/favourites/locations";
 import { useIsLocationDisliked, useToggleUserDislikedLocation } from "@/api/dislikes/locations";
 import { useIsLocationBeen, useToggleUserBeenLocation } from "@/api/been/locations";
-import { useIsAdmin } from "@/api/me";
+import { useEditsLive } from "@/api/caps";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
@@ -51,7 +51,7 @@ export default function LocationPage() {
   const { data: totals } = usePlaceTotals(num);
   const { isFavourited, isLoading: favBusy } = useIsLocationFavourited(num);
   const { isDisliked, isLoading: disBusy } = useIsLocationDisliked(num);
-  const { data: isAdmin } = useIsAdmin();
+  const { data: live } = useEditsLive();
   const canEdit = useCanEdit();
   const { data: current } = useUserVisitCurrent(userId);
   const hereNow = current?.location && String(current.location.id) === String(num);
@@ -108,7 +108,7 @@ export default function LocationPage() {
                   toast(t("Unticked: not been here"), "success", { action: { label: t("Undo"), run: () => been.mutate({ locationId: num, isBeen: false }) } });
                 }} />
             ) : null}
-            {canEdit ? <HeroAction icon="pen" label={t(isAdmin ? "Edit place" : "Suggest a change")} onClick={edit} /> : null}
+            {canEdit ? <HeroAction icon="pen" label={t(live ? "Edit place" : "Suggest a change")} onClick={edit} /> : null}
           </>
         ) : null}
       />

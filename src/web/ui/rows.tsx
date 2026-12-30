@@ -96,8 +96,8 @@ export function ActivityRow({ logs, ...act }: Act & { logs: any[] }) {
   );
 }
 
-/** `note`: said instead of its brewery and style. `where`: instead of its style only. */
-export function DrinkRow({ drink, note, where, ...act }: Act & { drink: any; note?: ReactNode; where?: string }) {
+/** `note`: said instead of its brewery and style. `where`: instead of its style only. `value`: instead of its strength. */
+export function DrinkRow({ drink, note, where, value, ...act }: Act & { drink: any; note?: ReactNode; where?: string; value?: string }) {
   if (!drink) return null;
   const icon = drinkIcon(drink);
   const info = [drink.subtype?.name, drink.type?.name && drink.type?.name !== drink.subtype?.name ? drink.type.name : null].filter(Boolean).join(" · ");
@@ -107,19 +107,20 @@ export function DrinkRow({ drink, note, where, ...act }: Act & { drink: any; not
       media={tile(<Icon name={icon} size={22} />)}
       title={<span className="marked"><span>{drink.name}</span><DrinkMark id={drink.id} /></span>}
       sub={note ?? ([drink.brewery && String(drink.brewery).toLowerCase() !== String(drink.name).toLowerCase() ? drink.brewery : null, where ?? info].filter(Boolean).join(" · ") || undefined)}
-      meta={drink.alcohol_percentage != null ? abv(drink.alcohol_percentage) : undefined}
+      meta={value ?? (drink.alcohol_percentage != null ? abv(drink.alcohol_percentage) : undefined)}
     />
   );
 }
 
+/** With the Boilà cap on their photo, for whoever has it. */
 export function UserRow({ user, follow = true, photo = 48, ...act }: Act & { user: any; follow?: boolean; photo?: number }) {
   if (!user) return null;
   return (
     <Row
       {...act}
       end={act.end ?? (follow ? <FollowButton userId={user.user_id} size="small" /> : undefined)}
-      media={<Avatar userId={user.user_id} size={photo} />}
-      title={user.editor ? <span className="marked"><span>{user.username}</span><BoilaCap size={26} /><span className="sr-only">{t("The Boilà cap")}</span></span> : user.username}
+      media={user.editor ? <span className="capped"><Avatar userId={user.user_id} size={photo} /><BoilaCap size={Math.round(photo * 0.6)} /></span> : <Avatar userId={user.user_id} size={photo} />}
+      title={user.editor ? <>{user.username}<span className="sr-only">, {t("The Boilà cap")}</span></> : user.username}
       sub={[user.f_name, user.l_name].filter(Boolean).join(" ")}
     />
   );
