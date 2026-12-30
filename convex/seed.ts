@@ -16,6 +16,7 @@ import { nextNum } from "./lib/ids";
 import { expiresAfter } from "./visits";
 import marseilleData from "./data/marseille-bars.json";
 import corrections from "./data/place-corrections.json";
+import details from "./data/place-details.json";
 import { notify } from "./lib/notify";
 import { EDITOR_POINTS } from "./lib/caps";
 import drinksData from "./data/drinks.json";
@@ -341,7 +342,7 @@ export const fillDrinks = internalMutation({
 });
 
 /** Websites that are gone, or that spammers have taken over (checked 29 December 2026). */
-const DEAD_SITES = /lamerveilleuse\.org|vertigobarfood\.com|lamaisonhantee\.net|grandbardesgoudes\.com|manneken-pis-marseille\.fr|elachedecuba\.com|lebierepauljack\.com|u-percut\.fr|barakajeux\.com|club27fr|damdys\.fr/i;
+const DEAD_SITES = /lamerveilleuse\.org|vertigobarfood\.com|lamaisonhantee\.net|grandbardesgoudes\.com|manneken-pis-marseille\.fr|elachedecuba\.com|lebierepauljack\.com|u-percut\.fr|barakajeux\.com|club27fr|damdys\.fr|asile404\.org/i;
 
 /** Adds the amenities and drink labels above that a database seeded earlier doesn't have yet. Can be run again: `npx convex run seed:labels` */
 export const labels = internalMutation({
@@ -429,6 +430,52 @@ export const fillPlaces = internalMutation({
       }
     }
     return `Places: ${added} added, ${filled} filled in, ${hours} opening-hour rows, ${sites} dead websites removed.`;
+  },
+});
+
+/**
+ * Fills what's still empty in the places of convex/data/place-details.json: phone, website, Instagram, hours, happy hours, and
+ * their amenities. Safe on the live database: nothing already there changes, a place that has another name now is left alone,
+ * and one that members have corrected gets no amenities. `check: true` only says what it would do. Can be run again.
+ *
+ *   npx convex run seed:fillDetails '{"check":true}'
+ */
+export const fillDetails = internalMutation({
+  args: { check: v.optional(v.boolean()) },
+  returns: v.array(v.string()),
+  handler: async (ctx, { check }) => {
+    const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
+    const said: string[] = [];
+    const place = (osmId: string) => ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", osmId)).unique();
+    for (const d of details.deadSites) {
+      const l = await place(d.osmId);
+      if (!l || l.website !== d.website) continue;
+      if (!check) await ctx.db.patch("locations", l._id, { website: undefined });
+      said.push(`${d.name}: its website is gone, removed`);
+    }
+    type Hour = { days: number[]; open: string; close: string };
+    const places: { osmId: string; name: string; phone?: string; website?: string; instagram?: string; hours?: Hour[]; happy?: Hour[]; attrs?: string[] }[] = details.places;
+    for (const d of places) {
+      const l = await place(d.osmId);
+      if (l?.name !== d.name) { said.push(`${d.name}: left alone (${l ? `now ${l.name}` : "not here"})`); continue; }
+      const did: string[] = [];
+      const patch: { phone?: string; website?: string; instagram?: string; attributeIds?: Id<"attributes">[] } = {};
+      for (const f of ["phone", "website", "instagram"] as const) if (!l[f] && d[f]) { patch[f] = d[f]; did.push(f); }
+      const corrected = await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", "place").eq("num", l.num)).first();
+      const more = (d.attrs ?? []).filter((a) => { const id = amenities.get(a); return id && !l.attributeIds.includes(id); });
+      if (more.length && !corrected) {
+        patch.attributeIds = [...l.attributeIds, ...more.map((a) => amenities.get(a)!)];
+        did.push(...more);
+      }
+      if (Object.keys(patch).length && !check) await ctx.db.patch("locations", l._id, patch);
+      for (const [table, rows] of [["openingHours", d.hours], ["happyHours", d.happy]] as const) {
+        if (!rows || await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", l._id)).first()) continue;
+        did.push(table === "happyHours" ? "happy hour" : "hours");
+        if (!check) for (const h of rows) await ctx.db.insert(table, { num: await nextNum(ctx, table), locationId: l._id, days: h.days, openTime: h.open, closeTime: h.close });
+      }
+      if (did.length) said.push(`${d.name}: ${did.join(", ")}`);
+    }
+    return check ? ["Nothing changed, only checked:", ...said] : said;
   },
 });
 

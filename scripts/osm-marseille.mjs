@@ -81,7 +81,7 @@ const KNOWN = { "la beer'ocratie": "Craft beer bar", "le chaperon rouge": "Pub",
 /** Mapped as breweries, wrongly ("brasserie" also means a restaurant), or a swimming pool, or the same place twice. */
 const SKIP = /^(le français|au bord de l'eau|comptoir longchamp|piscine des caves|brasserie de la plaine)$/i;
 /** Websites that are gone, or that spammers have taken over (checked 29 December 2026). */
-const DEAD = /lamerveilleuse\.org|vertigobarfood\.com|lamaisonhantee\.net|grandbardesgoudes\.com|manneken-pis-marseille\.fr|elachedecuba\.com|lebierepauljack\.com|u-percut\.fr|barakajeux\.com|club27fr|damdys\.fr/i;
+const DEAD = /lamerveilleuse\.org|vertigobarfood\.com|lamaisonhantee\.net|grandbardesgoudes\.com|manneken-pis-marseille\.fr|elachedecuba\.com|lebierepauljack\.com|u-percut\.fr|barakajeux\.com|club27fr|damdys\.fr|asile404\.org/i;
 /** What the bars' own websites say and the map doesn't (read 29 December 2026). */
 const all = [1, 2, 3, 4, 5, 6, 7];
 const OWN = {

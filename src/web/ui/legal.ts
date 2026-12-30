@@ -181,7 +181,7 @@ export const TERMS: Both = {
       "If what you add is wrong or made up, Boilà can stop you adding and correcting places and drinks. The rest of the app keeps working.",
     ] },
     { title: "Bars and drinks", body: [
-      "Opening hours, happy hours, strengths and addresses come from people and can be wrong or out of date. Check with the bar if it matters. Places come from OpenStreetMap contributors (ODbL), and some addresses from the French Base Adresse Nationale and business register (Licence Ouverte). Boilà isn't connected with the places and brands it lists.",
+      "Opening hours, happy hours, strengths and addresses come from people and can be wrong or out of date. Check with the bar if it matters. Places come from OpenStreetMap contributors (ODbL), and some addresses from the French Base Adresse Nationale and business register (Licence Ouverte). Some phone numbers, hours and amenities come from the bars' own websites and the Marseille tourist office (DATAtourisme, Licence Ouverte). Boilà isn't connected with the places and brands it lists.",
     ] },
     { title: "If something goes wrong", body: [
       "Boilà is made with care but comes as it is: it can break, change or stop. If it's going to close, we'll try to tell you first.",
@@ -221,7 +221,7 @@ export const TERMS: Both = {
       "Si ce que tu ajoutes est faux ou inventé, Boilà peut t'empêcher d'ajouter et de corriger des lieux et des boissons. Le reste de l'appli continue de marcher.",
     ] },
     { title: "Les bars et les boissons", body: [
-      "Horaires, happy hours, degrés et adresses viennent des gens et peuvent être faux ou dépassés. Vérifie auprès du bar si c'est important. Les lieux viennent des contributeurs d'OpenStreetMap (ODbL), et certaines adresses de la Base Adresse Nationale et du registre des entreprises (Licence Ouverte). Boilà n'a pas de lien avec les lieux et marques affichés.",
+      "Horaires, happy hours, degrés et adresses viennent des gens et peuvent être faux ou dépassés. Vérifie auprès du bar si c'est important. Les lieux viennent des contributeurs d'OpenStreetMap (ODbL), et certaines adresses de la Base Adresse Nationale et du registre des entreprises (Licence Ouverte). Certains téléphones, horaires et équipements viennent des sites des bars et de l'Office de Tourisme de Marseille (DATAtourisme, Licence Ouverte). Boilà n'a pas de lien avec les lieux et marques affichés.",
     ] },
     { title: "En cas de problème", body: [
       "Boilà est fait avec soin mais fourni tel quel : il peut tomber en panne, changer ou s'arrêter. S'il doit fermer, on essaiera de te prévenir avant.",
