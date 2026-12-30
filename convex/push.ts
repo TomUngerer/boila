@@ -1,4 +1,5 @@
 /** The phones that get notifications, and what each one says there. The sending itself: pushSend.ts. */
+import { EDITOR_POINTS } from "./lib/caps";
 import { opensAt } from "./lib/opens";
 import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
@@ -44,7 +45,7 @@ function words(n: Doc<"notifications">, fr: boolean) {
   const who = `@${n.actor}`, at = n.place ?? "";
   // The two that aren't places: "at home", not "at Home / Shop".
   const where = at === "Home / Shop" ? (fr ? "à la maison" : "at home") : at === "Away" ? (fr ? "hors de Marseille" : "away from Marseille") : `${fr ? "à" : "at"} ${at}`;
-  switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" || n.kind === "cap" ? n.kind : undefined) {
+  switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" || n.kind === "cap" || n.kind === "editor" ? n.kind : undefined) {
     case "follow": return fr ? `${who} veut t'ajouter comme pote.` : `${who} wants to add you as a mate.`;
     case "buddies": return fr ? `${who} et toi, vous êtes maintenant potes !` : `You and ${who} are now mates!`;
     case "cheers": return fr ? `${who} te dit Santé !` : `${who} says Cheers!`;
@@ -58,6 +59,8 @@ function words(n: Doc<"notifications">, fr: boolean) {
     case "cap": return n.capFor === "menu"
       ? fr ? `Tu gagnes une capsule. Merci d'avoir dit ce qu'on y sert : ${at}` : `You earned a bottle cap. Thanks for saying what they serve: ${at}`
       : fr ? `Tu gagnes une capsule. Merci pour l'ajout : ${at}` : `You earned a bottle cap. Thanks for adding: ${at}`;
+    case "editor": return fr ? "Tu as la capsule Boilà ! Tes corrections sont maintenant en ligne tout de suite." : "You've got the Boilà cap! Your corrections now go live straight away.";
+    case "editor_ask": return fr ? `${who} a ${EDITOR_POINTS} points. Tu lui donnes la capsule Boilà ?` : `${who} has ${EDITOR_POINTS} points. Do they get the Boilà cap?`;
     case "edit_no": return (fr ? `Ta modification n'a pas été acceptée : ${at}` : `Your suggested change wasn't approved: ${at}`) + (n.reason ? `. ${n.reason}` : "");
     default: return n.body;
   }

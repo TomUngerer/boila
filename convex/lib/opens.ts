@@ -11,6 +11,8 @@ export function opensAt({ kind, actor, place, drink }: Note, on: boolean): strin
     case "review": return drink ? `/settings/review?kind=drink&num=${drink}` : place ? `/settings/review?kind=place&num=${place}` : "/settings/review";
     // Their page has the button to answer with.
     case "follow": case "buddies": case "cheers": case "cheers_back": return person;
+    case "editor": return "/me";
+    case "editor_ask": return "/settings/editors";
     default: return page ?? person;
   }
 }

@@ -1,4 +1,5 @@
 import { thisDay } from "@/helpers/night";
+import BoilaCapWon from "../../ui/BoilaCapWon";
 import CarriedToast from "../../ui/CarriedToast";
 import { useAuth } from "@/providers/AuthProvider";
 import { useReadNotification } from "@/api/notifications";
@@ -95,6 +96,7 @@ export default function UserLayout() {
       <PendingSync userId={userId} />
       <Alerts />
       <Invited />
+      <BoilaCapWon />
       <CarriedToast />
       <AppNav path={path} hiddenOnPhone={!withMenu} userId={userId} />
       <main className={`shell-main ${withMenu ? "has-bottombar" : ""}`} id="main">

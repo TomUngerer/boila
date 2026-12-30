@@ -13,6 +13,7 @@ import { ago } from "./ago";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
 import { Cheers } from "./StepArt";
+import BoilaCap from "./BoilaCap";
 import Button from "./Button";
 import PressButton from "./PressButton";
 import { friendlyError } from "./errors";
@@ -118,7 +119,7 @@ export function UserRow({ user, follow = true, photo = 48, ...act }: Act & { use
       {...act}
       end={act.end ?? (follow ? <FollowButton userId={user.user_id} size="small" /> : undefined)}
       media={<Avatar userId={user.user_id} size={photo} />}
-      title={user.username}
+      title={user.editor ? <span className="marked"><span>{user.username}</span><BoilaCap size={26} /><span className="sr-only">{t("The Boilà cap")}</span></span> : user.username}
       sub={[user.f_name, user.l_name].filter(Boolean).join(" ")}
     />
   );

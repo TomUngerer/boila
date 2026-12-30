@@ -7,6 +7,7 @@ import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { hasBoilaCap } from "./lib/caps";
 import { areBuddies } from "./lib/buddies";
 import { getMember, requireMember } from "./lib/auth";
 import { notify } from "./lib/notify";
@@ -229,7 +230,7 @@ export const userList = query({
     const rows = await ctx.db.query("users").take(2000);
     return rows
       .filter((u) => u.username !== undefined)
-      .map((u) => ({ user_id: u._id, f_name: u.firstName ?? "", l_name: u.lastName ?? "", username: u.username! }));
+      .map((u) => ({ user_id: u._id, f_name: u.firstName ?? "", l_name: u.lastName ?? "", username: u.username!, editor: hasBoilaCap(u) }));
   },
 });
 
@@ -244,7 +245,7 @@ export const usernameTaken = query({
 
 async function mini(ctx: QueryCtx, id: Id<"users">) {
   const u = await ctx.db.get("users", id);
-  return { user_id: id, username: u?.username ?? "", f_name: u?.firstName ?? "", l_name: u?.lastName ?? "" };
+  return { user_id: id, username: u?.username ?? "", f_name: u?.firstName ?? "", l_name: u?.lastName ?? "", editor: !!u && hasBoilaCap(u) };
 }
 
 /** useUserRelationships: "friends" = who they said yes to; "followers" = who said yes to them. Someone else's: only the buddies. */

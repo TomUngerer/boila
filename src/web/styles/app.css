@@ -4645,11 +4645,22 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 /* Bottle caps, for improving places and drinks: on their own, in a pile on a profile, and to pick when approving. */
 .cap { position: relative; display: inline-block; flex: none; }
 .cap img, .cap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cap--boila img { inset: -3.13% auto auto -3%; width: 106%; height: 106.26%; max-width: none; } /* its orange line is outside the cap */
 .cap text { fill: #ffffff; }
 .cap[data-colour="white"] text, .cap[data-colour="gold"] text { fill: #222222; }
 .cap-pile { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; border: 0; color: var(--ink); font: 400 16px/1.25 var(--font); text-align: left; cursor: pointer; }
 .cap-room { flex: 1; min-width: 0; }
 .cap-row { display: flex; align-items: flex-start; }
+@media (max-width: 699px) { .sheet--middle .sheet-panel { inset: 50% 20px auto; transform: translateY(-50%); padding: var(--s5); border-radius: var(--r-lg); animation: sheet-in 0.22s var(--ease); } }
+@keyframes sheet-in { from { opacity: 0; } }
+.cap-won { display: grid; justify-items: center; gap: 14px; padding: 18px 4px 4px; text-align: center; font-family: var(--font); }
+.cap-won .sheet-title { font: 400 24px/1.15 var(--font); }
+.cap-won p { margin: 0 0 6px; color: var(--muted); }
+.cap-won .cap { margin-bottom: 6px; animation: cap-won 420ms cubic-bezier(0.23, 1, 0.32, 1) both; } /* tossed on the bar: it lands flat */
+@keyframes cap-won { from { opacity: 0; transform: translateY(-36px) rotate(-28deg) scale(0.92); } }
+@media (prefers-reduced-motion: reduce) { .cap-won .cap { animation: none; } }
+.editor-acts { display: flex; gap: 8px; }
+.cap-boila { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; }
 .cap-stacks { display: flex; align-items: flex-end; gap: 6px; }
 @media (max-width: 400px) { .cap-stacks { zoom: 0.82; } } /* five stacks and a long total, on a narrow phone */
 .cap-stack { display: grid; justify-items: center; gap: 6px; }

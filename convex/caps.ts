@@ -2,8 +2,18 @@
 import { v } from "convex/values";
 import { query } from "./_generated/server";
 import { getMember } from "./lib/auth";
-import { capFor } from "./lib/caps";
+import { capFor, hasBoilaCap } from "./lib/caps";
 import { capColour, capFor as capForValue } from "./schema";
+
+/** The Boilà cap: an editor's, and an admin's. Not while they're stopped. */
+export const isEditor = query({
+  args: { user: v.id("users") },
+  returns: v.boolean(),
+  handler: async (ctx, { user }) => {
+    const u = (await getMember(ctx)) ? await ctx.db.get("users", user) : null;
+    return !!u && hasBoilaCap(u);
+  },
+});
 
 /** Newest first. */
 export const of = query({

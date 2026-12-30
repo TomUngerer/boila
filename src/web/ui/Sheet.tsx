@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { t } from "./i18n";
 
-/** A bottom sheet on phones, a centred dialog on wide screens. Uses <dialog>, so Esc and focus work. Without `title`, what's inside has its own (id "sheet-title") and its own way to close. */
-export default function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode }) {
+/** A bottom sheet on phones, a centred dialog on wide screens. `middle`: in the middle on phones too. Uses <dialog>, so Esc and focus work. Without `title`, what's inside has its own (id "sheet-title") and its own way to close. */
+export default function Sheet({ open, onClose, title, middle, children }: { open: boolean; middle?: boolean; onClose: () => void; title?: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -13,7 +13,7 @@ export default function Sheet({ open, onClose, title, children }: { open: boolea
   return (
     <dialog
       ref={ref}
-      className="sheet"
+      className={middle ? "sheet sheet--middle" : "sheet"}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="sheet-title"

@@ -18,6 +18,8 @@ export type ToReview = {
 	num: number
 	/** Something new, already live, rather than a change. */
 	added: boolean
+	/** An editor's change, already live: refusing it undoes it. */
+	live: boolean
 	name: string | null
 	username: string | null
 	user_id: string
@@ -81,6 +83,20 @@ export const useReview = () => {
 		},
 		// Also when it failed: someone else may have dealt with it.
 		onSettled: refresh,
+	})
+}
+
+/** Admins: who has the points for the Boilà cap (`asked`), and who has it. */
+export const useEditors = (on = true) =>
+	useQuery({ queryKey: ["edits", "editors"], queryFn: () => q(api.edits.editors, {}), enabled: on })
+
+/** Admins: give someone the Boilà cap, or not. */
+export const useSetEditor = () => {
+	const queryClient = useQueryClient()
+	return useMutation({
+		networkMode: "always",
+		mutationFn: (x: { user: string; editor: boolean }) => mNow(api.edits.setEditor, { user: x.user as any, editor: x.editor }),
+		onSettled: () => Promise.all(["edits", "caps", "users", "friends"].map((k) => queryClient.invalidateQueries({ queryKey: [k] }))),
 	})
 }
 

@@ -1,12 +1,17 @@
 import { useCallback, useState } from "react";
-import { useCaps } from "@/api/caps";
+import { useCaps, useIsEditor } from "@/api/caps";
+import { useSetEditor } from "@/api/edits";
 import { useIsAdmin } from "@/api/me";
-import { CAPS, COLOURS, type CapColour, type CapFor } from "../../../convex/lib/caps";
+import { CAPS, COLOURS, EDITOR_POINTS, type CapColour, type CapFor } from "../../../convex/lib/caps";
+import BoilaCap from "./BoilaCap";
+import Button from "./Button";
 import Cap from "./Cap";
 import PressButton from "./PressButton";
 import Sheet from "./Sheet";
 import { useCanEdit } from "./editing";
+import { friendlyError } from "./errors";
 import { nf, t } from "./i18n";
+import { toast } from "./toast";
 
 /** In a row: how wide one is, and how far the next one lies from it. */
 const SIZE = 46, STEP = 34;
@@ -43,14 +48,29 @@ function Pile({ caps }: { caps: { colour: CapColour; what: CapFor }[] }) {
   );
 }
 
+/** Admins, on someone's profile: give them the Boilà cap, or take it back. */
+function GiveCap({ userId, editor }: { userId: string; editor: boolean }) {
+  const set = useSetEditor();
+  const run = async () => {
+    try {
+      await set.mutateAsync({ user: userId, editor: !editor });
+      toast(t(editor ? "Taken back. They haven't been told." : "Given. They'll be told."));
+    } catch (e) {
+      toast(friendlyError(e, t("Couldn't save. Try again.")), "error");
+    }
+  };
+  return <Button variant="light" loading={set.isPending} onClick={run}>{t(editor ? "Take the Boilà cap back" : "Give the Boilà cap")}</Button>;
+}
+
 /** The pile on a profile. Someone with none has no pile; on your own, it says how to start one. */
 export default function CapPile({ userId, own }: { userId: string; own?: boolean }) {
   const { data: caps } = useCaps(userId);
+  const { data: editor = false } = useIsEditor(userId);
   const { data: isAdmin } = useIsAdmin();
   const canEdit = useCanEdit();
   const [open, setOpen] = useState(false);
   // An admin's own changes aren't reviewed, so they earn none; nor does someone who can't edit.
-  if (!caps || (!caps.length && !(own && canEdit && isAdmin === false))) return null;
+  if (!caps || (!caps.length && !editor && !(own ? canEdit && isAdmin === false : isAdmin))) return null;
   const points = caps.reduce((n, c) => n + CAPS[c.colour], 0);
   return (
     <>
@@ -58,13 +78,19 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
         {caps.length ? (
           <>
             <Pile caps={caps} />
+            {editor ? <BoilaCap size={SIZE} /> : null}
             <span className="cap-points"><b>{nf(points)}</b> {t(points === 1 ? "point" : "points")}</span>
-            <span className="sr-only">{t(caps.length === 1 ? "%{n} bottle cap" : "%{n} bottle caps", { n: caps.length })}</span>
+            <span className="sr-only">{t(caps.length === 1 ? "%{n} bottle cap" : "%{n} bottle caps", { n: caps.length })}{editor ? `, ${t("The Boilà cap")}` : ""}</span>
+          </>
+        ) : editor ? (
+          <>
+            <BoilaCap size={46} />
+            <span className="cap-start"><b>{t("The Boilà cap")}</b><span className="muted">{t("Their corrections go live straight away")}</span></span>
           </>
         ) : (
           <>
             <Cap colour="gold" print="place" size={46} />
-            <span className="cap-start"><b>{t("Collect bottle caps")}</b><span className="muted">{t("Add or correct places and drinks")}</span></span>
+            <span className="cap-start"><b>{t(own ? "Collect bottle caps" : "No bottle caps yet")}</b><span className="muted">{t(own ? "Add or correct places and drinks" : "Give the Boilà cap")}</span></span>
           </>
         )}
       </PressButton>
@@ -82,6 +108,11 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
             );
           })}
         </ul>
+        <p className="cap-boila">
+          <BoilaCap size={52} />
+          <span><b>{t("The Boilà cap")}</b> <span className="muted">{editor ? t("Their corrections go live straight away") : t("From %{p} points, we may give you this one: your corrections then go live straight away", { p: EDITOR_POINTS })}</span></span>
+        </p>
+        {isAdmin && !own ? <GiveCap userId={userId} editor={editor} /> : null}
         <ul className="cap-key">{FOR.map(([what, words]) => <li key={what}><Cap colour="white" print={what} size={34} /> {t(words)}</li>)}</ul>
       </Sheet>
     </>

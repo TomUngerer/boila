@@ -21,7 +21,7 @@ function kindOf(pathname: string): Kind {
   if (s[0] === "me") return "me";
   if (s[0] === "invite" || ((s[0] === "users" && s.length === 2) || (s[0].startsWith("@") && s.length === 1))) return "profile";
   if (pathname === "/stats") return "tallies";
-  if (s[0] === "settings") return last === "review" || last === "stopped" ? "list" : "menu";
+  if (s[0] === "settings") return last === "review" || last === "stopped" || last === "editors" ? "list" : "menu";
   if (s[0] === "drinks" && s.length === 2) return "drink";
   if (["places", "crawls"].includes(s[0]) && s.length === 2) return "detail";
   return "list";

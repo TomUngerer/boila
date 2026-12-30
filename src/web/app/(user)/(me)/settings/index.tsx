@@ -2,7 +2,7 @@ import { version } from "../../../../../../package.json";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useIsAdmin, useMe, useUpdateMe } from "@/api/me";
-import { useStopped, useToReviewCount } from "@/api/edits";
+import { useEditors, useStopped, useToReviewCount } from "@/api/edits";
 import { LANGUAGES } from "@/constants/Data";
 import { MenuGroup, MenuRow, MenuSwitch } from "../../../../ui/Menu";
 import { getTheme } from "../../../../ui/theme";
@@ -23,6 +23,8 @@ export default function Settings() {
   const { data: isAdmin } = useIsAdmin();
   const { data: toReview } = useToReviewCount();
   const { data: stopped = [] } = useStopped(!!isAdmin);
+  const { data: editors = [] } = useEditors(!!isAdmin);
+  const asked = editors.filter((u) => u.asked).length;
   const online = useOnline();
   const waiting = usePendingDrinks().length;
   // What Preferences holds, at a glance: "System · English".
@@ -53,6 +55,7 @@ export default function Settings() {
       {isAdmin ? (
         <MenuGroup title={t("Admin")}>
           <MenuRow href="/settings/review" icon="pen" label={t("To review")} value={toReview || undefined} />
+          <MenuRow href="/settings/editors" icon="medal" label={t("Boilà caps")} value={asked ? t("%{n} to decide", { n: asked }) : editors.length || undefined} />
           {stopped.length ? <MenuRow href="/settings/stopped" icon="user-slash" label={t("Stopped edits")} value={stopped.length} /> : null}
         </MenuGroup>
       ) : null}

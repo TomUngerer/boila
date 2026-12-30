@@ -51,6 +51,8 @@ export default defineSchema({
     isAdmin: v.optional(v.boolean()), // profiles.group === "admin"
     // An admin stopped their additions and corrections to places and drinks (edits.setStopped).
     noEdits: v.optional(v.boolean()),
+    // The Boilà cap (edits.ts): "yes", their corrections go live at once. "asked": they have the points, an admin decides. "no": one did.
+    editor: v.optional(v.union(v.literal("asked"), v.literal("yes"), v.literal("no"))),
     // "A buddy is drinking near you" alerts. Off: false (unset is on).
     nearbyAlerts: v.optional(v.boolean()),
     // A new account that hasn't seen the welcome screens yet.
@@ -67,6 +69,7 @@ export default defineSchema({
   })
     .index("by_username", ["username"])
     .index("by_no_edits", ["noEdits"])
+    .index("by_editor", ["editor"])
     .index("by_email", ["email"])
     .index("by_admin", ["isAdmin"])
     .index("by_invite", ["inviteCode"])
@@ -101,7 +104,7 @@ export default defineSchema({
     seenAt: v.optional(v.number()),
     readAt: v.optional(v.number()),
     // What happened, so the app can phrase it in the reader's language.
-    kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"), v.literal("cap"), v.literal("cheers"), v.literal("cheers_back"))),
+    kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"), v.literal("cap"), v.literal("editor"), v.literal("editor_ask"), v.literal("cheers"), v.literal("cheers_back"))),
     actor: v.optional(v.string()),
     place: v.optional(v.string()),
     // The place's number, when it's about one with a page. "nearby": also the drink, how far it was, and the visit (one alert per visit).
@@ -201,7 +204,8 @@ export default defineSchema({
   edits: defineTable({
     kind: editKind,
     num: v.number(), // the place's or drink's number
-    added: v.boolean(), // a new place or drink, already live; otherwise a change that isn't
+    added: v.boolean(), // already live: a new place or drink, or see `menu` and `live`; otherwise a change that isn't
+    live: v.optional(v.boolean()), // an editor's change: not a new place or drink
     userId: v.id("users"),
     status: v.union(v.literal("waiting"), v.literal("approved"), v.literal("refused")),
     changes: v.array(v.object({ field: v.string(), from: editValue, to: editValue })),

@@ -3,6 +3,12 @@ export const CAPS = { white: 1, red: 5, blue: 10, black: 25, gold: 50 } as const
 export type CapColour = keyof typeof CAPS;
 export const COLOURS = Object.keys(CAPS) as CapColour[];
 
+/** With this many points, the admins are asked if someone gets the Boilà cap. */
+export const EDITOR_POINTS = 100;
+
+/** Has the Boilà cap: an editor or an admin. Not while they're stopped. */
+export const hasBoilaCap = (u: { editor?: "asked" | "yes" | "no"; isAdmin?: boolean; noEdits?: boolean }) => !u.noEdits && (u.editor === "yes" || !!u.isAdmin);
+
 /** What it was for, printed on it: a place, a drink, or what a place serves. */
 export type CapFor = "place" | "drink" | "menu";
 export const capFor = (e: { kind: "place" | "drink"; menu?: unknown }): CapFor => (e.menu ? "menu" : e.kind);

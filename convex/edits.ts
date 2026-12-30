@@ -1,5 +1,7 @@
 /**
  * Corrections to places and drinks. An admin's go live at once; anyone else's wait here until an admin approves them.
+ * An editor's go live at once too, but for a place's name and address, and are listed here to look over. An admin makes
+ * someone an editor by giving them the Boilà cap (setEditor), and is asked to when they have the points.
  * What members add (a new place or drink) shows straight away, and is listed here too, to look over.
  */
 import { ConvexError, v, type Infer } from "convex/values";
@@ -7,7 +9,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { drinkFields } from "./catalog";
 import { getMember, requireAdmin, requireEditor } from "./lib/auth";
-import { CAPS, capFor, suggestCap, type CapColour } from "./lib/caps";
+import { CAPS, capFor, EDITOR_POINTS, suggestCap, type CapColour } from "./lib/caps";
 import { notify } from "./lib/notify";
 import { byNum, iso, nameIn } from "./lib/ids";
 import { capColour, editKind, editValue } from "./schema";
@@ -22,6 +24,9 @@ type Values = Record<string, Value>;
 /** How many places and drinks one person can have waiting. */
 const MAX_WAITING = 10;
 const PLACE_TEXT = ["name", "address", "postcode", "city", "wifi", "website", "instagram"] as const;
+
+/** What still waits for an admin when it's an editor who changes it. */
+const HELD = ["name", "address", "postcode", "city", "latitude", "longitude"];
 
 const bad = (message: string) => new ConvexError({ code: "BAD_EDIT", message });
 
@@ -125,16 +130,16 @@ const waitingBy = (ctx: QueryCtx, userId: Id<"users">) =>
 
 // -------------------------------------------------------------- members
 
-/** Save a form: live at once for an admin ("applied"), otherwise "waiting" for one. "same": nothing was changed. */
+/** Save a form: live at once for an admin or an editor ("applied"), otherwise "waiting" for one; "partly": some of each. "same": nothing was changed. */
 export const submit = mutation({
   args: { kind: editKind, num: v.number(), data: v.record(v.string(), editValue) },
-  returns: v.union(v.literal("applied"), v.literal("waiting"), v.literal("same")),
+  returns: v.union(v.literal("applied"), v.literal("waiting"), v.literal("partly"), v.literal("same")),
   handler: async (ctx, { kind, num, data }) => {
     const me = await requireEditor(ctx);
     const now = await valuesOf(ctx, kind, num);
     const row = await find(ctx, kind, num);
     if (!now || !row) throw new ConvexError({ code: "NOT_FOUND", message: "Not found." });
-    const changes: Doc<"edits">["changes"] = [];
+    let changes: Doc<"edits">["changes"] = [];
     for (const field of Object.keys(now)) {
       if (!(field in data)) continue;
       const to = await clean(ctx, kind, field, data[field]);
@@ -145,23 +150,29 @@ export const submit = mutation({
       await apply(ctx, kind, num, changes);
       return "applied";
     }
+    const live = me.editor === "yes" ? changes.filter((c) => kind === "drink" || !HELD.includes(c.field)) : [];
+    if (live.length) {
+      await apply(ctx, kind, num, live);
+      await ctx.db.insert("edits", { kind, num, added: true, live: true, userId: me._id, status: "waiting", changes: live, at: Date.now() });
+      changes = changes.filter((c) => !live.includes(c));
+    }
     // The form opens with what you suggested before, so what it sends now replaces that.
     const waiting = await waitingBy(ctx, me._id);
     const before = waiting.find((e) => e.kind === kind && e.num === num);
     if (!changes.length) {
       if (before) await ctx.db.delete("edits", before._id);
-      return "same";
+      return live.length ? "applied" : "same";
     }
     if (before) {
       await ctx.db.patch("edits", before._id, { changes, at: Date.now() });
-      return "waiting";
+      return live.length ? "partly" : "waiting";
     }
     if (waiting.length >= MAX_WAITING) throw new ConvexError({ code: "TOO_MANY", message: "Too many suggestions waiting." });
     await ctx.db.insert("edits", { kind, num, added: false, userId: me._id, status: "waiting", changes, at: Date.now() });
     for (const admin of await ctx.db.query("users").withIndex("by_admin", (q) => q.eq("isAdmin", true)).take(20)) {
       await notify(ctx, { userId: admin._id, body: `@${me.username} suggested a change to ${row.name}.`, kind: "review", actor: me.username, place: row.name, ...(kind === "place" ? { placeNum: num } : { drinkNum: num }) });
     }
-    return "waiting";
+    return live.length ? "partly" : "waiting";
   },
 });
 
@@ -225,7 +236,7 @@ export const toReview = query({
           field: c.field,
           from: await shown(ctx, e.kind, c.field, c.from, language),
           to: await shown(ctx, e.kind, c.field, c.to, language),
-          now: same(now[c.field], c.from) ? undefined : { value: await shown(ctx, e.kind, c.field, now[c.field], language) },
+          now: same(now[c.field], e.live ? c.to : c.from) ? undefined : { value: await shown(ctx, e.kind, c.field, now[c.field], language) },
         });
       }
       const menu = [];
@@ -234,11 +245,14 @@ export const toReview = query({
         if (d) menu.push({ num: d.num, name: d.name, gone: m.gone });
       }
       const had = (await sameDay(ctx, e))?.cap ?? null;
-      out.push({ cap: now ? suggestCap(e, now) : null, had, id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added, name: row?.name ?? null, username: user?.username ?? null, user_id: e.userId, canStop: !!user && !user.isAdmin && !user.noEdits, created_at: iso(e.at), changes, ...(e.menu ? { menu } : {}) });
+      out.push({ cap: now ? suggest(e, now) : null, had, id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added && !e.live, live: !!e.live, name: row?.name ?? null, username: user?.username ?? null, user_id: e.userId, canStop: !!user && !user.isAdmin && !user.noEdits, created_at: iso(e.at), changes, ...(e.menu ? { menu } : {}) });
     }
     return out;
   },
 });
+
+/** By what it changed, for an editor's: nothing was added. */
+const suggest = (e: Doc<"edits">, now: Values) => suggestCap({ ...e, added: e.added && !e.live }, now);
 
 /** The capped change of theirs to the same place or drink, sent within a day of this one: only the better cap counts. */
 async function sameDay(ctx: QueryCtx, e: Doc<"edits">) {
@@ -264,16 +278,35 @@ async function waitingEdit(ctx: MutationCtx, id: Id<"edits">) {
 
 async function tell(ctx: MutationCtx, e: Doc<"edits">, ok: boolean, { reason, cap }: { reason?: string; cap?: CapColour | null } = {}) {
   const row = await find(ctx, e.kind, e.num);
-  // What they added was live already: only news if it earned a cap.
-  if (!row || (e.added && !cap)) return;
+  // It was live already: only news if it earned a cap.
+  if (!row || (ok && e.added && !cap)) return;
   // Someone who was stopped isn't told of it, so not of a refusal either.
   if (!ok && (await ctx.db.get("users", e.userId))?.noEdits) return;
   await notify(ctx, {
-    userId: e.userId, kind: e.added ? "cap" : ok ? "edit_ok" : "edit_no", place: row.name, reason,
+    userId: e.userId, kind: e.added && !e.live ? "cap" : ok ? "edit_ok" : "edit_no", place: row.name, reason,
     ...(cap ? { cap, capFor: capFor(e) } : {}),
-    body: e.added ? `You earned a bottle cap for ${row.name}. Thanks!` : ok ? `Your change to ${row.name} is live. Thanks!` : `Your change to ${row.name} wasn't kept.${reason ? ` ${reason}` : ""}`,
+    body: e.added && !e.live ? `You earned a bottle cap for ${row.name}. Thanks!` : ok ? `Your change to ${row.name} is live. Thanks!` : `Your change to ${row.name} wasn't kept.${reason ? ` ${reason}` : ""}`,
     ...(e.kind === "place" ? { placeNum: e.num } : { drinkNum: e.num }),
   });
+}
+
+const pointsOf = async (ctx: QueryCtx, id: Id<"users">) =>
+  (await ctx.db.query("edits").withIndex("by_user", (q) => q.eq("userId", id).eq("status", "approved")).take(2000)).reduce((n, e) => n + (e.cap ? CAPS[e.cap] : 0), 0);
+
+/** The first time they have enough points: the admins are asked if they get the Boilà cap. */
+async function askEditor(ctx: MutationCtx, id: Id<"users">) {
+  const u = await ctx.db.get("users", id);
+  if (!u || u.editor || u.isAdmin || u.noEdits || (await pointsOf(ctx, id)) < EDITOR_POINTS) return;
+  await ctx.db.patch("users", id, { editor: "asked" });
+  for (const admin of await ctx.db.query("users").withIndex("by_admin", (q) => q.eq("isAdmin", true)).take(20)) {
+    await notify(ctx, { userId: admin._id, kind: "editor_ask", actor: u.username, body: `@${u.username} has ${EDITOR_POINTS} points. Do they get the Boilà cap?` });
+  }
+}
+
+/** Take an editor's change back, but for what someone has changed again since. */
+async function undo(ctx: MutationCtx, e: Doc<"edits">) {
+  const now = await valuesOf(ctx, e.kind, e.num);
+  if (now) await apply(ctx, e.kind, e.num, e.changes.filter((c) => same(now[c.field], c.to)).map((c) => ({ ...c, to: c.from })));
 }
 
 /** Put it live, with the bottle cap it earns (null: none). `at`: the version that was on screen, so nobody can swap it for something else while it's being read. */
@@ -284,12 +317,13 @@ export const approve = mutation({
     const me = await requireAdmin(ctx);
     const e = await waitingEdit(ctx, id);
     if (e.at !== at) throw new ConvexError({ code: "CHANGED", message: "Changed while you were reading." });
-    await apply(ctx, e.kind, e.num, e.changes);
+    if (!e.live) await apply(ctx, e.kind, e.num, e.changes);
     // Deleted since: nothing to thank them for.
     const given = (await find(ctx, e.kind, e.num)) ? await capped(ctx, e, cap ?? null) : null;
     // A page from before caps sends nothing: left open, for fillCaps.
     await ctx.db.patch("edits", id, { status: "approved", reviewedBy: me._id, ...(cap === undefined ? {} : { cap: given }) });
     await tell(ctx, e, true, { cap: given });
+    await askEditor(ctx, e.userId);
     return null;
   },
 });
@@ -300,7 +334,8 @@ export const refuse = mutation({
   handler: async (ctx, { id, reason }) => {
     const me = await requireAdmin(ctx);
     const e = await waitingEdit(ctx, id);
-    if (e.added) throw bad("Remove it instead.");
+    if (e.added && !e.live) throw bad("Remove it instead.");
+    if (e.live) await undo(ctx, e);
     const why = reason?.trim().slice(0, 200) || undefined;
     await ctx.db.patch("edits", id, { status: "refused", reviewedBy: me._id, reason: why });
     await tell(ctx, e, false, { reason: why });
@@ -315,7 +350,7 @@ export const removeAdded = mutation({
   handler: async (ctx, { id }) => {
     const me = await requireAdmin(ctx);
     const e = await waitingEdit(ctx, id);
-    if (!e.added) throw bad("Only something newly added can be removed.");
+    if (!e.added || e.live) throw bad("Only something newly added can be removed.");
     if (e.menu) { // only the drinks: the place itself stays
       await revertMenu(ctx, e);
       await ctx.db.patch("edits", id, { status: "refused", reviewedBy: me._id });
@@ -362,6 +397,41 @@ export const setStopped = mutation({
   },
 });
 
+/** Give someone the Boilà cap, or not (or no longer). They're told when they get it, never when they don't. */
+export const setEditor = mutation({
+  args: { user: v.id("users"), editor: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { user, editor }) => {
+    await requireAdmin(ctx);
+    const u = await ctx.db.get("users", user);
+    if (!u) throw new ConvexError({ code: "NOT_FOUND", message: "Not found." });
+    if (u.isAdmin) throw bad("An admin always has it.");
+    if (editor && u.noEdits) throw bad("Their edits are stopped.");
+    if ((u.editor === "yes") === editor && u.editor !== "asked") return null;
+    await ctx.db.patch("users", user, { editor: editor ? "yes" : "no" });
+    if (editor) await notify(ctx, { userId: user, kind: "editor", body: "You've got the Boilà cap! Your corrections now go live straight away." });
+    // Taken back before they saw it: nothing to celebrate.
+    else for (const n of await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", user)).order("desc").take(200)) if (n.kind === "editor") await ctx.db.delete("notifications", n._id);
+    return null;
+  },
+});
+
+/** Who has the points and waits for an answer, then who has the Boilà cap. Admins aren't listed: they always have it. */
+export const editors = query({
+  args: {},
+  returns: v.array(v.object({ user_id: v.id("users"), username: v.string(), f_name: v.string(), l_name: v.string(), asked: v.boolean(), points: v.number() })),
+  handler: async (ctx) => {
+    if (!(await getMember(ctx))?.isAdmin) return [];
+    const out = [];
+    for (const state of ["asked", "yes"] as const) {
+      for (const u of await ctx.db.query("users").withIndex("by_editor", (q) => q.eq("editor", state)).take(100)) {
+        if (!u.isAdmin && !u.noEdits) out.push({ user_id: u._id, username: u.username ?? "", f_name: u.firstName ?? "", l_name: u.lastName ?? "", asked: state === "asked", points: await pointsOf(ctx, u._id) });
+      }
+    }
+    return out;
+  },
+});
+
 export const stopped = query({
   args: {},
   returns: v.array(v.object({ user_id: v.id("users"), username: v.string(), f_name: v.string(), l_name: v.string() })),
@@ -386,7 +456,7 @@ export const fillCaps = internalMutation({
       const e = await ctx.db.get("edits", _id);
       if (!e || e.cap !== undefined) continue;
       const now = await valuesOf(ctx, e.kind, e.num);
-      const cap = now ? await capped(ctx, e, suggestCap(e, now)) : null;
+      const cap = now ? await capped(ctx, e, suggest(e, now)) : null;
       await ctx.db.patch("edits", _id, { cap });
       if (cap) given++;
     }

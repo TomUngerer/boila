@@ -80,7 +80,7 @@ function Card({ e }: { e: ToReview }) {
         <p className="muted">
           {t(e.menu ? "What they serve" : e.added ? (e.kind === "place" ? "New place" : "New drink") : e.kind === "place" ? "Place" : "Drink")}
           {e.username ? <> · <Link href={`/@${e.username}`}>@{e.username}</Link></> : null}
-          {" · "}{formatDistance(new Date(e.created_at), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}
+          {" · "}{e.live ? <>{t("already live")} · </> : null}{formatDistance(new Date(e.created_at), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}
         </p>
       </header>
       {e.menu?.length ? (
@@ -118,15 +118,15 @@ function Card({ e }: { e: ToReview }) {
       ) : null}
       <div className="review-acts">
         {e.canStop ? <Button variant="danger" disabled={busy} onClick={() => setAsking("ban")}>{t("Ban")}</Button> : null}
-        <Button variant="light" disabled={busy} onClick={() => setAsking(e.added ? "remove" : "refuse")}>{t("Refuse")}</Button>
+        <Button variant="light" disabled={busy} onClick={() => setAsking(e.added ? "remove" : "refuse")}>{t(e.live ? "Undo" : "Refuse")}</Button>
         <Button loading={review.isPending && !asking} disabled={busy} onClick={() => run({ id: e.id, act: "approve", at: e.at, cap }, t("Approved"))}>{t("Approve")}</Button>
       </div>
-      <Sheet open={asking === "refuse"} onClose={() => setAsking(null)} title={t("Reject this change?")}>
+      <Sheet open={asking === "refuse"} onClose={() => setAsking(null)} title={t(e.live ? "Undo these changes?" : "Reject this change?")}>
         <TextField label={t("Why?")} hint={t("Optional")} value={reason} maxLength={200} onChange={(x) => setReason(x.target.value)} autoComplete="off" />
         <p className="muted small">{t("They'll get a notification with your reason.")}</p>
         <div className="btn-row">
           <Button variant="light" press={() => setAsking(null)}>{t("Cancel")}</Button>
-          <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "refuse", reason }, t("Change rejected"))}>{t("Refuse")}</Button>
+          <Button loading={review.isPending} onClick={() => run({ id: e.id, act: "refuse", reason }, t(e.live ? "Undone" : "Change rejected"))}>{t(e.live ? "Undo" : "Refuse")}</Button>
         </div>
       </Sheet>
       <Sheet open={asking === "remove"} onClose={() => setAsking(null)} title={e.menu ? t("Undo these changes?") : t("Remove %{name}?", { name: e.name ?? "" })}>
