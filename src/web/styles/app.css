@@ -4670,3 +4670,5 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 @media (prefers-color-scheme: dark) { .slab .note-join.btn.btn { --face: #cfd3d6; --edge-c: #8d9397; color: #222222; } }
 .note-cheers { color: #e07800; } /* the orange, a little deeper: it has to be read on white */
 @media (prefers-color-scheme: dark) { .note-cheers { color: var(--tint); } }
+/* A line of text you can tap: more room for the thumb than it looks. */
+.outing-mates { margin: -10px 0; padding: 10px 0; font: inherit; color: var(--ink); }

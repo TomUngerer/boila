@@ -10,6 +10,8 @@ export type Plan = {
 	/** The host has moved to another bar since: `place` is that one. */
 	moved: boolean
 	at: string
+	/** Who the host is there with right now. A copy saved on the phone from before has none. */
+	mates?: string[]
 	place: { id: number; name: string; latitude: number | null; longitude: number | null }
 }
 

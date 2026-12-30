@@ -28,14 +28,17 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
   const attempt = async (run: () => Promise<unknown>) => {
     try { await run(); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); }
   };
-  // Checked in with them, and with whoever was with you at the last bar.
-  const arrive = () => attempt(async () => {
+  const mates = p.mates ?? [];
+  // Checked in with them, and with whoever was with you at the last bar. `pick`: then who else is there, their mates picked to start with.
+  const arrive = (pick = false) => attempt(async () => {
     const now = new Date();
     const along = [...new Set([p.host_id, ...((visit?.attendees ?? []) as string[])])];
     const { id } = await insert.mutateAsync({ timestamp: now, location_id: p.place.id, expires: calculateExpireTime(now), is_private_session: !!visit?.is_private, attendee_ids: along, user_id: userId });
     // What "cancel check-in" undoes (ui/Step.tsx).
     queryClient.setQueryData<string[]>(["selected", "started"], (ids) => [...(ids ?? []), id]);
-    router.push("/check-in/drink");
+    if (!pick) return router.push("/check-in/drink");
+    queryClient.setQueryData(["selected", "users"], [...new Set([...along, ...mates])]);
+    router.push("/check-in/people");
   });
   const { latitude: lat, longitude: lng } = p.place;
   return (
@@ -43,10 +46,10 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
       <p>
         {p.going ? t("On the way to") : <><Link href={`/@${p.host}`}>@{p.host}</Link> {t("wants you at")}</>}
         <Link href={`/places/${p.place.id}`} className="outing-place">{p.place.name}</Link>
-        {p.going ? <small>{t("with @%{name}", { name: p.host })}{p.moved ? ` · ${t("they moved here")}` : ""}</small> : null}
+        {p.going ? <small>{mates.length ? <>{t("with")} <button type="button" className="link outing-mates" disabled={busy} onClick={() => arrive(true)}>{t("@%{name} and their mates", { name: p.host })}</button></> : t("with @%{name}", { name: p.host })}{p.moved ? ` · ${t("they moved here")}` : ""}</small> : null}
       </p>
       <div className="today-row">
-        {p.going ? <BigButton tone="tint" loading={insert.isPending} disabled={busy} onClick={arrive}>{t("I'm there")}</BigButton>
+        {p.going ? <BigButton tone="tint" loading={insert.isPending} disabled={busy} onClick={() => arrive()}>{t("I'm there")}</BigButton>
           : <BigButton tone="tint" loading={join.isPending} disabled={busy} onClick={() => attempt(() => join.mutateAsync(p.host_id))}>{t("I'm coming")}</BigButton>}
         {lat != null && lng != null ? <PressLink className="outing-map" href={mapsUrl(p.place.name, lat, lng)} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={20} /></PressLink> : null}
       </div>

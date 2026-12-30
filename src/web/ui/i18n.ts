@@ -419,6 +419,7 @@ const FR: Record<string, string> = {
   "Approve": "Approuver",
   "On the way to": "En route vers",
   "wants you at": "veut te voir à",
+  "@%{name} and their mates": "@%{name} et ses potes",
   "with @%{name}": "avec @%{name}",
   "they moved here": "parti là entre-temps",
   "I'm there": "J'y suis",

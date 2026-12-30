@@ -111,7 +111,15 @@ export const mine = query({
       if (o.expires <= now) continue;
       const [host, place] = [await ctx.db.get("users", o.hostId), await ctx.db.get("locations", await destination(ctx, o, now))];
       if (!host?.username || !place) continue;
+      // Who the host is there with: for a mate, and never a ninja.
+      const visit = (await areBuddies(ctx, me._id, o.hostId)) ? await openVisit(ctx, o.hostId, now) : null;
+      const mates: Id<"users">[] = [];
+      if (visit?.locationId === place._id) for (const id of visit.attendeeIds) {
+        const u = id === me._id ? null : await ctx.db.get("users", id);
+        if (u && !u.ninja) mates.push(id);
+      }
       plans.push({
+        mates,
         host_id: host._id, host: host.username, going: o.status === "going", moved: place._id !== o.locationId, at: iso(o.at),
         place: { id: place.num, name: place.name, latitude: place.latitude ?? null, longitude: place.longitude ?? null },
       });

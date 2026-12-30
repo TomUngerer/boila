@@ -715,6 +715,36 @@ export const fillMenus = internalMutation({
   },
 });
 
+/** @theo.panier is at that bar with two mates, and wants them there. */
+async function wanted(ctx: MutationCtx, userId: Id<"users">, bar: Doc<"locations">) {
+  const id = async (username: string) => (await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", username)).first())!._id;
+  const hostId = await id("theo.panier"), attendeeIds = [await id("hugo_duvel"), await id("ines.hops")], now = Date.now();
+  for (const [x, y] of [[userId, hostId], [hostId, userId]] as const) {
+    if (!(await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", x).eq("friendId", y)).first())) await ctx.db.insert("friends", { userId: x, friendId: y });
+  }
+  const visitId = await ctx.db.insert("visits", { userId: hostId, locationId: bar._id, timestamp: now, expires: expiresAfter(now), isPrivate: false, attendeeIds });
+  for (const u of attendeeIds) await ctx.db.insert("visitAttendees", { visitId, userId: u });
+  for (const o of await ctx.db.query("outings").withIndex("by_user", (q) => q.eq("userId", userId).eq("hostId", hostId)).take(10)) await ctx.db.delete("outings", o._id);
+  await ctx.db.insert("outings", { userId, hostId, locationId: bar._id, status: "invited", at: now, expires: expiresAfter(now) });
+}
+
+/**
+ * Just the invitation, from a made-up mate who's out with others (seed:fakeUsers first). Dev backends only.
+ *   npx convex run seed:fakeInvite '{"to":"…"}'
+ */
+export const fakeInvite = internalMutation({
+  args: { to: v.string() },
+  handler: async (ctx, { to }) => {
+    if (env.DEV_EMAIL_INBOX !== "1") throw new Error("Made-up invitations are for dev backends only.");
+    const me = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", to)).first();
+    const bar = (await ctx.db.query("locations").take(500)).filter((l) => l.osmId && !l.special)[5];
+    if (!me || !bar) throw new Error("No such user, or no bars.");
+    await wanted(ctx, me._id, bar);
+    await ctx.db.insert("notifications", { userId: me._id, body: "(made up)", kind: "invite", actor: "theo.panier", place: bar.name, placeNum: bar.num });
+    return `@theo.panier wants @${to} at ${bar.name}.`;
+  },
+});
+
 /**
  * For trying the review screen, caps and notifications: suggestions from the made-up people (seed:fakeUsers first), and
  * for `to`, notifications and a few caps. Dev backends only. What they add is named "Test …": seed:removeTestData clears
@@ -787,7 +817,7 @@ export const fakeReview = internalMutation({
     const tell = (n: Omit<Doc<"notifications">, "_id" | "_creationTime" | "userId" | "body">) => ctx.db.insert("notifications", { userId: me._id, body: FAKE, ...n });
     await tell({ kind: "edit_no", place: bars[7].name, placeNum: bars[7].num, reason: "Déjà à jour" });
     await tell({ kind: "nearby", actor: "camille.rouge", place: bars[4].name, placeNum: bars[4].num, drink: "Bandol rouge", metres: 200 });
-    await ctx.db.insert("outings", { userId: me._id, hostId: (await who("theo.panier"))._id, locationId: bars[5]._id, status: "invited", at: now, expires: expiresAfter(now) });
+    await wanted(ctx, me._id, bars[5]);
     await tell({ kind: "invite", actor: "theo.panier", place: bars[5].name, placeNum: bars[5].num });
     const sofia = await who("sofia_gt");
     // Answering a cheers is for mates.
