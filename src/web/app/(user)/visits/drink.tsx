@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { addDays, addMinutes, format } from "date-fns";
+import { addMinutes, format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDrink, useDrinkList } from "@/api/drinks";
 import { useSelectedDateQuery, useSelectedDrinkQuery, useSelectedVisitDrinksQuery } from "@/api/selected";
@@ -10,7 +10,7 @@ import BigButton from "../../../ui/BigButton";
 import { kindOf, lastMl, type Kind } from "../../../ui/drinkSizes";
 import Icon from "../../../ui/Icon";
 import { TimePick } from "../../../ui/Picks";
-import { fromLocalInput, toLocalInput } from "../../../ui/dates";
+import { timeOnVisit, toLocalInput } from "../../../ui/dates";
 import { t, unitWord } from "../../../ui/i18n";
 import { newId } from "../../../ui/newId";
 import SizeButtons from "../../../ui/SizeButtons";
@@ -77,15 +77,15 @@ export default function NewVisitDrink() {
     const row = { id: editing?.id ?? newId(), drink: { id: d.id, name: d.name, alcohol_percentage: d.alcohol_percentage }, amount: n, date: date.toString() };
     const rows = (list as any[]) ?? [];
     queryClient.setQueryData(["selected", "visit_drinks"], editing ? rows.map((x: any) => (x.id === editing.id ? row : x)) : [...rows, row]);
+    // Had before the visit's start: the visit started then.
+    if (date < start) queryClient.setQueryData(["selected", "date"], date.toString());
     queryClient.setQueryData(["selected", "drink"], null);
     router.back();
   };
-  // Only the time is picked: on the visit's day, or the next one when it's earlier than
-  // the visit's start (00:30 after a 22:00 start is after midnight). Never in the future.
+  // Only the time is picked; its day follows from the visit's start. Never in the future.
   const onTime = (v: string) => {
-    let at = fromLocalInput(`${toLocalInput(start).slice(0, 10)}T${v}`);
-    if (at < start) at = addDays(at, 1);
-    if (at.getTime() > Date.now()) { setError(t("Pick a time that isn't in the future.")); return setDate(new Date(Math.max(Date.now(), +start))); }
+    const at = timeOnVisit(start, v);
+    if (!at) { setError(t("Pick a time that isn't in the future.")); return setDate(new Date(Math.max(Date.now(), +start))); }
     setError("");
     setDate(at);
   };
