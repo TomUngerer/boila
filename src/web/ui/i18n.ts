@@ -768,6 +768,7 @@ const FR: Record<string, string> = {
   "Stopped edits": "Modifications bloquées",
   "Done. @%{name} can't edit any more": "C'est fait. @%{name} ne peut plus modifier",
   "Version %{v}: still a work in progress, so expect a few bugs.": "Version %{v} : encore en travaux, il peut rester des bugs.",
+  "an app by": "une app créée par",
   "New version": "Nouvelle version",
   "Refresh": "Actualiser",
   "Away": "Ailleurs",
