@@ -3,7 +3,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useIsAdmin, useMe, useUpdateMe } from "@/api/me";
 import { useEditors, useStopped, useToReviewCount } from "@/api/edits";
-import { LANGUAGES } from "@/constants/Data";
+import { ACCOUNT_LANGUAGES } from "@/constants/Data";
 import { MenuGroup, MenuRow, MenuSwitch } from "../../../../ui/Menu";
 import { getTheme } from "../../../../ui/theme";
 import { toast } from "../../../../ui/toast";
@@ -28,7 +28,7 @@ export default function Settings() {
   const waiting = usePendingDrinks().length;
   // What Preferences holds, at a glance: "System · English".
   const theme = getTheme();
-  const lang = LANGUAGES.find((l) => l.value === ((me as any)?.language || "en"))?.label;
+  const lang = ACCOUNT_LANGUAGES.find((l) => l.value === ((me as any)?.language || "en"))?.label;
   const prefs = [t(theme === "light" ? "Light" : theme === "dark" ? "Dark" : "System"), lang].filter(Boolean).join(" · ");
   const signOut = async () => {
     setBusy(true);

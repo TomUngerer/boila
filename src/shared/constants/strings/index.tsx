@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from "react"
 import { useAuth } from "@/providers/AuthProvider"
 import strings_en from "./strings_en"
 import strings_fr from "./strings_fr"
+import marseillais from "./marseillais.json"
 import { useMe } from "@/api/me"
 import { type LanguageValues } from "../Data"
 import { useSelectedLanguageQuery } from "@/api/selected"
@@ -13,6 +14,9 @@ const interpolateString = (str: string, params: any) => {
 		params[key] !== undefined ? params[key] : `%{${key}}`
 	)
 }
+
+/** Marseillais, by the same keys as getString and t(). What isn't here stays in French. */
+const MARSEILLAIS: Record<string, string> = marseillais
 
 const createStringGetter = (strings: any) => {
 	return (key: string, params = {}) => {
@@ -41,6 +45,7 @@ const useStrings = () => {
 			setLanguage(selectedLanguage || "fr")
 		} else if (userData && !userLoading && !userError) {
 			switch (userData.language) {
+				case "mrs": // French, with MARSEILLAIS over it
 				case "fr":
 					setCurrentStrings(strings_fr)
 					setLanguage("fr")
@@ -53,10 +58,11 @@ const useStrings = () => {
 		}
 	}, [userId, userData, userLoading, userError, selectedLanguage])
 
-	const getString = useMemo(
-		() => createStringGetter(currentStrings),
-		[currentStrings]
-	)
+	const isMarseillais = !!userId && userData?.language === "mrs"
+	const getString = useMemo(() => {
+		const say = createStringGetter(currentStrings)
+		return isMarseillais ? (key: string, params = {}) => (MARSEILLAIS[key] ? interpolateString(MARSEILLAIS[key], params) : say(key, params)) : say
+	}, [currentStrings, isMarseillais])
 
 	const getDbString = (obj: any, key: string) => {
 		if (language === "fr" && obj[`${key}_fr`]) {
@@ -69,6 +75,7 @@ const useStrings = () => {
 		getString,
 		getDbString,
 		language,
+		isMarseillais,
 	}
 }
 

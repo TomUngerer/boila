@@ -14,7 +14,8 @@ export const gender = v.union(
   v.literal("prefer-not-to-say"),
   v.literal("other"),
 );
-export const language = v.union(v.literal("en"), v.literal("fr"));
+/** "mrs": Marseillais, an Easter egg. French, with some of the app's texts said differently. */
+export const language = v.union(v.literal("en"), v.literal("fr"), v.literal("mrs"));
 export const attributeType = v.union(v.literal("drink"), v.literal("location"));
 
 export const editKind = v.union(v.literal("place"), v.literal("drink"));

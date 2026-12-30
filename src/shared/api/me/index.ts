@@ -1,4 +1,4 @@
-import { type LanguageValues } from "@/constants/Data"
+import { type AccountLanguage } from "@/constants/Data"
 import { showErrorToast } from "@/helpers/toastHelpers"
 import { api, m, q } from "@/lib/convex"
 import { useAuth } from "@/providers/AuthProvider"
@@ -18,7 +18,7 @@ export type Me = {
 	height?: number | null
 	weight?: number | null
 	dob?: string | null
-	language?: LanguageValues
+	language?: AccountLanguage
 	/** Ninja mode: nobody else sees their visits. */
 	ninja?: boolean
 	/** A new account that hasn't seen the welcome screens. */

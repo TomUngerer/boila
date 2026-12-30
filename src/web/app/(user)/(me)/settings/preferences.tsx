@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMe, useUpdateMe } from "@/api/me";
-import { LANGUAGES } from "@/constants/Data";
+import { ACCOUNT_LANGUAGES } from "@/constants/Data";
 import useStrings from "@/constants/strings";
 import { Segmented } from "../../../../ui/Field";
 import { MenuSelect } from "../../../../ui/Picks";
@@ -34,7 +34,7 @@ export default function Preferences() {
         } />
       </MenuGroup>
       <MenuGroup title={t("Language")}>
-        <MenuSelect icon="language" label={t("Preferred language")} value={m.language || "en"} onChange={(language) => save({ language })} options={LANGUAGES.map((l) => ({ value: l.value, label: `${l.flag} ${l.label}` }))} />
+        <MenuSelect icon="language" label={t("Preferred language")} value={m.language || "en"} onChange={(language) => save({ language })} options={ACCOUNT_LANGUAGES.map((l) => ({ value: l.value, label: `${l.flag} ${l.label}` }))} />
       </MenuGroup>
       <AlertsSetting />
       <MenuGroup title={t("Notifications")} note={t("Get a notification when a mate logs a drink within 1.5 km. Your location is used while the app is open.")}>

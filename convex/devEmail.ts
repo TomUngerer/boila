@@ -14,6 +14,7 @@ async function langOf(ctx: MutationCtx, email: { to?: string[]; text?: string })
   const found = to ? await ctx.runMutation(components.authEmail.verifiedEmails.lookupEmail, { email: to }) : null;
   const id = found?.success ? ctx.db.normalizeId("users", found.userId) : null;
   const saved = id ? (await ctx.db.get(id))?.language : undefined;
+  if (saved === "mrs") return "fr";
   return saved ?? (/[?&]lang=en\b/.test(email.text ?? "") ? "en" : "fr");
 }
 

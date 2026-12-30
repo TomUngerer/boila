@@ -8,11 +8,11 @@ import { feelTaps } from "../ui/haptics";
 
 /** Keeps t() (ui/i18n) on the user's language; the routes re-render when it changes. */
 function LanguageSync({ children }: { children: ReactNode }) {
-  const { language } = useStrings();
-  setLang(language);
+  const { language, isMarseillais } = useStrings();
+  setLang(language, isMarseillais);
   if (typeof document !== "undefined") document.documentElement.lang = language;
   try { localStorage.setItem("boila-lang", language); } catch { /* blocked storage */ }
-  return <Fragment key={language}>{children}</Fragment>;
+  return <Fragment key={`${language}${isMarseillais}`}>{children}</Fragment>;
 }
 
 /** Every screen: data cache and session around the routes. */

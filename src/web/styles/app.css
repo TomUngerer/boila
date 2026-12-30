@@ -4193,7 +4193,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 .menu .menu-value { margin-left: 12px; font: 400 16px/1.2 var(--font); }
 .menu .menu-chevron { margin-left: 12px; }
 .menu-note { text-align: center; }
-@media (max-width: 374px) { .menu .menu-row:has(> .menu-value) .menu-text { flex: 1 1 0; } .menu .menu-value { flex: 0 0 auto; max-width: 48%; } }
+@media (max-width: 374px) { .menu .menu-row:has(> .menu-value) .menu-text { flex: 1 0 min-content; } .menu .menu-value { flex: 0 1 auto; max-width: 48%; } }
 @media (prefers-color-scheme: dark) { .menu .menu-row--danger, .menu .menu-row--danger .menu-icon { color: var(--red-ink); } }
 .menu .segmented { gap: 6px; margin-left: 12px; }
 .menu .segmented button:not([aria-pressed="true"]) { --face: var(--bg); }

@@ -81,7 +81,7 @@ export const toSend = internalQuery({
     return {
       phones: phones.map((p) => ({ id: p._id, endpoint: p.endpoint, keys: { p256dh: p.p256dh, auth: p.auth } })),
       tonight,
-      payload: JSON.stringify({ body: words(n, user.language === "fr"), url: `${to}${to.includes("?") ? "&" : "?"}note=${n._id}`, tag: String(n._id) }),
+      payload: JSON.stringify({ body: words(n, user.language === "fr" || user.language === "mrs"), url: `${to}${to.includes("?") ? "&" : "?"}note=${n._id}`, tag: String(n._id) }),
     };
   },
 });

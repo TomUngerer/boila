@@ -5,12 +5,16 @@ export const LOCATION_AWAY_ID = 2;
 export const LOCATION_AWAY_NAME = "Away";
 
 export type LanguageValues = "en" | "fr";
+/** What an account can choose. To the rest of the app, Marseillais is French (useStrings). */
+export type AccountLanguage = LanguageValues | "mrs";
 
 /** Each in its own words, whichever one the app is in. */
 export const LANGUAGES = [
   { label: "English", value: "en", flag: "🇬🇧" },
   { label: "Français", value: "fr", flag: "🇫🇷" },
 ];
+/** For the account's settings only: the sign-in screens keep to the two real ones. */
+export const ACCOUNT_LANGUAGES = [...LANGUAGES, { label: "Marseillais", value: "mrs", flag: "🐟" }];
 
 export const GENDERS = [
   { label: "Male", value: "male" },

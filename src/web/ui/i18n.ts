@@ -5,15 +5,20 @@
  * (app/_layout.tsx) keeps up to date; the routes re-render when it changes.
  * Use %{name} for values: t("%{name} added", { name }).
  */
-let lang: "en" | "fr" = "en";
+import marseillaisTexts from "@/constants/strings/marseillais.json";
 
-export function setLang(next: string) {
+let lang: "en" | "fr" = "en";
+let marseillais = false;
+const MARSEILLAIS: Record<string, string> = marseillaisTexts;
+
+export function setLang(next: string, isMarseillais = false) {
   lang = next === "fr" ? "fr" : "en";
+  marseillais = isMarseillais;
 }
 export const currentLang = () => lang;
 
 export function t(en: string, params?: Record<string, string | number>) {
-  const s = (lang === "fr" ? FR[en] : SHOWN[en]) ?? en;
+  const s = ((marseillais && MARSEILLAIS[en]) || (lang === "fr" ? FR[en] : SHOWN[en])) ?? en;
   return params ? s.replace(/%\{(\w+)\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `%{${k}}`)) : s;
 }
 
