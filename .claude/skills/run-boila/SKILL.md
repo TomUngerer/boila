@@ -1,10 +1,10 @@
 ---
 name: run-boila
-description: Build, run, start, screenshot and drive the Boilà web app (Astro + React + local Convex). Use when asked to run Boilà, start its dev server, sign up / sign in a test user, take a screenshot of a screen, click through the UI, check a change in the real app, call a Convex function, or run its checks/build.
+description: Build, run, start, screenshot and drive the Boilà web app (Astro + React + Convex). Use when asked to run Boilà, start its dev server, sign up / sign in a test user, take a screenshot of a screen, click through the UI, check a change in the real app, call a Convex function, or run its checks/build.
 ---
 
-Boilà is one client-only React app inside an Astro page, backed by a **local** Convex
-backend. You drive it with `.claude/skills/run-boila/driver.mjs`: headless Chrome
+Boilà is one React app, drawn in the browser inside Astro pages, backed by a Convex **dev**
+deployment in the cloud (named in `.env.local`), separate from the live one. You drive it with `.claude/skills/run-boila/driver.mjs`: headless Chrome
 (playwright-core using the installed Google Chrome), one command per line on stdin.
 Its profile persists, so a sign-in carries over to the next run.
 
@@ -26,14 +26,14 @@ Check what is already up first. Another session often has both running, and you
 should leave those alone:
 
 ```bash
-lsof -nP -iTCP:3212 -iTCP:4341 -sTCP:LISTEN   # 3212 = Convex local backend, 4341 = app
-npx astro dev status
+npx astro dev status            # the app, on 4341
+pgrep -fl "convex dev"          # the watcher that pushes convex/ to the dev deployment
 ```
 
-If they are missing:
+The dev deployment answers even with no watcher; you only need one when `convex/` changes. If they are missing:
 
 ```bash
-CONVEX_AGENT_MODE=anonymous npx convex dev      # long-running: start it in the background (run_in_background)
+npx convex dev                                  # long-running: start it in the background (run_in_background)
 npx astro dev --background --port 4341          # returns at once; says "already running" if it is
 ```
 
@@ -61,21 +61,24 @@ EOF
 ```
 
 This ran end to end. `signup` returns `Check your email`, and `verify` opens the newest link in the
-dev inbox and lands signed in on `/` ("Good evening, Test!"). Then **open the PNGs with Read
+dev inbox and lands signed in on the welcome screens (`/welcome`), which a new account sees once: `click Next`
+through them, or `goto /` after they finish. Then **open the PNGs with Read
 and look at them.** Each command echoes `> cmd` and then its result (a URL, a file path, `ok`
 or `ERROR …`). The exit code is 1 if any command failed. A run takes about 5 s plus whatever you wait for.
 
-Later runs reuse the session. `drv1798317680@boila.test` / `Passw0rd!23` is a test account in
-this machine's local database; on a fresh backend, make one with `signup` + `verify` first:
+Later runs reuse the session. To sign in again, use the account you made with `signup` + `verify`:
 
 ```bash
-node .claude/skills/run-boila/driver.mjs <<'EOF'
+node .claude/skills/run-boila/driver.mjs <<EOF
 signout
-signin drv1798317680@boila.test Passw0rd!23
+signin $U@boila.test Passw0rd!23
 click Calendar
 ss calendar
 EOF
 ```
+
+The driver uses English; `BOILA_LANG=fr` gives the French a new visitor sees. When you're done, delete the account:
+`npx convex run seed:removeTestUsers '{"only":"<username>"}'`.
 
 | command | what it does |
 |---|---|
@@ -100,10 +103,10 @@ Interactive: run `node .claude/skills/run-boila/driver.mjs` in tmux and send one
 
 ## Direct invocation (backend only)
 
-Convex functions run against the local deployment without the UI:
+Convex functions run against the dev deployment without the UI (never add `--prod`):
 
 ```bash
-npx convex run people:usernameTaken '{"username":"drv1798317680"}'   # -> true
+npx convex run people:usernameTaken '{"username":"boilatom"}'   # -> true
 npx convex run devEmail:latest      # newest caught auth email: { to, subject, links }
 npx convex run seed:all             # fills an empty deployment; "Already seeded." otherwise
 npx convex env list                 # names only (values are hidden from agents)
@@ -113,16 +116,17 @@ npx convex env list                 # names only (values are hidden from agents)
 
 ```bash
 npm run check:i18n   # "every t() text has a French entry."
-npm run check        # astro check + tsc on convex/: 0 errors, 0 warnings, 11 hints (~10 s)
+npm run check        # astro check + tsc on convex/ + eslint: 0 errors, 0 warnings (hints are fine)
 npm run build        # runs check:i18n, then astro build -> dist/ (~2 s)
-npm run smoke        # the driver through 39 screens: "smoke: ok, 39 screens rendered, no browser errors" (~60 s)
+npm run smoke        # the driver through 55 screens: "smoke: ok, 55 screens rendered, no browser errors" (~9 min: run it in the background)
 ```
 
 There is no unit test suite. `npm run smoke` (`scripts/smoke.mjs`) is the regression check: it needs the
 backend and the dev server on 4341 running. It signs up a fresh `smoke<timestamp>` user through the dev
 inbox in a fresh profile, then visits the signed-out screens, the tabs, a drink and its edit form, every
 other signed-in screen and the desktop layout, and signs out. It fails on any driver `ERROR` or browser
-error and lists the failing steps. `VERBOSE=1` prints the driver's full log, and screenshots land in
+error and lists the failing steps. Don't edit `src/` or `convex/` while it runs: the dev server reloads under it.
+If you stop it, its user stays: remove it with `seed:removeTestUsers`. `VERBOSE=1` prints the driver's full log, and screenshots land in
 `$TMPDIR/boila-smoke-<timestamp>/shots`. When you add a screen, add it to `steps` in `scripts/smoke.mjs`.
 
 ## Run (human path)
@@ -132,14 +136,16 @@ error and lists the failing steps. `VERBOSE=1` prints the driver's full log, and
 ## Gotchas
 
 - **`#root` is never empty.** It always holds Astro's `<astro-island>`, so "root has children"
-  is true before React mounts, and the first screenshot is just the grey `.spinner`. The
-  driver waits for content *inside* the island, with no `.splash` and no `.spinner` (a button's
+  is true before React mounts, and the first screenshot is just the grey placeholder. The
+  driver waits for content *inside* the island, with no `.splash`, `.skel` or `.spinner` (a button's
   `.spinner--sm` is allowed). Write your own waits the same way.
 - **Sign-up needs a confirmed email.** Sign-up only sends a link. `DEV_EMAIL_INBOX=1` is
-  set on the local backend, so the email goes into the `devEmails` table instead of Resend.
+  set on the dev backend, so the email goes into the `devEmails` table instead of Resend.
   `verify` reads it from there. Never set this on a real deployment.
 - **The "Already have an account?" link** matches a naive `text=/already/` wait. That is why `signup`
   waits for the "Check your email" card or `.notice--error`.
+- **Several sign-ups within a few minutes are slowed down** by the backend's limit, so `signup` can take up to a minute.
+  Reuse one account rather than making many.
 - **Signed-in users get redirected away from `/sign-up` and `/sign-in`.** Run `signout` before
   `signup` or `signin`, or `fill` times out.
 - **`signout` on a fresh run** used to fail with `SecurityError … localStorage … Access is denied`,
@@ -158,7 +164,7 @@ error and lists the failing steps. `VERBOSE=1` prints the driver's full log, and
   not that module state survived. Count module runs instead (a temporary
   `globalThis.__runs` counter in the module), and navigate after the edit. Edit probes go
   at the end of a file and must be removed afterwards (`grep -rl "hmr probe" src`).
-- **The weather chip (12°) comes from Open-Meteo**, so screenshots need network access, but no API key.
+- **Maps come from OpenStreetMap and one font from Adobe**, so screenshots need network access, but no API key.
 
 ## Troubleshooting
 

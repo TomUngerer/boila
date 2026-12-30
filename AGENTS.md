@@ -3,10 +3,10 @@
 When starting the dev server, use background mode:
 
 ```
-astro dev --background
+astro dev --background --port 4341
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+The port matters: links in emails point at 4341. Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
 ## Documentation
 
@@ -46,6 +46,26 @@ Boilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
 - **The service worker** (`public/sw.js`) runs on the built site only, never on `localhost`.
 - **New versions:** `src/web/offline/version.ts` looks for one when the app comes back on screen, then refreshes by itself or
   shows a bar. Never in the middle of a form or a picker: a new one's address must match `FLOW` in `src/web/carry.ts`.
+
+## Look and words
+
+- **Dark styles** go in `@media (prefers-color-scheme: dark)`, which `postcss.config.mjs` rewrites to follow the Theme setting.
+  It splits selectors at every comma: no `:is(a, b)` in there. Never use `prefers-color-scheme: light`.
+- **Pop-ups** go through `src/web/ui/Sheet.tsx`, which holds the page behind still and stands out in the dark.
+- **Buttons** that act or change screen use `usePress` (`PressButton`, `PressLink`, `BigButton`), so a quick tap still shows.
+- **Movement** has a still version for people who ask for less (`motionPrefs.ts`).
+- **Words:** every `t("…")` needs its French in `src/web/ui/i18n.ts`. On screen it's "mates" / "potes", never "buddies".
+  More in `README.md`, under Writing conventions.
+
+## Backend and releases
+
+- **Who sees a visit** is decided in `viewer` (`convex/lib/buddies.ts`): every query that returns visits, or anything made
+  from them, goes through it.
+- **Notifications** are made with `notify` or `notifyAdmins` (`convex/lib/notify.ts`), which also reach phones. A new kind needs
+  its words in `convex/push.ts` and the notifications screen, and what it opens in `convex/lib/opens.ts`.
+- **What's stored, who sees it, or a new outside service:** update `src/web/ui/legal.ts` in both languages, and its date. A
+  new table with someone's data also goes in `purgeBatch` (`convex/account.ts`), so deleting an account clears it.
+- **Releasing** (`README.md`, under Release): only when asked, and the backend before the site.
 
 <!-- BEGIN:convex-agent-rules -->
 

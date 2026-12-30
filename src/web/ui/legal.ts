@@ -6,7 +6,7 @@
 export type Section = { title: string; body: (string | string[])[] };
 type Both = { en: Section[]; fr: Section[] };
 
-export const UPDATED = { en: "29 December 2026", fr: "29 décembre 2026" };
+export const UPDATED = { en: "30 December 2026", fr: "30 décembre 2026" };
 export const CONTACT = "hello@boila.app";
 
 export const PRIVACY: Both = {
@@ -23,7 +23,7 @@ export const PRIVACY: Both = {
         "How you felt the next day, if you say so.",
         "The places and drinks you like, don't like or have tried.",
         "Your mates, mate groups, invitations, notifications, and when you last sent a mate a cheers.",
-        "Places and drinks you add, the changes you suggest, and the bottle caps you earn for them.",
+        "Places and drinks you add, the changes you suggest or make, the bottle caps and points you earn for them, and whether you have the Boilà cap.",
         "If you allow notifications: the address your browser gives us to reach your phone.",
       ],
     ] },
@@ -33,12 +33,14 @@ export const PRIVACY: Both = {
     ] },
     { title: "Who sees what", body: [
       [
-        "Anyone with an account: your username, name, photo, mates, bottle caps, and the places and drinks you like or don't like.",
+        "Anyone with an account: your username, name, photo, mates, bottle caps and Boilà cap, and the places and drinks you like or don't like.",
         "Your mates, and people you add to a visit: where you were, when, with whom and what you drank. Mates nearby can be told when you log a drink.",
+        "Boilà's admins: the places and drinks you add or correct, with your username, so they can check them.",
         "Only you: private visits, how you felt, your email address, date of birth, gender, height and weight.",
       ],
       "Ninja mode, in Settings, hides all your visits from everyone else, past ones too, for as long as it's on. If someone adds you to their visit, only they can see you were there. What you like, and invitations you send or accept, still show.",
-      "A buddy is someone you've accepted and who has accepted you. The person who runs Boilà can access the database to keep it working, fix problems and answer requests.",
+      "A place's page also tells everyone how many visits and visitors it has had: numbers only, never who. Private visits and people in ninja mode aren't counted.",
+      "A mate is someone you've accepted and who has accepted you. The person who runs Boilà can access the database to keep it working, fix problems and answer requests.",
     ] },
     { title: "Why we're allowed to", body: [
       [
@@ -63,10 +65,11 @@ export const PRIVACY: Both = {
     ] },
     { title: "On your phone", body: [
       "Boilà keeps you signed in and saves a copy of your screens on your phone, so it works without signal. Signing out clears your personal data. Boilà uses no advertising or tracking cookies.",
+      "The beer on Today moves when you tilt your phone. That stays on your phone: the movement is never saved or sent.",
     ] },
     { title: "How long", body: [
       "Your data is kept for as long as you have an account. You can delete a visit, a drink or how you felt whenever you like.",
-      "Settings › My account › Delete my account removes your profile straight away, and everything you logged shortly after. Places, drinks and crawls you added stay, without your name. The scrambled password stays too, no longer linked to a name or an email address. Copies can remain for a while in our services' backups and logs.",
+      "Settings › My account › Delete my account removes your profile straight away, and everything you logged shortly after. Places, drinks, corrections and crawls you added stay, without your name; your bottle caps go. The scrambled password stays too, no longer linked to a name or an email address. Copies can remain for a while in our services' backups and logs.",
     ] },
     { title: "Your rights", body: [
       "You can ask to see your data, correct it, delete it, get a copy of it, limit how it's used, or object to its use. Much of that is in the app; for the rest, write to us and we'll answer within a month.",
@@ -90,7 +93,7 @@ export const PRIVACY: Both = {
         "Comment tu te sentais le lendemain, si tu le dis.",
         "Les lieux et les boissons que tu aimes, que tu n'aimes pas ou que tu as essayés.",
         "Tes potes, groupes, invitations, notifications, et la dernière fois que tu as dit santé à un pote.",
-        "Les lieux et boissons que tu ajoutes, les modifications que tu proposes, et les capsules que tu gagnes pour ça.",
+        "Les lieux et boissons que tu ajoutes, les modifications que tu proposes ou que tu fais, les capsules et les points que tu gagnes pour ça, et si tu as la capsule Boilà.",
         "Si tu acceptes les notifications : l'adresse que ton navigateur nous donne pour joindre ton téléphone.",
       ],
     ] },
@@ -100,11 +103,13 @@ export const PRIVACY: Both = {
     ] },
     { title: "Qui voit quoi", body: [
       [
-        "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes potes, tes capsules, et les lieux et boissons que tu aimes ou n'aimes pas.",
+        "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes potes, tes capsules, ta capsule Boilà, et les lieux et boissons que tu aimes ou n'aimes pas.",
         "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais, quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu ajoutes un verre.",
+        "Les admins de Boilà : les lieux et boissons que tu ajoutes ou corriges, avec ton nom d'utilisateur, pour pouvoir les vérifier.",
         "Toi seulement : les sorties privées, comment tu te sentais, ton adresse e-mail, ta date de naissance, ton genre, ta taille et ton poids.",
       ],
       "Le mode ninja, dans les réglages, cache toutes tes sorties aux autres, même les anciennes, tant qu'il est activé. Si quelqu'un t'ajoute à sa sortie, seule cette personne voit que tu y étais. Ce que tu aimes, et les invitations que tu envoies ou acceptes, restent visibles.",
+      "La page d'un lieu dit aussi à tout le monde combien de visites et de visiteurs il a eus : des chiffres, jamais des noms. Les sorties privées et les personnes en mode ninja ne sont pas comptées.",
       "Un pote, c'est quelqu'un que tu as accepté et qui t'a accepté. La personne qui gère Boilà peut accéder à la base de données pour la faire fonctionner, régler les problèmes et répondre aux demandes.",
     ] },
     { title: "Pourquoi on en a le droit", body: [
@@ -130,10 +135,11 @@ export const PRIVACY: Both = {
     ] },
     { title: "Sur ton téléphone", body: [
       "Boilà te garde connecté et enregistre une copie de tes écrans sur ton téléphone, pour marcher sans réseau. Te déconnecter efface tes données personnelles. Boilà n'utilise aucun cookie publicitaire ou de suivi.",
+      "La bière d'Aujourd'hui bouge quand tu penches ton téléphone. Ça reste sur ton téléphone : le mouvement n'est jamais enregistré ni envoyé.",
     ] },
     { title: "Combien de temps", body: [
       "Tes données sont gardées tant que tu as un compte. Tu peux supprimer une sortie, un verre ou comment tu te sentais quand tu veux.",
-      "Réglages › Mon compte › Supprimer mon compte efface ton profil tout de suite, et tout ce que tu as noté peu après. Les lieux, boissons et tournées que tu as ajoutés restent, sans ton nom. Le mot de passe brouillé reste aussi, sans lien avec un nom ou une adresse e-mail. Des copies peuvent rester un moment dans les sauvegardes et journaux des services utilisés.",
+      "Réglages › Mon compte › Supprimer mon compte efface ton profil tout de suite, et tout ce que tu as noté peu après. Les lieux, boissons, corrections et tournées que tu as ajoutés restent, sans ton nom ; tes capsules disparaissent. Le mot de passe brouillé reste aussi, sans lien avec un nom ou une adresse e-mail. Des copies peuvent rester un moment dans les sauvegardes et journaux des services utilisés.",
     ] },
     { title: "Tes droits", body: [
       "Tu peux demander à voir tes données, les corriger, les supprimer, en recevoir une copie, limiter leur utilisation ou t'y opposer. Une bonne partie se fait dans l'appli ; pour le reste, écris-nous et on te répond dans le mois.",
@@ -171,6 +177,7 @@ export const TERMS: Both = {
     { title: "What you add", body: [
       "Your photo and everything you log stay yours. You let Boilà store them and show them as the privacy policy says, for as long as you have an account.",
       "Places, drinks and corrections you add are for everyone. Boilà can keep, change or remove them, even after you leave. Only add what's true and what you have the right to share.",
+      "Good additions and corrections can earn bottle caps, which are worth points. They're for fun: they have no money value. From 100 points, Boilà can give you the Boilà cap: most of your corrections then show straight away, without waiting for an admin. Boilà decides who gets it and can take it back.",
       "If what you add is wrong or made up, Boilà can stop you adding and correcting places and drinks. The rest of the app keeps working.",
     ] },
     { title: "Bars and drinks", body: [
@@ -210,6 +217,7 @@ export const TERMS: Both = {
     { title: "Ce que tu ajoutes", body: [
       "Ta photo et tout ce que tu ajoutes restent à toi. Tu permets à Boilà de les garder et de les montrer comme le dit la politique de confidentialité, tant que tu as un compte.",
       "Les lieux, boissons et corrections que tu ajoutes sont pour tout le monde. Boilà peut les garder, les modifier ou les retirer, même après ton départ. N'ajoute que ce qui est vrai et que tu as le droit de partager.",
+      "Les bons ajouts et les bonnes corrections peuvent rapporter des capsules, qui valent des points. C'est pour s'amuser : elles n'ont aucune valeur en argent. À partir de 100 points, Boilà peut te donner la capsule Boilà : la plupart de tes corrections s'affichent alors tout de suite, sans attendre un admin. Boilà décide qui la reçoit et peut la reprendre.",
       "Si ce que tu ajoutes est faux ou inventé, Boilà peut t'empêcher d'ajouter et de corriger des lieux et des boissons. Le reste de l'appli continue de marcher.",
     ] },
     { title: "Les bars et les boissons", body: [
