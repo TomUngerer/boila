@@ -8,7 +8,7 @@ import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
 import { useDeleteWellbeing } from "@/api/wellbeing";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
-import { Link, router, Screen, useLocalSearchParams } from "../../../router";
+import { router, Screen, useLocalSearchParams } from "../../../router";
 import AvatarLinks from "../../../ui/AvatarLinks";
 import CalendarIntro from "../../../ui/CalendarIntro";
 import DayWheel from "../../../ui/DayWheel";
@@ -184,7 +184,7 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
   };
   const remove = useRemoveDrinks();
   const name = visit.location ? placeName(visit.location) : t("Somewhere");
-  // The same drink and size in a row is one row: "Guinness, 500 ml x4". Its arrow opens the run into single drinks.
+  // The same drink and size in a row is one row: "Guinness, 500 ml x4". Tapped, it opens into single drinks.
   const [expanded, setExpanded] = useState(false);
   const runs = drinks.reduce((acc: any[][], d: any) => {
     const prev = acc[acc.length - 1];
@@ -219,14 +219,15 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
                   // A group has nothing to edit as a whole: its arrow shows each drink. Removing it removes them all.
                   edit={several ? undefined : { label: t("Edit"), name: t("Edit %{drink}", { drink: d.name }), icon: "pen", run: () => edit(d) }}
                   remove={{ label: t(several ? "Delete all" : "Delete"), name: several ? t("Delete all %{n} %{drink}", { n: run.length, drink: d.name }) : t("Delete %{drink}", { drink: d.name }), icon: "trash", run: () => remove(visit.id, run) }}>
-                  <div className="visit-row">
+                  {/* The whole row: a run opens into its drinks, one drink opens to be corrected. */}
+                  <PressButton className="visit-row" onClick={() => (several ? setExpanded(true) : edit(d))} aria-expanded={several ? false : undefined}>
                     <span className="visit-row-time">{times.map((x) => <time key={x}>{x}</time>)}</span>
-                    <Link href={`/drinks/${d.drink_id}`} className="visit-row-body">
+                    <span className="visit-row-body">
                       <span className="visit-row-name">{d.name}</span>
-                      <span className="visit-row-sub">{ml(d.ml)}{run.length > 1 ? <b> x{run.length}</b> : null} • {units(run.reduce((n: number, x: any) => n + (x.units ?? 0), 0))}</span>
-                    </Link>
-                    {several ? <button type="button" className="visit-row-edit" onClick={() => setExpanded(true)} aria-label={t("Show each %{drink}, to edit one", { drink: d.name })}><Icon name="chevron-down" size={17} /></button> : null}
-                  </div>
+                      <span className="visit-row-sub">{ml(d.ml)}{several ? <span className="sr-only"> x{run.length}</span> : null} • {units(run.reduce((n: number, x: any) => n + (x.units ?? 0), 0))}</span>
+                    </span>
+                    {several ? <span className="visit-row-edit visit-row-times" aria-hidden="true"><b>x{run.length}</b><Icon name="chevron-down" size={15} /></span> : null}
+                  </PressButton>
                 </SwipeRow>
               );
             })}

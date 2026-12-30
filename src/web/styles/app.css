@@ -4689,3 +4689,8 @@ html[data-mrs] :is(.glass, .life-face, .feel-emoji, .felt, .limit-face, .toast-i
 @media (max-width: 340px) { .step .btn-row:has(> .tile) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .step .btn-row > .tile { min-width: 0; padding-inline: 8px; gap: 8px; } }
 /* What an invite is worth, on the page that has the link. */
 .invite-caps { display: flex; align-items: center; justify-content: center; gap: 12px; max-width: 310px; margin: 0 auto; font: 400 16px/1.25 var(--font); color: var(--ink); text-align: left; }
+/* How many of the same in a row, over the arrow that shows each. */
+.visit-row-times { align-content: center; gap: 3px; height: 48px; }
+.visit-row-times b { font: 400 20px/1 var(--font); color: var(--ink); }
+.cal button.visit-row { width: 100%; padding: 0; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cal button.visit-row:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }

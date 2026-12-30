@@ -5,7 +5,7 @@ import { useDrink, useDrinkList } from "@/api/drinks";
 import { useSelectedDateQuery, useSelectedDrinkQuery, useSelectedVisitDrinksQuery } from "@/api/selected";
 import { calculateUnits } from "@/helpers/calculateUnits";
 import useStrings from "@/constants/strings";
-import { router, useLocalSearchParams } from "../../../router";
+import { router, Screen, useLocalSearchParams } from "../../../router";
 import BigButton from "../../../ui/BigButton";
 import { kindOf, lastMl, type Kind } from "../../../ui/drinkSizes";
 import Icon from "../../../ui/Icon";
@@ -91,6 +91,7 @@ export default function NewVisitDrink() {
   };
   return (
     <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      {edit ? <Screen options={{ title: t("Edit drink") }} /> : null}
       <div className="vf-row vf-place-row">
         <button type="button" className="vf-place" aria-label={`${getString("edit_drink.drink.label")} ${d?.name ?? ""}`} onClick={() => router.push("/search/drinks")}>
           <span className={d ? "" : "muted"}>{d?.name ?? getString("edit_drink.drink.placeholder")}</span>
