@@ -4473,7 +4473,7 @@ p.small .link { font-size: inherit; }
 .today-glass .glass { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 /* The glass on its circle. With beer behind it, the circle is a shadow of the beer's own colour. */
 .glass--disc { background: var(--line); }
-.glass--bare { background: none; } /* in a day's or a drink's total: a circle and a shadow in the dark only */
+.glass--bare { background: none; } /* in a day's or a drink's total: a circle and a shadow in the dark, or when there are several */
 .glass--bare .glass-shadow { display: none; }
 .auth-hero .glass-shadow { display: block; } /* it stands on its circle, as in the logo */
 .today:has(> .beer-backdrop) .glass--disc { background: rgba(0, 0, 0, 0.08); }
@@ -4484,11 +4484,16 @@ p.small .link { font-size: inherit; }
 	.glass--disc, .today:has(> .beer-backdrop) .glass--disc { background: rgba(236, 240, 241, 0.75); }
 	.amount-part { gap: 8px; }
 	.glass--bare .glass-shadow { display: block; }
-	.amount:has(.amount-plus) .glass--disc { zoom: 0.8; } /* two or three in a row: room for the + */
-	.amount:has(.amount-plus) .amount-plus { top: calc(var(--around) * 2.32 * 0.8); }
 	.glass-in { transform: translateY(-10%) scale(0.8125); transform-origin: 50% 100%; }
 	.glass--disc[data-empty] > .glass-in { transform: translateY(-18.75%) scale(0.8125); }
 }
+/* Two or three in a row: smaller, with room for the +, and each glass is only seen in its own circle, sliding too. */
+.amount:has(.amount-plus) { --there: 1; }
+.amount:has(.amount-plus) .glass--disc { zoom: 0.8; clip-path: circle(50%); background: var(--bg); }
+.amount:has(.amount-plus) .amount-plus { top: calc(var(--around) * 2.32 * 0.8); }
+.amount:has(.amount-plus) .amount-part { gap: 8px; }
+.amount:has(.amount-plus) .glass-in { transform: translateY(-12%) scale(0.8125); transform-origin: 50% 100%; }
+.amount:has(.amount-plus) .glass-shadow { display: block; }
 @media (prefers-reduced-motion: reduce) { .glass-in { transition: none; } }
 /* The beer behind Today, being tried out. Under everything, over the page's own background. */
 .today:has(> .beer-backdrop) { --muted: #3f2a0c; isolation: isolate; } /* its greys are for a grey page */
@@ -4745,8 +4750,6 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 	.glass--lit::before, .glass--lit::after { content: ""; position: absolute; z-index: -1; inset: 9.5%; border-radius: 50%; background: rgba(243, 227, 200, 0.28); translate: -43%; }
 	.glass--lit::after { translate: 43%; }
 	.amount:has(.amount-plus) .glass--lit::before, .amount:has(.amount-plus) .glass--lit::after { content: none; } /* side by side, one light each */
-	.amount:has(.amount-plus) { --there: 1; }
-	.amount:has(.amount-plus) .glass--lit { clip-path: circle(50%); } /* and each glass is only seen in its own, sliding too */
 	.glass--disc.glass--lit > .glass-in { transform: translateY(-12%) scale(0.8125); } /* all at one level, with room for a pint's foam */
 	.glass--lit .glass-in { filter: drop-shadow(9px 7px 0 rgba(70, 45, 10, 0.22)) drop-shadow(-9px 7px 0 rgba(70, 45, 10, 0.22)); clip-path: inset(-60px -60px 0); }
 	.glass--lit .glass-shadow, .glass--lit .glass-shade { display: none; }

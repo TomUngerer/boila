@@ -19,6 +19,8 @@ const emailSender = {
 };
 
 const auth = setupConvexAuth({ component: components.auth });
+// Only for the two "En" functions below: a sign-in method can be set up once per setup. Same accounts, same sessions.
+const authEn = setupConvexAuth({ component: components.auth });
 export const { signOut, refreshSession, isAuthenticated } = auth;
 
 /** Email + password. The email must be validated by link before first sign-in. */
@@ -57,6 +59,30 @@ export const { sendEmailMagicLink, signInWithEmailMagicLink } =
   }).attachUserCallbacks({
     createUser: internal.users.createUser,
   });
+
+/**
+ * Asked for from the English screens. Someone new has no language on their account yet, so their link says it (devEmail.ts).
+ * The links open the same pages, and are completed by the functions above.
+ */
+export const { signUpWithEmailPassword: signUpWithEmailPasswordEn } = setupEmailPassword(authEn, {
+  component: components.authEmail,
+  passwordComponent: components.authPassword,
+  emailSender,
+  urls: {
+    signUp: `${SITE_URL}/auth/verify-email?lang=en`,
+    changeEmail: `${SITE_URL}/auth/confirm-email-change`,
+    recovery: `${SITE_URL}/auth/reset-password`,
+  },
+}).attachUserCallbacks({
+  createUser: internal.users.createUser,
+});
+export const { sendEmailMagicLink: sendEmailMagicLinkEn } = setupEmailMagicLink(authEn, {
+  component: components.authEmail,
+  emailSender,
+  url: `${SITE_URL}/auth/magic-link?lang=en`,
+}).attachUserCallbacks({
+  createUser: internal.users.createUser,
+});
 
 /** "Continue with Google". Someone who already has an account with that address gets into it (users.ts). */
 export const { startSignInWithGoogle, completeSignInWithGoogle } = setupGoogle(auth, {

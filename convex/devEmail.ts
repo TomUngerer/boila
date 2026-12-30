@@ -5,13 +5,22 @@
  */
 import { v } from "convex/values";
 import { components } from "./_generated/api";
-import { dress } from "./lib/emails";
-import { env, internalMutation, internalQuery } from "./_generated/server";
+import { dress, type Lang } from "./lib/emails";
+import { env, internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
+
+/** The language on the account with that address. Without one, the screen's, which its link carries (auth.ts). */
+async function langOf(ctx: MutationCtx, email: { to?: string[]; text?: string }): Promise<Lang> {
+  const to = email.to?.[0];
+  const found = to ? await ctx.runMutation(components.authEmail.verifiedEmails.lookupEmail, { email: to }) : null;
+  const id = found?.success ? ctx.db.normalizeId("users", found.userId) : null;
+  const saved = id ? (await ctx.db.get(id))?.language : undefined;
+  return saved ?? (/[?&]lang=en\b/.test(email.text ?? "") ? "en" : "fr");
+}
 
 export const send = internalMutation({
   args: v.any(),
   handler: async (ctx, raw) => {
-    const args = { ...raw, ...dress(raw, env.SITE_URL ?? "https://boila.app") };
+    const args = { ...raw, ...dress(raw, env.SITE_URL ?? "https://boila.app", await langOf(ctx, raw)) };
     if (env.DEV_EMAIL_INBOX === "1") {
       await ctx.db.insert("devEmails", { to: args.to, subject: args.subject, text: args.text, html: args.html });
       return "dev-inbox" as any;

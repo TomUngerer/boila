@@ -56,6 +56,10 @@ Sign-up, password reset and sign-in links are emailed through Resend. On a local
 `npx convex env set DEV_EMAIL_INBOX 1` keeps them in the `devEmails` table instead; read the
 newest with `npx convex run devEmail:latest`. Never set it on a real deployment.
 
+Their words are in `convex/lib/emails.ts`, in the language of the person's account, or of the screen they asked from when
+they have none. Titles and buttons are pictures, since mail apps can't load our font: after changing one, draw them again
+with `node scripts/email-images.mjs`. Release the site before the backend when pictures are new.
+
 ## Changed from the Android app
 
 - Email codes became links (Convex Auth), so "Forgot password" emails a reset link.

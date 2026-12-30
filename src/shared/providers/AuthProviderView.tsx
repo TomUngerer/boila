@@ -42,12 +42,16 @@ export default function AuthProvider({ children }: PropsWithChildren) {
 	const { signOut } = useAuthActions()
 	const { signIn } = useSignInWithEmailPassword(api.auth)
 	const { signUp } = useSignUpWithEmailPassword(api.auth)
+	const { signUp: signUpEn } = useSignUpWithEmailPassword({ signUpWithEmailPassword: api.auth.signUpWithEmailPasswordEn })
 	const { startPasswordRecovery } = useStartPasswordRecovery(api.auth)
 	const { sendMagicLink } = useSendEmailMagicLink(api.auth)
+	const { sendMagicLink: sendMagicLinkEn } = useSendEmailMagicLink({ sendEmailMagicLink: api.auth.sendEmailMagicLinkEn })
+	// In English on the screen, so in the email.
+	const en = () => queryClient.getQueryData(["selected", "language"]) === "en"
 	authFns.signIn = signIn
-	authFns.signUp = signUp
+	authFns.signUp = (p: Parameters<typeof signUp>[0]) => (en() ? signUpEn : signUp)(p)
 	authFns.startPasswordRecovery = startPasswordRecovery
-	authFns.sendMagicLink = sendMagicLink
+	authFns.sendMagicLink = (p: Parameters<typeof sendMagicLink>[0]) => (en() ? sendMagicLinkEn : sendMagicLink)(p)
 	authFns.signOut = async () => {
 		await leaveAlerts()
 		await signOut()
