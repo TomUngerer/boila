@@ -1,7 +1,13 @@
 import { useUser } from "@/api/users";
 import { useFriendRelationship } from "@/api/friends";
+import { useCaps } from "@/api/caps";
+import { useUserFavouriteDrinksList } from "@/api/favourites/drinks";
+import { useUserFavouriteLocationsList } from "@/api/favourites/locations";
 import { useAuth } from "@/providers/AuthProvider";
 import { Link, Screen, useLocalSearchParams } from "../../../../../router";
+import { useListedUser } from "../../../../../ui/known";
+import { coming } from "../../../../../ui/coming";
+import { SkBelow } from "../../../../../ui/Skeleton";
 import { Empty, Loading } from "../../../../../ui/State";
 import { Favourites, ProfileHeader, UserTotals } from "../../../../../ui/profile";
 import CapPile from "../../../../../ui/CapPile";
@@ -13,12 +19,14 @@ import { t } from "../../../../../ui/i18n";
 export default function UserPage() {
   const { userId } = useAuth();
   const { username, ponsh } = useLocalSearchParams<{ username: string; ponsh?: string }>();
-  const { data: user, isPending, isError } = useUser(username ?? null, ponsh);
+  const { data, isError } = useUser(username ?? null, ponsh);
+  const listed = useListedUser(username);
+  const user = data ?? (ponsh ? undefined : listed); // an invite link says more than the list does
   return (
     <>
       <Screen options={{ title: username ? `@${user?.username ?? username}` : "", headerShown: isError }} />
       {isError ? <div className="page"><Empty title={t("No one goes by that name.")} action={<Link href="/explore?tab=people" className="btn btn--small">{t("Find people")}</Link>} /></div>
-        : isPending || !user ? <Loading /> : (
+        : !user ? <Loading /> : (
         <div className="page page--wide page--me page--them slab">
           <div className="split split--profile">
             <aside><ProfileHeader user={user} code={user.invites ? ponsh : undefined} /></aside>
@@ -36,12 +44,15 @@ export default function UserPage() {
 function Nights({ id, own }: { id: string; own: boolean }) {
   const { state, isPending } = useFriendRelationship(id);
   const known = own || state === "buddies";
+  // The cards arrive together, rather than each pushing the next one down.
+  const waiting = coming(useCaps(id), useUserFavouriteDrinksList(id, 5), useUserFavouriteLocationsList(id, 5));
+  if (waiting || (isPending && !own)) return <SkBelow />;
   return (
     <>
       {known ? <UserTotals userId={id} /> : null}
       <CapPile userId={id} own={own} />
       <Favourites userId={id} />
-      {known ? <RecentDays userId={id} own={own} /> : isPending ? null : <p className="buddies-only"><Icon name="lock" size={14} /> {t("Only their mates can see their nights out.")}</p>}
+      {known ? <RecentDays userId={id} own={own} /> : <p className="buddies-only"><Icon name="lock" size={14} /> {t("Only their mates can see their nights out.")}</p>}
     </>
   );
 }

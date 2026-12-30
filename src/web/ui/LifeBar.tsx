@@ -49,7 +49,7 @@ export default function LifeBar() {
   }, [ready, had, full]);
   useEffect(() => () => stop.current(), []);
 
-  if (!ready || had === undefined) return <div className="life" aria-hidden="true"><div className="life-row"><span className="life-face" /><div className="life-bar" /></div><p>{"\u00a0"}</p></div>;
+  if (!ready || had === undefined) return <div className="life" aria-hidden="true"><div className="life-row"><span className="life-face"><span className="sk" style={{ width: 46, height: 46, borderRadius: "50%" }} /></span><div className="life-bar" /></div><p>{"\u00a0"}</p></div>;
   const units = seen ?? had;
   const life = leftAfter(units);
   // The step it's come down to: great (0) to awful (4), then nothing left (5). An amount that has left you groggy is

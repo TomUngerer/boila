@@ -22,6 +22,8 @@ import Avatar from "../../../../../ui/Avatar";
 import BeerAmount from "../../../../../ui/drink/BeerAmount";
 import Icon from "../../../../../ui/Icon";
 import { Activity, Amenities, Card, DetailTop, HeroAction, Stats } from "../../../../../ui/detail";
+import { useListedDrink } from "../../../../../ui/known";
+import { SkBelow } from "../../../../../ui/Skeleton";
 import { coming } from "../../../../../ui/coming";
 import { Empty, Loading, Section } from "../../../../../ui/State";
 import { placeName } from "../../../../../ui/placePage";
@@ -43,7 +45,9 @@ export default function DrinkPage() {
   const { userId } = useAuth();
   const { getString, language } = useStrings();
   const queryClient = useQueryClient();
-  const { data: drink, isPending, isError } = useDrink(num);
+  const asked = useDrink(num), { isError } = asked;
+  const listed = useListedDrink(num);
+  const drink: typeof asked.data = asked.data ?? listed;
   const logged = useVisitListByDrink(num), logs = logged.data ?? [];
   const places = usePlacesWith(num); // for FoundAt, below: asked for here, it comes with the drink instead of after it
   const { isFavourited, isLoading: favBusy } = useIsDrinkFavourited(num);
@@ -90,7 +94,7 @@ export default function DrinkPage() {
           </>
         ) : null}
       />
-      {isPending || !drink || coming(logged, places) ? <Loading /> : (
+      {!drink ? <Loading /> : (
         <div className="page page--wide place picker slab">
           <header className="place-head">
             <h1 className="me-name">{drink.name}</h1>
@@ -111,6 +115,7 @@ export default function DrinkPage() {
             );
           })() : null}
 
+          {coming(asked, logged, places) ? <SkBelow rows /> : <>
           {logs.length ? (
             <Stats items={[
               { icon: <Icon name="calendar-check" />, label: getString("drink.total_logs"), value: logs.length },
@@ -136,6 +141,7 @@ export default function DrinkPage() {
               ) : null}
             </div>
           </div>
+          </>}
         </div>
       )}
     </>

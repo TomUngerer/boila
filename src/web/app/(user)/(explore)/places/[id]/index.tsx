@@ -32,6 +32,8 @@ import { mapsUrl } from "../../../../../ui/mapsUrl";
 import PressButton from "../../../../../ui/PressButton";
 import PressLink from "../../../../../ui/PressLink";
 import { DrinkRow, ActivityRow, LocationRow } from "../../../../../ui/rows";
+import { useListedPlace } from "../../../../../ui/known";
+import { SkBelow, SkButtons } from "../../../../../ui/Skeleton";
 import { coming } from "../../../../../ui/coming";
 import { Empty, Loading, Section } from "../../../../../ui/State";
 import { toast } from "../../../../../ui/toast";
@@ -47,7 +49,9 @@ export default function LocationPage() {
   const { userId } = useAuth();
   const { getString } = useStrings();
   const queryClient = useQueryClient();
-  const { data: location, isPending, isError } = useLocation(num);
+  const asked = useLocation(num), { isError } = asked;
+  const listed = useListedPlace(num);
+  const location: typeof asked.data = asked.data ?? listed;
   const { data: visits = [] } = useVisitListByLocation(num);
   const totalled = usePlaceTotals(num), totals = totalled.data;
   // The parts further down ask for these themselves. Asked for here too, they come with the place instead of after it, and nothing jumps.
@@ -57,7 +61,7 @@ export default function LocationPage() {
   const { isDisliked, isLoading: disBusy } = useIsLocationDisliked(num);
   const { data: live } = useEditsLive();
   const canEdit = useCanEdit();
-  const { data: current } = useUserVisitCurrent(userId);
+  const visit = useUserVisitCurrent(userId), current = visit.data;
   const hereNow = current?.location && String(current.location.id) === String(num);
   const fav = useToggleUserFavouriteLocation();
   const dis = useToggleUserDislikedLocation();
@@ -84,6 +88,7 @@ export default function LocationPage() {
       toast(`${t("Couldn't copy. The password is")} ${location!.wifi}`);
     }
   };
+  const waiting = coming(asked, totalled, opening, happy, menu);
   // Visits, not drinks: four pints in one evening is one visit.
   const mine = new Set(visits.filter((v: any) => v.visit?.user?.user_id === userId).map((v: any) => v.visit?.id)).size;
   const lat = Number(location?.latitude);
@@ -116,23 +121,25 @@ export default function LocationPage() {
           </>
         ) : null}
       />
-      {isPending || !location || coming(totalled, opening, happy, menu) ? <Loading /> : (
+      {!location ? <Loading /> : (
         <div className="page page--wide place picker slab">
           <header className="place-head">
             <h1 className="me-name">{location.name}</h1>
             {location.type?.name ? <p className="place-kind"><span>{location.type.name}</span></p> : null}
-            <p className="me-facts"><OpenNow locationId={num} /></p>
             {hereNow ? <p className="here-now" id="here-now"><Icon name="location-dot" size={14} /> {t("You're here")}</p> : null}
             {location.address ? <p className="me-user">{[location.address, [location.postcode, location.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</p> : null}
+            {/* Always a line, filled or not, so the buttons below never move. */}
+            <p className="me-facts place-hours"><OpenNow locationId={num} /></p>
             <EditWaiting kind="place" num={num} />
           </header>
           {/* Already here: drinks are logged on Today. */}
-          {hereNow ? null : (
+          {coming(visit) ? <SkButtons /> : hereNow ? null : (
             <div className="place-top">
               <BigButton className="place-go" sub={t("Start your visit here")} onClick={checkIn}>{getString("location.check_in")}</BigButton>
               {map}
             </div>
           )}
+          {waiting ? <SkBelow /> : <>
           {location.website || (location as any).phone || location.instagram || location.wifi || (hereNow && map) ? (
             <div className="place-links">
               {hereNow ? map : null}
@@ -162,6 +169,7 @@ export default function LocationPage() {
               <Hours locationId={num} kind="happy" />
             </aside>
           </div>
+          </>}
         </div>
       )}
     </>

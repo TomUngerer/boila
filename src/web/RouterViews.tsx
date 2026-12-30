@@ -242,11 +242,12 @@ const lazyCache = new Map<Loader, ComponentType<any>>();
 const AHEAD = ["/", "/check-in/place", "/check-in/people", "/check-in/drink", "/search/places", "/search/people", "/search/drinks", "/explore", "/calendar", "/me"];
 /** Then the ones a tap away from those, once the phone has nothing better to do. Only the code: any place's page is every place's. */
 const NEXT = ["/places/1", "/drinks/1", "/@me", "/notifications", "/settings", "/settings/preferences", "/settings/profile", "/stats", "/groups", "/crawls", "/visits/new", "/visits/1/edit", "/invite-out"];
-function preloadScreens(paths: string[]) {
+const load = (l: Loader) => lazyCache.has(l) ? undefined : l().then((mod) => { if (!lazyCache.has(l)) lazyCache.set(l, mod.default); }, () => {});
+/** One screen after the other, so a tap never waits behind all of them. `stopped` says when to leave off. */
+async function preloadScreens(paths: string[], stopped: () => boolean) {
   for (const m of paths.map(matchPath)) {
-    for (const l of m ? [m.leaf, ...m.steps.flatMap((s) => s.node.layout ?? [])] : []) {
-      if (!lazyCache.has(l)) l().then((mod) => { if (!lazyCache.has(l)) lazyCache.set(l, mod.default); }, () => {});
-    }
+    if (stopped()) return;
+    if (m) await Promise.all([m.leaf, ...m.steps.flatMap((s) => s.node.layout ?? [])].map(load));
   }
 }
 function lazyOf(l: Loader) {
@@ -260,15 +261,14 @@ export function ExpoRouterRoot({ notFound }: { notFound?: ReactNode }) {
   const match = useMemo(() => matchPath(loc.pathname), [loc.pathname]);
   useEffect(leaveFlow, [loc.pathname]);
   useEffect(() => {
-    // The first screen's own data goes first: on a slow line, this would hold it up.
-    let timer = 0;
-    const until = Date.now() + 5000;
+    // The first screen goes first, however long it takes: on a slow line, these would hold it up.
+    let timer = 0, gone = false;
     const look = () => {
-      if (Date.now() < until && document.querySelector("#root .skel")) timer = window.setTimeout(look, 200);
-      else { preloadScreens(AHEAD); timer = window.setTimeout(preloadScreens, 1000, NEXT); }
+      if (document.querySelector("#root .skel, #root .sk-below")) timer = window.setTimeout(look, 300);
+      else preloadScreens([...AHEAD, ...NEXT], () => gone);
     };
     timer = window.setTimeout(look, 400);
-    return () => clearTimeout(timer);
+    return () => { gone = true; clearTimeout(timer); };
   }, []);
   if (!match) return <>{notFound ?? <div className="page"><h1>{t("Not found")}</h1></div>}</>;
   const { steps, leaf, leafName, params } = match;

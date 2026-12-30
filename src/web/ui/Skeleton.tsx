@@ -1,8 +1,13 @@
 /**
  * Loading placeholders, one shape per kind of screen (as in LMAB). They use the real screens' classes,
- * so the content replaces them without a jump. No words, no data and no browser needed: the same ones
- * are written into each page's HTML at build time (src/layouts/AppPage.astro) for the first paint.
+ * so the content replaces them without a jump. What never changes (the logo, the menu, the buttons, a screen's title)
+ * is drawn for real; only what has to be fetched is grey. No data, t() or browser needed: the same ones are written into
+ * each page's HTML at build time (src/layouts/AppPage.astro) for the first paint, so words go through `Say`.
  */
+import Face from "./Face";
+import Icon from "./Icon";
+import { inEach } from "./i18n";
+import { Wordmark } from "./Logo";
 import { menuOn } from "./menuOn";
 import type { ReactNode } from "react";
 
@@ -26,7 +31,25 @@ function kindOf(pathname: string): Kind {
   if (["places", "crawls"].includes(s[0]) && s.length === 2) return "detail";
   return "list";
 }
-const TABS = ["/", "/explore", "/calendar", "/me"];
+/** Titles that are always the same, as their layouts give them. Without a line here, a screen's title is grey while it loads. */
+const TITLES: Record<string, string> = {
+  "/notifications": "Notifications", "/invite": "Invite friends", "/groups": "Mate groups", "/groups/new": "New mate group", "/stats": "Your stats",
+  "/settings": "Settings", "/settings/profile": "My profile", "/settings/account": "My account", "/settings/password": "Change password",
+  "/settings/preferences": "Preferences", "/settings/privacy-policy": "Privacy policy", "/settings/terms-and-conditions": "Terms and conditions",
+};
+/** The check-in steps, with BOILÀ at the top as on Today. */
+const LOGO = ["/check-in/place", "/check-in/people", "/check-in/drink", "/invite-out"];
+
+/** Words written in every language at once: app.css shows the reader's, known before the app starts (AppPage.astro). */
+function Say({ en, fr, mrs }: { en: string; fr?: string; mrs?: string }) {
+  const words = inEach(en);
+  return <span className="say" data-en={words.en} data-fr={fr ?? words.fr} data-mrs={mrs ?? fr ?? words.mrs} />;
+}
+/** A grey word, as tall as the line it stands in for. */
+const Word = ({ w }: { w: number }) => <span className="sk sk-word" style={{ width: w }}>{"\u00a0"}</span>;
+const Back = ({ dark }: { dark?: boolean }) => <span className={`icon-btn${dark ? " icon-btn--dark" : ""}`}><Icon name="arrow-left" size={dark ? 18 : undefined} /></span>;
+const BackBar = () => <div className="hero-bar hero-bar--light"><div className="hero-bar-inner"><Back dark /></div></div>;
+const Search = () => <div className="search"><span style={{ flex: 1 }} /><span className="search-go"><Icon name="magnifying-glass" /></span></div>;
 
 /** A grey bar standing in for a line of text; `w` is its width in %. */
 const Bar = ({ w, strong }: { w: number; strong?: boolean }) => <span className={`sk sk-bar${strong ? " sk-strong" : ""}`} style={{ width: `${w}%` }} />;
@@ -46,25 +69,36 @@ export const SkRows = ({ rows }: { rows: number }) => (
 export const SkMap = ({ only }: { only?: boolean }) => <div className={`sk-map${only ? " sk-map--only" : ""}`} />;
 const Lines = ({ n = 3 }: { n?: number }) => <div className="card sk-lines">{times(n, (i) => <Bar key={i} w={W[i % W.length] + (i ? 10 : -20)} strong={!i} />)}</div>;
 
+/** A place's two buttons, empty and pressed in: the real ones pop up in their place. */
+export const SkButtons = () => <div className="place-top" aria-hidden="true"><span className="big place-go" data-down /><span className="link-tile" data-down /></div>;
+/** What's under a place's or a drink's name, while it loads. */
+export const SkBelow = ({ rows }: { rows?: boolean }) => <div className="sk-below" aria-hidden="true">{rows ? <><h2 className="section-title"><Word w={90} /></h2><SkRows rows={5} /></> : <><Lines /><Lines n={4} /></>}</div>;
+
 const BODY: Record<Kind, () => ReactNode> = {
   today: () => (
     <div className="page today">
-      <div className="life"><Box h={46} /><p>{"\u00a0"}</p></div>
-      <div className="today-glass"><Box h={22} w={80} /><div className="today-where"><Box h={42} w={160} /></div><Box h={122} w={122} round /></div>
-      <div className="today-go"><Box h={55} /></div>
+      <div className="life"><div className="life-row"><span className="life-face"><Box h={46} w={46} round /></span><div className="life-bar" /></div><p>{"\u00a0"}</p></div>
+      <div className="today-glass"><Box h={22} w={80} /><div className="today-where"><Box h={42} w={160} /></div><Box h={122} w={122} round /><div style={{ height: 31 }}><Box h={18} w={110} /></div></div>
+      <div className="today-go"><span className="big" data-down /></div>
     </div>
   ),
   step: () => (
     <div className="page flow step step--list picker">
       <div className="step-title"><Box h={26} w={180} /></div>
       <div className="steps"><Box h={100} w={100} round /><Box h={70} w={70} round /><Box h={60} w={60} round /></div>
-      <div className="step-body"><div className="sk-lines sk-mid"><Box h={24} w={220} /></div><Box h={56} /><SkRows rows={4} /></div>
+      <div className="step-body"><div className="sk-lines sk-mid" style={{ paddingBottom: 20 }}><Box h={24} w={220} /></div><Search /><SkRows rows={4} /></div>
     </div>
   ),
   explore: () => (
     <div className="page page--wide explore picker slab">
-      <div className="explore-search"><Box h={56} /></div>
-      <div className="explore-bar"><Box h={44} /></div>
+      <div className="explore-search"><Search /></div>
+      <div className="explore-bar">
+        {times(3, (on) => ( // which tab is open is in the address: app.css shows that one
+          <div key={on} className="segmented sk-tab" data-on={on}>
+            {[<Say key="0" en="Places" fr="Lieux" mrs="Coins" />, <Say key="1" en="Drinks" fr="Boissons" />, <Say key="2" en="People" fr="Gens" />].map((name, i) => <button key={i} type="button" tabIndex={-1} aria-pressed={i === on}>{name}</button>)}
+          </div>
+        ))}
+      </div>
       <SkMap />
       <SkRows rows={7} />
     </div>
@@ -81,7 +115,7 @@ const BODY: Record<Kind, () => ReactNode> = {
   me: () => (
     <div className="page page--wide page--me">
       <div className="split split--profile">
-        <aside className="stack"><div className="me-head"><div className="me-top" /><div className="me-photo"><Box h={56} w={56} round /><Box h={136} w={136} round /><Box h={56} w={56} round /></div><Bar w={45} strong /><Bar w={28} /></div><Box h={52} /></aside>
+        <aside className="stack"><div className="me-corners"><span className="me-round"><Icon name="chart-simple" size={20} /></span><span className="me-round"><Icon name="gear" size={22} /></span></div><div className="me-head"><div className="me-top" /><div className="me-photo"><Box h={136} w={136} round /></div><h1 className="me-name"><Word w={150} /></h1><p className="me-user"><Word w={100} /></p></div><Box h={52} /></aside>
         <div className="stack"><Box h={320} /><Lines /></div>
       </div>
     </div>
@@ -90,7 +124,7 @@ const BODY: Record<Kind, () => ReactNode> = {
   profile: () => (
     <div className="page page--wide page--me page--them">
       <div className="split split--profile">
-        <aside className="stack"><div className="me-head"><div className="me-top" /><div className="me-photo"><Box h={136} w={136} round /></div><Bar w={45} strong /><Bar w={28} /></div><Box h={52} /></aside>
+        <aside className="stack"><div className="me-head"><div className="me-top"><Back /></div><div className="me-photo"><Box h={136} w={136} round /></div><h1 className="me-name"><Word w={150} /></h1><p className="me-user"><Word w={100} /></p></div><Box h={52} /></aside>
         <div className="stack"><Lines n={2} /></div>
       </div>
     </div>
@@ -114,14 +148,23 @@ const BODY: Record<Kind, () => ReactNode> = {
   ),
   detail: () => (
     <>
+      <BackBar />
       <div className="dt-hero"><div className="dt-media" /></div>
-      <div className="page page--wide place"><div className="sk-lines sk-mid"><Bar w={55} strong /><Bar w={35} /><Bar w={48} /></div><Box h={61} /><Lines /><Lines n={4} /></div>
+      <div className="page page--wide place picker slab">
+        <header className="place-head"><h1 className="me-name"><Word w={190} /></h1><p className="place-kind"><span><Word w={50} /></span></p><p className="me-user"><Word w={220} /></p><p className="me-facts place-hours" /></header>
+        <SkButtons />
+        <SkBelow />
+      </div>
     </>
   ),
   drink: () => (
     <>
+      <BackBar />
       <div className="dt-bare" />
-      <div className="page page--wide place"><div className="sk-lines sk-mid"><Bar w={55} strong /><Bar w={35} /><Bar w={48} /></div><Lines /><SkRows rows={4} /></div>
+      <div className="page page--wide place picker slab">
+        <header className="place-head"><h1 className="me-name"><Word w={150} /></h1><p className="me-user"><Word w={110} /></p><p className="me-facts"><Word w={170} /></p></header>
+        <SkBelow rows />
+      </div>
     </>
   ),
   form: () => (
@@ -141,8 +184,19 @@ function Body({ path }: { path: string }) {
 /** The screen's own top bar, for the ones that have one. */
 function Top({ path }: { path: string }) {
   if (["explore", "calendar", "me", "profile", "detail", "drink"].includes(kindOf(path))) return null;
-  return <header className="topbar" data-align="center" data-shadow="false" style={{ background: "var(--bg)" }}><div className="topbar-side" /><div className="topbar-title sk-mid"><Bar w={45} strong /></div><div className="topbar-side" /></header>;
+  const at = path.replace(/(.)\/$/, "$1");
+  return (
+    <header className="topbar" data-align="center" data-shadow="false" style={{ background: "var(--bg)" }}>
+      <div className="topbar-side">{at === "/" ? <span className="icon-btn"><Icon name="gear" /></span> : at === "/welcome" ? null : <Back />}</div>
+      {at === "/" || LOGO.includes(at) ? <div className="topbar-title"><Wordmark height={26} /></div>
+        : TITLES[at] ? <div className="topbar-title"><Say en={TITLES[at]} /></div>
+        : <div className="topbar-title sk-mid"><Bar w={45} strong /></div>}
+      <div className="topbar-side topbar-side--right">{at === "/" ? <span className="icon-btn bell"><Icon name="bell" /></span> : null}</div>
+    </header>
+  );
 }
+
+const Tab = ({ on, en, children }: { on: boolean; en: string; children: ReactNode }) => <li><span className="nav-item" aria-current={on ? "page" : undefined}><span className="nav-icon">{children}</span><span className="nav-label"><Say en={en} /></span></span></li>;
 
 /**
  * `part`: "body" under a header already drawn, "screen" with its header, "app" with the menu too.
@@ -159,10 +213,21 @@ export default function Skeleton({ path, part = "body", label = "Loading" }: { p
   return (
     <div className="shell">
       <div className="nav" data-hidden={!withMenu} aria-hidden="true">
-        <span className="nav-brand" />
-        <ul className="nav-list">{TABS.map((p) => <li key={p}><span className="nav-item"><span className="nav-icon"><Box h={24} w={24} round /></span></span></li>)}</ul>
+        <span className="nav-brand"><Wordmark height={26} /></span>
+        <ul className="nav-list">
+          <Tab on={path === "/"} en="Today"><span className="nav-glass"><Icon name="beer-glass" size={20} /><Icon name="beer-glass-full" size={20} /></span></Tab>
+          <Tab on={/^\/(explore|drinks|places|@|users)/.test(path)} en="Explore"><Icon name="person-walking" size={20} /></Tab>
+          <Tab on={path.startsWith("/calendar")} en="Calendar"><span className="nav-date"><span className="sk-day" /></span></Tab>
+          <li><span className="nav-item nav-item--me" aria-current={/^\/(me|stats|settings|groups|invite)(\/|$)/.test(path) ? "page" : undefined}><span className="nav-icon"><span className="avatar skeleton" style={{ width: 44, height: 44 }} /></span><span className="nav-label"><Say en="Me" /></span></span></li>
+        </ul>
+        <div className="nav-extra">
+          {([["bell", "Notifications", "/notifications"], ["chart-simple", "Stats", "/stats"], ["gear", "Settings", "/settings"]] as const).map(([icon, en, to]) => (
+            <span key={to} className="nav-item" aria-current={path === to || path.startsWith(`${to}/`) ? "page" : undefined}><span className="nav-icon"><Icon name={icon} size={20} /></span><span className="nav-label"><Say en={en} /></span></span>
+          ))}
+        </div>
       </div>
       <div className={`shell-main ${withMenu ? "has-bottombar" : ""}`}>{inner}</div>
+      <aside className="shell-rest" aria-hidden="true"><Face id={3} size={112} /><p><Say en="This app is meant for phones really..." /></p></aside>
     </div>
   );
 }

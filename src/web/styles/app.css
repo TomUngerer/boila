@@ -3389,8 +3389,19 @@ label.menu-row:is(:active, [data-down]) {
 @media (prefers-color-scheme: dark) { .sk-map { background: #1b1a18; } }
 .sk-map--only { display: block; }
 @media (max-width: 699px) { html:not([data-list]) .sk-map { display: block; } html:not([data-list]) .sk-map + .list { display: none; } }
+.say::before { content: attr(data-fr); }
+html[lang="en"] .say::before { content: attr(data-en); }
+html[data-mrs] .say::before { content: attr(data-mrs); }
+.sk-day::before { content: var(--day, ""); }
+.sk-word { display: inline-block; vertical-align: top; }
+.life-face .sk { background: #cdd4d6; } /* solid: the bar runs under it */
+@media (prefers-color-scheme: dark) { .life-face .sk { background: #4a4d55; } }
+.sk-tab { display: none; }
+html:not([data-tab]) .sk-tab[data-on="0"], html[data-tab="drinks"] .sk-tab[data-on="1"], html[data-tab="people"] .sk-tab[data-on="2"] { display: flex; }
+.skel :is(.big, .link-tile, .search-go, .me-round, .icon-btn), .skel .segmented button { cursor: default; pointer-events: none; }
+.sk-below { display: flex; flex-direction: column; gap: inherit; }
 .skel { display: contents; }
-:where(.dt-hero, .dt-bare, .hero, .hero-bar) ~ .skel :is(.dt-hero, .dt-bare) { display: none; } /* the page has drawn its own already */
+:where(.dt-hero, .dt-bare, .hero, .hero-bar) ~ .skel :is(.dt-hero, .dt-bare, .hero-bar) { display: none; } /* the page has drawn its own already */
 .skel > div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 @keyframes sk-pulse { 50% { opacity: 0.45; } }
 /* The placeholder in the page's HTML, before the app's code runs: only for someone signed in, on a section's own
@@ -3628,8 +3639,8 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 }
 @media (prefers-color-scheme: dark) { .search-go { --face: #4a4d55; --edge-c: #000000; color: #ececee; } }
 /* Nothing typed yet: a little lighter. */
-.search:has(input:placeholder-shown) .search-go { --face: #5c5c5c; --edge-c: #2e2e2e; }
-@media (prefers-color-scheme: dark) { .search:has(input:placeholder-shown) .search-go { --face: #5e626c; --edge-c: #1a1b1e; } }
+.search:has(input:placeholder-shown) .search-go, .skel .search-go { --face: #5c5c5c; --edge-c: #2e2e2e; }
+@media (prefers-color-scheme: dark) { .search:has(input:placeholder-shown) .search-go, .skel .search-go { --face: #5e626c; --edge-c: #1a1b1e; } }
 @media (prefers-reduced-motion: reduce) { .search-cursor { animation: none; } .search-go { transition: none; } }
 .explore-search { position: fixed; left: var(--side); right: var(--rest); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bottombar)); padding: 7px var(--s5); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }
 html[data-keyboard] .nav { display: none; }
@@ -3766,7 +3777,8 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .dt-hero { --tilt: calc(22px - 30px * var(--q, 0)); --cut: calc(var(--tilt) * 0.136); }
 .dt-hero::before, .dt-media { content: ""; position: absolute; inset: 0 0 -24px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px - var(--tilt)), 0 calc(100% - 46px + var(--tilt))); }
 .dt-hero::before { top: 3px; bottom: -27px; background: #cdd4d6; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px - var(--tilt) + var(--cut)), 0 calc(100% - 46px + var(--tilt) - var(--cut))); }
-.dt-media { background: var(--surface); }
+.dt-media { background: #e7d9bf; } /* the map's own paper, before it draws */
+@media (prefers-color-scheme: dark) { .dt-media { background: #1b1a18; } }
 /* The map itself keeps its size, so the pin stays put; drifting down, it covers the low end. */
 .dt-media .hero-layer { bottom: 24px; }
 @media (prefers-color-scheme: dark) { .dt-hero::before { background: #34363b; } }
@@ -3818,6 +3830,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .place-head .me-facts { flex-wrap: wrap; font-size: 16px; }
 .me-facts a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
 .place-head .me-facts:empty { display: none; }
+.place-head .place-hours.place-hours { display: flex; min-height: 1.2em; }
 .place-head .here-now { align-self: center; }
 .open-now[data-open] { color: var(--open); }
 .place-head .open-now::before { color: var(--ink); }

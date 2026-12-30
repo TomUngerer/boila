@@ -22,6 +22,9 @@ export function t(en: string, params?: Record<string, string | number>) {
   return params ? s.replace(/%\{(\w+)\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `%{${k}}`)) : s;
 }
 
+/** The same words in each language, for the placeholders drawn before anyone's language is known (Skeleton.tsx). */
+export const inEach = (en: string) => ({ en: SHOWN[en] ?? en, fr: FR[en] ?? en, mrs: MARSEILLAIS[en] ?? FR[en] ?? en });
+
 /** A number in the reader's locale: "13,5" in French, "13.5" in English. */
 /** "unit" or "units" after a number shown to one decimal, as in units(). */
 export const unitWord = (n: number) => t(Math.round(Math.abs(n) * 10) <= 10 ? "unit" : "units");

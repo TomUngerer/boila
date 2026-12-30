@@ -90,11 +90,11 @@ export function MeHeader({ user }: { user: any }) {
 /** `username`: someone else's; left out, the count is yours. */
 function Count({ userId, username, type }: { userId: string; username?: string; type: "asked" | "friends" }) {
   const { getString } = useStrings();
-  const { buddies, asked } = useBuddies(userId);
+  const { buddies, asked, isPending } = useBuddies(userId);
   return (
     <div>
       <dt>{type === "asked" ? t("Requests") : getString("user.following_label")}</dt>
-      <dd><Link href={`${username ? `/@${username}` : "/me"}/relationships?type=${type}`} className="count-link">{(type === "asked" ? asked : buddies).length}</Link></dd>
+      <dd><Link href={`${username ? `/@${username}` : "/me"}/relationships?type=${type}`} className="count-link">{isPending ? "\u00a0" : (type === "asked" ? asked : buddies).length}</Link></dd>
     </div>
   );
 }
