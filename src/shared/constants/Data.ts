@@ -13,8 +13,8 @@ export const LANGUAGES = [
   { label: "English", value: "en", flag: "🇬🇧" },
   { label: "Français", value: "fr", flag: "🇫🇷" },
 ];
-/** For the account's settings only: the sign-in screens keep to the two real ones. */
-export const ACCOUNT_LANGUAGES = [...LANGUAGES, { label: "Marseillais", value: "mrs", flag: "🐟" }];
+/** For the account's settings only: the sign-in screens keep to the two real ones. Marseille's flag is drawn in ui/Flag.tsx. */
+export const ACCOUNT_LANGUAGES = [...LANGUAGES, { label: "Marseillais", value: "mrs", flag: "" }];
 
 export const GENDERS = [
   { label: "Male", value: "male" },
