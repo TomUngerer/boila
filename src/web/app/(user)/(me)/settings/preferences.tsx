@@ -21,7 +21,8 @@ export default function Preferences() {
   if (!me) return <Loading />;
   const m = me as any;
   const save = (updates: { language?: string; nearby_alerts?: boolean }) =>
-    update.mutate({ updates }, { onSuccess: () => toast(getString("settings.profile_updated")) });
+    // Not mutate's onSuccess: a new language redraws every screen, and this one is gone before it would run.
+    update.mutateAsync({ updates }).then(() => toast(ACCOUNT_LANGUAGES.find((l) => l.value === updates.language)?.saved ?? getString("settings.profile_updated")), () => {});
   return (
     <div className="page stack menu-page slab">
       <MenuGroup title={t("Appearance")}>
@@ -35,7 +36,7 @@ export default function Preferences() {
         } />
       </MenuGroup>
       <MenuGroup title={t("Language")}>
-        <MenuSelect icon="language" label={t("Preferred language")} value={m.language || "en"} onChange={(language) => save({ language })} options={ACCOUNT_LANGUAGES.map((l) => ({ value: l.value, label: <><Flag of={l} /> {l.label}</> }))} />
+        <MenuSelect icon="language" label={t("Preferred language")} value={m.language || "en"} onChange={(language) => save({ language })} options={ACCOUNT_LANGUAGES.map((l) => ({ value: l.value, label: <><Flag of={l.value} /> {l.label}</> }))} />
       </MenuGroup>
       <AlertsSetting />
       <MenuGroup title={t("Notifications")} note={t("Get a notification when a mate logs a drink within 1.5 km. Your location is used while the app is open.")}>

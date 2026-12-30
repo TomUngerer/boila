@@ -7,6 +7,7 @@ import { LANGUAGES } from "@/constants/Data";
 import { router } from "../router";
 import Button from "./Button";
 import { TextField } from "./Field";
+import Flag from "./Flag";
 import { BeerGlass } from "./drink/BeerAmount";
 import { t } from "./i18n";
 
@@ -42,7 +43,7 @@ export function LanguageSwitch() {
   useEffect(() => { queryClient.setQueryData(["selected", "language"], lang); }, [lang]);
   return (
     <div className="lang-switch" role="group" aria-label={t("Language")}>
-      {LANGUAGES.map((l) => <button key={l.value} type="button" aria-pressed={lang === l.value} onClick={() => setLang(l.value)}><span aria-hidden="true">{l.flag}</span> {l.value.toUpperCase()}</button>)}
+      {LANGUAGES.map((l) => <button key={l.value} type="button" aria-pressed={lang === l.value} onClick={() => setLang(l.value)}><Flag of={l.value} /> {l.value.toUpperCase()}</button>)}
     </div>
   );
 }

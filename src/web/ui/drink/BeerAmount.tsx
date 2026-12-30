@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties, type HTMLAttributes, type Reac
 import useStrings from "@/constants/strings";
 import { tappable } from "../clink";
 import { CountUp } from "../motion";
-import { t } from "../i18n";
+import { nf, t } from "../i18n";
 import { useMounted } from "../motionPrefs";
 import { FULL, GLASSES, type Glass, type Kind } from "./glasses";
 
@@ -116,7 +116,7 @@ export function Keg({ size = 80 }: { size?: number }) {
 }
 
 /** "1 keg + 3 pints + 250 mL", drawn as kegs and glasses, as on the APK's Today. `round`: what it's the total of, when that changes.
- * `units`: one glass instead, filled by those, with the ml under it. `drunk`: say that the ml are what was drunk, where units are shown too. */
+ * `units`: one glass instead, filled by those, with the ml or litres under it. `drunk`: say that they are what was drunk, where units are shown too. */
 export default function BeerAmount({ ml = 0, units, drunk, size = 80, round }: { ml: number; units?: number; drunk?: boolean; size?: number; round?: string }) {
   const { getString } = useStrings();
   const kegs = Math.floor(ml / KEG);
@@ -124,12 +124,13 @@ export default function BeerAmount({ ml = 0, units, drunk, size = 80, round }: {
   const rest = Math.round(ml - kegs * KEG - pints * PINT);
   const parts: { key: string; icon: ReactElement; n?: number; unit: string }[] = [];
   const some = (n: number) => (drunk ? t(n < 2 ? "ml drunk (one)" : "ml drunk") : "ml");
-  if (units !== undefined && ml) parts.push({ key: "d", icon: <BeerGlass ml={ml} units={units} size={size} round={round} />, n: Math.round(ml), unit: some(ml) });
+  const litres = Math.round(ml / 100) / 10; // from one litre: "34 L", not "34 000 ml"
+  if (units !== undefined && ml) parts.push({ key: ml < 1000 ? "d" : "l", icon: <BeerGlass ml={ml} units={units} size={size} round={round} />, ...(ml < 1000 ? { n: Math.round(ml), unit: some(ml) } : { n: litres, unit: drunk ? t(litres < 2 ? "L drunk (one)" : "L drunk") : "L" }) });
   else if (kegs) parts.push({ key: "k", icon: <Keg size={size} />, n: kegs, unit: getString(kegs === 1 ? "units.keg" : "units.kegs") });
   if (units === undefined && pints) parts.push({ key: "p", icon: <BeerGlass ml={PINT} size={size} round={round} />, n: pints, unit: getString(pints === 1 ? "units.pint" : "units.pints") });
   if (units === undefined && rest) parts.push({ key: "m", icon: <BeerGlass ml={rest} size={size} round={round} />, n: rest, unit: some(rest) });
   if (!parts.length) parts.push({ key: "0", icon: <BeerGlass size={size} round={round} />, unit: getString("units.empty") });
-  const said = parts.map((p) => (p.n ? `${p.n} ${p.unit}` : p.unit)).join(" + ");
+  const said = parts.map((p) => (p.n ? `${nf(p.n)} ${p.unit}` : p.unit)).join(" + ");
   return (
     <div className="amount" role="img" aria-label={said} style={{ "--around": `${size * 0.28}px` } as CSSProperties}>
       {parts.map((p, i) => (

@@ -8,13 +8,13 @@ export type LanguageValues = "en" | "fr";
 /** What an account can choose. To the rest of the app, Marseillais is French (useStrings). */
 export type AccountLanguage = LanguageValues | "mrs";
 
-/** Each in its own words, whichever one the app is in. */
+/** Each in its own words, whichever one the app is in. `saved`: said once it's picked. Flags: ui/Flag.tsx. */
 export const LANGUAGES = [
-  { label: "English", value: "en", flag: "🇬🇧" },
-  { label: "Français", value: "fr", flag: "🇫🇷" },
+  { label: "English", value: "en", saved: "Profile updated!" },
+  { label: "Français", value: "fr", saved: "Profil mis à jour" },
 ];
-/** For the account's settings only: the sign-in screens keep to the two real ones. Marseille's flag is drawn in ui/Flag.tsx. */
-export const ACCOUNT_LANGUAGES = [...LANGUAGES, { label: "Marseillais", value: "mrs", flag: "" }];
+/** For the account's settings only: the sign-in screens keep to the two real ones. */
+export const ACCOUNT_LANGUAGES = [...LANGUAGES, { label: "Marseillais", value: "mrs", saved: "C'est Marseille, bébé !" }];
 
 export const GENDERS = [
   { label: "Male", value: "male" },

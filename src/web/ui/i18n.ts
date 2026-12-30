@@ -46,6 +46,7 @@ export const howFar = (m: number) => (m <= 500 ? `${Math.round(m)} m` : `${nf(m 
 /** English shown in place of names and explanations that come from the database, where the old wording is the key. */
 const SHOWN: Record<string, string> = {
   "ml drunk (one)": "ml drunk",
+  "L drunk (one)": "L drunk",
   "%{n} eligible (one)": "%{n} eligible",
   "%{n} confirmed (one)": "%{n} confirmed",
   "Food": "Food served",
@@ -418,6 +419,8 @@ const FR: Record<string, string> = {
   "empty": "vide",
   "ml drunk": "ml bus",
   "ml drunk (one)": "ml bu",
+  "L drunk": "L bus",
+  "L drunk (one)": "L bu",
   "Your suggested change is waiting for review.": "Ta modification attend d'être vérifiée.",
   "It's live. We'll check the name and address first.": "C'est en ligne. On vérifie d'abord le nom et l'adresse.",
   "You've got the Boilà cap!": "Tu as reçu la capsule Boilà !",
