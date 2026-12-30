@@ -16,7 +16,7 @@ export default function UserPage() {
   const { data: user, isPending, isError } = useUser(username ?? null, ponsh);
   return (
     <>
-      <Screen options={{ title: username ? `@${user?.username ?? username}` : "", headerShown: !user }} />
+      <Screen options={{ title: username ? `@${user?.username ?? username}` : "", headerShown: isError }} />
       {isError ? <div className="page"><Empty title={t("No one goes by that name.")} action={<Link href="/explore?tab=people" className="btn btn--small">{t("Find people")}</Link>} /></div>
         : isPending || !user ? <Loading /> : (
         <div className="page page--wide page--me page--them slab">

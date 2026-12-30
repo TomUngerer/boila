@@ -3390,6 +3390,7 @@ label.menu-row:is(:active, [data-down]) {
 .sk-map--only { display: block; }
 @media (max-width: 699px) { html:not([data-list]) .sk-map { display: block; } html:not([data-list]) .sk-map + .list { display: none; } }
 .skel { display: contents; }
+:where(.dt-hero, .dt-bare, .hero, .hero-bar) ~ .skel :is(.dt-hero, .dt-bare) { display: none; } /* the page has drawn its own already */
 .skel > div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 @keyframes sk-pulse { 50% { opacity: 0.45; } }
 /* The placeholder in the page's HTML, before the app's code runs: only for someone signed in, on a section's own
