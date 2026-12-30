@@ -6,9 +6,10 @@ export const LOCATION_AWAY_NAME = "Away";
 
 export type LanguageValues = "en" | "fr";
 
+/** Each in its own words, whichever one the app is in. */
 export const LANGUAGES = [
   { label: "English", value: "en", flag: "🇬🇧" },
-  { label: "French", value: "fr", flag: "🇫🇷" },
+  { label: "Français", value: "fr", flag: "🇫🇷" },
 ];
 
 export const GENDERS = [
