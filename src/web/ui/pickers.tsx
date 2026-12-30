@@ -105,7 +105,7 @@ export function DrinkPicker({ location, onPick, inStep }: InStep & { location?: 
   );
 }
 
-/** People: who's picked, then your buddies, then others. `children` sits under who's picked (the step's groups). */
+/** People: who's picked, then your buddies; anyone else by name. `children` sits under who's picked (the step's groups). */
 export function UserPicker({ search: s, inStep, children }: InStep & { search: ReturnType<typeof useUserSearch>; children?: ReactNode }) {
   const { getString } = useStrings();
   const list = (title: string, people: any[]) => people.length ? (
@@ -132,13 +132,10 @@ export function UserPicker({ search: s, inStep, children }: InStep & { search: R
       ) : null}
       {s.query.trim() ? null : children}
       {s.error ? <ErrorNotice error={s.error} /> : s.isLoading ? <SkeletonList /> : s.query.trim() ? (
-        list(getString("search.search_results"), s.searchResults) ?? <Empty title={getString("search.no_results")} />
-      ) : s.buddies.length || s.suggestions.length ? (
-        <>
-          {list(t("Your mates"), s.buddies)}
-          {list(s.buddies.length ? t("Other people") : getString("search.users.suggestions"), s.suggestions)}
-        </>
-      ) : s.selectedUsers.length ? null : <Empty title={t("No one to add yet")}>{t("Add people as mates from Explore and they'll show up here.")}</Empty>}
+        list(getString("search.search_results"), s.searchResults) ?? (s.looking ? <SkeletonList rows={2} /> : <Empty title={getString("search.no_results")} />)
+      ) : s.buddies.length ? (
+        list(t("Your mates"), s.buddies)
+      ) : s.selectedUsers.length ? null : <Empty title={t("No one to add yet")}>{t("Search their name or username to add them.")}</Empty>}
     </>
   );
 }

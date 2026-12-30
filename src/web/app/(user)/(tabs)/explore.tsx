@@ -6,7 +6,7 @@ import { useDrinkAttributes, usePlaceAttributes } from "@/api/attributes/attribu
 import { countryWords, nationStem } from "@/helpers/countries";
 import { useLocationList } from "@/api/locations";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
-import { useUserList } from "@/api/users";
+import { useFindPeople, useNamed } from "@/api/users";
 import { normalizeString } from "@/helpers/normalizeString";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
@@ -332,20 +332,24 @@ function Locations(p: PaneProps) {
 function Users(p: PaneProps) {
   const { getString } = useStrings();
   const { userId } = useAuth();
-  const { data, isPending, error } = useUserList();
-  // Your mates. Anyone else only comes up when you look for them by name: nobody browses the members.
-  const { buddies, isPending: buddiesPending } = useBuddies(userId);
-  const mates = useMemo(() => new Set(buddies.map((b) => String(b.user_id))), [buddies]);
-  const others = useMemo(() => (data ?? []).filter((u: any) => u.user_id !== userId), [data, userId]);
+  // Your mates. Anyone else only comes up when you look for them by name: nobody browses the members (people.ts, findPeople).
+  const { buddies, isPending, error: listError } = useBuddies(userId);
+  const { found, looking, error: findError } = useFindPeople(p.query);
+  const recentIds = p.recent.map((u: any) => String(u.user_id));
+  const { data: recent, isLoading: recentLoading } = useNamed(recentIds);
   const searching = !!p.query.trim();
-  const yours = useMemo(() => others.filter((u: any) => mates.has(String(u.user_id))), [others, mates]);
-  const loading = isPending || buddiesPending;
+  const yours = useMemo(() => buddies.map((b) => b.user), [buddies]);
+  const all = useMemo(() => [...new Map([...yours, ...(searching ? found : recent ?? [])].filter((u) => u.user_id !== userId).map((u) => [u.user_id, u])).values()], [yours, found, recent, searching, userId]);
+  const is = (u: any, q: string) => [u.username, `${u.f_name}${u.l_name}`, u.l_name].some((s) => normalizeString(s ?? "").includes(q.replace(/^@/, "")));
+  const none = searching && !all.some((u) => is(u, normalizeString(p.query)));
+  const loading = isPending || (searching ? looking && none : recentLoading);
+  const error = listError ?? (none ? findError : null);
   if (!searching && !loading && !error && !yours.length && !p.recent.length) return <Empty title={t("Know someone here?")} action={<ButtonLink href="/invite" variant="light">{t("Invite friends")}</ButtonLink>}>{t("Search their name or username to add them.")}</Empty>;
   return (
     <>
-    <Pane {...p} all={others} browse={yours} isPending={loading} error={error} idKey="user_id" list="people"
+    <Pane {...p} all={all} browse={yours} isPending={loading} error={error} idKey="user_id" list="people"
       recentTitle={getString("explore.recent_users")} suggestedTitle={t("Your mates")}
-      matches={(u, q) => [u.username, u.f_name, u.l_name, `${u.f_name} ${u.l_name}`].some((s) => normalizeString(s ?? "").includes(q)) && (q.length > 1 || mates.has(String(u.user_id)))}
+      matches={is}
       row={(u) => <UserRow user={u} photo={36} press="main" onClick={() => p.open(u)} />} />
     </>
   );

@@ -87,7 +87,7 @@ export const PRIVACY: Both = {
     ] },
     { title: "Ce que Boilà garde", body: [
       [
-        "Ton compte : adresse e-mail, mot de passe (brouillé, donc illisible pour tout le monde), nom, nom d'utilisateur, date de naissance, langue et ville.",
+        "Ton compte : adresse e-mail, mot de passe (brouillé, donc illisible pour tout le monde), nom, pseudo, date de naissance, langue et ville.",
         "Si tu les ajoutes : une photo, ton genre, ta taille et ton poids.",
         "Tes sorties : les lieux où tu passes (ou le nom que tu donnes à un endroit qui n'est pas sur la carte), quand, avec qui, et les verres que tu ajoutes.",
         "Comment tu te sentais le lendemain, si tu le dis.",
@@ -103,9 +103,9 @@ export const PRIVACY: Both = {
     ] },
     { title: "Qui voit quoi", body: [
       [
-        "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes potes, tes capsules, ta capsule Boilà, et les lieux et boissons que tu aimes ou n'aimes pas.",
+        "Toute personne qui a un compte : ton pseudo, ton nom, ta photo, tes potes, tes capsules, ta capsule Boilà, et les lieux et boissons que tu aimes ou n'aimes pas.",
         "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais (avec le nom que tu as donné, si ce n'est pas sur la carte), quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu ajoutes un verre.",
-        "Les admins de Boilà : les lieux et boissons que tu ajoutes ou corriges, avec ton nom d'utilisateur, pour pouvoir les vérifier.",
+        "Les admins de Boilà : les lieux et boissons que tu ajoutes ou corriges, avec ton pseudo, pour pouvoir les vérifier.",
         "Toi seulement : les sorties privées, comment tu te sentais, ton adresse e-mail, ta date de naissance, ton genre, ta taille et ton poids.",
       ],
       "Le mode ninja, dans les réglages, cache toutes tes sorties aux autres, même les anciennes, tant qu'il est activé. Si quelqu'un t'ajoute à sa sortie, seule cette personne voit que tu y étais. Ce que tu aimes, et les invitations que tu envoies ou acceptes, restent visibles.",
