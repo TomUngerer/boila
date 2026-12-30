@@ -240,8 +240,10 @@ function Header({ options: o, noBack }: { options: ScreenOptions; noBack?: boole
 const lazyCache = new Map<Loader, ComponentType<any>>();
 /** The menu's screens and the check-in's, fetched once the first one is up, so a tap draws straight away. */
 const AHEAD = ["/", "/check-in/place", "/check-in/people", "/check-in/drink", "/search/places", "/search/people", "/search/drinks", "/explore", "/calendar", "/me"];
-function preloadScreens() {
-  for (const m of AHEAD.map(matchPath)) {
+/** Then the ones a tap away from those, once the phone has nothing better to do. Only the code: any place's page is every place's. */
+const NEXT = ["/places/1", "/drinks/1", "/@me", "/notifications", "/settings", "/settings/preferences", "/settings/profile", "/stats", "/groups", "/crawls", "/visits/new", "/visits/1/edit", "/invite-out"];
+function preloadScreens(paths: string[]) {
+  for (const m of paths.map(matchPath)) {
     for (const l of m ? [m.leaf, ...m.steps.flatMap((s) => s.node.layout ?? [])] : []) {
       if (!lazyCache.has(l)) l().then((mod) => { if (!lazyCache.has(l)) lazyCache.set(l, mod.default); }, () => {});
     }
@@ -258,7 +260,14 @@ export function ExpoRouterRoot({ notFound }: { notFound?: ReactNode }) {
   const match = useMemo(() => matchPath(loc.pathname), [loc.pathname]);
   useEffect(leaveFlow, [loc.pathname]);
   useEffect(() => {
-    const timer = setTimeout(preloadScreens, 400);
+    // The first screen's own data goes first: on a slow line, this would hold it up.
+    let timer = 0;
+    const until = Date.now() + 5000;
+    const look = () => {
+      if (Date.now() < until && document.querySelector("#root .skel")) timer = window.setTimeout(look, 200);
+      else { preloadScreens(AHEAD); timer = window.setTimeout(preloadScreens, 1000, NEXT); }
+    };
+    timer = window.setTimeout(look, 400);
     return () => clearTimeout(timer);
   }, []);
   if (!match) return <>{notFound ?? <div className="page"><h1>{t("Not found")}</h1></div>}</>;

@@ -42,6 +42,42 @@ const pageRedirects = {
 };
 
 /**
+ * Each page names all the code its screen needs, so a first visit gets it in one go. Otherwise the browser finds it a wave
+ * at a time: the app, then the router, then the screen, then what that uses. After the first visit it's all on the phone.
+ */
+/** @type {import("astro").AstroIntegration} */
+const codeAhead = {
+  name: "boila-code-ahead",
+  hooks: {
+    "astro:build:done": ({ dir, logger }) => {
+      const root = fileURLToPath(dir), built = join(root, "_astro"), app = fileURLToPath(new URL("./src/web/app/", import.meta.url));
+      const code = new Map(readdirSync(built).filter((f) => f.endsWith(".js")).map((f) => [f, readFileSync(join(built, f), "utf8")]));
+      const has = (/** @type {string} */ f) => code.has(f);
+      const uses = (/** @type {string} */ f) => [...(code.get(f) ?? "").matchAll(/(?:from|import)\s*["'`]\.\/([^"'`]+\.js)["'`]/g)].map((m) => m[1]).filter(has);
+      // The router's own list: which file each screen and layout was built into.
+      const builtAs = new Map([...code.values()].flatMap((c) => [...c.matchAll(/["'`]\.\/app\/([^"'`]+\.tsx)["'`]:\(\)=>[^"'`]*import\(["'`]\.\/([^"'`]+)["'`]\)/g)].map((m) => /** @type {[string, string]} */ ([m[1], m[2]]))));
+      const screens = /** @type {string[]} */ (readdirSync(app, { recursive: true })).map((f) => f.replaceAll("\\", "/")).filter((f) => f.endsWith(".tsx") && !/(^|\/)[_+]/.test(f));
+      const addressOf = (/** @type {string} */ f) => "/" + f.replace(/\.tsx$/, "").split("/").filter((s) => !s.startsWith("(")).join("/").replace(/(^|\/)index$/, "").replace(/\[(\w+)\]/g, "$1");
+      let most = 0;
+      for (const { page } of listPages()) {
+        const screen = page === "/" ? "(user)/(tabs)/index.tsx" : screens.find((f) => addressOf(f) === page);
+        const file = join(root, page === "/" ? "index.html" : `${page}.html`), html = readFileSync(file, "utf8");
+        const starts = [...html.matchAll(/(?:component|renderer)-url="\/_astro\/([^"]+)"/g)].map((m) => m[1]);
+        if (!screen || !builtAs.has(screen) || starts.length < 2) throw new Error(`No code found for the page ${page}: see boila-code-ahead in astro.config.mjs.`);
+        const folders = screen.split("/").map((_, i, all) => [...all.slice(0, i), "_layout.tsx"].join("/"));
+        const need = new Set([...starts, ...folders.flatMap((f) => builtAs.get(f) ?? []), builtAs.get(screen) ?? ""]);
+        for (const f of need) uses(f).forEach((u) => need.add(u));
+        most = Math.max(most, need.size);
+        // By a script, which waits for the styles: the placeholder is drawn first, and the code doesn't slow it down.
+        const ask = `<script>${JSON.stringify([...need])}.forEach(function(f){var l=document.createElement("link");l.rel="modulepreload";l.href="/_astro/"+f;document.head.append(l)})</script>`;
+        writeFileSync(file, html.replace("</body>", () => ask + "</body>"));
+      }
+      logger.info(`code named ahead on every page, ${most} files at most`);
+    },
+  },
+};
+
+/**
  * Fills in the service worker (public/sw.js) after the build: the pages, the files to keep on the phone, and a cache
  * name made from everything built. Same files, same name; anything changed, a new name and phones refetch.
  */
@@ -77,7 +113,7 @@ const serviceWorker = {
 };
 
 export default defineConfig({
-  integrations: [react(), pageRedirects, serviceWorker],
+  integrations: [react(), pageRedirects, codeAhead, serviceWorker] /* the last one goes by the finished pages */,
   // explore.astro → dist/explore.html, served at /explore.
   build: { format: "file" },
   server: { port: 4340 },

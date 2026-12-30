@@ -42,6 +42,8 @@ export const SkRows = ({ rows }: { rows: number }) => (
     ))}
   </ul>
 );
+/** Explore's places, where they open as a map. In `Skeleton` the list follows, and app.css shows one or the other (see AppPage.astro). */
+export const SkMap = ({ only }: { only?: boolean }) => <div className={`sk-map${only ? " sk-map--only" : ""}`} />;
 const Lines = ({ n = 3 }: { n?: number }) => <div className="card sk-lines">{times(n, (i) => <Bar key={i} w={W[i % W.length] + (i ? 10 : -20)} strong={!i} />)}</div>;
 
 const BODY: Record<Kind, () => ReactNode> = {
@@ -54,15 +56,16 @@ const BODY: Record<Kind, () => ReactNode> = {
   ),
   step: () => (
     <div className="page flow step step--list picker">
-      <Box h={24} w={180} />
+      <div className="step-title"><Box h={26} w={180} /></div>
       <div className="steps"><Box h={100} w={100} round /><Box h={70} w={70} round /><Box h={60} w={60} round /></div>
-      <div className="step-body"><Box h={56} /><SkRows rows={4} /></div>
+      <div className="step-body"><div className="sk-lines sk-mid"><Box h={24} w={220} /></div><Box h={56} /><SkRows rows={4} /></div>
     </div>
   ),
   explore: () => (
     <div className="page page--wide explore picker slab">
       <div className="explore-search"><Box h={56} /></div>
       <div className="explore-bar"><Box h={44} /></div>
+      <SkMap />
       <SkRows rows={7} />
     </div>
   ),
@@ -83,11 +86,12 @@ const BODY: Record<Kind, () => ReactNode> = {
       </div>
     </div>
   ),
+  // Laid out as Me is, without the two round buttons.
   profile: () => (
-    <div className="page page--wide">
+    <div className="page page--wide page--me page--them">
       <div className="split split--profile">
-        <aside className="stack"><div className="sk-lines sk-mid"><Box h={96} w={96} round /><Bar w={45} strong /><Bar w={28} /></div><Box h={52} /></aside>
-        <div className="stack"><Box h={320} /><Lines /></div>
+        <aside className="stack"><div className="me-head"><div className="me-top" /><div className="me-photo"><Box h={136} w={136} round /></div><Bar w={45} strong /><Bar w={28} /></div><Box h={52} /></aside>
+        <div className="stack"><Lines n={2} /></div>
       </div>
     </div>
   ),
@@ -95,6 +99,7 @@ const BODY: Record<Kind, () => ReactNode> = {
     <div className="page stack menu-page">
       {times(3, (g) => (
         <section key={g} className="menu-group">
+          <h2 className="menu-group-title sk-lines sk-mid"><Bar w={18} /></h2>
           <ul className="menu">{times(3 - (g % 2), (i) => <li key={i}><div className="menu-row"><Box h={32} w={32} /><span className="menu-text"><Bar w={W[(i + g) % W.length]} /></span></div></li>)}</ul>
         </section>
       ))}
@@ -136,7 +141,7 @@ function Body({ path }: { path: string }) {
 /** The screen's own top bar, for the ones that have one. */
 function Top({ path }: { path: string }) {
   if (["explore", "calendar", "me", "profile", "detail", "drink"].includes(kindOf(path))) return null;
-  return <header className="topbar" data-align="center" data-shadow="false"><div className="topbar-side" /><div className="topbar-title sk-mid"><Bar w={45} strong /></div><div className="topbar-side" /></header>;
+  return <header className="topbar" data-align="center" data-shadow="false" style={{ background: "var(--bg)" }}><div className="topbar-side" /><div className="topbar-title sk-mid"><Bar w={45} strong /></div><div className="topbar-side" /></header>;
 }
 
 /**

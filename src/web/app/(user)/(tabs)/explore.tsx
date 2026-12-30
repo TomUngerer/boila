@@ -12,6 +12,7 @@ import useStrings from "@/constants/strings";
 import { router, useLocalSearchParams } from "../../../router";
 import { SearchInput, Segmented } from "../../../ui/Field";
 import { DrinkRow, LocationRow, UserRow } from "../../../ui/rows";
+import { SkMap } from "../../../ui/Skeleton";
 import { Empty, ErrorNotice, Section, SkeletonList } from "../../../ui/State";
 import BigButton from "../../../ui/BigButton";
 import { useComputer } from "../../../ui/computer";
@@ -172,7 +173,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   const grid = (items: any[]) => <ul className="list list--cards list--panel grid grid--2 grid--3">{items.map((x) => <li key={String(x[idKey])}>{row(x)}</li>)}</ul>;
 
   if (error) return <ErrorNotice error={error} />;
-  if (isPending) return <SkeletonList rows={6} />;
+  if (isPending) return <SkeletonList rows={7} />;
   if (searching) {
     return results.length ? <Section title={getString("explore.search_results")}>{grid(results.slice(0, n))}{tail}</Section> : (
       <Empty title={getString("explore.no_results")} action={newHref && canEdit ? <BigButton onClick={() => router.push(newHref)}>{t("Add “%{q}”", { q: query.trim() })}</BigButton> : undefined} />
@@ -308,7 +309,7 @@ function Locations(p: PaneProps) {
   const labels: Labels = { kind: "places", options: amenities, value: has, onChange: (x) => go({ has: x }), all: places, list: places.filter((l: any) => (!type || l.type?.name === type) && (!mine || ids[mine].has(Number(l.id)))) };
   const me = coords && (coords as any).accuracy > 0 ? { latitude: Number((coords as any).latitude), longitude: Number((coords as any).longitude) } : null;
   if (!p.query.trim() && view === "map" && !computer) {
-    if (isPending) return <SkeletonList rows={4} />;
+    if (isPending) return <SkMap only />;
     if (error) return <ErrorNotice error={error} />;
     return <ExploreMap labels={labels} types={types} places={shown} mine={filter} me={me} type={type} onType={onType} onList={() => show("list")} />;
   }

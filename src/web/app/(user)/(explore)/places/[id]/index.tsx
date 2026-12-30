@@ -32,6 +32,7 @@ import { mapsUrl } from "../../../../../ui/mapsUrl";
 import PressButton from "../../../../../ui/PressButton";
 import PressLink from "../../../../../ui/PressLink";
 import { DrinkRow, ActivityRow, LocationRow } from "../../../../../ui/rows";
+import { coming } from "../../../../../ui/coming";
 import { Empty, Loading, Section } from "../../../../../ui/State";
 import { toast } from "../../../../../ui/toast";
 import { t } from "../../../../../ui/i18n";
@@ -48,7 +49,10 @@ export default function LocationPage() {
   const queryClient = useQueryClient();
   const { data: location, isPending, isError } = useLocation(num);
   const { data: visits = [] } = useVisitListByLocation(num);
-  const { data: totals } = usePlaceTotals(num);
+  const totalled = usePlaceTotals(num), totals = totalled.data;
+  // The parts further down ask for these themselves. Asked for here too, they come with the place instead of after it, and nothing jumps.
+  const opening = useLocationOpeningHours(num), happy = useLocationHappyHours(num), menu = useDrinkListByLocation(num);
+  useNearbyLocationsByLocation(num, 5);
   const { isFavourited, isLoading: favBusy } = useIsLocationFavourited(num);
   const { isDisliked, isLoading: disBusy } = useIsLocationDisliked(num);
   const { data: live } = useEditsLive();
@@ -112,7 +116,7 @@ export default function LocationPage() {
           </>
         ) : null}
       />
-      {isPending || !location ? <Loading /> : (
+      {isPending || !location || coming(totalled, opening, happy, menu) ? <Loading /> : (
         <div className="page page--wide place picker slab">
           <header className="place-head">
             <h1 className="me-name">{location.name}</h1>

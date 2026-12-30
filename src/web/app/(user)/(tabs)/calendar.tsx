@@ -24,6 +24,7 @@ import Mood from "../../../ui/Mood";
 import PlaceLink from "../../../ui/PlaceLink";
 import { placeName } from "../../../ui/placePage";
 import PlaceMark from "../../../ui/PlaceMark";
+import { coming } from "../../../ui/coming";
 import { useSwipe } from "../../../ui/swipe";
 import { Empty, SkeletonList } from "../../../ui/State";
 import { t, units, ml, nf, currentLang } from "../../../ui/i18n";
@@ -43,13 +44,16 @@ export default function History() {
     return isNaN(+d) || +d > today ? new Date(today) : d;
   }, [day, on, today]);
   const { data, isPending } = useUserVisitListByPeriod(userId, date, "day");
+  // The days a swipe away, ready before it. There's nothing after today.
+  useUserVisitListByPeriod(userId, subDays(date, 1), "day");
+  useUserVisitListByPeriod(userId, date < thisDay() ? addDays(date, 1) : date, "day");
   const visits: any[] = data?.visits ?? [];
   // Which days in the wheel have check-ins (a dot under the date): the months on either side of it.
   const { data: monthBefore } = useUserVisitListByPeriod(userId, subDays(date, 9), "month");
   const { data: monthAfter } = useUserVisitListByPeriod(userId, addDays(date, 9), "month");
   const logged = useMemo(() => new Set([...(monthBefore?.visits ?? []), ...(monthAfter?.visits ?? [])].map((v: any) => format(dayOf(v.timestamp), "yyyy-MM-dd"))), [monthBefore, monthAfter]);
   // Nothing logged, ever: how it works, instead of an empty day. (`latest` leaves out visits at home, hence the months.)
-  const { data: latest } = useUserVisitLatest(userId);
+  const newest = useUserVisitLatest(userId), latest = newest.data;
   const isNew = !!latest && !latest.id && !logged.size;
   // Which side the new day comes in from.
   const [dir, setDir] = useState<"prev" | "next" | "none">("none");
@@ -67,6 +71,8 @@ export default function History() {
   // "How did you feel after?" makes sense once the night is over: at the top for past days,
   // at the bottom for today once nothing is open, and not at all mid-visit.
   const { data: open } = useUserVisitCurrent(userId);
+  // An empty day reads differently before your very first visit.
+  const waiting = isPending || (visits.length === 0 && coming(newest));
   const askFirst = visits.length > 0 && !isSameDay(date, thisDay());
   const askLater = visits.length > 0 && isSameDay(date, thisDay()) && !open?.id;
 
@@ -115,10 +121,10 @@ export default function History() {
           <div className="stack cal-day" key={date.toDateString()} data-dir={dir}>
             <h2 className="sr-only">{format(date, "EEEE d MMMM", { locale })}</h2>
             {askFirst ? <Mood date={date} title={getString("history.how_did_you_feel_after")} /> : null}
-            {isPending ? <SkeletonList rows={2} /> : visits.length === 0 ? isNew ? <CalendarIntro /> : (
+            {waiting ? <SkeletonList rows={2} /> : visits.length === 0 ? isNew ? <CalendarIntro /> : (
               <Empty icon={<Icon name="calendar" regular size={28} />} title={t("Nothing logged this day.")}>{t("Forgot to check in? Add your visit below.")}</Empty>
             ) : visits.map((v) => <Visit key={v.id} visit={v} onDelete={() => setDeleting(v)} />)}
-            <AddVisit date={date} />
+            {waiting ? null : <AddVisit date={date} />}
           </div>
           </div>
           <aside className="stack">

@@ -41,6 +41,8 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
       try {
         if (localStorage.getItem("boila-lang") === "en") document.documentElement.lang = "en";
         if (signedIn && localStorage.getItem("boila-session")) document.documentElement.dataset.pre = "";
+        // Explore's placeholder is a map, unless what opens is a list.
+        if (/[?&]tab=(drinks|people)/.test(location.search) || localStorage.getItem("@places_view_2") === "list") document.documentElement.dataset.list = "";
       } catch (e) {}
     </script>
     <script is:inline>

@@ -41,6 +41,10 @@ Boilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
 - **Loading:** return `<Loading />` (or `<SkeletonList />` inside a page already drawn), never a bare spinner. A new
   screen that isn't a plain list gets its shape in `kindOf` in `src/web/ui/Skeleton.tsx`. That file is also drawn at
   build time: no hooks, words or browser APIs in it.
+- **Nothing jumps:** what a screen shows on opening is asked for at the top of it, all at once, and waited for together
+  (`coming`, `src/web/ui/coming.ts`), not by each part once the first answer is in.
+- **Code ahead:** the build names each page's code in its HTML (`boila-code-ahead`, `astro.config.mjs`). Screens a tap or
+  two away are fetched once the first one is filled (`AHEAD` and `NEXT`, `src/web/RouterViews.tsx`): add a busy new one.
 - **Changes made with no signal:** only logged drinks wait on the phone (`src/web/ui/pendingDrinks.ts`). Others need a
   connection.
 - **The service worker** (`public/sw.js`) runs on the built site only, never on `localhost`.

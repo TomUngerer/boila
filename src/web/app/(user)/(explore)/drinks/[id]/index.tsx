@@ -22,6 +22,7 @@ import Avatar from "../../../../../ui/Avatar";
 import BeerAmount from "../../../../../ui/drink/BeerAmount";
 import Icon from "../../../../../ui/Icon";
 import { Activity, Amenities, Card, DetailTop, HeroAction, Stats } from "../../../../../ui/detail";
+import { coming } from "../../../../../ui/coming";
 import { Empty, Loading, Section } from "../../../../../ui/State";
 import { placeName } from "../../../../../ui/placePage";
 import { t, abv, ml, units as fmtUnits } from "../../../../../ui/i18n";
@@ -43,7 +44,8 @@ export default function DrinkPage() {
   const { getString, language } = useStrings();
   const queryClient = useQueryClient();
   const { data: drink, isPending, isError } = useDrink(num);
-  const { data: logs = [] } = useVisitListByDrink(num);
+  const logged = useVisitListByDrink(num), logs = logged.data ?? [];
+  const places = usePlacesWith(num); // for FoundAt, below: asked for here, it comes with the drink instead of after it
   const { isFavourited, isLoading: favBusy } = useIsDrinkFavourited(num);
   const { isDisliked, isLoading: disBusy } = useIsDrinkDisliked(num);
   const { data: live } = useEditsLive();
@@ -88,7 +90,7 @@ export default function DrinkPage() {
           </>
         ) : null}
       />
-      {isPending || !drink ? <Loading /> : (
+      {isPending || !drink || coming(logged, places) ? <Loading /> : (
         <div className="page page--wide place picker slab">
           <header className="place-head">
             <h1 className="me-name">{drink.name}</h1>
