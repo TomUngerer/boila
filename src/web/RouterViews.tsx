@@ -255,11 +255,33 @@ function lazyOf(l: Loader) {
   return lazyCache.get(l)!;
 }
 
+/** A new screen takes the focus the tapped link had, on its title, so a keyboard or a screen reader goes on from there. Not over something already in use. */
+function useFocusPage(path: string) {
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    let tries = 0, timer = 0;
+    const look = () => {
+      const on = document.activeElement;
+      if (on && on !== document.body && on.isConnected) return;
+      const title = document.querySelector<HTMLElement>("#main h1");
+      if (!title && tries++ < 25) { timer = window.setTimeout(look, 120); return; }
+      const to = title ?? document.getElementById("main");
+      if (!to) return;
+      to.tabIndex = -1;
+      to.focus({ preventScroll: true });
+    };
+    timer = window.setTimeout(look, 60);
+    return () => clearTimeout(timer);
+  }, [path]);
+}
+
 /** Renders the matched route: each layout wraps the rest. */
 export function ExpoRouterRoot({ notFound }: { notFound?: ReactNode }) {
   const loc = useLocationState();
   const match = useMemo(() => matchPath(loc.pathname), [loc.pathname]);
   useEffect(leaveFlow, [loc.pathname]);
+  useFocusPage(loc.pathname);
   useEffect(() => {
     // The first screen goes first, however long it takes: on a slow line, these would hold it up.
     let timer = 0, gone = false;
@@ -267,7 +289,8 @@ export function ExpoRouterRoot({ notFound }: { notFound?: ReactNode }) {
       if (document.querySelector("#root .skel, #root .sk-below")) timer = window.setTimeout(look, 300);
       else preloadScreens([...AHEAD, ...NEXT], () => gone);
     };
-    timer = window.setTimeout(look, 400);
+    // Not before someone's signed in: the map alone is a fifth of the app.
+    if (savedSession()) timer = window.setTimeout(look, 400);
     return () => { gone = true; clearTimeout(timer); };
   }, []);
   if (!match) return <>{notFound ?? <div className="page"><h1>{t("Not found")}</h1></div>}</>;

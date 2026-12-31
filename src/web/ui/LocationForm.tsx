@@ -90,7 +90,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
     if (!ty) return setError(t("Choose what kind of place it is."));
     if (!d.address.trim()) return setError(t("Enter the street address."));
     if (d.postcode && !isValidPostcode(d.postcode)) return setError(t("That postcode doesn't look French (5 digits)."));
-    if (d.website && !isValidWebsite(d.website).isValid) return setError(t("Websites start with https://"));
+    if (d.website && !isValidWebsite(d.website).isValid) return setError(t("Enter the bar's website like this: https://www.monbar.fr"));
     if (d.instagram && !isValidInstagram(d.instagram.replace(/^@/, "")).isValid) return setError(t("That Instagram handle doesn't look right."));
     setBusy(true);
     setError("");
@@ -145,7 +145,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
   };
 
   return (
-    <form className="page page--wide form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form className="page page--wide form" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
       <Screen options={{ title: isNew ? t("New place") : t(editsLive ? "Edit place" : "Suggest a change"), headerTitleAlign: "center" }} />
       <div className="split">
         <div className="stack">
@@ -157,9 +157,9 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
             <TextField label={t("City")} value={d.city} onChange={f("city")} autoComplete="off" autoCapitalize="words" />
           </div>
           <TextField label={t("Wifi password")} hint={t("Optional")} value={d.wifi} onChange={f("wifi")} autoComplete="off" {...EXACT} />
-          <TextField label={t("Website")} hint={t("Optional")} value={d.website} onChange={f("website")} type="url" autoComplete="off" placeholder="https://example.com"
+          <TextField label={t("Website")} hint={t("Optional")} value={d.website} onChange={f("website")} type="url" autoComplete="off" placeholder="https://www.monbar.fr"
             onBlur={() => { const w = d.website.trim(); if (w && !/^https?:/i.test(w)) set({ website: `https://${w}` }); }} />
-          <TextField label="Instagram" hint={t("Optional")} value={d.instagram} onChange={(e) => f("instagram")({ target: { value: instagramHandle(e.target.value) } })} placeholder="handle" autoComplete="off" {...EXACT} />
+          <TextField label="Instagram" hint={t("Optional")} value={d.instagram} onChange={(e) => f("instagram")({ target: { value: instagramHandle(e.target.value) } })} placeholder={t("yourbar")} autoComplete="off" {...EXACT} />
         </div>
         <div className="stack">
           {amenities.length ? (
@@ -204,7 +204,7 @@ export function HoursEditor({ kind }: { kind: "opening" | "happy" }) {
     router.back();
   };
   return (
-    <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
       <div className="grid grid--2">
         <TimeField label={kind === "opening" ? t("Opens") : t("Starts")} value={open} onChange={setOpen} />
         <TimeField label={kind === "opening" ? t("Closes") : t("Ends")} value={close} onChange={setClose} />

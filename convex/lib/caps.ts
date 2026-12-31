@@ -1,4 +1,4 @@
-/** Bottle caps, given for improving places and drinks and for bringing people in, never for drinking. Used by the app too: nothing from the server in here. */
+/** Bottle caps, given for improving places and drinks, for bringing people in and for going somewhere new, never for drinking. Used by the app too: nothing from the server in here. */
 export const CAPS = { white: 1, red: 5, blue: 10, black: 25, gold: 50 } as const;
 export type CapColour = keyof typeof CAPS;
 export const COLOURS = Object.keys(CAPS) as CapColour[];
@@ -6,14 +6,17 @@ export const COLOURS = Object.keys(CAPS) as CapColour[];
 /** For each person who joins from your invite link and becomes your mate (people.ts, follow). */
 export const INVITE_CAPS: { n: number; colour: CapColour } = { n: 10, colour: "white" };
 
-/** With this many points from places and drinks (invites say nothing about someone's corrections), the admins are asked if someone gets the Boilà cap. */
+/** For a first time in a bar: once each, however often you go back or whatever you have. */
+export const VISIT_CAP: CapColour = "white";
+
+/** With this many points from places and drinks (invites and visits say nothing about someone's corrections), the admins are asked if someone gets the Boilà cap. */
 export const EDITOR_POINTS = 100;
 
 /** Has the Boilà cap: an editor or an admin. Not while they're stopped. */
 export const hasBoilaCap = (u: { editor?: "asked" | "yes" | "no"; isAdmin?: boolean; noEdits?: boolean }) => !u.noEdits && (u.editor === "yes" || !!u.isAdmin);
 
-/** What it was for, printed on it: a place, a drink, what a place serves, or someone who joined. */
-export type CapFor = "place" | "drink" | "menu" | "invite";
+/** What it was for, printed on it: a place, a drink, what a place serves, someone who joined, or a first time in a bar. */
+export type CapFor = "place" | "drink" | "menu" | "invite" | "visit";
 export const capFor = (e: { kind: "place" | "drink"; menu?: unknown }): CapFor => (e.menu ? "menu" : e.kind);
 
 type Values = Record<string, unknown>;

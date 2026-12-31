@@ -8,7 +8,7 @@ import Face from "./Face";
 import Icon from "./Icon";
 import Sheet from "./Sheet";
 import { haptic } from "./haptics";
-import { nf, t } from "./i18n";
+import { nf, t, units as unitCount } from "./i18n";
 import { BLUE_STEPS, BLUE_STRIPES, STEPS, STRIPES } from "./lifeSteps";
 import { reducedMotion } from "./motionPrefs";
 import { lifeLeft, useNight } from "./useNight";
@@ -62,6 +62,9 @@ export default function LifeBar() {
   const step = at < 0 ? steps.length : at;
   const left = Math.round((full - units) * 10) / 10;
   const heavy = units >= HEAVY;
+  const hour = new Date().getHours(), late = units > 0 && (hour >= 23 || hour < 6);
+  // No smile past a heavy night, however far your own limits are.
+  const face = heavy ? Math.max(step, 2) : step;
   const says = step === steps.length ? t(own ? "Tomorrow could be rough" : "Can you still read this?")
     : own ? t("Tomorrow: %{mood}", { mood: t(WELLBEING_STATES[step].label) })
     // Something new at each step. The stick man's scale is long, so what's already a lot is said early on, in the second.
@@ -71,22 +74,23 @@ export default function LifeBar() {
     : heavy ? t("That's a heavy night")
     : step === 1 ? t("Water between drinks helps")
     : t("A heavy night starts at %{n} units", { n: HEAVY });
-  const score = `${nf(Math.max(0, left))}/${nf(full)}`;
+  const so = t("%{n} units so far.", { n: nf(units) });
   return (
-    <div className="life" data-over={heavy || step > 1 || undefined}>
+    <div className="life" data-over={heavy || step > 1 || undefined} data-late={late || undefined} data-none={!units || undefined}>
       <div className="life-row">
-        <span className="life-face"><Face id={step + 1} size={46} /></span>
-        <div className="life-bar" role="meter" aria-label={t("Your night so far")} aria-valuemin={0} aria-valuemax={full} aria-valuenow={Math.max(0, left)} aria-valuetext={`${score} ${says}`} data-left={life > 0 || undefined}>
+        <span className="life-face"><Face id={face + 1} size={46} /></span>
+        <div className="life-bar" role="meter" aria-label={t("Your night so far")} aria-valuemin={0} aria-valuemax={full} aria-valuenow={Math.max(0, left)} aria-valuetext={`${so} ${says}`} data-left={life > 0 || undefined}>
           <div className="life-room" ref={bar}>
             <span className="life-fill" data-broken={(life > 0 && life < 1) || undefined} style={{ "--life": `${life * 100}%`, background: isMarseillais ? BLUE_STRIPES : STRIPES } as React.CSSProperties} />
+            <span className="life-mark" aria-hidden="true" style={{ left: `${leftAfter(HEAVY) * 100}%` }}><b>{HEAVY}</b></span>
             <canvas className="life-bits" ref={canvas} aria-hidden="true" />
           </div>
         </div>
       </div>
-      <p><span>{says}</span> <button type="button" className="life-score" aria-label={`${score}. ${t("What does this count?")}`} onClick={() => setAsking(true)}><b className="tabular">{score}</b> <Icon name="circle-question" size={14} /></button></p>
+      <p><span>{says}</span> <button type="button" className="life-score" aria-label={t("What does this count?")} onClick={() => setAsking(true)}><Icon name="circle-question" size={14} /></button></p>
       <Sheet open={asking} onClose={() => setAsking(false)} title={t("Your life bar")}>
         <div className="stack-sm units-sheet">
-          <p>{t("It starts the night full, at %{full}. Each unit of alcohol takes one off: you have %{left} left.", { full: nf(full), left: nf(Math.max(0, left)) })}</p>
+          <p>{t("The bar starts the night full, and each drink breaks a piece off. You've had %{n} so far.", { n: unitCount(units) })} {t("The mark is at %{n} units: from there on, it's a heavy night.", { n: HEAVY })}</p>
           <p>{t("The lower it gets, the rougher tomorrow could be.")} {t(own ? "It's set from how you felt after your past nights." : "Say how you feel the day after, and it will learn what suits you.")}</p>
           <p className="small muted">{t("It's a guide, not a target, and never a sign that you can drive.")}</p>
           <Button press={() => setAsking(false)}>{t("Got it")}</Button>

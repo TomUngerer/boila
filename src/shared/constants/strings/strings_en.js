@@ -90,7 +90,7 @@ const strings_en = {
 		},
 		actions: {
 			location: {
-				moved_on: "Moved on from",
+				moved_on: "Moved on",
 				title: "Where are you?",
 				new_title: "Where are you now?",
 				button: "Confirm",
@@ -116,7 +116,7 @@ const strings_en = {
 	explore: {
 		drinks: "Drinks",
 		locations: "Places",
-		users: "People",
+		users: "Mates",
 		search_results: "Search results",
 		no_results: "No results...",
 		recent_drinks: "Recently viewed",
@@ -259,7 +259,7 @@ const strings_en = {
 	},
 	user: {
 		following_label: "Mates",
-		last_seen: "Last seen at",
+		last_seen: "Your last outing",
 		follow: "Add as a mate",
 		following: "Mates",
 		following_since: "Mates since",

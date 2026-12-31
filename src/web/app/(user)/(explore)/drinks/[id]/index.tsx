@@ -60,7 +60,7 @@ export default function DrinkPage() {
   const { data: current } = useUserVisitCurrent(userId);
   const { log, isPending: logging } = useLogDrink();
 
-  if (isError) return <><Screen options={{ title: "Drink" }} /><div className="page"><Empty title={t("This drink doesn't exist any more.")} action={<Link href="/explore" className="btn btn--small">{t("Explore drinks")}</Link>} /></div></>;
+  if (isError) return <><Screen options={{ title: "Drink" }} /><div className="page"><Empty page title={t("This drink doesn't exist any more.")} action={<Link href="/explore" className="btn btn--small">{t("Explore drinks")}</Link>} /></div></>;
   const wine = String(drink?.type?.name ?? "").toLowerCase() === "wine";
   const edit = () => {
     queryClient.setQueryData(["selected", "country"], drink?.country || null);

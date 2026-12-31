@@ -37,7 +37,7 @@ function kindOf(pathname: string): Kind {
 }
 /** Titles that are always the same, as their layouts give them. Without a line here, a screen's title is grey while it loads. */
 const TITLES: Record<string, string> = {
-  "/notifications": "Notifications", "/invite": "Invite friends", "/groups": "Mate groups", "/groups/new": "New mate group", "/stats": "Drinks and places",
+  "/notifications": "Notifications", "/invite": "Invite friends", "/groups": "Mate groups", "/groups/new": "New mate group", "/stats": "Drinks and places", "/settings/notifications": "Notifications",
   "/me/relationships": "Mates", "/settings": "Settings", "/settings/profile": "My profile", "/settings/account": "My account", "/settings/password": "Change password",
   "/settings/preferences": "Preferences", "/settings/privacy-policy": "Privacy policy", "/settings/terms-and-conditions": "Terms and conditions",
 };

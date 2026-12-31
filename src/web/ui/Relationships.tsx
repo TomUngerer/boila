@@ -9,7 +9,7 @@ import { UserRow } from "./rows";
 import { SayN, SkPeople } from "./Skeleton";
 import { Empty } from "./State";
 import { useAboveKeyboard } from "./aboveKeyboard";
-import { t } from "./i18n";
+import { single, t } from "./i18n";
 
 type Tab = "mutual" | "asked" | "friends";
 

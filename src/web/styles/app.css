@@ -10,6 +10,12 @@
 	src: url("/fonts/SquadaOne-Regular.ttf") format("truetype");
 	font-display: swap;
 }
+/* The numbers, always: in Liquorstore a 1 and a 7 are nearly the same. Squada One's, with our own 1 (made for Coilà: its scripts/number-font.py). */
+@font-face {
+	font-family: "Boila Numbers";
+	src: url("/fonts/BoilaNumbers.woff2") format("woff2");
+	font-display: swap;
+}
 @font-face {
 	font-family: "IcoMoon";
 	src: url("/fonts/icomoon.ttf") format("truetype");
@@ -18,7 +24,7 @@
 
 /* ----------------------------------------------------------------- tokens */
 :root {
-	--font: "liquor-store", "Squada One", sans-serif;
+	--font: "Boila Numbers", "liquor-store", "Squada One", sans-serif;
 	--ink: #222222;
 	--bg: #ecf0f1;
 	--white: #ffffff; /* real white: text and marks on dark fills */
@@ -382,7 +388,8 @@ button {
 /* The 1px edge of the bottom bar, and of Me's slant and round buttons. */
 :root { --hairline: #b9c1c4; }
 @media (prefers-color-scheme: dark) { :root { --hairline: #4a4d55; } }
-.nav { --nav-off: #8e8e8f; }
+.nav { --nav-off: #7d7d7e; }
+@media (prefers-color-scheme: dark) { .nav { --nav-off: #8e8e8f; } }
 .nav-item:not([aria-current]) .nav-icon {
 	color: var(--nav-off);
 }
@@ -2168,10 +2175,6 @@ button.item[aria-pressed="true"],
 	margin-top: 1px;
 	font-size: 13px;
 }
-.cal-month:disabled {
-	cursor: default;
-	color: inherit;
-}
 
 /* The weekday band runs the full width; the tabs hang below it. */
 .cal-head::before {
@@ -3027,6 +3030,12 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .explore-map .leaflet-tile-pane,
 .hero-map .leaflet-tile-pane { filter: grayscale(1) sepia(0.55) saturate(1.1) brightness(1.06) contrast(0.82); }
 
+.cal-month:disabled {
+	cursor: default;
+	color: inherit;
+}
+.map-pin-wrap { display: grid; place-items: end center; }
+.map-pin-wrap:has(.map-group) { place-items: center; }
 .map-pin { display: block; width: 28px; height: 38px; transform-origin: 50% 100%; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); }
 .map-pin svg { width: 100%; height: 100%; display: block; }
 .map-pin path { fill: #222; }
@@ -3447,7 +3456,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .today-amount b { font-weight: 400; color: var(--number); }
 .today-amount small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
 .today-amount small b { color: inherit; }
-.today { --number: #d97200; } /* the orange, dark enough to read this small */
+.today { --number: #a35800; } /* the orange, dark enough to read this small */
 .today-units { display: block; margin-top: 8px; font-size: 20px; }
 .today-amount .today-all { margin-top: 12px; } /* the whole day, apart from this bar */
 .today-all + .today-units { margin-top: 3px; }
@@ -3851,6 +3860,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .place-head .me-facts:empty { display: none; }
 .place-head .place-hours.place-hours { display: flex; min-height: 1.2em; }
 .place-head .here-now { align-self: center; }
+.item-sub .open-now[data-open], .map-card-meta .open-now[data-open] { font-weight: 700; }
 .open-now[data-open] { color: var(--open); }
 .place-head .open-now::before { color: var(--ink); }
 .place { --open: #2c7a2a; }
@@ -3959,7 +3969,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* A drink's places: first on a phone, on the right when there's room. */
 /* Explore's lists are long, so shorter rows, closer together. */
 .explore .list--panel { gap: 8px; }
-.explore .list--panel .item.item { min-height: 0; height: 50px; }
+.explore .list--panel .item.item { min-height: 0; height: max(50px, 3.125rem); }
 .explore .list--panel .item.item .item-body { padding-block: 0; }
 .explore .list--panel .item.item :is(.item-media--tile, .item-meta) { height: 30px; }
 /* "Buddy up" fits the row; it can be tapped over the row's whole height. */
@@ -4342,7 +4352,7 @@ p.small .link { font-size: inherit; }
 .life-fill { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--life)) 0 0); }
 .life-fill[data-broken] { clip-path: polygon(0 0, calc(var(--life) + 1px) 0, calc(var(--life) - 4px) 24%, calc(var(--life) + 2px) 47%, calc(var(--life) - 3px) 71%, calc(var(--life) - 1px) 100%, 0 100%); }
 .life-bits { position: absolute; top: 0; left: 0; width: 100%; height: 190px; pointer-events: none; }
-.life > p { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 0 50px; font: 400 15px/1.15 var(--font); color: var(--muted); text-align: left; }
+.life > p { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 0 40px; font: 400 15px/1.15 var(--font); color: var(--muted); text-align: left; }
 .life > p b { flex: none; font-weight: 400; font-size: 18px; line-height: 17px; color: var(--ink); }
 /* Tapped and tipped (clink.ts): no zoom, nothing selected, and a swipe across it is the glass's own. */
 .today-glass .glass img, .amount .glass img { pointer-events: none; }
@@ -4436,8 +4446,8 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 /* Under the plane: its width, and the gap. */
 .invite-out small i { position: absolute; top: 50%; right: calc(100% + 8px); width: 15px; text-align: center; translate: 0 -50%; }
 @media (prefers-color-scheme: dark) { .invite-out small[data-going] { color: var(--tint); } }
-/* Once your own past mornings say so, the way home stands out. */
-.today:not(:has(.life[data-over])) .today-glass > .get-home, .today:has(.life[data-over]) > .get-home { display: none; }
+/* Past a heavy night, or late, the way home is a real button by the glass. */
+.today:not(:has(.life[data-over], .life[data-late])) .today-glass > .get-home, .today:has(.life[data-over], .life[data-late]) > .get-home { display: none; }
 .today-glass > .get-home { min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 5px; background: var(--surface); box-shadow: 0 4px 0 #cdd4d6; color: var(--ink); }
 .today-glass > .get-home:active { transform: translateY(4px); box-shadow: none; }
 .step-title + .step-body { margin-top: 14px; }
@@ -4789,3 +4799,61 @@ button.item > .asked-tag { padding-right: 14px; }
 }
 .picker [data-picked] .item.item:not(:active, [data-down]) { box-shadow: 0 var(--lip) 0 var(--edge-c); }
 .picked-tick { display: grid; place-items: center; width: 44px; margin-right: 4px; }
+
+/* The switch and the filter are icons next to the kinds of place, which then show; their words are still read out. */
+@media (max-width: 699px) { .explore .map-chip .chip-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .explore .map-chip:has(.chip-word) { min-width: 46px; justify-content: center; } .explore .map-chip:has(.chip-word) :is(i, .ico) { font-size: 17px !important; } }
+
+/* Focus moves to a new screen's title for keyboards and screen readers; it isn't something to press. */
+#main h1:focus, #main:focus { outline: none; }
+
+/* Text links as tall as a thumb, without moving anything. */
+.step-note a { position: relative; }
+.step-note a::after, a.today-place::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+a.today-place { position: relative; }
+.leaflet-control-attribution a { width: 44px; height: 44px; }
+
+/* Wide windows: the note about phones can be put away. */
+.shell-rest .step-cancel { color: var(--ink); font-size: 16px; }
+
+/* "Join" in the dark, on a dark card. */
+@media (prefers-color-scheme: dark) { .out-now-join:not([data-on]) { --face: #ececee; --edge-c: #8d9099; color: #222222; } }
+
+/* The menu's words with very large text: smaller than asked for, but never into each other. */
+.nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 699px) { .nav-list li { min-width: 0; } .nav-item { min-width: 0; font-size: min(0.8125rem, 4.4vw); } }
+
+/* As wide as the cards above it. */
+.invite-foot .place-top .place-go { flex: 1 1 auto; width: auto; max-width: none; }
+.page--me .btn-row { flex-wrap: wrap; }
+
+/* Where a heavy night starts, on the life bar: the only number on it. */
+.life-mark { position: absolute; z-index: 1; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: var(--ink); }
+.life-mark b { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; font: 400 13px/1.2 var(--font); color: var(--ink); }
+/* The morning after, how it went comes first: the bar, still full, makes room. */
+.today:has(> .morning-card) .life[data-none] { margin-bottom: 0; }
+.today:has(> .morning-card) .life[data-none] > p { display: none; }
+.today:has(> .morning-card) .today-glass { gap: 6px; }
+
+/* "Again" names the drink. */
+.same-again.same-again { flex: 0 0 104px; padding-inline: 8px; gap: 5px; }
+.same-again > span { display: inline-flex; }
+.same-again small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 16px; line-height: 1.05; text-wrap: balance; }
+
+/* As big as a thumb, without looking any bigger. */
+.search-go, .menu-add, .steps-item { position: relative; }
+.search-go::after, .menu-add::after, .steps-item::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 48px); height: max(100%, 48px); transform: translate(-50%, -50%); }
+
+/* Asks the phone where it is. */
+.locate { gap: 8px; }
+.explore .locate { width: 100%; }
+
+/* Me: the two buttons go up with the page, so they never cover the numbers. */
+.me-corners.me-corners { position: relative; top: auto; }
+.me-corners.me-corners .me-round { translate: none; scale: none; }
+.me-round small { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); color: var(--muted); font: 400 13px/1.1 var(--font); white-space: nowrap; }
+/* A small phone, the morning after: how it went, then the button. The greeting can wait. */
+@media (max-height: 700px) { .today:has(> .morning-card) :is(.today-hi, .today-where) { display: none; } .today:has(> .morning-card) .morning-card { margin-bottom: 0; } }
+
+/* Already mates, or asked: the button stays down, like a chosen filter. */
+.btn.btn[data-in] { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
+.btn.btn[data-in]:active { filter: brightness(0.94); }

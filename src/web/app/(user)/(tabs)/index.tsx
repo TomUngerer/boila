@@ -28,6 +28,7 @@ import GetHome from "../../../ui/GetHome";
 import { useOutings } from "@/api/outings";
 import Outings, { AskedOut } from "../../../ui/Outings";
 import LifeBar from "../../../ui/LifeBar";
+import { useNight } from "../../../ui/useNight";
 import BeerBackdrop from "../../../ui/BeerBackdrop";
 import { beerOn, tapGlass } from "../../../ui/beerTest";
 import { useTilt } from "../../../ui/useTilt";
@@ -66,6 +67,8 @@ export default function Today() {
   const [waited, setWaited] = useState(false);
   const [beer, setBeer] = useState(beerOn);
   const tilts = useTilt();
+  const waiting = usePendingDrinks();
+  const { had } = useNight(); // tonight's units, the ones waiting for signal included
   // The seventh quick tap turns the beer on or off; the others only make the glass wobble.
   const glass = rocking(() => {
     const on = tilts ? tapGlass() : null;
@@ -80,9 +83,13 @@ export default function Today() {
   if (isPending || (!isError && !waited && (known.isPending || (outings.isPending && outings.fetchStatus === "fetching") || (!visit && mates.isPending && mates.fetchStatus === "fetching")))) return <Loading />;
   if (isError) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
 
-  const drinks: any[] = visit?.drinks ?? [];
+  // Logged with no signal: counted too, though they're still on the phone (PendingNote says so).
+  const kept = waiting.filter((d) => !d.userId || d.userId === userId).map((d) => ({ ...d, id: d.key }));
+  const drinks: any[] = [...(visit?.drinks ?? []), ...kept.filter((d) => d.user_visit_id === visit?.id)];
   const attendees: any[] = visit?.attendees ?? [];
-  const ml = visit?.totalMl ?? 0;
+  const ml = (visit?.totalMl ?? 0) + kept.filter((d) => d.user_visit_id === visit?.id).reduce((n, d) => n + d.ml, 0);
+  // How many drinks: here, and today.
+  const here = drinks.length, inAll = (today?.totalDrinks ?? 0) + kept.filter((d) => +new Date(d.timestamp) >= +thisDay()).length;
   // The last one: here, or at the bar before if nothing's been drunk here yet.
   const latest = (list: any[]) => [...list].sort((a, b) => (a.timestamp > b.timestamp ? 1 : -1)).at(-1);
   const lastDrink: any = latest(drinks) ?? latest(((todays?.visits as any[] | undefined) ?? []).flatMap((v) => v.drinks ?? []));
@@ -92,7 +99,7 @@ export default function Today() {
   const bars = new Set(((todays?.visits as any[] | undefined) ?? []).map((v) => v.location?.id).filter((id) => id != null && id !== LOCATION_HOME_ID && id !== LOCATION_AWAY_ID)).size;
   const places = bars > 1 ? <small>{t("in %{n} places", { n: bars })}</small> : null;
   // On a line of its own: it's what the life bar counts.
-  const unitsLine = <span className="today-units">{t("Total units:")} <b><CountUp value={Math.max(today?.totalUnits ?? 0, visit?.totalUnits ?? 0)} pop /></b></span>;
+  const unitsLine = <span className="today-units">{t("Total units:")} <b><CountUp value={Math.max(had ?? 0, visit?.totalUnits ?? 0)} pop /></b></span>;
 
   const select = (key: string, value: unknown) => queryClient.setQueryData(["selected", key], value);
   const logDrink = () => {
@@ -120,7 +127,7 @@ export default function Today() {
   const q = currentLang() === "fr" ? "\u202f?" : "?";
 
   // Said in drinks: quicker to read than pints and ml, which the calendar has.
-  const here = drinks.length, all = Math.max(today?.totalDrinks ?? 0, here);
+  const all = Math.max(inAll, here);
   const soFar = <>{t("You've had")} {numbers(t(all === 1 ? "%{n} drink today" : "%{n} drinks today", { n: all }))}{places}{unitsLine}</>;
   // At home or out of town: "You're at home", not "You're at At home".
   const away = visit && !visit.location.label ? notAPlace(visit.location.id) : null;
@@ -263,7 +270,7 @@ function SameAgain({ visit, last }: { visit: any; last: any }) {
   };
   const what = last ? `${last.name ?? ""} · ${fmtMl(last.ml)}` : "";
   return (
-    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={t("again")}>
+    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={last?.name || t("again")}>
       <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 180}deg)` }} />
     </BigButton>
   );

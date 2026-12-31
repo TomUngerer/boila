@@ -32,7 +32,7 @@ export default function CrawlPage() {
   const del = useDeleteCrawl();
   const [confirm, setConfirm] = useState(false);
 
-  if (!isPending && !crawl) return <><Screen options={{ title: "Pub crawl" }} /><div className="page"><Empty title={t("This pub crawl no longer exists.")} action={<Link href="/crawls" className="btn btn--small">{t("All pub crawls")}</Link>} /></div></>;
+  if (!isPending && !crawl) return <><Screen options={{ title: "Pub crawl" }} /><div className="page"><Empty page title={t("This pub crawl no longer exists.")} action={<Link href="/crawls" className="btn btn--small">{t("All pub crawls")}</Link>} /></div></>;
   const mine = crawl?.creator_id === userId;
   const destroy = () => del.mutate(num, { onSuccess: () => { toast(t("Crawl deleted")); router.replace("/crawls"); } });
 

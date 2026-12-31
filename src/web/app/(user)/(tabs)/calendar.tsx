@@ -28,7 +28,8 @@ import { coming } from "../../../ui/coming";
 import { useSwipe } from "../../../ui/swipe";
 import { Empty, SkeletonList } from "../../../ui/State";
 import { SkNumber } from "../../../ui/Skeleton";
-import { t, units, ml, nf, currentLang } from "../../../ui/i18n";
+import { pickVisit } from "../../../ui/visitDraft";
+import { at, t, units, ml, nf, currentLang } from "../../../ui/i18n";
 
 
 /** Calendar: one day at a time, with its visits, totals and how you felt. */
@@ -177,11 +178,7 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
   const drinks = [...(visit.drinks ?? [])].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   /** Opens the visit to edit it; with a drink, that drink alone, which saves by itself and comes back here. */
   const edit = (one?: any) => {
-    queryClient.setQueryData(["selected", "drink"], one ? { id: one.drink_id, name: one.name } : null);
-    queryClient.setQueryData(["selected", "location"], visit.location);
-    queryClient.setQueryData(["selected", "date"], visit.timestamp ? new Date(visit.timestamp) : new Date());
-    queryClient.setQueryData(["selected", "users"], visit.attendees || []);
-    queryClient.setQueryData(["selected", "visit_drinks"], (visit.drinks ?? []).map((d: any) => ({ id: d.id, drink: { id: d.drink_id, name: d.name }, date: d.timestamp, amount: d.ml })));
+    pickVisit(queryClient, visit, one);
     router.push(one ? { pathname: "/visits/drink", params: { edit: one.id, visit: visit.id } } : `/visits/${visit.id}/edit`);
   };
   const remove = useRemoveDrinks();
@@ -197,8 +194,8 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
   }, []);
   return (
     <SwipeRow as="div"
-      edit={{ label: t("Edit"), name: t("Edit the visit to %{place} at %{time}", { place: name, time: format(new Date(visit.timestamp), "HH:mm") }), icon: "pen", run: () => edit() }}
-      remove={{ label: t("Delete"), name: t("Delete the visit to %{place}", { place: name }), icon: "trash", run: onDelete, asks: true }}>
+      edit={{ label: t("Edit"), name: t("Edit the visit to %{place} at %{time}", { place: name, at: at(name), time: format(new Date(visit.timestamp), "HH:mm") }), icon: "pen", run: () => edit() }}
+      remove={{ label: t("Delete"), name: t("Delete the visit to %{place}", { place: name, at: at(name) }), icon: "trash", run: onDelete, asks: true }}>
     <article className="visit">
       <header className="visit-head">
         <div className="visit-time">
@@ -235,13 +232,13 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
               );
             })}
           </ul>
-          {/* The arrow opens a run; this closes it again. */}
+          {/* Tapping the row opens a run; this closes it again. */}
           {expanded && runs.length < drinks.length ? (
             <button type="button" className="link small visit-expand" onClick={() => setExpanded(false)}>{t("Hide")}</button>
           ) : null}
         </>
       ) : <p className="muted small">{t("No drinks logged.")}</p>}
-      <button type="button" className="visit-edit" onClick={() => edit()} aria-label={t("Edit the visit to %{place} at %{time}", { place: name, time: format(new Date(visit.timestamp), "HH:mm") })}>{t("edit")} <Icon name="pen" size={12} /></button>
+      <button type="button" className="visit-edit" onClick={() => edit()} aria-label={t("Edit the visit to %{place} at %{time}", { place: name, at: at(name), time: format(new Date(visit.timestamp), "HH:mm") })}>{t("edit")} <Icon name="pen" size={12} /></button>
     </article>
     </SwipeRow>
   );

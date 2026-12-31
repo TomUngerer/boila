@@ -8,7 +8,7 @@ import { useCoordinates } from "../geolocalisation/coords"
 const THERE = 100;
 
 export const useNearbyLocations = (maxLocations = 10, ask = true) => {
-  const { coords: userCoordinates, isLoading: locating, isDefault } = useCoordinates(ask);
+  const { coords: userCoordinates, isLoading: locating, isDefault, retry } = useCoordinates(ask);
 
   const { data: geoLocations, isLoading, error: geoLocationsError } = useMappedLocations();
 
@@ -35,7 +35,7 @@ export const useNearbyLocations = (maxLocations = 10, ask = true) => {
   const at = !isDefault && first && first.distance <= THERE && (userCoordinates?.accuracy ?? 0) <= THERE ? first : null;
 
   // `isDefault`: measured from the Vieux-Port, since the phone didn't say where it is.
-  return { data: nearestLocations, at, isLoading, locating, isDefault, error: geoLocationsError };
+  return { data: nearestLocations, at, isLoading, locating, isDefault, retry, error: geoLocationsError };
 };
 
 

@@ -45,12 +45,12 @@ Boilà is the Pints of Nice Android app (v1.1.4) rebuilt for the web and centred
 - **Units and wellbeing:** estimated alcohol units (about 10 g of pure alcohol each), and a note of how you felt the day after (Great to Awful). Today warns when tonight reaches the amount that left you groggy or worse before. Units are estimates, not medical advice.
 - **Going out together:** Today shows which mates are out and where; say you're on the way, invite mates to a bar, or send one a cheers. An invitation means "come now": the host hears who's coming, who's there and who drops out after a yes, never of a plain no; a no lasts until the next morning. Moving or calling it off is told only when the host says so.
 - **Mates** ("Potes" in French): both people say yes, by a request or a personal invite link. Only mates, and people added to a visit, see it. New sign-ups get a mate request from @tom.
-- **Nearby alerts:** sent when a mate logs a drink within 1.5 km, once per visit, never for private visits. They are on by default and can be turned off in Preferences.
+- **Nearby alerts:** sent when a mate logs a drink within 1.5 km, once per visit, never for private visits. They are on by default and can be turned off in Settings › Notifications.
 - **Location:** the last position is rounded to about 100 m, ignored after 2 hours, and cleared when alerts are turned off.
 - **Pub crawls:** built but switched off since 26 December 2026 (`FEATURES.crawls`). Phones need a way in before they come back.
-- **Phone notifications:** off until turned on in Preferences. On iPhone they need Boilà on the home screen.
+- **Phone notifications:** off until turned on in Settings › Notifications. On iPhone they need Boilà on the home screen.
 - **Corrections:** what members add shows at once; their changes to a place or drink wait for an admin.
-- **Bottle caps:** given by admins for good additions and corrections, never for drinking. Each colour is worth points, and
+- **Bottle caps:** given by admins for good additions and corrections, and one for a first time in each bar (`convex/caps.ts`), never for drinking or for going back. Each colour is worth points, and
   everyone can see them on a profile.
 - **The Boilà cap:** at 100 points the admins are asked, and decide. Whoever has it (an "editor") corrects places and
   drinks live, except a place's name and address; the admins are told of each change and can take the cap back.

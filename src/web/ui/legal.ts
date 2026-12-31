@@ -33,7 +33,7 @@ export const PRIVACY: Both = {
     ] },
     { title: "Who sees what", body: [
       [
-        "Anyone with an account: your username, name, photo, mates, bottle caps and Boilà cap, and the places and drinks you like or don't like.",
+        "Anyone with an account: your username, name, photo, mates, bottle caps and Boilà cap, and the places and drinks you like or don't like. The caps for bars you've been to only show to people who can see those visits.",
         "Your mates, and people you add to a visit: where you were (with the name you gave it, if it isn't on the map), when, with whom and what you drank. Mates nearby can be told when you log a drink.",
         "Anyone with your personal invite link, even without an account: your first name, username and photo, so they know who's inviting them. The link's preview in a chat shows your first name. You can replace the link whenever you like.",
         "Boilà's admins: the places and drinks you add or correct, with your username, so they can check them.",
@@ -104,14 +104,14 @@ export const PRIVACY: Both = {
     ] },
     { title: "Qui voit quoi", body: [
       [
-        "Toute personne qui a un compte : ton pseudo, ton nom, ta photo, tes potes, tes capsules, ta capsule Boilà, et les lieux et boissons que tu aimes ou n'aimes pas.",
+        "Toute personne qui a un compte : ton pseudo, ton nom, ta photo, tes potes, tes capsules, ta capsule Boilà, et les lieux et boissons que tu aimes ou n'aimes pas. Les capsules de tes bars ne sont visibles que pour les personnes qui peuvent voir ces sorties.",
         "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais (avec le nom que tu as donné, si ce n'est pas sur la carte), quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu ajoutes un verre.",
         "Toute personne qui a ton lien d'invitation personnel, même sans compte : ton prénom, ton pseudo et ta photo, pour savoir qui l'invite. L'aperçu du lien dans une discussion montre ton prénom. Tu peux changer de lien quand tu veux.",
         "Les admins de Boilà : les lieux et boissons que tu ajoutes ou corriges, avec ton pseudo, pour pouvoir les vérifier.",
         "Toi seulement : les sorties privées, comment tu te sentais, ton adresse e-mail, ta date de naissance, ton genre, ta taille et ton poids.",
       ],
       "Le mode ninja, dans les réglages, cache toutes tes sorties aux autres, même les anciennes, tant qu'il est activé. Si quelqu'un t'ajoute à sa sortie, seule cette personne voit que tu y étais. Ce que tu aimes, et les invitations que tu envoies, acceptes ou refuses, restent visibles. Si tu acceptes une invitation, la personne qui l'a envoyée est prévenue si tu changes d'avis, et quand tu arrives, sauf si ta sortie est privée ou le mode ninja activé.",
-      "La page d'un lieu dit aussi à tout le monde combien de visites et de visiteurs il a eus : des chiffres, jamais des noms. Les sorties privées et les personnes en mode ninja ne sont pas comptées.",
+      "La page d'un lieu dit aussi à tout le monde combien de sorties et de visiteurs il a eus : des chiffres, jamais des noms. Les sorties privées et les personnes en mode ninja ne sont pas comptées.",
       "Un pote, c'est quelqu'un que tu as accepté et qui t'a accepté. Envoyer ton lien d'invitation personnel, c'est accepter d'avance qui s'inscrit avec, et s'inscrire avec un lien, c'est accepter la personne qui l'a envoyé. La personne qui gère Boilà peut accéder à la base de données pour la faire fonctionner, régler les problèmes et répondre aux demandes.",
     ] },
     { title: "Pourquoi on en a le droit", body: [
@@ -179,7 +179,7 @@ export const TERMS: Both = {
     { title: "What you add", body: [
       "Your photo and everything you log stay yours. You let Boilà store them and show them as the privacy policy says, for as long as you have an account.",
       "Places, drinks and corrections you add are for everyone. Boilà can keep, change or remove them, even after you leave. Only add what's true and what you have the right to share.",
-      "Good additions and corrections can earn bottle caps, which are worth points. So does someone new who signs up with your invite link and becomes your mate. They're for fun: they have no money value. From 100 points for places and drinks, Boilà can give you the Boilà cap: most of your corrections then show straight away, without waiting for an admin. Boilà decides who gets it and can take it back.",
+      "Good additions and corrections can earn bottle caps, which are worth points. So does someone new who signs up with your invite link and becomes your mate, and your first time in each bar, whatever you have there. They're for fun: they have no money value. From 100 points for places and drinks, Boilà can give you the Boilà cap: most of your corrections then show straight away, without waiting for an admin. Boilà decides who gets it and can take it back.",
       "If what you add is wrong or made up, Boilà can stop you adding and correcting places and drinks. The rest of the app keeps working.",
     ] },
     { title: "Bars and drinks", body: [
@@ -219,7 +219,7 @@ export const TERMS: Both = {
     { title: "Ce que tu ajoutes", body: [
       "Ta photo et tout ce que tu ajoutes restent à toi. Tu permets à Boilà de les garder et de les montrer comme le dit la politique de confidentialité, tant que tu as un compte.",
       "Les lieux, boissons et corrections que tu ajoutes sont pour tout le monde. Boilà peut les garder, les modifier ou les retirer, même après ton départ. N'ajoute que ce qui est vrai et que tu as le droit de partager.",
-      "Les bons ajouts et les bonnes corrections peuvent rapporter des capsules, qui valent des points. Une nouvelle personne qui s'inscrit avec ton lien et devient ton pote t'en rapporte aussi. C'est pour s'amuser : elles n'ont aucune valeur en argent. À partir de 100 points pour des lieux et des boissons, Boilà peut te donner la capsule Boilà : la plupart de tes corrections s'affichent alors tout de suite, sans attendre un admin. Boilà décide qui la reçoit et peut la reprendre.",
+      "Les bons ajouts et les bonnes corrections peuvent rapporter des capsules, qui valent des points. Une nouvelle personne qui s'inscrit avec ton lien et devient ton pote t'en rapporte aussi, tout comme ta première fois dans chaque bar, quoi que tu y prennes. C'est pour s'amuser : elles n'ont aucune valeur en argent. À partir de 100 points pour des lieux et des boissons, Boilà peut te donner la capsule Boilà : la plupart de tes corrections s'affichent alors tout de suite, sans attendre un admin. Boilà décide qui la reçoit et peut la reprendre.",
       "Si ce que tu ajoutes est faux ou inventé, Boilà peut t'empêcher d'ajouter et de corriger des lieux et des boissons. Le reste de l'appli continue de marcher.",
     ] },
     { title: "Les bars et les boissons", body: [

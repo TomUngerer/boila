@@ -58,7 +58,7 @@ export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, o
     }
   };
   return (
-    <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
       <Screen options={{ title, headerTitleAlign: "center" }} />
       <TextField label={t("Name")} value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder={t("Drink name")} autoComplete="off" autoCapitalize="words" required />
       <TextField label={t("Brewery or producer")} hint={t("Optional")} value={d.brewery} onChange={(e) => set({ brewery: e.target.value })} placeholder={t("Brewery")} autoComplete="off" autoCapitalize="words" />

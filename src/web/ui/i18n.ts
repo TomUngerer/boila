@@ -5,7 +5,7 @@
  * (app/_layout.tsx) keeps up to date; the routes re-render when it changes.
  * Use %{name} for values: t("%{name} added", { name }).
  */
-import { atPlace } from "../../../convex/lib/at";
+import { atPlace, fromPlace } from "../../../convex/lib/at";
 import marseillaisTexts from "@/constants/strings/marseillais.json";
 
 /** What the phone used last time: a screen drawn before <LanguageSync> (a page that doesn't exist) is in it too. */
@@ -30,6 +30,10 @@ export const inEach = (en: string) => ({ en: SHOWN[en] ?? en, fr: FR[en] ?? en, 
 
 /** "at La Strada", "au Flint": a place's name with the word before it. */
 export const at = (name: string) => atPlace(name, lang === "fr");
+/** "from La Strada", "du Flint". */
+export const from = (name: string) => fromPlace(name, lang === "fr");
+/** French counts none as one: "0 lieu", "0 places". */
+export const single = (n: number) => n === 1 || (n === 0 && lang === "fr");
 
 /** A number in the reader's locale: "13,5" in French, "13.5" in English. */
 /** "unit" or "units" after a number shown to one decimal, as in units(). */
@@ -153,12 +157,12 @@ const FR: Record<string, string> = {
   "When you sign up, you ask %{who} to be mates. Mates see where each other goes out.": "En t'inscrivant, tu proposes à %{who} de devenir potes. Entre potes, on voit où chacun sort.",
   "Continue with my email": "Continuer avec mon e-mail",
   "And you are?": "Et toi, tu es ?",
-  "Go back to where you signed up": "Retourne là où tu t'es inscrit",
+  "Go back to where you signed up": "Retourne là où tu as créé ton compte",
   "This button only works there. Type the 6-digit code from the same email instead. Already done? Sign in.": "Ce bouton ne marche que là-bas. Tapes-y plutôt le code à 6 chiffres du même e-mail. Déjà fait ? Connecte-toi.",
   "You and %{who} are mates": "%{who} et toi, vous êtes potes",
   "You've asked %{who} to be mates": "Tu as proposé à %{who} de devenir potes",
   "We'll tell you when they say yes. Until then, neither of you sees where the other is.": "On te prévient dès que c'est accepté. D'ici là, aucun de vous ne voit où est l'autre.",
-  "%{who} is at %{place} right now.": "En ce moment : %{who} est à %{place}.",
+  "%{who} is at %{place} right now.": "En ce moment : %{who} est %{at}.",
   "Next time %{who} is out, you'll see where on Today.": "La prochaine fois que %{who} est de sortie, tu verras où sur Aujourd'hui.",
   "Add my first drink": "Ajouter mon premier verre",
   "Later": "Plus tard",
@@ -262,7 +266,6 @@ const FR: Record<string, string> = {
   "It was already used, or it's too old.": "Il a déjà servi, ou il est trop vieux.",
   "Open the newest email we sent you, or sign up again.": "Ouvre le dernier e-mail qu'on t'a envoyé, ou réinscris-toi.",
   "Confirming your email…": "Confirmation de ton e-mail…",
-  "Open this link in the browser you signed up in": "Ouvre ce lien dans le navigateur où tu t'es inscrit",
   "Save and start": "Enregistrer et commencer",
   "One last step": "Une dernière étape",
   "Letters, numbers, dots and underscores": "Lettres, chiffres, points et tirets bas",
@@ -388,7 +391,7 @@ const FR: Record<string, string> = {
   "All places": "Tous les lieux",
   "There now:": "En ce moment :",
   "there now, since %{time}": "en ce moment, depuis %{time}",
-  "Edit the visit to %{place} at %{time}": "Modifier la sortie à %{place}, %{time}",
+  "Edit the visit to %{place} at %{time}": "Modifier la sortie %{at}, %{time}",
   "Add this drink": "Ajouter ce verre",
   "Map of places": "Carte des lieux",
   "Filter places": "Filtrer les lieux",
@@ -406,7 +409,7 @@ const FR: Record<string, string> = {
   "Map": "Carte",
   // errors
   "No connection. Check your signal and try again.": "Pas de réseau. Vérifie ton signal et réessaie.",
-  "You've been signed out. Sign in again to carry on.": "T'as été déconnecté. Reconnecte-toi pour continuer.",
+  "You've been signed out. Sign in again to carry on.": "Ta session s'est fermée. Reconnecte-toi pour continuer.",
   "That password doesn't match. Try again.": "Ce mot de passe ne correspond pas. Réessaie.",
   "This was deleted in the meantime. Go back and refresh.": "Ça a été supprimé entre-temps. Reviens en arrière et actualise.",
   "It's your only visit that day, so deleting it will also delete that day's morning-after check-in.": "C'est ta seule sortie de la journée : si tu la supprimes, tu supprimeras aussi ton bilan du lendemain.",
@@ -426,7 +429,7 @@ const FR: Record<string, string> = {
   "Delete all %{n} %{drink}": "Supprimer les %{n} %{drink}",
   "%{n} drinks removed": "%{n} boissons retirées",
   "Couldn't remove them. Try again.": "Impossible de les supprimer. Réessaie.",
-  "Couldn't restore them. Try again.": "Impossible de les restaurer. Réessaie.",
+  "Couldn't restore them. Try again.": "Impossible de les remettre. Réessaie.",
   "Edit": "Modifier",
   "Delete %{drink}": "Supprimer %{drink}",
   "Couldn't restore it. Try again.": "Impossible de la restaurer. Réessaie.",
@@ -455,7 +458,7 @@ const FR: Record<string, string> = {
   "Your nights out, day by day": "Tes soirées, jour par jour",
   "Every check-in and drink appears here automatically. Days with activity get a dot.": "Tes sorties et tes verres apparaissent ici automatiquement. Un point signale les jours où il s'est passé quelque chose.",
   "Swipe through the days at the top, or tap one.": "Fais défiler les jours en haut ou appuie sur celui qui t'intéresse.",
-  "Delete the visit to %{place}": "Supprimer la sortie à %{place}",
+  "Delete the visit to %{place}": "Supprimer la sortie %{at}",
   "Forgot to check in? Open that day and add your visit.": "Tu as oublié une sortie ? Ouvre le jour concerné et ajoute-la.",
   "The next day, tell us how you feel. Your personal bar learns from your past nights.": "Le lendemain, dis-nous comment tu te sens. Ta jauge personnelle apprend de tes soirées passées.",
   "Nothing logged this day.": "Rien ce jour-là.",
@@ -786,7 +789,7 @@ const FR: Record<string, string> = {
   "Find your mates": "Retrouve tes potes",
   "See where your mates are out, and let them see you. Want a night to yourself? Go ninja.": "Vois où sortent tes potes, et laisse-les te retrouver. Envie de sortir incognito ? Passe en mode ninja.",
   "Only you can see this visit": "Toi seul peux voir cette sortie",
-  "Ready?": "Prêt ?",
+  "Ready?": "C'est parti ?",
   "Know when your mates are out, and keep Boilà one tap away.": "Sache quand tes potes sortent et garde Boilà à portée de main.",
   "Invites and mates on the way": "Invitations et potes en route",
   "Let's go": "C'est parti",
@@ -934,7 +937,7 @@ const FR: Record<string, string> = {
   "Name or username": "Nom ou pseudo",
   "Search people": "Chercher des gens",
   "Your mates": "Tes potes",
-  "Joined in": "Inscrit en",
+  "Joined in": "Sur Boilà depuis",
   "Male": "Homme",
   "Female": "Femme",
   "No one to add yet": "Personne à ajouter pour l'instant",
@@ -991,7 +994,28 @@ const FR: Record<string, string> = {
   "Wifi password": "Mot de passe wifi",
   "Open until %{time}": "Ouvert jusqu'à %{time}",
   "Closed, opens at %{time}": "Fermé, ouvre à %{time}",
+  "Again within a minute. Saved on your phone: it'll be sent when you're back online": "Encore un en moins d'une minute. Gardé sur ton téléphone : il partira avec le réseau",
+  "Hide this side": "Masquer ce côté",
+  "Enter the bar's website like this: https://www.monbar.fr": "Écris le site comme ceci : https://www.monbar.fr",
+  "yourbar": "nomdubar",
+  "Show the bars near me": "Voir les bars près de moi",
+  "Allow location for Boilà in your phone's settings, then try again.": "Autorise la position pour Boilà dans les réglages de ton téléphone, puis réessaie.",
+  "Bar, address…": "Bar, adresse…",
+  "Stats: drinks and places": "Stats : boissons et lieux",
+  "It's already been sent. Remove it from the Calendar.": "C'est déjà parti. Retire-le depuis le Calendrier.",
+  "%{n} units so far.": "%{n} unités pour l'instant.",
+  "The bar starts the night full, and each drink breaks a piece off. You've had %{n} so far.": "La barre commence la soirée pleine, et chaque verre en casse un morceau. Pour l'instant, tu en es à %{n}.",
+  "The mark is at %{n} units: from there on, it's a heavy night.": "Le repère est à %{n} unités : à partir de là, c'est une grosse soirée.",
+  "Your first time in each bar earns you one too, whatever you have there.": "Ta première fois dans chaque bar t'en rapporte une aussi, quoi que tu y prennes.",
+  "A bar you went to for the first time": "Une première fois dans un bar",
   "Closed now": "Fermé",
+  "Page not found": "Page introuvable",
+  "Closed, opens tomorrow at %{time}": "Fermé, ouvre demain à %{time}",
+  "Closed, opens %{day} at %{time}": "Fermé, ouvre %{day} à %{time}",
+  "Open": "Ouvert",
+  "Closed": "Fermé",
+  "Open now": "Ouverts en ce moment",
+  "Try another word: its street, a postcode, or what it has, like a terrace.": "Essaie un autre mot : sa rue, un code postal, ou ce qu'on y trouve, comme une terrasse.",
   "Call": "Appeler",
   "Was there:": "Y est passé :",
   "Edit %{drink}": "Modifier %{drink}",
@@ -1108,7 +1132,6 @@ const FR: Record<string, string> = {
   "Choose what kind of place it is.": "Choisis le genre de lieu.",
   "Enter the street address.": "Entre l'adresse.",
   "That postcode doesn't look French (5 digits).": "Ce code postal n'a pas l'air français (5 chiffres).",
-  "Websites start with https://": "Un site web commence par https://",
   "That Instagram handle doesn't look right.": "Ce compte Instagram n'a pas l'air bon.",
   "We couldn't find that address on the map. Check the street and postcode.": "On n'a pas trouvé cette adresse sur la carte. Vérifie la rue et le code postal.",
   "Place added": "Lieu ajouté",

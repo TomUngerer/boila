@@ -1,3 +1,5 @@
+import { useCallback, useMemo } from "react";
+import { usePlaceAttributes } from "@/api/attributes/attributes";
 import { normalizeString } from "@/helpers/normalizeString";
 import type { Attribute } from "@/api/attributes/attributes";
 import { t } from "./i18n";
@@ -49,4 +51,11 @@ export function withStrength<T extends { alcohol_percentage?: number | null; att
   const abv = d.alcohol_percentage;
   if (abv == null || abv > 3.5) return d;
   return { ...d, attributes: [...(d.attributes ?? []), abv <= 0.5 ? FREE : LOW] };
+}
+
+/** The words for what a place has, to search it by: "terrasse", "wifi". */
+export function usePlaceWords() {
+  const { data } = usePlaceAttributes();
+  const words = useMemo(() => new Map((data ?? []).map((a) => [a.id, labelWords(a.name)])), [data]);
+  return useCallback((l: { attributes?: number[] | null }) => (l.attributes ?? []).flatMap((id) => words.get(id) ?? []), [words]);
 }

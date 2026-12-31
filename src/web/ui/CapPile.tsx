@@ -17,7 +17,7 @@ import { toast } from "./toast";
 const SIZE = 46, STEP = 34;
 /** How many of one colour its stack shows; the number under it says them all. */
 const TALL = 10;
-const FOR: [CapFor, string][] = [["place", "A place added or corrected"], ["drink", "A drink added or corrected"], ["menu", "What a place serves"], ["invite", "Someone who joined with your link"]];
+const FOR: [CapFor, string][] = [["place", "A place added or corrected"], ["drink", "A drink added or corrected"], ["menu", "What a place serves"], ["invite", "Someone who joined with your link"], ["visit", "A bar you went to for the first time"]];
 
 /** In a row, newest first, as long as there's room for them all; then in stacks, one for each colour, like poker chips. */
 function Pile({ caps }: { caps: { colour: CapColour; what: CapFor }[] }) {
@@ -95,7 +95,7 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
         )}
       </PressButton>
       <Sheet open={open} onClose={() => setOpen(false)} title={t("Bottle caps")}>
-        <p>{t("You earn one when a place or drink you add or correct is approved. The more useful it is, the more it's worth.")} {t("Someone who joins with your invite link earns you %{n}.", { n: INVITE_CAPS.n })}</p>
+        <p>{t("You earn one when a place or drink you add or correct is approved. The more useful it is, the more it's worth.")} {t("Someone who joins with your invite link earns you %{n}.", { n: INVITE_CAPS.n })} {t("Your first time in each bar earns you one too, whatever you have there.")}</p>
         <ul className="cap-list">
           {COLOURS.map((c) => {
             const n = caps.filter((x) => x.colour === c).length;

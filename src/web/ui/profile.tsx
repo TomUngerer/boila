@@ -65,8 +65,8 @@ export function MeHeader({ user }: { user: any }) {
   return (
     <>
     <nav className="me-corners" ref={corners} aria-label={t("Me")}>
-      <Link href="/stats" className="me-round" aria-label={t("Drinks and places")}><Icon name="bookmark" size={19} /></Link>
-      <Link href="/settings" className="me-round" aria-label={t("Settings")}><Icon name="gear" size={22} /></Link>
+      <Link href="/stats" className="me-round" aria-label={t("Stats: drinks and places")}><Icon name="bookmark" size={19} /><small aria-hidden="true">{t("Stats")}</small></Link>
+      <Link href="/settings" className="me-round" aria-label={t("Settings")}><Icon name="gear" size={22} /><small aria-hidden="true">{t("Settings")}</small></Link>
     </nav>
     <header className="me-head" ref={head}>
       <div className="me-top">

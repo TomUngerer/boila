@@ -18,6 +18,8 @@ import { DrinkRow, LocationRow, UserRow } from "./rows";
 import { Empty, ErrorNotice, Section, SkeletonList } from "./State";
 import { t } from "./i18n";
 import { useCanEdit } from "./editing";
+import { toast } from "./toast";
+import { usePlaceWords } from "./labels";
 import { useDrinkRank } from "./mine";
 
 /** `inStep`: the list is part of a check-in step, so the keyboard waits for a tap and "add it" can come back here. */
@@ -28,7 +30,7 @@ const add = (href: string, inStep?: boolean) => () => (inStep ? router.push(href
 export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep & { onPick: (l: { id: number; name: string }) => void; home?: boolean; exclude?: number }) {
   const canEdit = useCanEdit();
   const { getString } = useStrings();
-  const { query, setQuery, searchResults, nearby, locating, been, suggestions, isLoading, error } = useLocationSearch({ exclude });
+  const { query, setQuery, searchResults, nearby, locating, been, suggestions, unlocated, locate, isLoading, error } = useLocationSearch({ exclude, labels: usePlaceWords() });
   const list = (items: any[]) => (
     <ul className="list list--cards">
       {items.map((l) => <li key={l.id}><LocationRow location={l} press onClick={() => onPick({ id: l.id, name: l.name })} /></li>)}
@@ -36,7 +38,13 @@ export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep 
   );
   return (
     <>
-      <SearchInput value={query} onChange={setQuery} placeholder={t("Bar, pub, café…")} autoFocus={!inStep} label={t("Search locations")} />
+      <SearchInput value={query} onChange={setQuery} placeholder={t("Bar, address…")} autoFocus={!inStep} label={t("Search locations")} />
+      {/* First: the bar you're at is one of the nearest, not one of these. */}
+      {!query && !isLoading && unlocated && navigator.geolocation ? (
+        <PressButton className="slot locate" onClick={async () => { if (!(await locate())) toast(t("Allow location for Boilà in your phone's settings, then try again."), "error"); }}>
+          <i className="fa-solid fa-location-crosshairs" aria-hidden="true" /> {t("Show the bars near me")}
+        </PressButton>
+      ) : null}
       {home && !query ? (
         <div className="btn-row">
           <PressButton className="tile" onClick={() => onPick({ id: LOCATION_HOME_ID, name: LOCATION_HOME_NAME })}>
@@ -51,7 +59,7 @@ export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep 
       ) : null}
       {error ? <ErrorNotice error={error} /> : isLoading ? <SkeletonList /> : query ? (
         searchResults.length ? <Section title={getString("search.search_results")}>{list(searchResults)}</Section> : (
-          <Empty title={getString("search.no_results")} action={canEdit ? <BigButton onClick={add("/places/new", inStep)}>{t("Add “%{q}”", { q: query })}</BigButton> : undefined} />
+          <Empty title={getString("search.no_results")} action={canEdit && !inStep ? <button type="button" className="step-cancel" onClick={add("/places/new", inStep)}>{t("Add “%{q}”", { q: query })}</button> : undefined}>{t("Try another word: its street, a postcode, or what it has, like a terrace.")}</Empty>
         )
       ) : (
         <>
