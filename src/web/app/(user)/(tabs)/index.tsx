@@ -4,6 +4,7 @@ import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
 import { useDaysOutBefore, useFriendsOut, useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
+import { useBuddies } from "@/api/friends";
 import { useWellbeing } from "@/api/wellbeing";
 import { format, startOfDay, subDays } from "date-fns";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
@@ -59,6 +60,7 @@ export default function Today() {
 
   // Who's out goes first, so give it a moment: arriving late, it would push the buttons down under your thumb.
   const mates = useFriendsOut(userId);
+  const known = useBuddies(userId); // nobody to invite out before a first mate
   const [waited, setWaited] = useState(false);
   const [beer, setBeer] = useState(beerOn);
   const tilts = useTilt();
@@ -73,7 +75,7 @@ export default function Today() {
   });
   useEffect(() => { const id = setTimeout(() => setWaited(true), 700); return () => clearTimeout(id); }, []);
 
-  if (isPending || (!visit && !isError && !waited && mates.isPending && mates.fetchStatus === "fetching")) return <Loading />;
+  if (isPending || (!isError && !waited && (known.isPending || (!visit && mates.isPending && mates.fetchStatus === "fetching")))) return <Loading />;
   if (isError) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
 
   const drinks: any[] = visit?.drinks ?? [];
@@ -122,7 +124,7 @@ export default function Today() {
   const away = visit && !visit.location.label ? notAPlace(visit.location.id) : null;
   const canGoHome = (today?.totalUnits ?? 0) > 0 || ml > 0;
   const out = !!visit || canGoHome;
-  const invite = <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite mates out")}</Link>;
+  const invite = known.buddies.length || known.error ? <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite mates out")}</Link> : null;
   const say = (key: string) => getString(`home.action_buttons.${key}`);
   const withWho = attendees.length === 0 ? say("no_users.title") : attendees.length === 1 ? say("users.title") : (getString as any)("home.action_buttons.users.title_plural", { count: attendees.length });
 
