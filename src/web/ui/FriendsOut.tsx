@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useBuddies } from "@/api/friends";
+import { Link } from "../router";
 import { useFriendsOut } from "@/api/visits";
 import { plansShown, useJoin, useOutings } from "@/api/outings";
 import { hasPage, placeName } from "./placePage";
@@ -64,13 +65,15 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
   );
 }
 
-/** Someone asked, from their invite picture say, who hasn't said yes: until there's a mate, that's what they're waiting for. */
-export function Asked() {
+/** For someone with no mates here yet: what Today would show, and how to get there. */
+export function NoMatesYet() {
   const { userId } = useAuth();
   const { buddies, sent, isPending, error } = useBuddies(userId);
   const asked = sent[0]?.user as { f_name?: string; username?: string } | undefined;
-  if (isPending || error || buddies.length || !asked) return null;
-  return <p className="step-note asked">{t("%{who} hasn't answered yet. Once you're mates, you'll see where they're out here.", { who: asked.f_name || `@${asked.username}` })}</p>;
+  if (isPending || error || buddies.length) return null;
+  // Asked someone already, from their invite picture say: that's what they're waiting for.
+  if (asked) return <p className="step-note no-mates">{t("%{who} hasn't answered yet. Once you're mates, you'll see where they're out here.", { who: asked.f_name || `@${asked.username}` })}</p>;
+  return <p className="step-note no-mates">{t("When your mates are out,\nyou'll see where here.")} <Link href="/invite">{t("Invite them!")}</Link></p>;
 }
 
 /** "I'm coming": they're told, and Today shows the way there, in a card at the top. */

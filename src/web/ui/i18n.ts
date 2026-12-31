@@ -159,6 +159,8 @@ const FR: Record<string, string> = {
   "Add my first drink": "Ajouter mon premier verre",
   "Later": "Plus tard",
   "%{who} hasn't answered yet. Once you're mates, you'll see where they're out here.": "%{who} n'a pas encore répondu. Une fois potes, tu verras ici où c'est.",
+  "When your mates are out,\nyou'll see where here.": "Quand tes potes sont de sortie,\ntu verras où ici.",
+  "Invite them!": "Invite-les !",
   "Know when your mates are out?": "Savoir quand tes potes sortent ?",
   "Not now": "Pas maintenant",
   "Welcome to Boilà": "Bienvenue sur Boilà",

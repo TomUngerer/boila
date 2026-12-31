@@ -21,7 +21,7 @@ import { rollAway, useCircle } from "../../../ui/circle";
 import { CountUp } from "../../../ui/motion";
 import { usePendingDrinks } from "../../../ui/pendingDrinks";
 import Icon from "../../../ui/Icon";
-import FriendsOut, { Asked } from "../../../ui/FriendsOut";
+import FriendsOut, { NoMatesYet } from "../../../ui/FriendsOut";
 import { AlertsOffer } from "../../../ui/PhoneAlerts";
 import GetHome from "../../../ui/GetHome";
 import Outings, { Coming } from "../../../ui/Outings";
@@ -190,7 +190,7 @@ export default function Today() {
       {invite}
       {canGoHome ? <GetHome /> : null}
       {visit ? <FriendsOut except={attendees.map(String)} at={visit.location?.id} /> : null}
-      <Asked />
+      <NoMatesYet />
       {/* The first day, once there's a drink: what notifications are for makes sense by then. */}
       {here && greeting === 0 ? <AlertsOffer once /> : null}
     </div>

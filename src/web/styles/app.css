@@ -4726,4 +4726,5 @@ html[data-mrs] :is(.glass, .life-face, .feel-emoji, .felt, .limit-face, .toast-i
 .joined .step-title { margin-top: 24px; }
 @keyframes joined-in { from { opacity: 0; transform: translateX(48px); } }
 @media (prefers-reduced-motion: reduce) { .joined-faces .avatar + .avatar { animation: none; } }
-.asked { margin: 18px auto 0; max-width: 270px; text-align: center; text-wrap: balance; color: var(--muted); }
+.no-mates { margin: 18px 0 0; white-space: pre-line; } /* its words say where the line ends */
+.no-mates a { white-space: nowrap; }
