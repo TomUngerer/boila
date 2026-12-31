@@ -1339,7 +1339,7 @@ button.item:hover {
 	position: relative;
 	height: var(--s);
 	width: auto;
-	margin-right: calc(var(--s) * 0.14);
+	margin-left: calc(var(--s) * 0.14);
 }
 /* Sized to the inside of glass.svg: its bottom sits 10.1% up, its inside is 82.1% tall. */
 .toast-liquid {
@@ -1359,10 +1359,10 @@ button.item:hover {
 }
 .toast-glass .toast-foam {
 	position: absolute;
-	height: calc(var(--s) * 0.71); /* same proportion as the big glass */
-	bottom: calc(var(--s) * 0.6);
+	height: calc(var(--s) * 0.6); /* same proportion as the big glass */
+	bottom: calc(var(--s) * 0.584);
 	width: auto;
-	margin-right: 0;
+	margin-left: 0;
 	transform: scale(0.3) translateY(40%);
 	transform-origin: 50% 100%;
 	opacity: 0;

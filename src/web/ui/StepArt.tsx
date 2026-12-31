@@ -38,7 +38,7 @@ export const Glass = ({ units }: { units: number }) => {
     return () => cancelAnimationFrame(id);
   }, [units]);
   return (
-    <svg height="17" width={(17 * 40) / 55} style={{ scale: "-1 1" }} fill="currentColor" aria-hidden="true" viewBox="33.5 28 40 55">
+    <svg height="17" width={(17 * 40) / 55} fill="currentColor" aria-hidden="true" viewBox="33.5 28 40 55">
       <rect className="step-liquid stat-liquid" data-empty={!level || undefined} x="37" y="33" width="26" height="45" style={{ transform: `scaleY(${level})` }} />
       {draw(MUG)}
     </svg>
@@ -62,6 +62,6 @@ export const Cheers = () => <svg height="20" width={(20 * 136.92) / 96.22} fill=
 export const DrinkArt = ({ ml }: { ml: number }) => (
   <Art>
     <rect className="step-liquid" x="37" y="33" width="26" height="45" style={{ transform: `scaleY(${Math.min(ml / 500, 1) * 0.85})` }} />
-    <g transform="translate(100) scale(-1 1)">{draw(MUG)}</g>
+    {draw(MUG)}
   </Art>
 );

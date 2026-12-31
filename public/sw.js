@@ -15,6 +15,9 @@ const pageFor = (pathname) => {
   return PAGES.find(([pattern]) => new RegExp(pattern).test(path))?.[1] ?? NOT_FOUND;
 };
 
+// This version's own copy first: a picture keeps its name when it's redrawn, and the version before is still saved.
+const saved = (path) => caches.open(CACHE).then((c) => c.match(path)).then((hit) => hit ?? (path.startsWith('/_astro/') ? caches.match(path) : undefined));
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE).then((c) => Promise.all([
@@ -68,7 +71,7 @@ self.addEventListener('fetch', (event) => {
   if (req.headers.has('range')) return;
   if (url.pathname.startsWith('/_astro/') || /\.(ttf|woff2|svg|png|webp|jpe?g|webmanifest)$/.test(url.pathname)) {
     event.respondWith(
-      caches.match(url.pathname).then((hit) => {
+      saved(url.pathname).then((hit) => {
         if (hit && !isPage(hit)) return hit;
         return fetch(req).then((res) => (isPage(res) ? fetch(req, { cache: 'reload' }) : res)).then((res) => {
           if (res.ok && !isPage(res)) {

@@ -26,8 +26,7 @@ export default function Icon({ name, size, color, style, className = "", label, 
   // ¯\_(ツ)_/¯ as a person: elbows in, palms up.
   if (name === "shrug") return <svg className={className} viewBox="0 0 76 64" height="1.1em" width="1.31em" fill="none" stroke="currentColor" strokeWidth={7.5} strokeLinecap="round" strokeLinejoin="round" style={css} {...a11y}><circle cx="38" cy="11" r="10.5" fill="currentColor" stroke="none" /><path d="M29 30.5h18v29.5H29Z" fill="currentColor" strokeWidth={6} /><path d="M29 31 18 47 11 33M47 31 58 47 65 33" /><path d="M11 31.5 3.5 29.5M65 31.5 72.5 29.5" strokeWidth={6.5} /></svg>;
   const code = ICOMOON[name];
-  // The mug's handle is on the right in the font: turned round, as in the logo.
-  if (code) return <i className={`ico ${className}`} style={name.startsWith("beer-glass") ? { ...css, scale: "-1 1" } : css} {...a11y}>{String.fromCharCode(code)}</i>;
+  if (code) return <i className={`ico ${className}`} style={css} {...a11y}>{String.fromCharCode(code)}</i>;
   const weight = brand ? "brands" : regular ? "regular" : "solid";
   return <i className={`fa-${weight} fa-${name} ${className}`} style={css} {...a11y} />;
 }
