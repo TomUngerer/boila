@@ -65,7 +65,7 @@ const strings_fr = {
 		action_buttons: {
 			first: {
 				title: "On commence ?",
-				subtitle: "Dis où tu es",
+				subtitle: "C'est parti !",
 			},
 			location: {
 				title: "T'as bougé ?",
