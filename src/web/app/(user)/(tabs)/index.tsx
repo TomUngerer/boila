@@ -181,7 +181,7 @@ export default function Today() {
               </div>
             </>
           ) : (
-            <BigButton className="today-checkin" onClick={() => moveOn()}>{say("first.subtitle")}</BigButton>
+            <BigButton tone="tint" className="today-checkin" onClick={() => moveOn()}>{say("first.subtitle")}</BigButton>
           )}
           {nearest ? (
             <button type="button" className="today-near" onClick={() => { haptic(); moveOn(nearest); }}>

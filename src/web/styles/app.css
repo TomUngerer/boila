@@ -3461,7 +3461,6 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .big small { font-size: 14px; line-height: 1.1; color: #b4b6b8; }
 .big[data-tone="grey"] small { color: #ffffff; }
 .big b { font-weight: 400; color: var(--tint); }
-.big.today-checkin { color: var(--tint); }
 .big[data-small] { flex: 0 0 72px; padding: 6px; }
 .big[data-tone="grey"] { --face: #737577; --edge-c: #4a4c4e; }
 .big[data-tone="grey"] small { color: #eceff0; }
