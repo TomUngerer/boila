@@ -114,11 +114,11 @@ const steps = [
   // 500 ml at 5.5 %: 22 g of alcohol, 2.2 French units (10 g each).
   `expect ${BAR}`,
   "expect Private visit",
-  "expect 1 pint",
+  "expect 1 drink here",
   "expect 2.2",
   "ss logged-today",
   "click .same-again",
-  "expect 2 pints",
+  "expect 2 drinks here",
   "expect 4.4",
   "click Calendar",
   "check",

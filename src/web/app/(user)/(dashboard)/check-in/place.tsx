@@ -62,7 +62,7 @@ export default function AddLocation() {
       queryClient.setQueryData(["selected", "users"], same ? null : company); // same bar: whoever is already on the visit stays
       queryClient.setQueryData(["selected", "drink"], null);
       queryClient.setQueryData(["selected", "private"], null);
-      router.replace(to as any);
+      router.step(to);
     };
     const fail = (e: Error) => { setAlong(undefined); setGoing(false); setError(friendlyError(e, t("Couldn't check you in. Try again."))); };
     setAlong(company.length);

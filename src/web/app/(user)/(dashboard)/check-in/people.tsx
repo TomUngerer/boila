@@ -51,9 +51,9 @@ function People({ visit, start }: { visit: any; start: string[] }) {
       { visitId: visit.id, newAttendeeIds: ids },
       {
         onSuccess: () => {
-          if (!to && direct) return rollAway(router.home);
+          if (!to && direct) return rollAway(() => router.home());
           if (to === "/check-in/place") queryClient.setQueryData(["selected", "location"], visit.location ?? null);
-          router.replace((to ?? "/check-in/drink") as any);
+          router.step(to ?? "/check-in/drink");
         },
         onError: (e: any) => toast(friendlyError(e, t("Couldn't save. Try again.")), "error"),
       },

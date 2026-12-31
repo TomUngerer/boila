@@ -37,6 +37,9 @@ import { haptic } from "../../../ui/haptics";
 import { nf, currentLang, t, ml as fmtMl, unitWord } from "../../../ui/i18n";
 import { useLogDrink } from "../../../ui/useLogDrink";
 
+/** Its numbers stand out. */
+const numbers = (text: string) => text.split(/(\d+)/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
+
 /** Today: what you've had at this bar, and the next thing to do. */
 export default function Today() {
   const { userId } = useAuth();
@@ -82,8 +85,9 @@ export default function Today() {
   // "One more" is judged on another of it.
   // Different bars today, this one included; home and away aren't bars. Said from the second on.
   const bars = new Set(((todays?.visits as any[] | undefined) ?? []).map((v) => v.location?.id).filter((id) => id != null && id !== LOCATION_HOME_ID && id !== LOCATION_AWAY_ID)).size;
-  const places = bars > 1 ? <> <span aria-hidden="true">•</span> <span className="today-places">{t("%{n} places", { n: bars })}</span></> : null;
-  const severalBars = (today?.totalLocations ?? 0) > 1;
+  const places = bars > 1 ? <small>{numbers(t("in %{n} places", { n: bars }))}</small> : null;
+  // On a line of its own: it's what the life bar counts.
+  const unitsLine = <span className="today-units">{t("Total units:")} <b><CountUp value={Math.max(today?.totalUnits ?? 0, visit?.totalUnits ?? 0)} pop /></b></span>;
 
   const select = (key: string, value: unknown) => queryClient.setQueryData(["selected", key], value);
   const logDrink = () => {
@@ -110,18 +114,10 @@ export default function Today() {
   const nearest: any = !visit && !isDefault ? ((nearby as any[] | undefined) ?? [])[0] : null;
   const q = currentLang() === "fr" ? "\u202f?" : "?";
 
-  const unit = (key: string) => { const s = getString(key); return s.charAt(0).toUpperCase() + s.slice(1); };
-  const amountOf = (total: number) => {
-    const kegs = Math.floor(total / 30000), pints = Math.floor((total % 30000) / 500), rest = Math.round(total % 500);
-    return [
-      kegs ? `${kegs} ${unit(kegs === 1 ? "units.keg" : "units.kegs")}` : "",
-      pints ? `${pints} ${unit(pints === 1 ? "units.pint" : "units.pints")}` : "",
-      rest ? `${rest} ml` : "",
-    ].filter(Boolean).join(" + ");
-  };
-  // Just got to a bar, nothing drunk there yet ("Welcome to Home / Shop" would be odd).
-  const arrived = !!visit && !drinks.length && !(ml > 0) && visit.location.id !== LOCATION_HOME_ID && visit.location.id !== LOCATION_AWAY_ID;
-  // At home or out of town: "You're at home", not "Drinks logged at".
+  // Said in drinks: quicker to read than pints and ml, which the calendar has.
+  const here = drinks.length, all = Math.max(today?.totalDrinks ?? 0, here);
+  const soFar = <>{t("You've had")} {numbers(t(all === 1 ? "%{n} drink today" : "%{n} drinks today", { n: all }))}{places}{unitsLine}</>;
+  // At home or out of town: "You're at home", not "You're at At home".
   const away = visit && !visit.location.label ? notAPlace(visit.location.id) : null;
   const canGoHome = (today?.totalUnits ?? 0) > 0 || ml > 0;
   const out = !!visit || canGoHome;
@@ -140,29 +136,28 @@ export default function Today() {
         <Outings visit={visit} />
         {/* Not out yet: where your mates are helps you choose. At a bar, your glass comes first. */}
         {!visit ? <FriendsOut max={2} /> : null}
-        <section className="today-glass" aria-label={away ? `${t("You're")} ${away}` : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}>
+        <section className="today-glass" aria-label={away ? `${t("You're")} ${away}` : visit ? `${t("You're at")} ${placeName(visit.location)}` : t("Today")}>
           {!visit && me?.f_name ? <p className="today-hi">{greeting === undefined ? "\u00a0" : t(greeting === 1 ? "Welcome back, %{name}!" : "Hi %{name}!", { name: me.f_name })}</p> : null}
           <div className="today-where">
-            <p>{arrived ? t("Welcome to") : away ? t("You're") : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}</p>
+            {!visit && all ? null : <p>{!visit ? t("Today") : away ? t("You're") : t("You're at")}</p>}
             {visit ? <PlaceLink id={visit.location.id} className="today-place">{away ?? placeName(visit.location)}</PlaceLink>
               // Between two bars, or after the last one: what today adds up to.
-              : <p className="today-place">{today ? amountOf(today.totalMl ?? 0) || getString("home.latest_visit.nothing") : "\u00a0"}</p>}
-            {!visit && (today?.totalUnits ?? 0) > 0 ? <p className="today-none">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</p> : null}
-            {visit && !(ml > 0) ? <p className="today-none">{t((today?.totalUnits ?? 0) > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
+              : all ? <p className="today-amount">{soFar}</p>
+              : <p className="today-place">{!today ? "\u00a0" : t("nothing yet")}</p>}
+            {visit && !here ? <p className="today-none">{t(all ? "nothing here yet" : "nothing yet")}</p> : null}
           </div>
           {me?.ninja ? <Link href="/settings" className="today-private"><Icon name="ninja" size={16} /> {t("Ninja mode")}</Link> : visit?.is_private ? <p className="today-private"><Icon name="ninja" size={16} /> {t("Private visit")}</p> : null}
           <TodayGlass units={visit?.totalUnits ?? 0} drunk={ml > 0} touch={glass} />
-          {ml > 0 ? (
+          {here ? (
             <p className="today-amount">
-              <b>{amountOf(ml)}</b> <span aria-hidden="true">•</span> <span className="muted"><CountUp value={visit?.totalUnits ?? 0} pop /> {unitWord(visit?.totalUnits ?? 0)}</span>
-              {severalBars ? <small>{getString("home.latest_visit.total_units_today")} <b><CountUp value={today?.totalUnits ?? 0} pop /></b>{places}</small> : null}
+              {t("You've had")}{" "}
+              {numbers(t(here === 1 ? "%{n} drink here" : "%{n} drinks here", { n: here }))}
+              {all > here ? <small>{t("That's")} <b><CountUp value={all} pop /></b> {numbers(t(bars > 1 ? "today, in %{n} places" : "today", { n: bars }))}</small> : null}
+              {unitsLine}
             </p>
-          ) : visit && (today?.totalUnits ?? 0) > 0 ? (
+          ) : visit && all ? (
             // A new bar, but not the first of the day: what's already been drunk stays in sight.
-            <p className="today-amount">
-              <small>{t("So far:")}</small>
-              <b>{amountOf(today?.totalMl ?? 0)}</b> <span aria-hidden="true">•</span> <span className="muted">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</span>
-            </p>
+            <p className="today-amount">{soFar}</p>
           ) : visit ? null : <p className="today-amount today-ready">{greeting === undefined ? "\u00a0" : greeting === 0 ? say("first.title") : t(greeting === 1 ? "Ready for round two?" : "Ready for another round?")}</p>}
           <PendingNote />
           {/* With no life left, the way home is right by the glass; otherwise it comes last. */}

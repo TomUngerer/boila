@@ -190,6 +190,16 @@ function sameLeaf(a: Match | null, b: Match | null) {
   return !!a && !!b && a.leaf === b.leaf;
 }
 
+/** What each history entry holds. `from`: the page before. In a flow of steps, `first`: where its first step is, `start`: the page it was opened from. */
+type Entry = { idx?: number; from?: string; first?: number; start?: string };
+const entry = () => (history.state ?? {}) as Entry;
+
+/** Back `n` pages at once, then `then`. */
+function backBy(n: number, then: () => void) {
+  addEventListener("popstate", then, { once: true });
+  history.go(-n);
+}
+
 function go(href: Href, mode: "push" | "replace") {
   const url = resolveHref(href);
   if (url === store.current.pathname + store.current.search) return;
@@ -198,7 +208,7 @@ function go(href: Href, mode: "push" | "replace") {
   saveSpot(store.current.idx, store.current.pathname);
   cancelRestore();
   if (mode === "push") history.pushState({ idx: store.current.idx + 1, from: store.current.pathname }, "", url);
-  else history.replaceState({ idx: store.current.idx, from: (history.state as { from?: string } | null)?.from }, "", url);
+  else history.replaceState({ ...entry(), idx: store.current.idx }, "", url);
   window.scrollTo(0, 0);
   emit();
 }
@@ -208,8 +218,22 @@ export const router = {
   navigate: (href: Href) => go(href, "push"),
   replace: (href: Href) => go(href, "replace"),
   back: () => (store.current.idx > 0 ? history.back() : go("/", "replace")),
-  /** Out of a flow, to Today: a real step back when that's where it was opened from. */
-  home: () => ((history.state as { from?: string } | null)?.from === "/" && store.current.idx > 0 ? history.back() : go("/", "replace")),
+  /** The next step of a flow, or any other of its steps: back goes to the one it was opened from. */
+  step: (href: string) => {
+    const { idx } = store.current, { from, first = idx, start = from } = entry();
+    if (from === href && idx > first) return history.back();
+    go(href, "push");
+    if (store.current.idx > idx) history.replaceState({ ...entry(), first, start }, "");
+  },
+  /** On a step that was reached from another one. */
+  afterStep: () => store.current.idx > (entry().first ?? store.current.idx),
+  /** Out of a flow, to Today: a real step back when that's where it was opened from, past all of its steps. `top`: not where it was scrolled. */
+  home: (top = false) => {
+    const { idx } = store.current, { from, first = idx, start = from } = entry();
+    if (start === "/" && first > 0) backBy(idx - first + 1, () => { if (top) { cancelRestore(); window.scrollTo(0, 0); } });
+    else if (idx > first) backBy(idx - first, () => go("/", "replace"));
+    else go("/", "replace");
+  },
   /** Done with a form: to the page it was about, back if that's where you came from. */
   backTo: (path: string) => ((history.state as { from?: string } | null)?.from === path && store.current.idx > 0 ? history.back() : go(path, "replace")),
   canGoBack: () => store.current.idx > 0,

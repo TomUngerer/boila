@@ -60,10 +60,6 @@ const strings_en = {
 	},
 	home: {
 		latest_visit: {
-			amount_drunk: "Drinks logged:",
-			amount_drunk_at: "Drinks logged at",
-			nothing: "nothing yet!",
-			total_units_today: "Total units today:",
 			same_again: "Same again",
 		},
 		action_buttons: {

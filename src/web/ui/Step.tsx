@@ -31,7 +31,7 @@ function Cancel() {
       return toast(friendlyError(e as Error, t("Couldn't cancel your check-in. Try again.")), "error");
     }
     setAsking(false);
-    rollAway(router.home, true);
+    rollAway(() => router.home(), true);
     if (started.length) toast(t("Check-in cancelled"));
   };
   return (

@@ -53,7 +53,7 @@ export default function Steps({ at, ml = 500, friends, onConfirm }: { at: 0 | 1 
             <li key={s.href} className="steps-cell">
               <button ref={i === at ? circle : undefined} type="button" className="steps-item" aria-label={s.done ? `${s.label}, ${t("done")}` : s.label} aria-current={i === at ? "step" : undefined}
                 data-on={i === big || undefined} disabled={i !== at && !visit && !(onConfirm && i === at + 1)} style={{ width: size, height: size }}
-                onClick={() => { if (i === at) return; haptic(); if (onConfirm) return onConfirm(s.href); s.prepare?.(); router.replace(s.href as any); }}>
+                onClick={() => { if (i === at) return; haptic(); if (onConfirm) return onConfirm(s.href); s.prepare?.(); router.step(s.href); }}>
                 <span className="steps-art" style={{ transform: `scale(${size / 100})` }}>{s.art}</span>
               </button>
               <span className="steps-word" aria-hidden="true" data-on={i === big || undefined}>{s.label}</span>
