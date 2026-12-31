@@ -28,7 +28,7 @@ if (typeof window !== "undefined") {
 
 const TICK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="toast-tick" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const BANG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 6v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="18.5" r="1.8" fill="currentColor"/></svg>';
-const GLASS = '<span class="toast-glass" aria-hidden="true"><span class="toast-liquid"></span><img src="/assets/images/glass.svg" alt=""><img class="toast-foam" src="/assets/images/foam.svg" alt=""></span>';
+const GLASS = '<span class="toast-glass" aria-hidden="true"><span class="toast-liquid"></span><img src="/assets/images/mug.svg" alt=""><img class="toast-foam" src="/assets/images/mug-foam.svg" alt=""></span>';
 
 let leaving: Animation | null = null;
 

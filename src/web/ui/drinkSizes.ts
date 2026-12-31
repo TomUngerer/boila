@@ -12,7 +12,7 @@ export const SIZES: Record<"beer" | "wine" | "spirit" | "cocktail", Size[]> = {
     { ml: 125, label: "Galopin", icon: "/assets/images/quickadd-half.svg", scale: 0.75 },
     { ml: 250, label: "Demi", icon: "/assets/images/quickadd-half.svg" },
     { ml: 330, label: "Bottle", icon: "/assets/images/quickadd-bottle.svg" },
-    { ml: 500, label: "Pint", icon: "/assets/images/quickadd-pint.svg" },
+    { ml: 500, label: "Pint", icon: "/assets/images/quickadd-mug.svg" },
   ],
   wine: [
     { ml: 120, label: "Glass", icon: "/assets/images/quickadd-wine-glass.svg" },

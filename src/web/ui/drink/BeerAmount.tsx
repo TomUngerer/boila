@@ -59,7 +59,7 @@ function Mug({ fill, size, on }: { fill: number; size: number; on: boolean }) {
           <span className="glass-liquid" data-level={(fill > 0 && fill < 1) || undefined} style={{ height: `${(on ? fill : 0) * 100}%` }} />
         </span>
         <svg viewBox="0 0 129.29 180.67" height={size} style={{ marginLeft: size * 0.14 }}><path className="glass-shade" d={MUG.shade} fill="#222222" opacity="0.2" /><path d={MUG.body} fill="#222222" /><path d={MUG.handle} fill="#222222" /></svg>
-        <img className="glass-foam" data-still={still || undefined} data-on={(on && fill >= 1) || undefined} src="/assets/images/foam.svg" alt="" style={{ height: size * 0.6, bottom: size * 0.584 }} />
+        <img className="glass-foam" data-still={still || undefined} data-on={(on && fill >= 1) || undefined} src="/assets/images/mug-foam.svg" alt="" style={{ height: size * 0.6, bottom: size * 0.605 }} />
       </span>
     </span>
   );

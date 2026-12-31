@@ -23,8 +23,9 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE).then((c) => Promise.all([
       c.addAll([...PAGES.map(([, page]) => page), NOT_FOUND].map((page) => new Request(page, { cache: 'reload' }))),
       // Hashed names: a file the build before already had is copied from its cache, not downloaded again.
+      // The others are asked for past the browser's own cache, which keeps them for hours: they may have been redrawn.
       ...FILES.map((url) => (url.startsWith('/_astro/') ? caches.match(url) : Promise.resolve())
-        .then((hit) => (hit && !isPage(hit) ? hit : fetch(url)))
+        .then((hit) => (hit && !isPage(hit) ? hit : fetch(url, url.startsWith('/_astro/') ? {} : { cache: 'reload' })))
         .then((res) => {
           if (!res.ok || isPage(res)) throw new Error(`${url} not saved`); // installed again at the next open
           return c.put(url, res);
