@@ -31,3 +31,5 @@ export const WELLBEING_STATES = [
   { id: 4, label: "Hungover" },
   { id: 5, label: "Awful" },
 ];
+/** How long a phone keeps the full lists of drinks and places before asking again. */
+export const LIST_FRESH = 60 * 60 * 1000;

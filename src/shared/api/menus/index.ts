@@ -1,3 +1,4 @@
+import { LIST_FRESH } from "@/constants/Data"
 import useStrings from "@/constants/strings"
 import { api, mNow, q } from "@/lib/convex"
 import { useAuth } from "@/providers/AuthProvider"
@@ -16,7 +17,7 @@ export const usePlacesWith = (drink: number) => {
 /** How many places serve each drink, by its number. */
 export const usePlaceCounts = () => {
 	const { userId } = useAuth()
-	return useQuery({ queryKey: ["drink_places", "counts"], queryFn: () => q(api.menus.placeCounts, {}), enabled: !!userId })
+	return useQuery({ queryKey: ["drink_places", "counts"], queryFn: () => q(api.menus.placeCounts, {}), staleTime: LIST_FRESH, enabled: !!userId })
 }
 
 const useRefresh = () => {

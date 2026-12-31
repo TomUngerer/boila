@@ -9,22 +9,22 @@ import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { getMember, requireAdmin, requireEditor } from "./lib/auth";
 import { tellLive } from "./lib/notify";
-import { byNum, iso, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
+import { byNum, iso, lookUp, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
 
 const lang = v.optional(v.string());
 const nul = <T extends ReturnType<typeof v.string>>(x: T) => v.optional(v.union(x, v.null()));
 
 export async function drinkShape(ctx: QueryCtx, d: Doc<"drinks">, language?: string) {
-  const subtype = d.subtypeId ? await ctx.db.get("drinkSubtypes", d.subtypeId) : null;
+  const subtype = d.subtypeId ? await lookUp(ctx, "drinkSubtypes", d.subtypeId) : null;
   const type = subtype
-    ? await ctx.db.get("drinkTypes", subtype.typeId)
+    ? await lookUp(ctx, "drinkTypes", subtype.typeId)
     : d.typeId
-      ? await ctx.db.get("drinkTypes", d.typeId)
+      ? await lookUp(ctx, "drinkTypes", d.typeId)
       : null;
-  const country = d.countryId ? await ctx.db.get("countries", d.countryId) : null;
+  const country = d.countryId ? await lookUp(ctx, "countries", d.countryId) : null;
   const attrs = [];
   for (const a of d.attributeIds) {
-    const doc = await ctx.db.get("attributes", a);
+    const doc = await lookUp(ctx, "attributes", a);
     if (doc) attrs.push(doc.num);
   }
   return {
