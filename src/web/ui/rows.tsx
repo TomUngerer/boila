@@ -112,16 +112,17 @@ export function DrinkRow({ drink, note, where, value, ...act }: Act & { drink: a
   );
 }
 
-/** With the Boilà cap on their photo, for whoever has it. */
-export function UserRow({ user, follow = true, photo = 48, ...act }: Act & { user: any; follow?: boolean; photo?: number }) {
+/** `named`: their name first, then their username: for people you already know. With the Boilà cap on their photo, for whoever has it. */
+export function UserRow({ user, follow = true, photo = 48, named, ...act }: Act & { user: any; follow?: boolean; photo?: number; named?: boolean }) {
   if (!user) return null;
+  const name = [user.f_name, user.l_name].filter(Boolean).join(" "), title = named && name ? name : user.username;
   return (
     <Row
       {...act}
       end={act.end ?? (follow ? <FollowButton userId={user.user_id} size="small" /> : undefined)}
       media={user.editor ? <span className="capped"><Avatar userId={user.user_id} size={photo} /><BoilaCap size={Math.round(photo * 0.6)} /></span> : <Avatar userId={user.user_id} size={photo} />}
-      title={user.editor ? <>{user.username}<span className="sr-only">, {t("The Boilà cap")}</span></> : user.username}
-      sub={[user.f_name, user.l_name].filter(Boolean).join(" ")}
+      title={user.editor ? <>{title}<span className="sr-only">, {t("The Boilà cap")}</span></> : title}
+      sub={named && name ? `@${user.username}` : name}
     />
   );
 }
