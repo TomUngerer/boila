@@ -141,7 +141,7 @@ const BODY: Record<Kind, () => ReactNode> = {
     <div className="page today">
       <div className="life"><div className="life-row"><span className="life-face"><Box h={46} w={46} round /></span><div className="life-bar" /></div><p>{"\u00a0"}</p></div>
       <div className="today-glass"><Box h={22} w={80} /><div className="today-where"><Box h={42} w={160} /></div><Box h={122} w={122} round /><div style={{ height: 31 }}><Box h={18} w={110} /></div></div>
-      <div className="today-go"><span className="big" data-down /></div>
+      <div className="today-go"><span className="big" data-tone="tint" data-down /></div>
     </div>
   ),
   // Who it is, and whether they're mates yet, is to come.

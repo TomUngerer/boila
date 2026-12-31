@@ -142,7 +142,7 @@ const FR: Record<string, string> = {
   "Change the address": "Changer d'adresse",
   "Start again": "Recommencer",
   "Last thing: your email": "Dernière chose : ton e-mail",
-  "We'll send you a code to confirm it.": "On t'envoie un code pour la confirmer.",
+  "We'll send you a code to confirm it.": "On t'envoie un code pour le confirmer.",
   "%{who} invites you for a drink": "%{who} t'invite à boire un verre",
   "Boilà shows you which mates are out in Marseille, and where to join them.": "Boilà te montre quels potes sont de sortie à Marseille, et où les rejoindre.",
   "When you sign up, you and %{who} become mates: you'll each see where the other goes out.": "En t'inscrivant, %{who} et toi devenez potes : chacun verra où l'autre sort.",
