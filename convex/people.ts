@@ -142,7 +142,7 @@ export const reportPosition = mutation({
  * Like Tom on MySpace: the founder asks everyone who signs up to be buddies. Theirs to accept: buddies see where
  * you are. Only while that account is an admin: whoever else held the username would get everyone.
  */
-const FOUNDER = "boilatom";
+const FOUNDER = "tom";
 async function hailFromFounder(ctx: MutationCtx, id: Id<"users">, username: string) {
   if (username === FOUNDER) return;
   const founder = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", FOUNDER)).first();

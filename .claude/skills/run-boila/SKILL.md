@@ -106,7 +106,7 @@ Interactive: run `node .claude/skills/run-boila/driver.mjs` in tmux and send one
 Convex functions run against the dev deployment without the UI (never add `--prod`):
 
 ```bash
-npx convex run people:usernameTaken '{"username":"boilatom"}'   # -> true
+npx convex run people:usernameTaken '{"username":"tom"}'   # -> true
 npx convex run devEmail:latest      # newest caught auth email: { to, subject, links }
 npx convex run seed:all             # fills an empty deployment; "Already seeded." otherwise
 npx convex env list                 # names only (values are hidden from agents)

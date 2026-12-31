@@ -43,7 +43,7 @@ Boilà is the Pints of Nice Android app (v1.1.4) rebuilt for the web and centred
 - **Visits:** place, drinks with size and strength, who you were with. A visit can be private, and ninja mode hides all of someone's visits from everyone else.
 - **Units and wellbeing:** estimated alcohol units (about 10 g of pure alcohol each), and a note of how you felt the day after (Great to Awful). Today warns when tonight reaches the amount that left you groggy or worse before. Units are estimates, not medical advice.
 - **Going out together:** Today shows which mates are out and where; say you're on the way, invite mates to a bar, or send one a cheers.
-- **Mates** ("Potes" in French): both people say yes, by a request or a personal invite link. Only mates, and people added to a visit, see it. New sign-ups get a mate request from @boilatom.
+- **Mates** ("Potes" in French): both people say yes, by a request or a personal invite link. Only mates, and people added to a visit, see it. New sign-ups get a mate request from @tom.
 - **Nearby alerts:** sent when a mate logs a drink within 1.5 km, once per visit, never for private visits. They are on by default and can be turned off in Preferences.
 - **Location:** the last position is rounded to about 100 m, ignored after 2 hours, and cleared when alerts are turned off.
 - **Pub crawls:** built but switched off since 26 December 2026 (`FEATURES.crawls`). Phones need a way in before they come back.
@@ -79,4 +79,4 @@ Boilà is the Pints of Nice Android app (v1.1.4) rebuilt for the web and centred
 
 - When to launch publicly, and what must change first.
 - What someone with no mates on the app should see.
-- Whether @boilatom keeps asking every new member after a public launch.
+- Whether @tom keeps asking every new member after a public launch.
