@@ -25,7 +25,8 @@ import Icon from "../../../ui/Icon";
 import FriendsOut, { NoMatesYet } from "../../../ui/FriendsOut";
 import { AlertsOffer } from "../../../ui/PhoneAlerts";
 import GetHome from "../../../ui/GetHome";
-import Outings, { Coming } from "../../../ui/Outings";
+import { useOutings } from "@/api/outings";
+import Outings, { AskedOut } from "../../../ui/Outings";
 import LifeBar from "../../../ui/LifeBar";
 import BeerBackdrop from "../../../ui/BeerBackdrop";
 import { beerOn, tapGlass } from "../../../ui/beerTest";
@@ -61,6 +62,7 @@ export default function Today() {
   // Who's out goes first, so give it a moment: arriving late, it would push the buttons down under your thumb.
   const mates = useFriendsOut(userId);
   const known = useBuddies(userId); // nobody to invite out before a first mate
+  const outings = useOutings(), asked = outings.data?.asked ?? [];
   const [waited, setWaited] = useState(false);
   const [beer, setBeer] = useState(beerOn);
   const tilts = useTilt();
@@ -75,7 +77,7 @@ export default function Today() {
   });
   useEffect(() => { const id = setTimeout(() => setWaited(true), 700); return () => clearTimeout(id); }, []);
 
-  if (isPending || (!isError && !waited && (known.isPending || (!visit && mates.isPending && mates.fetchStatus === "fetching")))) return <Loading />;
+  if (isPending || (!isError && !waited && (known.isPending || (outings.isPending && outings.fetchStatus === "fetching") || (!visit && mates.isPending && mates.fetchStatus === "fetching")))) return <Loading />;
   if (isError) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
 
   const drinks: any[] = visit?.drinks ?? [];
@@ -124,7 +126,12 @@ export default function Today() {
   const away = visit && !visit.location.label ? notAPlace(visit.location.id) : null;
   const canGoHome = (today?.totalUnits ?? 0) > 0 || ml > 0;
   const out = !!visit || canGoHome;
-  const invite = known.buddies.length || known.error ? <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite mates out")}</Link> : null;
+  const invite = known.buddies.length || known.error || asked.length ? (
+    <Link href="/invite-out" className="invite-out">
+      <Icon name="paper-plane" size={15} />
+      <span>{t("Invite mates out")}<AskedOut asked={asked} out={!!visit && !away} /></span>
+    </Link>
+  ) : null;
   const say = (key: string) => getString(`home.action_buttons.${key}`);
   const withWho = attendees.length === 0 ? say("no_users.title") : attendees.length === 1 ? say("users.title") : (getString as any)("home.action_buttons.users.title_plural", { count: attendees.length });
 
@@ -163,7 +170,6 @@ export default function Today() {
         <PendingNote />
         {/* With no life left, the way home is right by the glass; otherwise it comes last. */}
         {canGoHome ? <GetHome /> : null}
-        <Coming />
       </section>
 
       <div className="today-go">

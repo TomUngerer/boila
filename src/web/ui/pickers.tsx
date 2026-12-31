@@ -1,4 +1,5 @@
 /** The lists a check-in step shows, and the search screens (a past visit, a group, a crawl) with them. */
+import type { Asked } from "@/api/outings";
 import StackList from "./StackList";
 import useDrinkSearch from "@/api/searches/drinkSearch";
 import useLocationSearch from "@/api/searches/locationSearch";
@@ -106,12 +107,16 @@ export function DrinkPicker({ location, onPick, inStep }: InStep & { location?: 
 }
 
 /** People: who's picked, then your buddies; anyone else by name. `children` sits under who's picked (the step's groups). */
-export function UserPicker({ search: s, inStep, children }: InStep & { search: ReturnType<typeof useUserSearch>; children?: ReactNode }) {
+/** `asked`: the people you've invited out, first in your mates, those on the way before the others. */
+export function UserPicker({ search: s, inStep, asked = [], children }: InStep & { search: ReturnType<typeof useUserSearch>; asked?: Asked[]; children?: ReactNode }) {
   const { getString } = useStrings();
+  const been = (u: any) => asked.find((x) => x.id === u.user_id && !x.no);
+  const rank = (u: any) => { const b = been(u); return b ? (b.going ? 0 : 1) : 2; };
+  const tag = (u: any) => { const b = been(u); return b ? <span className="asked-tag" data-going={b.going || undefined}>{t(b.going ? "on the way" : "told")}</span> : undefined; };
   const list = (title: string, people: any[]) => people.length ? (
     <Section title={title}>
       <ul className="list list--cards">
-        {people.map((u) => <li key={u.user_id}><UserRow user={u} follow={false} press onClick={() => s.handleAddUserId(u.user_id)} /></li>)}
+        {people.map((u) => <li key={u.user_id}><UserRow user={u} follow={false} press onClick={() => s.handleAddUserId(u.user_id)} end={tag(u)} /></li>)}
       </ul>
     </Section>
   ) : null;
@@ -134,7 +139,7 @@ export function UserPicker({ search: s, inStep, children }: InStep & { search: R
       {s.error ? <ErrorNotice error={s.error} /> : s.isLoading ? <SkeletonList /> : s.query.trim() ? (
         list(getString("search.search_results"), s.searchResults) ?? (s.looking ? <SkeletonList rows={2} /> : <Empty title={getString("search.no_results")} />)
       ) : s.buddies.length ? (
-        list(t("Your mates"), s.buddies)
+        list(t("Your mates"), [...s.buddies].sort((a: any, b: any) => rank(a) - rank(b)))
       ) : s.selectedUsers.length ? null : <Empty title={t("No one to add yet")}>{t("Search their name or username to add them.")}</Empty>}
     </>
   );

@@ -33,9 +33,9 @@ const between = (ctx: QueryCtx, userId: Id<"users">, hostId: Id<"users">) =>
 const allOf = (ctx: QueryCtx, userId: Id<"users">) =>
   ctx.db.query("outings").withIndex("by_user", (q) => q.eq("userId", userId)).take(100);
 
-async function go(ctx: MutationCtx, me: Doc<"users">, hostId: Id<"users">, place: Doc<"locations">, expires: number, had: Doc<"outings"> | null) {
+export async function go(ctx: MutationCtx, me: Doc<"users">, hostId: Id<"users">, place: Doc<"locations">, expires: number, had: Doc<"outings"> | null) {
   // Already on the way there: the host has been told.
-  if (had?.status === "going" && had.locationId === place._id && had.expires > Date.now()) return;
+  if (had?.status === "going" && !had.left && had.locationId === place._id && had.expires > Date.now()) return;
   // On the way to one place at a time; invitations from others stay.
   for (const o of await allOf(ctx, me._id)) if (o.status === "going" || o.hostId === hostId || o.expires <= Date.now()) await ctx.db.delete("outings", o._id);
   await ctx.db.insert("outings", { userId: me._id, hostId, locationId: place._id, status: "going", at: Date.now(), expires });
@@ -50,7 +50,7 @@ export const join = mutation({
     const me = await requireMember(ctx);
     const now = Date.now();
     const had = await between(ctx, me._id, hostId);
-    if (had && had.expires > now) {
+    if (had && !had.left && had.expires > now) {
       const place = await ctx.db.get("locations", await destination(ctx, had, now));
       if (place) await go(ctx, me, hostId, place, had.expires, had);
       return null;
@@ -63,14 +63,26 @@ export const join = mutation({
   },
 });
 
-/** Not coming, after all or at all. The host isn't told. */
+/** Not coming, after all or at all. The host isn't told. `undo`: it was a slip, so it's as it was. */
 export const leave = mutation({
-  args: { hostId: v.id("users") },
+  args: { hostId: v.id("users"), undo: v.optional(v.boolean()) },
   returns: v.null(),
-  handler: async (ctx, { hostId }) => {
+  handler: async (ctx, { hostId, undo }) => {
     const me = await requireMember(ctx);
     const had = await between(ctx, me._id, hostId);
-    if (had) await ctx.db.delete("outings", had._id);
+    if (had) await ctx.db.patch("outings", had._id, { left: undo ? undefined : true });
+    return null;
+  },
+});
+
+/** Someone who can't come: off your list. Anyone else you've asked stays on it. */
+export const clear = mutation({
+  args: { userId: v.id("users") },
+  returns: v.null(),
+  handler: async (ctx, { userId }) => {
+    const me = await requireMember(ctx);
+    const had = await between(ctx, userId, me._id);
+    if (had?.left) await ctx.db.delete("outings", had._id);
     return null;
   },
 });
@@ -90,25 +102,32 @@ export const invite = mutation({
       if (userId === me._id || !(await areBuddies(ctx, userId, me._id))) continue;
       const had = await between(ctx, userId, me._id);
       // Asked already, or coming: not twice for the same bar.
-      if (had && had.expires > now && had.locationId === place._id) { asked++; continue; }
+      if (had && !had.left && had.expires > now && had.locationId === place._id) { asked++; continue; }
+      // Asked to another place: you've moved on. Whoever was on the way still is, to the new one.
+      if (had && !had.left && had.expires > now) {
+        await ctx.db.patch("outings", had._id, { locationId: place._id, at: now, expires: expiresAfter(now) });
+        await notify(ctx, { userId, body: `@${me.username} has moved on: meet at ${place.name}.`, kind: "moved", actor: me.username, place: place.name, placeNum: place.num });
+        asked++;
+        continue;
+      }
       if (had) await ctx.db.delete("outings", had._id);
       await ctx.db.insert("outings", { userId, hostId: me._id, locationId: place._id, status: "invited", at: now, expires: expiresAfter(now) });
-      await notify(ctx, { userId, body: `@${me.username} wants you at ${place.name}.`, kind: "invite", actor: me.username, place: place.name, placeNum: place.num });
+      await notify(ctx, { userId, body: `@${me.username} asked you to join them at ${place.name}.`, kind: "invite", actor: me.username, place: place.name, placeNum: place.num });
       asked++;
     }
     return asked;
   },
 });
 
-/** For Today: where you're going, who asked you out, and who's on the way to you. */
+/** For Today: where you're going, who asked you out, who's on the way to you, and who you've asked. */
 export const mine = query({
   args: { now: v.number() },
   handler: async (ctx, { now }) => {
     const me = await getMember(ctx);
-    if (!me) return { plans: [], coming: [] };
+    if (!me) return { plans: [], coming: [], asked: [] };
     const plans = [];
     for (const o of await allOf(ctx, me._id)) {
-      if (o.expires <= now) continue;
+      if (o.expires <= now || o.left) continue;
       const [host, place] = [await ctx.db.get("users", o.hostId), await ctx.db.get("locations", await destination(ctx, o, now))];
       if (!host?.username || !place) continue;
       // Who the host is there with: for a mate, and never a ninja.
@@ -125,13 +144,19 @@ export const mine = query({
       });
     }
     const coming: string[] = [];
+    // `no`: they can't make it, or no longer. Today says so; no notification.
+    const asked: { id: Id<"users">; name: string; going: boolean; no: boolean; place: number | null; where: string | null; at: number }[] = [];
     for (const o of await ctx.db.query("outings").withIndex("by_host", (q) => q.eq("hostId", me._id)).take(100)) {
-      if (o.status !== "going" || o.expires <= now) continue;
+      const going = o.status === "going" && !o.left;
+      if (o.expires <= now) continue;
       const user = await ctx.db.get("users", o.userId);
-      if (user?.username) coming.push(user.username);
+      if (!user?.username) continue;
+      if (going) coming.push(user.username);
+      const place = await ctx.db.get("locations", o.locationId);
+      asked.push({ id: user._id, name: user.firstName || `@${user.username}`, going, no: !!o.left, place: place?.num ?? null, where: place?.name ?? null, at: o.at });
     }
     // Where you're going first, then the latest invitation.
-    return { plans: plans.sort((a, b) => Number(b.going) - Number(a.going) || (a.at < b.at ? 1 : -1)), coming };
+    return { plans: plans.sort((a, b) => Number(b.going) - Number(a.going) || (a.at < b.at ? 1 : -1)), coming, asked };
   },
 });
 
@@ -140,4 +165,10 @@ export async function arrived(ctx: MutationCtx, userId: Id<"users">, locationId:
   for (const o of await allOf(ctx, userId)) {
     if (o.locationId === locationId || (await destination(ctx, o, Date.now())) === locationId) await ctx.db.delete("outings", o._id);
   }
+}
+
+/** The host says they're together: the invitation has done its job (visits.ts). */
+export async function joined(ctx: MutationCtx, userId: Id<"users">, hostId: Id<"users">) {
+  const had = await between(ctx, userId, hostId);
+  if (had) await ctx.db.delete("outings", had._id);
 }
