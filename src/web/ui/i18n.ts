@@ -595,6 +595,8 @@ const FR: Record<string, string> = {
   "has moved on: meet at": "a changé d'endroit : rendez-vous à",
   "Already invited": "Déjà invités",
   "Already here": "Déjà là",
+  "No one by that name.": "Personne à ce nom.",
+  "No one else to invite tonight.": "Plus personne à inviter ce soir.",
   "To invite": "À inviter",
   "Invitation declined": "Invitation refusée",
   "You're not going": "Tu n'y vas plus",
