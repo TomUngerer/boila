@@ -71,7 +71,7 @@ const menu = (call, args) => `eval (async () => {
 const steps = [
   "# signed out",
   ...screen("/sign-in", "sign-in", "Sign in"),
-  ...screen("/sign-up", "sign-up", "Create account"),
+  ...screen("/sign-up", "sign-up", "Next"),
   ...screen("/forgot-password", "forgot-password"),
 
   "# sign up, confirm through the dev inbox, land signed in",

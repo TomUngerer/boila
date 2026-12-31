@@ -236,10 +236,20 @@ export const user = query({
     if (!args.username || !(await getMember(ctx))) return null;
     // `code`: from an invite link. It finds them even if they've changed their username since; one they've replaced
     // is an ordinary link to the username.
-    const inviter = args.code ? await ctx.db.query("users").withIndex("by_invite", (q) => q.eq("inviteCode", args.code)).first() : null;
-    const u = inviter?.username ? inviter : await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", args.username!.toLowerCase())).first();
+    const host = args.code ? await ctx.db.query("users").withIndex("by_invite", (q) => q.eq("inviteCode", args.code)).first() : null;
+    const u = host?.username ? host : await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", args.username!.toLowerCase())).first();
     if (!u) return null;
-    return { invites: u === inviter, user_id: u._id, username: u.username!, f_name: u.firstName ?? "", l_name: u.lastName ?? "", created_at: iso(u._creationTime) };
+    return { invites: u === host, user_id: u._id, username: u.username!, f_name: u.firstName ?? "", l_name: u.lastName ?? "", created_at: iso(u._creationTime) };
+  },
+});
+
+/** Who an invite link is from, for someone with no account yet. Only with the link's own code: a username alone says nothing. */
+export const inviter = query({
+  args: { code: v.string() },
+  returns: v.union(v.null(), v.object({ username: v.string(), f_name: v.string(), avatar: v.union(v.string(), v.null()) })),
+  handler: async (ctx, { code }) => {
+    const u = code.length < 12 ? null : await ctx.db.query("users").withIndex("by_invite", (q) => q.eq("inviteCode", code)).first();
+    return u?.username ? { username: u.username, f_name: u.firstName ?? "", avatar: (await imageUrl(ctx, u)) ?? null } : null;
   },
 });
 
@@ -346,23 +356,23 @@ export const follow = mutation({
     const row = (a: Id<"users">, b: Id<"users">) => ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", a).eq("friendId", b)).first();
     const mine = await row(self._id, other._id);
     let theirs = !!(await row(other._id, self._id));
-    if (mine && theirs) return null;
+    if (mine && theirs) return { friends: true };
     const invited = !!args.code && other.inviteCode === args.code;
     if (!theirs && invited) {
       await ctx.db.insert("friends", { userId: other._id, friendId: self._id });
       theirs = true;
-    } else if (mine) return null;
+    } else if (mine) return { friends: false };
     if (!mine) await ctx.db.insert("friends", { userId: self._id, friendId: other._id });
     // Just signed up, and from this link: it earns whoever shared it their caps, once for each new person.
     if (invited && !self.invitedBy && Date.now() - self._creationTime < JUST_JOINED) {
       await ctx.db.patch("users", self._id, { invitedBy: other._id });
       await notify(ctx, { userId: other._id, body: `@${self.username} joined Boilà with your link and is now your buddy.`, kind: "invited", actor: self.username });
-      return null;
+      return { friends: true };
     }
     await notify(ctx, theirs
       ? { userId: other._id, body: `You and @${self.username} are buddies.`, kind: "buddies", actor: self.username }
       : { userId: other._id, body: `@${self.username} wants to buddy up with you.`, kind: "follow", actor: self.username });
-    return null;
+    return { friends: theirs };
   },
 });
 

@@ -6,6 +6,7 @@ import { Link } from "../../router";
 import Button from "../../ui/Button";
 import GoogleButton from "../../ui/GoogleButton";
 import { TextField } from "../../ui/Field";
+import { InviterLine } from "../../ui/Inviter";
 import { AuthCard, PasswordField } from "../../ui/auth";
 import { t } from "../../ui/i18n";
 
@@ -38,6 +39,7 @@ export default function SignIn() {
   };
   return (
     <AuthCard hero tabs="in" title={getString("auth.login.welcome")} sub={getString("auth.login.welcome_sub")}>
+      <InviterLine />
       <GoogleButton />
       <form className="stack" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
         <TextField label={getString("auth.login.email_label")} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={getString("auth.login.email_placeholder")} required />

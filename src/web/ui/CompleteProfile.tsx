@@ -8,6 +8,7 @@ import Button from "./Button";
 import ProfileFields from "./ProfileFields";
 import { EMPTY_PROFILE, profileErrors, suggestUsername, toFirstError, type ProfileErrors, type ProfileInput } from "./profileInput";
 import { AuthCard } from "./auth";
+import { InviterLine } from "./Inviter";
 import { t } from "./i18n";
 
 const isTaken = (username: string): Promise<boolean> => q((api as any).people.usernameTaken, { username });
@@ -51,6 +52,7 @@ export default function CompleteProfile() {
       <header className="auth-top"><span className="auth-brand"><Wordmark height={26} /></span></header>
       <main>
         <AuthCard title={t("One last step")} sub={t("Tell us a little about yourself so your mates can find you.")}>
+          <InviterLine />
           <form ref={form} className="stack" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
             <ProfileFields value={p} errors={wrong} onChange={(x) => { setTyped((o) => ({ ...o, ...x })); setWrong((o) => ({ ...o, ...Object.fromEntries(Object.keys(x).map((k) => [k, undefined])) })); }} />
             {error ? <p className="notice notice--error" role="alert">{error}</p> : null}

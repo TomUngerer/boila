@@ -11,6 +11,7 @@ web
 - **Now:** Tom's circle of friends in Marseille, who already know each other. They use Boilà while out in bars, and the day after.
 - **Later:** a public launch for people who go out in Marseille, including those who know nobody on the app yet. No date is set.
 
+People mostly join from a mate's invite: a page says who invited them and what they'll both see, then two short steps and a 6-digit code by email (or Google). Signing up from a personal link makes them mates at once; from a shared picture, it asks. They skip the tour and go straight to their first drink; notifications are offered after it.
 Users are adults: sign-up asks for a date of birth with a minimum age of 18.
 
 ## Product Purpose

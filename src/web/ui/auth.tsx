@@ -21,7 +21,7 @@ function AuthTabs({ on }: { on: "in" | "up" }) {
   );
 }
 
-export function AuthCard({ title, sub, children, hero, tabs }: { tabs?: "in" | "up"; title: string; sub?: ReactNode; children: ReactNode; hero?: boolean }) {
+export function AuthCard({ title, sub, children, hero, tabs, photo }: { photo?: ReactNode; tabs?: "in" | "up"; title: string; sub?: ReactNode; children: ReactNode; hero?: boolean }) {
   // The tab's title: in the page's HTML it's in English. Signing in has a greeting for a heading, so it's named here.
   const { getString } = useStrings();
   const tab = hero ? getString("auth.login.title") : title;
@@ -31,6 +31,7 @@ export function AuthCard({ title, sub, children, hero, tabs }: { tabs?: "in" | "
       <div className="auth-card">
         {tabs ? <AuthTabs on={tabs} /> : null}
         {hero ? <span className="auth-hero"><BeerGlass ml={500} size={88} /></span> : null}
+        {photo ? <span className="auth-photo">{photo}</span> : null}
         <h1 className="auth-title">{title}</h1>
         {sub ? <p className="auth-sub">{sub}</p> : null}
         {children}

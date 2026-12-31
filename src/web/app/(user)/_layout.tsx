@@ -12,6 +12,7 @@ import { api, q } from "@/lib/convex";
 import Avatar from "../../ui/Avatar";
 import Face from "../../ui/Face";
 import Icon from "../../ui/Icon";
+import { Loading } from "../../ui/State";
 import { Wordmark } from "../../ui/Logo";
 import { t } from "../../ui/i18n";
 import { FEATURES } from "../../ui/features";
@@ -68,7 +69,7 @@ function SignedOut() {
   return <Redirect href={invitedBy() ? "/sign-up" : "/sign-in"} />;
 }
 
-/** Signed in at last: the invite link they came with. */
+/** They had an account already: the invite link they came with. */
 function Invited() {
   useEffect(() => { const to = takeInvite(); if (to) router.replace(to); }, []);
   return null;
@@ -87,16 +88,20 @@ export default function UserLayout() {
   if (!userId) return <SignedOut />;
   // A switched-off feature's addresses lead back to Today.
   if (!FEATURES.crawls && (path === "/crawls" || path.startsWith("/crawls/"))) return <Redirect href="/" />;
-  // A new account starts with what Boilà does; one that came by an invite link sees who invited them first.
-  if (me?.welcome && !welcomed() && path === "/" && !invitedBy()) return <Redirect href="/welcome" />;
+  // A new account starts with what Boilà does. One that came by an invite starts with whoever invited them instead, and
+  // never sees Today go by first.
+  if (invitedBy() && path !== "/joined") {
+    if (!me) return <Loading />;
+    if (me.welcome && !welcomed()) return <Redirect href="/joined" />;
+  } else if (me?.welcome && !welcomed() && path === "/") return <Redirect href="/welcome" />;
   const withMenu = menuOn(path);
   return (
     <ShellContext.Provider value={true}>
     <div className="shell">
       <PendingSync userId={userId} />
       <Alerts />
-      <Invited />
-      {path === "/welcome" ? null : <BoilaCapWon />}
+      {path === "/joined" ? null : <Invited />}
+      {path === "/welcome" || path === "/joined" ? null : <BoilaCapWon />}
       <CarriedToast />
       <AppNav path={path} hiddenOnPhone={!withMenu} userId={userId} />
       <main className={`shell-main ${withMenu ? "has-bottombar" : ""}`} id="main">

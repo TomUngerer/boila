@@ -6,7 +6,7 @@
 export type Section = { title: string; body: (string | string[])[] };
 type Both = { en: Section[]; fr: Section[] };
 
-export const UPDATED = { en: "30 December 2026", fr: "30 décembre 2026" };
+export const UPDATED = { en: "31 December 2026", fr: "31 décembre 2026" };
 export const CONTACT = "hello@boila.app";
 
 export const PRIVACY: Both = {
@@ -35,12 +35,13 @@ export const PRIVACY: Both = {
       [
         "Anyone with an account: your username, name, photo, mates, bottle caps and Boilà cap, and the places and drinks you like or don't like.",
         "Your mates, and people you add to a visit: where you were (with the name you gave it, if it isn't on the map), when, with whom and what you drank. Mates nearby can be told when you log a drink.",
+        "Anyone with your personal invite link, even without an account: your first name, username and photo, so they know who's inviting them. The link's preview in a chat shows your first name. You can replace the link whenever you like.",
         "Boilà's admins: the places and drinks you add or correct, with your username, so they can check them.",
         "Only you: private visits, how you felt, your email address, date of birth, gender, height and weight.",
       ],
       "Ninja mode, in Settings, hides all your visits from everyone else, past ones too, for as long as it's on. If someone adds you to their visit, only they can see you were there. What you like, and invitations you send or accept, still show.",
       "A place's page also tells everyone how many visits and visitors it has had: numbers only, never who. Private visits and people in ninja mode aren't counted.",
-      "A mate is someone you've accepted and who has accepted you. The person who runs Boilà can access the database to keep it working, fix problems and answer requests.",
+      "A mate is someone you've accepted and who has accepted you. Sending your personal invite link is accepting in advance whoever signs up with it, and signing up with one is accepting whoever sent it. The person who runs Boilà can access the database to keep it working, fix problems and answer requests.",
     ] },
     { title: "Why we're allowed to", body: [
       [
@@ -105,12 +106,13 @@ export const PRIVACY: Both = {
       [
         "Toute personne qui a un compte : ton pseudo, ton nom, ta photo, tes potes, tes capsules, ta capsule Boilà, et les lieux et boissons que tu aimes ou n'aimes pas.",
         "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais (avec le nom que tu as donné, si ce n'est pas sur la carte), quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu ajoutes un verre.",
+        "Toute personne qui a ton lien d'invitation personnel, même sans compte : ton prénom, ton pseudo et ta photo, pour savoir qui l'invite. L'aperçu du lien dans une discussion montre ton prénom. Tu peux changer de lien quand tu veux.",
         "Les admins de Boilà : les lieux et boissons que tu ajoutes ou corriges, avec ton pseudo, pour pouvoir les vérifier.",
         "Toi seulement : les sorties privées, comment tu te sentais, ton adresse e-mail, ta date de naissance, ton genre, ta taille et ton poids.",
       ],
       "Le mode ninja, dans les réglages, cache toutes tes sorties aux autres, même les anciennes, tant qu'il est activé. Si quelqu'un t'ajoute à sa sortie, seule cette personne voit que tu y étais. Ce que tu aimes, et les invitations que tu envoies ou acceptes, restent visibles.",
       "La page d'un lieu dit aussi à tout le monde combien de visites et de visiteurs il a eus : des chiffres, jamais des noms. Les sorties privées et les personnes en mode ninja ne sont pas comptées.",
-      "Un pote, c'est quelqu'un que tu as accepté et qui t'a accepté. La personne qui gère Boilà peut accéder à la base de données pour la faire fonctionner, régler les problèmes et répondre aux demandes.",
+      "Un pote, c'est quelqu'un que tu as accepté et qui t'a accepté. Envoyer ton lien d'invitation personnel, c'est accepter d'avance qui s'inscrit avec, et s'inscrire avec un lien, c'est accepter la personne qui l'a envoyé. La personne qui gère Boilà peut accéder à la base de données pour la faire fonctionner, régler les problèmes et répondre aux demandes.",
     ] },
     { title: "Pourquoi on en a le droit", body: [
       [

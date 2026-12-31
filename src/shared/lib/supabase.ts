@@ -58,7 +58,7 @@ export const supabase = {
 			if (r.status === "complete") return ok()
 			const e = r.userError
 			// One message for both: signing in never says which emails have an account.
-			if (e.error === "USER_NOT_FOUND" || e.error === "INVALID_CREDENTIALS") return fail(t("Wrong email or password. If you just signed up, open the link we emailed you first."))
+			if (e.error === "USER_NOT_FOUND" || e.error === "INVALID_CREDENTIALS") return fail(t("Wrong email or password. If you just signed up, type the code we emailed you first."))
 			return fail(passwordMessage(e) ?? t("Something went wrong. Give it another go."))
 		},
 		async signUp({ email, password, options }: { email: string; password: string; options?: { data?: Record<string, unknown> } }): Promise<Result> {

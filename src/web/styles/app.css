@@ -4711,3 +4711,19 @@ html[data-mrs] :is(.glass, .life-face, .feel-emoji, .felt, .limit-face, .toast-i
 .cal button.visit-row:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .today { --number: var(--tint); } }
 .life .sheet { text-align: left; } /* the bar's own words are centred */
+
+/* Joining: who invited you, the code from the email, and "you're mates". */
+.auth-photo { display: block; align-self: center; margin: 4px 0 0; }
+.auth-photo .avatar { font-size: 48px !important; }
+.invite-terms, .inviter-line { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px; border-radius: 5px; background: var(--bg); color: var(--ink); font: 400 17px/1.35 var(--font); }
+.invite-terms .ico, .inviter-line .avatar { flex: none; }
+.inviter-line { padding: 10px 14px; }
+.code-field .input { height: 64px; text-align: center; font-size: 32px; letter-spacing: 0.2em; font-variant-numeric: tabular-nums; }
+.auth-wip { padding: 0 20px 8px; }
+.joined .joined-faces { display: flex; justify-content: center; margin-top: max(20px, 12vh - 40px); }
+.joined-faces .avatar + .avatar { margin-left: -22px; box-shadow: 0 0 0 5px var(--bg); animation: joined-in 0.45s cubic-bezier(0.23, 1, 0.32, 1) 0.15s backwards; }
+.joined-faces:not([data-friends]) .avatar + .avatar { display: none; }
+.joined .step-title { margin-top: 24px; }
+@keyframes joined-in { from { opacity: 0; transform: translateX(48px); } }
+@media (prefers-reduced-motion: reduce) { .joined-faces .avatar + .avatar { animation: none; } }
+.asked { margin: 18px auto 0; max-width: 270px; text-align: center; text-wrap: balance; color: var(--muted); }
