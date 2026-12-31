@@ -27,6 +27,7 @@ import PlaceMark from "../../../ui/PlaceMark";
 import { coming } from "../../../ui/coming";
 import { useSwipe } from "../../../ui/swipe";
 import { Empty, SkeletonList } from "../../../ui/State";
+import { SkNumber } from "../../../ui/Skeleton";
 import { t, units, ml, nf, currentLang } from "../../../ui/i18n";
 
 
@@ -169,23 +170,25 @@ function DeleteVisit({ visit, only, onClose }: { visit: any; only: boolean; onCl
   );
 }
 
+/** The visits whose runs are open, so they still are on the way back from a drink. */
+const unfolded = new Set<string>();
 function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
   const queryClient = useQueryClient();
   const drinks = [...(visit.drinks ?? [])].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-  /** Opens the visit to edit it; with a drink, on that drink (Back then shows the visit, to save it). */
+  /** Opens the visit to edit it; with a drink, that drink alone, which saves by itself and comes back here. */
   const edit = (one?: any) => {
     queryClient.setQueryData(["selected", "drink"], one ? { id: one.drink_id, name: one.name } : null);
     queryClient.setQueryData(["selected", "location"], visit.location);
     queryClient.setQueryData(["selected", "date"], visit.timestamp ? new Date(visit.timestamp) : new Date());
     queryClient.setQueryData(["selected", "users"], visit.attendees || []);
     queryClient.setQueryData(["selected", "visit_drinks"], (visit.drinks ?? []).map((d: any) => ({ id: d.id, drink: { id: d.drink_id, name: d.name }, date: d.timestamp, amount: d.ml })));
-    router.push(`/visits/${visit.id}/edit`);
-    if (one) router.push({ pathname: "/visits/drink", params: { edit: one.id } });
+    router.push(one ? { pathname: "/visits/drink", params: { edit: one.id, visit: visit.id } } : `/visits/${visit.id}/edit`);
   };
   const remove = useRemoveDrinks();
   const name = visit.location ? placeName(visit.location) : t("Somewhere");
   // The same drink and size in a row is one row: "Guinness, 500 ml x4". Tapped, it opens into single drinks.
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setOpen] = useState(() => unfolded.has(visit.id));
+  const setExpanded = (on: boolean) => { if (on) unfolded.add(visit.id); else unfolded.delete(visit.id); setOpen(on); };
   const runs = drinks.reduce((acc: any[][], d: any) => {
     const prev = acc[acc.length - 1];
     if (prev && prev[0].drink_id === d.drink_id && prev[0].ml === d.ml) prev.push(d);
@@ -275,8 +278,8 @@ function Totals({ userId, date, type }: { userId: string; date: Date; type: "day
     <section className={`total total--${type}`}>
       <h2>{title}</h2>
       <dl>
-        <div><dt>{getString("history.units").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? "–" : nf(data?.totalUnits ?? 0)}</dd></div>
-        <div><dt>{getString("history.amount").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? "–" : `${nf(litres, 2)}\u00a0L`}</dd></div>
+        <div><dt>{getString("history.units").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? <SkNumber /> : nf(data?.totalUnits ?? 0)}</dd></div>
+        <div><dt>{getString("history.amount").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? <SkNumber /> : `${nf(litres, 2)}\u00a0L`}</dd></div>
       </dl>
     </section>
   );

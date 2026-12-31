@@ -334,7 +334,7 @@ const FR: Record<string, string> = {
   "Alcohol free": "Sans alcool",
   "Low alcohol": "Peu alcoolisée",
   "Brewed or made in Provence.": "Brassée ou élaborée en Provence.",
-  "Ready for round two?": "Deuxième round ?",
+  "Fancy a drink?": "Un petit verre ?",
   "Ready for another round?": "On remet ça ?",
   "Welcome back, %{name}!": "Te revoilà, %{name} !",
   "How are you feeling after last night?": "Comment ça va après hier soir ?",

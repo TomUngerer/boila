@@ -4,6 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useDrink, useDrinkList } from "@/api/drinks";
 import { useSelectedDateQuery, useSelectedDrinkQuery, useSelectedVisitDrinksQuery } from "@/api/selected";
 import { calculateUnits } from "@/helpers/calculateUnits";
+import { useSaveVisitDrinks } from "@/api/visit_drinks";
+import { useUpdateUserVisit } from "@/api/visits";
 import useStrings from "@/constants/strings";
 import { router, Screen, useLocalSearchParams } from "../../../router";
 import BigButton from "../../../ui/BigButton";
@@ -11,7 +13,9 @@ import { kindOf, lastMl, type Kind } from "../../../ui/drinkSizes";
 import Icon from "../../../ui/Icon";
 import { TimePick } from "../../../ui/Picks";
 import { timeOnVisit, toLocalInput } from "../../../ui/dates";
+import { friendlyError } from "../../../ui/errors";
 import { t, unitWord } from "../../../ui/i18n";
+import { toast } from "../../../ui/toast";
 import { newId } from "../../../ui/newId";
 import SizeButtons from "../../../ui/SizeButtons";
 
@@ -33,14 +37,15 @@ function nextTime(start: Date, drinks: { date: string }[]): Date {
   return at > now ? (start > now ? start : now) : at;
 }
 
-/** One drink for the visit being added or edited; saved with the visit. */
+/** One drink for the visit being added or edited; saved with the visit. Opened straight from the Calendar (`visit`), it saves by itself. */
 export default function NewVisitDrink() {
   const { getString } = useStrings();
   const queryClient = useQueryClient();
   const { data: picked } = useSelectedDateQuery();
   const { data: drink } = useSelectedDrinkQuery();
   const { data: list } = useSelectedVisitDrinksQuery();
-  const { edit } = useLocalSearchParams<{ edit?: string }>();
+  const { edit, visit } = useLocalSearchParams<{ edit?: string; visit?: string }>();
+  const save = useSaveVisitDrinks(), move = useUpdateUserVisit();
   const editing: any = edit ? ((list as any[]) ?? []).find((x: any) => x.id === edit) : null;
   // When the visit starts (its day and time).
   const start = useMemo(() => (picked ? new Date(picked as any) : new Date()), [picked]);
@@ -68,7 +73,7 @@ export default function NewVisitDrink() {
   const ml = typed ?? suggested();
   const abv = d?.alcohol_percentage ?? known(d?.id)?.alcohol_percentage;
 
-  const submit = () => {
+  const submit = async () => {
     const n = Number(ml);
     if (!d) return setError(getString("edit_drink.drink.error"));
     if (!ml) return setError(getString("edit_drink.size.error"));
@@ -76,7 +81,21 @@ export default function NewVisitDrink() {
     if (n >= 1000) return setError(getString("edit_drink.size.error_large"));
     const row = { id: editing?.id ?? newId(), drink: { id: d.id, name: d.name, alcohol_percentage: d.alcohol_percentage }, amount: n, date: date.toString() };
     const rows = (list as any[]) ?? [];
-    queryClient.setQueryData(["selected", "visit_drinks"], editing ? rows.map((x: any) => (x.id === editing.id ? row : x)) : [...rows, row]);
+    const next = editing ? rows.map((x: any) => (x.id === editing.id ? row : x)) : [...rows, row];
+    if (visit && editing) {
+      setError("");
+      try {
+        await save.mutateAsync({ visitId: visit, drinks: next.map((x: any) => ({ id: x.id, drink_id: Number(x.drink.id), ml: Number(x.amount), timestamp: new Date(x.date ?? start).toISOString(), alcohol_percentage: x.drink.alcohol_percentage ?? null })) });
+        // Had before the visit's start: the visit started then.
+        if (date < start) await move.mutateAsync({ id: visit, timestamp: date });
+      } catch (e) {
+        return setError(friendlyError(e as Error, t("Couldn't save. Try again.")));
+      }
+      // What was picked is dropped once the Calendar shows (carry.ts), not under your eyes.
+      toast(t("Drink updated"));
+      return router.back();
+    }
+    queryClient.setQueryData(["selected", "visit_drinks"], next);
     // Had before the visit's start: the visit started then.
     if (date < start) queryClient.setQueryData(["selected", "date"], date.toString());
     queryClient.setQueryData(["selected", "drink"], null);
@@ -118,7 +137,7 @@ export default function NewVisitDrink() {
 
       <div className="flow-foot step-foot vf-foot">
         {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
-        <BigButton onClick={submit}>{getString(editing ? "edit_drink.button" : "edit_drink.title")}</BigButton>
+        <BigButton loading={save.isPending || move.isPending} onClick={submit}>{getString(editing ? "edit_drink.button" : "edit_drink.title")}</BigButton>
         <button type="button" className="step-cancel" onClick={() => router.back()}>{getString("edit_drink.cancel")}</button>
       </div>
     </form>

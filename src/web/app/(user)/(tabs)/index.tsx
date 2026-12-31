@@ -49,9 +49,10 @@ export default function Today() {
   const { data: visit, isPending, isError, error, refetch } = useUserVisitCurrent(userId);
   const { data: today } = useUserVisitStatsByPeriod(userId, thisDay(), "day");
   const { data: todays } = useUserVisitListByPeriod(userId, thisDay(), "day");
-  const { data: nearby, isDefault } = useNearbyLocations(2, false);
+  const { at } = useNearbyLocations(1, false);
 
-  // The first day out, the second ("round two"), then any other. Blank while it loads, so the words don't change under your eyes.
+  // The first day out, the second ("welcome back"), then any other. "Another round" is only for a drink already had today.
+  // Blank while it loads, so the words don't change under your eyes.
   const before = useDaysOutBefore(userId);
   const greeting = before.data ?? (before.fetchStatus === "fetching" ? undefined : 2);
 
@@ -110,8 +111,8 @@ export default function Today() {
     }
     rollAway(() => router.push("/check-in/place"));
   };
-  // Not out yet: the nearest bar, as a one-tap start (the check-in screen opens with it picked).
-  const nearest: any = !visit && !isDefault ? ((nearby as any[] | undefined) ?? [])[0] : null;
+  // Not out yet, but in a bar by the look of it: a one-tap start (the check-in screen opens with it picked).
+  const nearest: any = visit ? null : at;
   const q = currentLang() === "fr" ? "\u202f?" : "?";
 
   // Said in drinks: quicker to read than pints and ml, which the calendar has.
@@ -158,7 +159,7 @@ export default function Today() {
           ) : visit && all ? (
             // A new bar, but not the first of the day: what's already been drunk stays in sight.
             <p className="today-amount">{soFar}</p>
-          ) : visit ? null : <p className="today-amount today-ready">{greeting === undefined ? "\u00a0" : greeting === 0 ? say("first.title") : t(greeting === 1 ? "Ready for round two?" : "Ready for another round?")}</p>}
+          ) : visit ? null : <p className="today-amount today-ready">{greeting === undefined || !today ? "\u00a0" : all ? t("Ready for another round?") : greeting === 0 ? say("first.title") : t("Fancy a drink?")}</p>}
           <PendingNote />
           {/* With no life left, the way home is right by the glass; otherwise it comes last. */}
           {canGoHome ? <GetHome /> : null}
