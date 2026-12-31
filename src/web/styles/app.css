@@ -4197,7 +4197,8 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 
 /* Signed out: one white block on the orange. */
 .auth-card { margin-bottom: 4px; border-radius: 5px; box-shadow: 0 4px 0 #cdd4d6; font-family: var(--font); }
-.auth-title { font: 400 28px/1.15 var(--font); }
+.auth-title { font: 400 28px/1.15 var(--font); white-space: pre-line; }
+.auth-from { margin: 0 0 -8px; text-align: center; font: 400 17px/1.35 var(--font); color: var(--muted); }
 .auth-sub { font: 400 17px/1.35 var(--font); }
 .auth-sub strong { font-weight: 400; }
 .auth-card .link { font: 400 17px/1.3 var(--font); }
