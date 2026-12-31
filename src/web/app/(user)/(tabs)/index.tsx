@@ -85,7 +85,7 @@ export default function Today() {
   // "One more" is judged on another of it.
   // Different bars today, this one included; home and away aren't bars. Said from the second on.
   const bars = new Set(((todays?.visits as any[] | undefined) ?? []).map((v) => v.location?.id).filter((id) => id != null && id !== LOCATION_HOME_ID && id !== LOCATION_AWAY_ID)).size;
-  const places = bars > 1 ? <small>{numbers(t("in %{n} places", { n: bars }))}</small> : null;
+  const places = bars > 1 ? <small>{t("in %{n} places", { n: bars })}</small> : null;
   // On a line of its own: it's what the life bar counts.
   const unitsLine = <span className="today-units">{t("Total units:")} <b><CountUp value={Math.max(today?.totalUnits ?? 0, visit?.totalUnits ?? 0)} pop /></b></span>;
 
@@ -152,7 +152,7 @@ export default function Today() {
             <p className="today-amount">
               {t("You've had")}{" "}
               {numbers(t(here === 1 ? "%{n} drink here" : "%{n} drinks here", { n: here }))}
-              {all > here ? <small>{t("That's")} <b><CountUp value={all} pop /></b> {numbers(t(bars > 1 ? "today, in %{n} places" : "today", { n: bars }))}</small> : null}
+              {all > here ? <small className="today-all">{t("That's")} <b><CountUp value={all} pop /></b> {t(bars > 1 ? "today, in %{n} places" : "today", { n: bars })}</small> : null}
               {unitsLine}
             </p>
           ) : visit && all ? (

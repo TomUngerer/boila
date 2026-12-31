@@ -3434,9 +3434,12 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .today-private { display: inline-flex; align-items: center; gap: 6px; margin: -16px 0 8px; font: 400 15px/1.1 var(--font); color: var(--muted); }
 .today-amount { margin-top: 10px; text-align: center; }
 .today-amount b { font-weight: 400; color: var(--number); }
-.today-amount small { display: block; margin-top: 4px; font-size: 15px; }
+.today-amount small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
+.today-amount small b { color: inherit; }
 .today { --number: #d97200; } /* the orange, dark enough to read this small */
 .today-units { display: block; margin-top: 8px; font-size: 20px; }
+.today-amount .today-all { margin-top: 12px; } /* the whole day, apart from this bar */
+.today-all + .today-units { margin-top: 3px; }
 .today-where .today-amount { margin-top: 0; }
 .today-go { display: flex; flex-direction: column; gap: 16px; width: 310px; max-width: 100%; }
 .today-row { display: flex; align-items: stretch; gap: 10px; }
