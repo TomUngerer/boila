@@ -3399,6 +3399,7 @@ html[data-mrs] .say::before { content: attr(data-mrs); }
 .sk-word { display: inline-block; vertical-align: top; }
 .life-face .sk { background: #cdd4d6; } /* solid: the bar runs under it */
 @media (prefers-color-scheme: dark) { .life-face .sk { background: #4a4d55; } }
+html:not([data-edit]) .sk-edit, html[data-edit] .sk-add { display: none; }
 .sk-tab { display: none; }
 .sk-hint { flex: 1; min-width: 0; overflow: hidden; padding: 2px 0 0 2px; white-space: nowrap; color: #5a5a5a; font: 400 18px/1.15 var(--font); }
 @media (prefers-color-scheme: dark) { .sk-hint { color: #a6a8ab; } }

@@ -652,6 +652,8 @@ const FR: Record<string, string> = {
   "Yesterday": "Hier",
   "Mates": "Potes",
   "Add": "Ajouter",
+  "Come have a drink with me!": "Viens boire un\u00a0verre avec moi\u00a0!",
+  "Whoever scans this picture sends you a request to accept.": "Ceux qui scannent cette image t'envoient une demande à accepter.",
   "Invite friends": "Inviter des potes",
   "Groups": "Groupes",
   "Last seen at": "Vu dernièrement à",
