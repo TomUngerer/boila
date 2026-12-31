@@ -19,7 +19,7 @@ export default function Cap({ colour, print, size = 48, turn = 0 }: { colour: Ca
       <img src={`/assets/images/cap-${colour}.svg`} alt="" draggable={false} />
       <svg viewBox="0 0 100 95.82">
         {/* Lies flat on the cap, which is seen from the side. */}
-        <g transform="translate(43 40) rotate(-36) scale(1 .8) rotate(22)"><text textAnchor="middle" dominantBaseline="central" style={{ font }}>{text}</text></g>
+        <g transform="translate(43 40) rotate(-36) scale(1 .8) rotate(22)"><text textAnchor="middle" dominantBaseline="central" transform={print === "drink" ? "scale(-1 1)" : undefined} style={{ font }}>{text}</text></g>
       </svg>
     </span>
   );

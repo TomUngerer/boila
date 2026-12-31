@@ -8,6 +8,7 @@ import { FULL, GLASSES, type Glass, type Kind } from "./glasses";
 
 const KEG = 30000;
 const PINT = 500;
+/** Drawn with its handle on the right, shown the other way round, as in the logo. */
 const MUG = {
   body: "m101.33 166.18c-.23-.35-.34-.77-.34-1.19v-162.76c0-1.23-1-2.23-2.23-2.23h-93.76c-1.23 0-2.23 1-2.23 2.23v163.21c0 .42-.13.83-.34 1.19-1.91 3.13-2.96 7.31-2.14 9.84.52 1.6 1.31 2.6 2.49 3.22 1.54.82 3.76.99 6.94.99h84.61c3 0 5.13-.15 6.66-.84 1.33-.62 2.21-1.64 2.77-3.37.86-2.65-.33-7.12-2.42-10.28zm-12.12-6.01c0 1.23-1 2.22-2.22 2.22h-70.22c-1.23 0-2.23-1-2.23-2.22v-143.93c0-1.23 1-2.23 2.23-2.23h70.22c1.23 0 2.22 1 2.22 2.23z",
   handle: "m129.29 52.11-.15 49.2c-.03 8.62-6.13 15.59-13.64 15.57l-17.74-.05.04-14.55 7.79.02c6.38.02 11.58-5.91 11.6-13.24l.07-24.77c.02-7.33-5.14-13.29-11.52-13.31l-7.79-.02.04-14.55 17.74.05c7.51.02 13.57 7.03 13.55 15.65z",
@@ -52,13 +53,13 @@ function Mug({ fill, size, on }: { fill: number; size: number; on: boolean }) {
   return (
     <span className="glass glass-in" style={box}>
       {/* The shadow stays put while the glass rocks (clink.ts). */}
-      <span className="glass-shadow" style={{ width: size * 0.66, height: size * 0.047, left: size * 0.36, top: size * 1.275 }} />
+      <span className="glass-shadow" style={{ width: size * 0.66, height: size * 0.047, left: size * 0.28, top: size * 1.275 }} />
       <span className="glass glass-rock" style={box}>
         <span className="glass-inside" style={{ width: size * 0.46, height: size * 0.95 }}>
           {/* Until it's full, its surface stays level while the glass tips (clink.ts). A full one has its foam on top. */}
           <span className="glass-liquid" data-level={(fill > 0 && fill < 1) || undefined} style={{ height: `${(on ? fill : 0) * 100}%` }} />
         </span>
-        <svg viewBox="0 0 129.29 180.67" height={size} style={{ marginLeft: size * 0.14 }}><path className="glass-shade" d={MUG.shade} fill="#222222" opacity="0.2" /><path d={MUG.body} fill="#222222" /><path d={MUG.handle} fill="#222222" /></svg>
+        <svg viewBox="0 0 129.29 180.67" height={size} style={{ marginRight: size * 0.14, scale: "-1 1" }}><path className="glass-shade" d={MUG.shade} fill="#222222" opacity="0.2" /><path d={MUG.body} fill="#222222" /><path d={MUG.handle} fill="#222222" /></svg>
         <img className="glass-foam" data-still={still || undefined} data-on={(on && fill >= 1) || undefined} src="/assets/images/foam.svg" alt="" style={{ height: size * 0.64, bottom: size * 0.635 }} />
       </span>
     </span>
