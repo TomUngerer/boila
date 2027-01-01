@@ -109,6 +109,7 @@ export const add = mutation({
     const added = [];
     for (const num of new Set(drinks)) {
       const d = await mustNum(ctx, "drinks", num);
+      if (d.plain) continue;
       const row = await onMenu(ctx, l._id, d._id);
       if (!row) await ctx.db.insert("locationDrinks", { locationId: l._id, drinkId: d._id, byHand: true, confirmedAt: Date.now() });
       else await ctx.db.patch("locationDrinks", row._id, { confirmedAt: Date.now(), ...(row.goneAt !== undefined ? { goneAt: undefined, byHand: true } : {}) });

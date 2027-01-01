@@ -73,6 +73,18 @@ const SHOWN: Record<string, string> = {
 };
 
 const FR: Record<string, string> = {
+  "Lager": "Blonde",
+  "Wine": "Vin",
+  "Cocktail": "Cocktail",
+  "Shot": "Shot",
+  "about": "environ",
+  "Not sure what it is?": "Tu ne sais pas ce que c'est\u00a0?",
+  "Missing a drink?": "Il manque un verre\u00a0?",
+  "Here's what you logged last night. Tap one to correct it.": "Voilà ce que tu as noté hier soir. Touche un verre pour le corriger.",
+  "You didn't log anything last night.": "Tu n'as rien noté hier soir.",
+  "Added to last night": "Ajouté à hier soir",
+  "Add it at": "L'ajouter à",
+  "That's everything": "C'est tout",
   "Total units:": "Total des unités :",
   "in %{n} places": "dans %{n} lieux",
   "You're at": "Tu es ici :",

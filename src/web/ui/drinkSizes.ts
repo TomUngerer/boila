@@ -39,6 +39,10 @@ export const kindOf = (drink: any): Kind => {
 
 export type Kind = keyof typeof SIZES;
 
+/** A first one of each plain drink (PlainDrinks.tsx). */
+export const PLAIN_ML = { beer: 500, wine: 120, cocktail: 200, shot: 40 };
+export const plainMl = (drink: any) => PLAIN_ML[drink?.plain as keyof typeof PLAIN_ML] ?? "";
+
 const LAST_ML = "boila:last-ml";
 const sizesHad = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(LAST_ML) ?? "{}"); } catch { return {}; } };
 /** The size you last had of this drink, or of its kind: never a pint of gin because the last one was a beer. */

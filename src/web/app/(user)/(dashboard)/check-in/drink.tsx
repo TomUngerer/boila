@@ -13,9 +13,10 @@ import Step from "../../../../ui/Step";
 import Steps from "../../../../ui/Steps";
 import { rollAway } from "../../../../ui/circle";
 import { t, nf, unitWord } from "../../../../ui/i18n";
-import { fmtSize, kindOf, lastMl, rememberMl } from "../../../../ui/drinkSizes";
+import { fmtSize, kindOf, lastMl, plainMl, rememberMl } from "../../../../ui/drinkSizes";
 import { DrinkPicker } from "../../../../ui/pickers";
 import NightLimit from "../../../../ui/NightLimit";
+import { drinkName } from "../../../../ui/plain";
 import SizeButtons from "../../../../ui/SizeButtons";
 
 import { useLogDrink } from "../../../../ui/useLogDrink";
@@ -42,7 +43,7 @@ export default function AddDrink() {
   // Start on the size you last had of this drink or, once we know it, of its kind, until you pick one.
   const kind = drink ? kindOf(drink) : null;
   const visitLast = (current?.drinks ?? []).filter((d: any) => Number(d.drink_id) === Number(drinkId)).at(-1)?.ml;
-  useEffect(() => { if (!touched) setMl(kind ? String(visitLast || lastMl(drinkId, kind)) : ""); }, [drinkId, touched, visitLast, kind]);
+  useEffect(() => { if (!touched) setMl(kind ? String(visitLast || lastMl(drinkId, kind) || plainMl(drink)) : ""); }, [drinkId, touched, visitLast, kind, drink?.plain]);
   const [changing, setChanging] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,7 +55,7 @@ export default function AddDrink() {
     if (!current?.id || !current.location?.id || !drinkId) return;
     if (Number(ml) < 10 || Number(ml) > 3000) return setError(t("Enter a size between 10 and 3000 ml."));
     if (kind) rememberMl(drinkId, kind, ml);
-    log(current, { id: drinkId, name: drink?.name ?? selected?.name }, ml, { onLogged: () => { queryClient.setQueryData(["selected", "size"], null); rollAway(() => router.home(true)); } });
+    log(current, { id: drinkId, name: drinkName(drink ?? selected) }, ml, { onLogged: () => { queryClient.setQueryData(["selected", "size"], null); rollAway(() => router.home(true)); } });
   };
 
   if (!loadingVisit && !current?.id) {
@@ -89,7 +90,7 @@ export default function AddDrink() {
       foot={<BigButton loading={isPending} disabled={!(Number(ml) > 0)} onClick={submit}>{getString("home.actions.drink.submit")}</BigButton>}
     >
       <p className="today-amount" aria-live="polite">{Number(ml) > 0 ? <>{fmtSize(Number(ml))} <span aria-hidden="true">•</span> <span className="muted">{nf(units)} {unitWord(units)}</span></> : <span className="muted">{t("How much?")}</span>}</p>
-      <BigButton tone="tint" onClick={() => setChanging(true)} sub={abv ? `${nf(abv)} % · ${t("change")}` : t("change")}>{drink?.name ?? selected?.name}</BigButton>
+      <BigButton tone="tint" onClick={() => setChanging(true)} sub={abv ? `${nf(abv)} % · ${t("change")}` : t("change")}>{drinkName(drink ?? selected)}</BigButton>
 
       <SizeButtons kind={kind} ml={Number(ml)} onPick={(n) => setSize(String(n))} label={getString("home.actions.drink.size_label")} />
 

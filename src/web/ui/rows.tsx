@@ -1,3 +1,4 @@
+import { drinkName } from "./plain";
 import OpenWord from "./OpenWord";
 import { nf, abv, howFar, t } from "./i18n";
 /** The app's list rows: drinks, places, people. Pass `href` or `onClick` to make one tappable. */
@@ -106,9 +107,9 @@ export function DrinkRow({ drink, note, where, value, ...act }: Act & { drink: a
     <Row
       {...act}
       media={tile(<Icon name={icon} size={22} />)}
-      title={<span className="marked"><span>{drink.name}</span><DrinkMark id={drink.id} /></span>}
+      title={<span className="marked"><span>{drinkName(drink)}</span><DrinkMark id={drink.id} /></span>}
       sub={note ?? ([drink.brewery && String(drink.brewery).toLowerCase() !== String(drink.name).toLowerCase() ? drink.brewery : null, where ?? info].filter(Boolean).join(" · ") || undefined)}
-      meta={value ?? (drink.alcohol_percentage != null ? abv(drink.alcohol_percentage) : undefined)}
+      meta={value ?? (drink.alcohol_percentage != null ? `${drink.plain ? "~" : ""}${abv(drink.alcohol_percentage)}` : undefined)}
     />
   );
 }

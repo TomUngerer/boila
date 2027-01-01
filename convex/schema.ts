@@ -25,6 +25,8 @@ export const capFor = v.union(v.literal("place"), v.literal("drink"), v.literal(
 /** A form's value: a text, a number (or the number of a type or country), numbers (of amenities), or rows of hours. */
 export const editValue = v.union(v.null(), v.string(), v.number(), v.array(v.number()), v.array(v.object({ days: v.array(v.number()), open_time: v.string(), close_time: v.string() })));
 
+export const plainKind = v.union(v.literal("beer"), v.literal("wine"), v.literal("cocktail"), v.literal("shot"));
+
 export default defineSchema({
   /** Auth emails caught on a local dev backend (DEV_EMAIL_INBOX=1). */
   devEmails: defineTable({ to: v.array(v.string()), subject: v.optional(v.string()), text: v.optional(v.string()), html: v.optional(v.string()) }),
@@ -205,6 +207,8 @@ export default defineSchema({
     abv: v.optional(v.number()), // alcohol_percentage
     attributeIds: v.array(v.id("attributes")),
     favouriteCount: v.number(),
+    /** "A lager", "a shot": for when you don't know which. Its strength is a guess, and no bar serves it (seed:plainDrinks). */
+    plain: v.optional(plainKind),
   }).searchIndex("search_name", { searchField: "name" }).index("by_num", ["num"]),
 
   /** Members' corrections waiting for an admin, and what they added, to look over (edits.ts). */

@@ -38,6 +38,7 @@ export async function drinkShape(ctx: QueryCtx, d: Doc<"drinks">, language?: str
     subtype: subtype ? { id: subtype.num, name: nameIn(subtype, language) } : null,
     type: type ? { id: type.num, name: nameIn(type, language) } : null,
     country: country ? { id: country.num, name: nameIn(country, language) } : null,
+    ...(d.plain ? { plain: d.plain } : {}),
   };
 }
 
@@ -82,7 +83,7 @@ export const drinksByLocation = query({
       if (seen.has(r.drinkId)) continue;
       seen.add(r.drinkId);
       const d = await ctx.db.get("drinks", r.drinkId);
-      if (d) out.push(await drinkShape(ctx, d, args.language));
+      if (d && !d.plain) out.push(await drinkShape(ctx, d, args.language));
     }
     return out;
   },

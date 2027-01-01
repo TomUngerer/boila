@@ -45,9 +45,9 @@ const useDrinkSearch = (
 		const of = (drink: Drink) => rank?.(Number(drink.id)) ?? 0
 		const best = (drinks: Drink[]) => [...drinks].sort((a, b) => of(b) - of(a))
 
-		const localList = best(localDrinksData).slice(0, maxDrinks)
+		const localList = best(localDrinksData.filter((drink) => !drink.plain)).slice(0, maxDrinks)
 
-		const suggested = best(drinksData.filter((drink) => !localDrinkIds.has(drink.id) && of(drink) >= 0)).slice(0, maxDrinks)
+		const suggested = best(drinksData.filter((drink) => !drink.plain && !localDrinkIds.has(drink.id) && of(drink) >= 0)).slice(0, maxDrinks)
 
 		const normalizedQuery = normalizeString(query)
 		// Score each drink: name first (start of the name best), then brewery,

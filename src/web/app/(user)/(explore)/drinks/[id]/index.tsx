@@ -29,6 +29,7 @@ import { Empty, Loading, Section } from "../../../../../ui/State";
 import { placeName } from "../../../../../ui/placePage";
 import { t, abv, ml, units as fmtUnits } from "../../../../../ui/i18n";
 import { useUserVisitCurrent } from "@/api/visits";
+import { drinkName } from "../../../../../ui/plain";
 import BigButton from "../../../../../ui/BigButton";
 import UnitsInfo from "../../../../../ui/UnitsInfo";
 import { LocationRow } from "../../../../../ui/rows";
@@ -90,17 +91,17 @@ export default function DrinkPage() {
           <>
             <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" gone={isDisliked && !isFavourited} disabled={favBusy} onClick={() => { if (!fav.isPending) fav.mutate({ drinkId: num, isFavourite: isFavourited }); }} />
             <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" gone={isFavourited} disabled={disBusy} onClick={() => { if (!dis.isPending) dis.mutate({ drinkId: num, isDisliked }); }} />
-            {canEdit ? <HeroAction icon="pen" label={t(live ? "Edit drink" : "Suggest a change")} onClick={edit} /> : null}
+            {canEdit && !drink.plain ? <HeroAction icon="pen" label={t(live ? "Edit drink" : "Suggest a change")} onClick={edit} /> : null}
           </>
         ) : null}
       />
       {!drink ? <Loading /> : (
         <div className="page page--wide place picker slab">
           <header className="place-head">
-            <h1 className="me-name">{drink.name}</h1>
+            <h1 className="me-name">{drinkName(drink)}</h1>
             {drink.brewery && drink.brewery.toLowerCase() !== String(drink.name).toLowerCase() ? <p className="me-user">{getString("drink.by")} {drink.brewery}</p> : null}
             <p className="me-facts">
-              {drink.alcohol_percentage != null ? <span>{wine ? "~" : ""}{abv(drink.alcohol_percentage)}</span> : null}
+              {drink.alcohol_percentage != null ? <span>{wine || drink.plain ? "~" : ""}{abv(drink.alcohol_percentage)}</span> : null}
               {drink.subtype?.name || drink.type?.name ? <span>{drink.subtype?.name || drink.type?.name}</span> : null}
               {country ? <span><Link href={`/explore?tab=drinks&q=${encodeURIComponent(country)}`} aria-label={t("More from %{country}", { country })}>{country}</Link></span> : null}
             </p>

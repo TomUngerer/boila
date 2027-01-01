@@ -26,7 +26,8 @@ export default function SearchMenu() {
   const place = Number(useLocalSearchParams<{ place?: string }>().place);
   const { rank } = useDrinkRank();
   const { data: here = [] } = useDrinkListByLocation(place);
-  const { query, setQuery, searchResults, suggestions, isLoading, error } = useDrinkSearch(place, 20, rank);
+  const { query, setQuery, searchResults: matches, suggestions, isLoading, error } = useDrinkSearch(place, 20, rank);
+  const searchResults = matches.filter((d) => !d.plain); // "a lager" isn't something a bar serves
   const { data: picked = [] } = useQuery<Picked[]>({ queryKey: ["selected", "menu"], queryFn: () => [], staleTime: Infinity, enabled: false, initialData: [] });
   const set = (x: Picked[]) => queryClient.setQueryData(["selected", "menu"], x);
   // One that wasn't in the list, just made on the "new drink" form.

@@ -4857,3 +4857,25 @@ a.today-place { position: relative; }
 /* Already mates, or asked: the button stays down, like a chosen filter. */
 .btn.btn[data-in] { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 .btn.btn[data-in]:active { filter: brightness(0.94); }
+
+/* A lager, wine, a cocktail or a shot, when you don't know which. */
+.plains { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.plains.plains.plains .big { --lip: 5px; width: auto; align-self: stretch; min-height: 64px; padding: 8px 2px; gap: 4px; font-size: 15px; }
+.plains .big small { font-size: 13px; }
+
+/* The morning after: what was logged, and what was forgotten. */
+.night-check { display: grid; gap: 12px; text-align: center; }
+.night-check > p { margin: 0; }
+.night-check .big { width: 100%; }
+.night-check .plains .big { --face: var(--bg); }
+.night-bar { text-align: left; }
+.night-bar h3 { margin: 0 0 2px; font: 400 16px/1.2 var(--font); }
+.night-bar p { margin: 0; }
+.night-bar ul { margin: 0; padding: 0; list-style: none; }
+.night-bar li + li { border-top: 1px solid var(--line); }
+.night-drink { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 400 16px/1.2 var(--font); text-align: left; }
+.night-drink time, .night-drink small { color: var(--muted); font-size: 14px; }
+.night-where p { margin: 0 0 8px; }
+.night-where > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.night-chip { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 5px; background: var(--bg); color: var(--ink); font: 400 15px/1.2 var(--font); }
+.night-chip[aria-pressed="true"] { background: var(--tint); color: #222222; }

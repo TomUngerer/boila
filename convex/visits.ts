@@ -73,6 +73,7 @@ async function visitShape(ctx: QueryCtx, visit: Doc<"visits">, who: Viewer) {
       timestamp: iso(r.timestamp),
       ml: r.ml,
       units: calculateUnits(r.ml, r.abv),
+      ...(d?.plain ? { plain: d.plain } : {}),
     });
   }
   const totalMl = drinks.reduce((a, d) => a + d.ml, 0);
@@ -503,6 +504,7 @@ export const restoreVisitDrinks = mutation({
 
 async function statsOf(ctx: QueryCtx, visits: Doc<"visits">[]) {
   type V = { attendees: string[]; drinks: number[]; location: number; special: boolean; ml: number; units: number };
+  let rough = false; // some of it was a plain "lager" or "shot": its units are a guess
   const formatted: V[] = [];
   for (const vis of visits) {
     const l = await ctx.db.get("locations", vis.locationId);
@@ -513,6 +515,7 @@ async function statsOf(ctx: QueryCtx, visits: Doc<"visits">[]) {
     for (const r of rows) {
       const d = await ctx.db.get("drinks", r.drinkId);
       drinks.push(d?.num ?? 0);
+      if (d?.plain) rough = true;
       ml += r.ml;
       units += calculateUnits(r.ml, r.abv);
     }
@@ -555,6 +558,7 @@ async function statsOf(ctx: QueryCtx, visits: Doc<"visits">[]) {
     totalUniqueLocations: uniqueLocations.size,
     totalMl,
     totalUnits,
+    rough,
     totalVisits: formatted.length,
     avgUnitsPerDrink: totalDrinks ? round(totalUnits / totalDrinks, 2) : 0,
     avgMlPerDrink: totalDrinks ? round(totalMl / totalDrinks, 2) : 0,

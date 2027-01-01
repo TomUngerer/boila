@@ -46,7 +46,7 @@ export function clearSaved() {
   clearCarried();
   dropAlerts();
   try {
-    for (const k of [SESSION_KEY, "@recent_items", ...keysWith(PREFIX)]) localStorage.removeItem(k);
+    for (const k of [SESSION_KEY, "@recent_items", "boila:night-checked", ...keysWith(PREFIX)]) localStorage.removeItem(k);
   } catch { /* blocked storage: nothing was saved */ }
 }
 

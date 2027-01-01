@@ -1,4 +1,5 @@
 /** The lists a check-in step shows, and the search screens (a past visit, a group, a crawl) with them. */
+import PlainDrinks from "./PlainDrinks";
 import type { Asked } from "@/api/outings";
 import StackList from "./StackList";
 import useDrinkSearch from "@/api/searches/drinkSearch";
@@ -84,7 +85,7 @@ export function DrinkPicker({ location, onPick, inStep }: InStep & { location?: 
   // What you've had tonight comes first: the likeliest next one.
   const { userId } = useAuth();
   const { data: visit } = useUserVisitCurrent(userId);
-  const tonight = [...new Map(((visit as any)?.drinks ?? []).slice().reverse().map((d: any) => [String(d.drink_id), { id: d.drink_id, name: d.name, type: d.type, subtype: d.subtype, brewery: d.brewery, alcohol_percentage: d.alcohol_percentage }])).values()] as any[];
+  const tonight = [...new Map(((visit as any)?.drinks ?? []).slice().reverse().map((d: any) => [String(d.drink_id), { id: d.drink_id, name: d.name, plain: d.plain, type: d.type, subtype: d.subtype, brewery: d.brewery, alcohol_percentage: d.alcohol_percentage }])).values()] as any[];
   const tonightIds = new Set(tonight.map((d) => String(d.id)));
   const notTonight = (xs: any[]) => xs.filter((d) => !tonightIds.has(String(d.id)));
   const here = new Set(local.map((d) => String(d.id)));
@@ -104,6 +105,7 @@ export function DrinkPicker({ location, onPick, inStep }: InStep & { location?: 
       ) : (
         <>
           {tonight.length ? <Section title={t("Tonight here")}>{list(tonight)}</Section> : null}
+          <Section title={t("Not sure what it is?")}><PlainDrinks onPick={(d) => onPick({ id: d.id, name: d.name })} /></Section>
           {notTonight(local).length ? <Section title={t("Poured at %{bar}", { bar: location?.name ?? "" })}>
             <StackList items={[...new Map(notTonight(local).map((d) => [d.id, d])).values()]} max={3} row={(d) => <DrinkRow drink={d} press onClick={() => onPick({ id: d.id, name: d.name })} />} />
           </Section> : null}

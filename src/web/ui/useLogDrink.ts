@@ -66,12 +66,13 @@ export function useLogDrink() {
     visit: { id: string; location?: { id: any }; drinks?: any[] },
     drink: { id: any; name?: string },
     ml: number | string,
-    opts: { label?: string; onLogged?: () => void } = {},
+    /** `at`: when it was drunk, for one that was forgotten. */
+    opts: { label?: string; onLogged?: () => void; at?: number } = {},
   ) => {
-    const now = Date.now();
-    const repeat = waitsAlready(Number(drink.id), now, REPEAT_MS) || (visit.drinks ?? []).some(
+    const now = opts.at ?? Date.now();
+    const repeat = opts.at === undefined && (waitsAlready(Number(drink.id), now, REPEAT_MS) || (visit.drinks ?? []).some(
       (d: any) => String(d.drink_id) === String(drink.id) && now - new Date(d.timestamp).getTime() < REPEAT_MS,
-    );
+    ));
     // No signal: keep it on the phone with its real time, and send it when the connection is back.
     const queue = () => {
       const key = enqueue({ user_visit_id: visit.id, drink_id: Number(drink.id), ml: Number(ml), timestamp: new Date(now).toISOString(), name: drink.name, userId: userId ?? undefined });
@@ -84,7 +85,7 @@ export function useLogDrink() {
     };
     if (typeof navigator !== "undefined" && navigator.onLine === false) return queue();
     insert.mutate(
-      { drink: { user_visit_id: visit.id, drink_id: drink.id, ml }, location_id: visit.location?.id },
+      { drink: { user_visit_id: visit.id, drink_id: drink.id, ml, ...(opts.at === undefined ? {} : { timestamp: new Date(opts.at).toISOString() }) }, location_id: visit.location?.id },
       {
         onSuccess(res) {
           queryClient.invalidateQueries({ queryKey: ["user_visits", userId] });

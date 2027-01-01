@@ -12,6 +12,7 @@ export const loggedThere = async (ctx: QueryCtx, locationId: Id<"locations">, dr
 export async function serve(ctx: MutationCtx, log: Pick<Doc<"visitDrinks">, "_id" | "visitId" | "userId" | "locationId" | "drinkId" | "timestamp">) {
   const [place, visit, user] = [await ctx.db.get("locations", log.locationId), await ctx.db.get("visits", log.visitId), await ctx.db.get("users", log.userId)];
   if (!place || place.special || !visit || visit.isPrivate || user?.ninja) return;
+  if ((await ctx.db.get("drinks", log.drinkId))?.plain) return; // "a lager" says nothing about what they pour
   const row = await onMenu(ctx, log.locationId, log.drinkId);
   if (!row) {
     await ctx.db.insert("locationDrinks", { locationId: log.locationId, drinkId: log.drinkId, visitDrinkId: log._id, confirmedAt: log.timestamp });

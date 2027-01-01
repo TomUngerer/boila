@@ -794,6 +794,29 @@ export const fillMenus = internalMutation({
   },
 });
 
+/**
+ * The four plain drinks, for when you don't know what it is: one tap on Today. Safe on the live database, and to run again.
+ * Strengths are the usual ones; 4 cl of a shot, 20 cl of a cocktail.
+ *   npx convex run seed:plainDrinks
+ */
+export const plainDrinks = internalMutation({
+  args: {},
+  returns: v.string(),
+  handler: async (ctx) => {
+    const types = new Map((await ctx.db.query("drinkTypes").take(100)).map((ty) => [ty.name, ty._id]));
+    const there = new Map((await ctx.db.query("drinks").take(5000)).filter((d) => d.plain).map((d) => [d.plain, d]));
+    let added = 0;
+    for (const [plain, name, type, abv] of [["beer", "Blonde", "Beer", 5], ["wine", "Vin", "Wine", 12.5], ["cocktail", "Cocktail", "Cocktail", 10], ["shot", "Shot", "Spirits", 30]] as const) {
+      const typeId = types.get(type);
+      if (!typeId) throw new Error(`No drink type ${type}: run seed:fillDrinks first.`);
+      if (there.has(plain)) continue;
+      await ctx.db.insert("drinks", { num: await nextNum(ctx, "drinks"), name, typeId, abv, attributeIds: [], favouriteCount: 0, plain });
+      added++;
+    }
+    return `Plain drinks: ${added} added, ${there.size} already there.`;
+  },
+});
+
 /** @theo.panier is at that bar with two mates, and wants them there. */
 async function wanted(ctx: MutationCtx, userId: Id<"users">, bar: Doc<"locations">) {
   const id = async (username: string) => (await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", username)).first())!._id;

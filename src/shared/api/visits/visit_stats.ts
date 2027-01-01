@@ -24,6 +24,8 @@ export type formatVisitStatsProps = {
   totalUniqueLocations: number;
   totalMl: number;
   totalUnits: number;
+  /** A plain "lager" or "shot" is in there: the units are a guess. */
+  rough: boolean;
   totalVisits: number;
   avgUnitsPerDrink: number;
   avgMlPerDrink: number;
@@ -49,6 +51,7 @@ const defaultStats: formatVisitStatsProps = {
   totalUniqueLocations: 0,
   totalMl: 0,
   totalUnits: 0,
+  rough: false,
   totalVisits: 0,
   avgUnitsPerDrink: 0,
   avgMlPerDrink: 0,

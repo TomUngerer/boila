@@ -16,6 +16,8 @@ export type Drink = {
 	type: DrinkType
 	country: Country
 	brewery: string
+	/** "A lager", "a shot": when you don't know which (PlainDrinks.tsx) */
+	plain?: "beer" | "wine" | "cocktail" | "shot"
 }
 
 export const useDrink = (id: number | null) => {
@@ -45,7 +47,7 @@ export const useDrinkList = () => {
 
 export const useDrinkCount = () => {
 	const { language } = useStrings()
-	return useQuery({ ...list(language), select: (all) => all.length })
+	return useQuery({ ...list(language), select: (all) => all.filter((d) => !d.plain).length })
 }
 
 export const useInsertDrink = () => {

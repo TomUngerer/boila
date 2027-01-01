@@ -9,7 +9,7 @@ import { useUpdateUserVisit } from "@/api/visits";
 import useStrings from "@/constants/strings";
 import { router, Screen, useLocalSearchParams } from "../../../router";
 import BigButton from "../../../ui/BigButton";
-import { kindOf, lastMl, type Kind } from "../../../ui/drinkSizes";
+import { kindOf, lastMl, plainMl, type Kind } from "../../../ui/drinkSizes";
 import Icon from "../../../ui/Icon";
 import { TimePick } from "../../../ui/Picks";
 import { timeOnVisit, toLocalInput } from "../../../ui/dates";
@@ -71,7 +71,7 @@ export default function NewVisitDrink() {
     if (!d) return "";
     const had = [...others, ...(editing ? [editing] : [])].reverse();
     const like = had.find((x: any) => Number(x.drink?.id) === Number(d.id)) ?? (kind ? had.find((x: any) => kindFor(x.drink?.id) === kind) : null);
-    return String(like?.amount ?? (kind ? lastMl(d.id, kind) : ""));
+    return String(like?.amount ?? (kind ? lastMl(d.id, kind) || plainMl(known(d.id)) : ""));
   };
   const ml = typed ?? suggested();
   const abv = d?.alcohol_percentage ?? known(d?.id)?.alcohol_percentage;

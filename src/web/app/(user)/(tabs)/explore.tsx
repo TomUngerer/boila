@@ -231,7 +231,7 @@ function Drinks(p: PaneProps) {
   const { mine: mineParam, type: typeParam, has: hasParam } = useLocalSearchParams<{ mine?: string; type?: string; has?: string }>();
   const has = useMemo(() => labelIds(hasParam), [hasParam]);
   const mine = isMine(mineParam) ? mineParam : null;
-  const all = useMemo(() => ((data as any[]) ?? []).map(withStrength), [data]);
+  const all = useMemo(() => ((data as any[]) ?? []).filter((d) => !d.plain).map(withStrength), [data]);
   // Beer first, as they were added. By number: the names change with the language.
   const types = useMemo(() => [...new Map<number, string>(all.filter((d) => d.type).map((d) => [d.type.id, d.type.name]))].sort((a, b) => a[0] - b[0]).map(([id, name]): [string, string] => [String(id), name]), [all]);
   const type = types.some(([id]) => id === typeParam) ? typeParam! : null;

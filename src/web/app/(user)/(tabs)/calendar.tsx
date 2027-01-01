@@ -1,3 +1,4 @@
+import { drinkName } from "../../../ui/plain";
 import { dayOf, thisDay } from "@/helpers/night";
 import { useEffect, useState, useMemo, type PointerEvent } from "react";
 import { addDays, addWeeks, format, isSameDay, isThisYear, startOfDay, startOfWeek, subDays, subWeeks, setHours, setMinutes } from "date-fns";
@@ -223,8 +224,8 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
                   <PressButton className="visit-row" onClick={() => (several ? setExpanded(true) : edit(d))} aria-expanded={several ? false : undefined}>
                     <span className="visit-row-time">{times.map((x) => <time key={x}>{x}</time>)}</span>
                     <span className="visit-row-body">
-                      <span className="visit-row-name">{d.name}</span>
-                      <span className="visit-row-sub">{ml(d.ml)}{several ? <span className="sr-only"> x{run.length}</span> : null} • {units(run.reduce((n: number, x: any) => n + (x.units ?? 0), 0))}</span>
+                      <span className="visit-row-name">{drinkName(d)}</span>
+                      <span className="visit-row-sub">{ml(d.ml)}{several ? <span className="sr-only"> x{run.length}</span> : null} • {run.some((x: any) => x.plain) ? `${t("about")} ` : ""}{units(run.reduce((n: number, x: any) => n + (x.units ?? 0), 0))}</span>
                     </span>
                     {several ? <span className="visit-row-edit visit-row-times" aria-hidden="true"><b>x{run.length}</b><Icon name="chevron-down" size={15} /></span> : null}
                   </PressButton>
@@ -275,7 +276,7 @@ function Totals({ userId, date, type }: { userId: string; date: Date; type: "day
     <section className={`total total--${type}`}>
       <h2>{title}</h2>
       <dl>
-        <div><dt>{getString("history.units").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? <SkNumber /> : nf(data?.totalUnits ?? 0)}</dd></div>
+        <div><dt>{getString("history.units").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? <SkNumber /> : `${data?.rough ? "~" : ""}${nf(data?.totalUnits ?? 0)}`}</dd></div>
         <div><dt>{getString("history.amount").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? <SkNumber /> : `${nf(litres, 2)}\u00a0L`}</dd></div>
       </dl>
     </section>

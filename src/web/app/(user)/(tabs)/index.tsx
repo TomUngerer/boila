@@ -33,6 +33,10 @@ import BeerBackdrop from "../../../ui/BeerBackdrop";
 import { beerOn, tapGlass } from "../../../ui/beerTest";
 import { useTilt } from "../../../ui/useTilt";
 import Mood from "../../../ui/Mood";
+import NightCheck from "../../../ui/NightCheck";
+import { wasChecked } from "../../../ui/nightChecked";
+import { drinkName } from "../../../ui/plain";
+import PlainDrinks from "../../../ui/PlainDrinks";
 import { useUnreadCount } from "@/api/notifications";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { Loading, ErrorNotice } from "../../../ui/State";
@@ -63,11 +67,13 @@ export default function Today() {
   // Who's out goes first, so give it a moment: arriving late, it would push the buttons down under your thumb.
   const mates = useFriendsOut(userId);
   const known = useBuddies(userId); // nobody to invite out before a first mate
+  const morning = useMorning();
   const outings = useOutings(), asked = outings.data?.asked ?? [];
   const [waited, setWaited] = useState(false);
   const [beer, setBeer] = useState(beerOn);
   const tilts = useTilt();
   const waiting = usePendingDrinks();
+  const plain = useLogDrink();
   const { had } = useNight(); // tonight's units, the ones waiting for signal included
   // The seventh quick tap turns the beer on or off; the others only make the glass wobble.
   const glass = rocking(() => {
@@ -80,7 +86,7 @@ export default function Today() {
   });
   useEffect(() => { const id = setTimeout(() => setWaited(true), 700); return () => clearTimeout(id); }, []);
 
-  if (isPending || (!isError && !waited && (known.isPending || (outings.isPending && outings.fetchStatus === "fetching") || (!visit && mates.isPending && mates.fetchStatus === "fetching")))) return <Loading />;
+  if (isPending || (!isError && !waited && (known.isPending || (outings.isPending && outings.fetchStatus === "fetching") || (!visit && ((mates.isPending && mates.fetchStatus === "fetching") || morning.coming))))) return <Loading />;
   if (isError) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
 
   // Logged with no signal: counted too, though they're still on the phone (PendingNote says so).
@@ -99,7 +105,8 @@ export default function Today() {
   const bars = new Set(((todays?.visits as any[] | undefined) ?? []).map((v) => v.location?.id).filter((id) => id != null && id !== LOCATION_HOME_ID && id !== LOCATION_AWAY_ID)).size;
   const places = bars > 1 ? <small>{t("in %{n} places", { n: bars })}</small> : null;
   // On a line of its own: it's what the life bar counts.
-  const unitsLine = <span className="today-units">{t("Total units:")} <b><CountUp value={Math.max(had ?? 0, visit?.totalUnits ?? 0)} pop /></b></span>;
+  const rough = !!today?.rough || drinks.some((d) => d.plain);
+  const unitsLine = <span className="today-units">{t("Total units:")} {rough ? `${t("about")} ` : ""}<b><CountUp value={Math.max(had ?? 0, visit?.totalUnits ?? 0)} pop /></b></span>;
 
   const select = (key: string, value: unknown) => queryClient.setQueryData(["selected", key], value);
   const logDrink = () => {
@@ -147,7 +154,7 @@ export default function Today() {
       {/* It's all in the tilting: without it, no beer. */}
       {beer && tilts ? <BeerBackdrop /> : null}
       <LifeBar />
-      {!visit ? <MorningAfter /> : null}
+      {!visit ? <MorningAfter {...morning} /> : null}
       <Outings visit={visit} />
       {/* Not out yet: where your mates are helps you choose. At a bar, your glass comes first. */}
       {!visit ? <FriendsOut max={2} /> : null}
@@ -187,6 +194,7 @@ export default function Today() {
               <BigButton tone={drunk ? "ink" : "tint"} className="today-log" onClick={logDrink} sub={say("drinks.subtitle")}>{say(drunk ? "drinks.title" : "no_drinks.title")}</BigButton>
               {drunk ? <SameAgain visit={visit} last={lastDrink} /> : null}
             </div>
+            <PlainDrinks sizes disabled={plain.isPending} onPick={(d) => plain.log(visit, d, d.ml)} />
             {/* The less usual two share a row. Black while it's the next thing to do: just arrived, nobody added yet. */}
             <div className="today-pair">
               <BigButton tone={attendees.length || drinks.length ? "grey" : "ink"} onClick={addPeople}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
@@ -244,16 +252,24 @@ function PendingNote() {
   return <p className="pending-note" role="status"><i className="fa-solid fa-cloud-arrow-up" aria-hidden="true" /> {t("%{n} waiting to send", { n: pending.length })}</p>;
 }
 
-/** The day after a night out (until the evening, for late risers), and not once you're out again: one tap to say how it went. */
-function MorningAfter() {
+/** Last night, until the evening for late risers: what was logged, and how it was. `coming`: still being asked for. */
+function useMorning() {
   const { userId } = useAuth();
-  const hour = new Date().getHours();
+  const hour = new Date().getHours(), morning = hour >= 6 && hour < 20;
   const yesterday = subDays(startOfDay(new Date()), 1);
-  const { data } = useUserVisitListByPeriod(userId, yesterday, "day");
-  const { data: mood } = useWellbeing(format(yesterday, "dd/MM/yyyy"));
-  const morning = hour >= 6 && hour < 20;
+  const nights = useUserVisitListByPeriod(userId, yesterday, "day");
+  const mood = useWellbeing(format(yesterday, "dd/MM/yyyy"));
+  const wait = (x: { isPending: boolean; fetchStatus: string }) => x.isPending && x.fetchStatus === "fetching";
+  return { yesterday, morning, visits: ((nights.data as any)?.visits ?? []) as any[], mood: mood.data, coming: morning && (wait(nights) || wait(mood)) };
+}
+
+/** The day after a night out, and not once you're out again: anything missing, then one tap to say how you feel. */
+function MorningAfter({ yesterday, morning, visits, mood }: ReturnType<typeof useMorning>) {
+  const night = format(yesterday, "dd/MM/yyyy");
+  const [checked, setChecked] = useState(() => wasChecked(night));
   // null: we know there's none yet. Undefined is still loading.
-  if (!morning || !(data as any)?.visits?.length || mood !== null) return null;
+  if (!morning || !visits.length || mood !== null) return null;
+  if (!checked) return <NightCheck night={night} visits={visits} onDone={() => setChecked(true)} />;
   return <Mood date={yesterday} title={t("How are you feeling after last night?")} className="morning-card" once />;
 }
 
@@ -266,11 +282,11 @@ function SameAgain({ visit, last }: { visit: any; last: any }) {
   const again = () => {
     if (!last || isPending) return;
     setTurns((n) => n + 1);
-    log(visit, { id: last.drink_id, name: last.name }, last.ml, { label: t("Another one logged") });
+    log(visit, { id: last.drink_id, name: drinkName(last) }, last.ml, { label: t("Another one logged") });
   };
-  const what = last ? `${last.name ?? ""} · ${fmtMl(last.ml)}` : "";
+  const what = last ? `${drinkName(last)} · ${fmtMl(last.ml)}` : "";
   return (
-    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={last?.name || t("again")}>
+    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={drinkName(last) || t("again")}>
       <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 180}deg)` }} />
     </BigButton>
   );
