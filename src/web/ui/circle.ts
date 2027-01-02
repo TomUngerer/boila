@@ -12,6 +12,8 @@ type Side = "today" | "step";
 let left: { side: Side; at: number } | null = null;
 /** The way the last `rollAway` went, until the next page has arrived. */
 let way: "on" | "back" | null = null;
+/** Today's glass has been on screen since the app opened: the first time, it slides in from the left. */
+let shown = false;
 
 const OUT = 360;
 const IN = 520;
@@ -22,6 +24,9 @@ const LEAN_PART = 0.4;
 const GAP = 45;
 /** Longer than this between the two (a slow screen, another page in between): it's just there. */
 const FRESH = 700;
+/** The app opening on Today: the circle grows for so long, and the glass sets off so long after it starts. */
+const GROW = 420;
+const GLASS_AFTER = 300;
 
 /** The steps' three circles, the one in front first. */
 const circles = (el: HTMLElement, back: boolean) => {
@@ -49,7 +54,17 @@ export function useCircle<T extends HTMLElement>(side: Side) {
     const back = (way ?? (side === "today" ? "back" : "on")) === "back"; // the phone's own back gesture doesn't say
     left = null;
     way = null;
-    if (from && from.side !== side && performance.now() - from.at < FRESH && !reducedMotion()) {
+    const first = side === "today" && !shown;
+    if (side === "today") shown = true;
+    if (first && !from && !reducedMotion()) {
+      // The circle grows up from the ground, with a little overshoot, and the glass slides onto it as it settles.
+      el.animate([
+        { scale: 0, transformOrigin: "50% 100%", easing: "cubic-bezier(0.2, 0.8, 0.3, 1)" },
+        { scale: 1.04, transformOrigin: "50% 100%", offset: 0.75, easing: "ease-in-out" },
+        { scale: 1, transformOrigin: "50% 100%" },
+      ], { duration: GROW, fill: "backwards" });
+      slideIn(el, 1, false, GLASS_AFTER);
+    } else if (from && from.side !== side && performance.now() - from.at < FRESH && !reducedMotion()) {
       if (side === "today") slideIn(el, back ? -1 : 1);
       else {
         // The pin's own entrance is for when it doesn't roll in.

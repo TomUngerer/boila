@@ -28,6 +28,7 @@ import type * as lib_menu from "../lib/menu.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_opens from "../lib/opens.js";
 import type * as lib_paris from "../lib/paris.js";
+import type * as lib_removePlace from "../lib/removePlace.js";
 import type * as lib_units from "../lib/units.js";
 import type * as likes from "../likes.js";
 import type * as menus from "../menus.js";
@@ -69,6 +70,7 @@ declare const fullApi: ApiFromModules<{
   "lib/notify": typeof lib_notify;
   "lib/opens": typeof lib_opens;
   "lib/paris": typeof lib_paris;
+  "lib/removePlace": typeof lib_removePlace;
   "lib/units": typeof lib_units;
   likes: typeof likes;
   menus: typeof menus;

@@ -16,7 +16,7 @@ import { toast } from "./toast";
 /** In a row: how wide one is, and how far the next one lies from it. */
 const SIZE = 46, STEP = 34;
 /** How many of one colour its stack shows; the number under it says them all. */
-const TALL = 10;
+const TALL = 5;
 const FOR: [CapFor, string][] = [["place", "A place added or corrected"], ["drink", "A drink added or corrected"], ["menu", "What a place serves"], ["invite", "Someone who joined with your link"], ["visit", "A bar you went to for the first time"]];
 
 /** In a row, newest first, as long as there's room for them all; then in stacks, one for each colour, like poker chips. */

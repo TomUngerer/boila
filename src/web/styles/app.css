@@ -2018,6 +2018,11 @@ button.item[aria-pressed="true"],
 .hours dd {
 	order: 2;
 	margin: 0;
+	/* Two ranges in a day: one under the other, the dots level with the first. */
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 }
@@ -3989,8 +3994,9 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 @media (hover: hover) and (pointer: fine) {.slot:hover { --floor: #dfe5e7; background: var(--floor); } .slot:hover { color: #4a4c4e; } }
 @media (prefers-color-scheme: dark) {.slot, .photo-pick:has(.photo-empty) { --floor: #18191b; --wall: #08090a; border-color: #4a4d53; }
 .slot, .photo-pick .photo-empty { color: #8e9095; }
-.slot:hover { --floor: #1d1e21; color: #8e9095; }
 }
+/* Only with a mouse: on a phone a tap would leave it lit until the next one. */
+@media (hover: hover) and (pointer: fine) and (prefers-color-scheme: dark) { .slot:hover { --floor: #1d1e21; color: #8e9095; } }
 @media (prefers-reduced-motion: reduce) {.slot { transition: none; } }
 
 /* The visit form's drinks: the Calendar's rows, smaller, on one line. */
@@ -4851,6 +4857,10 @@ a.today-place { position: relative; }
 .me-corners.me-corners { position: relative; top: auto; }
 .me-corners.me-corners .me-round { translate: none; scale: none; }
 .me-round small { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); color: var(--muted); font: 400 13px/1.1 var(--font); white-space: nowrap; }
+/* Pressed, the button goes down onto its lip; its word stays where it is, under it. */
+.me-corners .me-round small { transition: transform 0.12s ease-out; }
+.me-corners .me-round:is(:active, [data-down]) small { transform: translateX(-50%) translateY(calc(-1 * var(--lip))); }
+@media (prefers-reduced-motion: reduce) { .me-corners .me-round small { transition: none; } }
 /* A small phone, the morning after: how it went, then the button. The greeting can wait. */
 @media (max-height: 700px) { .today:has(> .morning-card) :is(.today-hi, .today-where) { display: none; } .today:has(> .morning-card) .morning-card { margin-bottom: 0; } }
 

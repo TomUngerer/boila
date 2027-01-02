@@ -4,7 +4,8 @@
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { requireAdmin, requireEditor } from "./lib/auth";
+import { getMember, requireAdmin, requireEditor } from "./lib/auth";
+import { placeUsed, removePlace } from "./lib/removePlace";
 import { tellLive } from "./lib/notify";
 import { byNum, lookUp, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
 
@@ -200,4 +201,31 @@ export const updateOpeningHours = mutation({
 export const updateHappyHours = mutation({
   args: { id: v.number(), data: hoursInput },
   handler: (ctx, args) => replaceHours(ctx, "happyHours", args.id, args.data),
+});
+
+// ---------------------------------------------------------------- delete
+
+/** May an admin delete this place? Never home or away, and only one nobody has been to. False for everyone else. */
+export const deletable = query({
+  args: { id: v.number() },
+  returns: v.boolean(),
+  handler: async (ctx, { id }) => {
+    if (!(await getMember(ctx))?.isAdmin) return false;
+    const l = await byNum(ctx, "locations", id);
+    return !!l && !l.special && !(await placeUsed(ctx, l));
+  },
+});
+
+/** Admins only: a place that's there twice, closed for good or added by mistake. */
+export const deleteLocation = mutation({
+  args: { id: v.number() },
+  returns: v.null(),
+  handler: async (ctx, { id }) => {
+    await requireAdmin(ctx);
+    const l = await mustNum(ctx, "locations", id);
+    if (l.special) throw new ConvexError({ code: "SPECIAL", message: "This place can't be deleted." });
+    if (await placeUsed(ctx, l)) throw new ConvexError({ code: "VISITED", message: "Someone has been to this place, so it can't be deleted." });
+    await removePlace(ctx, l);
+    return null;
+  },
 });

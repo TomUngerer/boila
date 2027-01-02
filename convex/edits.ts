@@ -4,6 +4,7 @@
  * someone an editor by giving them the Boilà cap (setEditor), and is asked to when they have the points.
  * What members add (a new place or drink) shows straight away, and is listed here too, to look over.
  */
+import { placeUsed, removePlace } from "./lib/removePlace";
 import { ConvexError, v, type Infer } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
@@ -355,14 +356,10 @@ export const removeAdded = mutation({
     }
     const row = await find(ctx, e.kind, e.num);
     if (row && e.kind === "place") {
-      const l = row._id as Id<"locations">;
-      const used = (await ctx.db.query("visits").withIndex("by_location_time", (q) => q.eq("locationId", l)).first())
-        ?? (await ctx.db.query("crawls").take(500)).find((c) => c.locationIds.includes(l));
-      if (used) throw new ConvexError({ code: "IN_USE", message: "Already in use." });
-      for (const table of ["openingHours", "happyHours", "favouriteLocations", "dislikedLocations", "beenLocations", "locationDrinks"] as const) {
-        for (const r of await ctx.db.query(table).withIndex("by_location", (q: any) => q.eq("locationId", l)).take(1000)) await ctx.db.delete(table, r._id as any);
-      }
-      await ctx.db.delete("locations", l);
+      const l = (await ctx.db.get("locations", row._id as Id<"locations">))!;
+      if (await placeUsed(ctx, l)) throw new ConvexError({ code: "IN_USE", message: "Already in use." });
+      await ctx.db.patch("edits", id, { status: "refused", reviewedBy: me._id }); // kept: it says who added it
+      await removePlace(ctx, l);
     } else if (row) {
       const d = row._id as Id<"drinks">;
       if (await ctx.db.query("visitDrinks").withIndex("by_drink_time", (q) => q.eq("drinkId", d)).first()) throw new ConvexError({ code: "IN_USE", message: "Already in use." });

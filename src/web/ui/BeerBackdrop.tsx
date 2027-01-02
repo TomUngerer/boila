@@ -23,6 +23,9 @@ const CLOUDY = 0.72;
 const FIZZ_FOR = 5, FLAT = 0.5, GROW_FOR = 4, SINK_FOR = 4;
 /** The pint as it was when Today was last open: coming back to it doesn't pour a new one. */
 const pint: { level: number | null; fizz: number; head: number } = { level: null, fizz: 1, head: 0.65 };
+/** The first time Today opens, the beer pours in with the glass: up from the bottom in so many seconds. */
+let poured = false;
+const POUR = 0.7;
 
 type Bubble = { x: number; y: number; r: number; v: number; phase: number };
 
@@ -67,6 +70,7 @@ export default function BeerBackdrop() {
     const head = document.createElement("canvas"), foam = head.getContext("2d")!;
     let W = 0, H = 0, full = 0, dpr = 1, frame = 0, last = 0, fedUntil = 0, slope = 0, aim = 0, height = -1;
     let lean = 0, sway = 0; // how far the surface leans now, and how fast that's changing
+    let pour = -1; // seconds into the first pour; -1 when there's none
     const bubbles: Bubble[] = [];
     let springs: number[] = [];
 
@@ -93,10 +97,14 @@ export default function BeerBackdrop() {
 
     /** The beer follows the tilt as one: a little past it, back, and still. */
     const step = (dt: number) => {
-      height += (goal() - height) * Math.min(1, dt * 1.6);
+      if (pour >= 0) {
+        // Fast at first, easing in to its level, as the glass does.
+        height = goal() * (1 - (1 - pour / POUR) ** 3);
+        if (pour === POUR) pour = -1;
+      } else height += (goal() - height) * Math.min(1, dt * 1.6);
       sway += ((slope - lean) * SWING * SWING - 2 * CALM * SWING * sway) * dt;
       lean += sway * dt;
-      return Math.abs(goal() - height) > 0.5 || Math.abs(sway) > 0.008 || Math.abs(slope - lean) > 0.001;
+      return pour >= 0 || Math.abs(goal() - height) > 0.5 || Math.abs(sway) > 0.008 || Math.abs(slope - lean) > 0.001;
     };
 
     const draw = (now: number) => {
@@ -175,7 +183,8 @@ export default function BeerBackdrop() {
     };
 
     const tick = (now: number) => {
-      const dt = Math.min(0.033, (now - last) / 1000 || 0.016);
+      const real = Math.max(0, (now - last) / 1000) || 0.016, dt = Math.min(0.033, real);
+      if (pour >= 0) pour = Math.min(POUR, pour + Math.min(0.1, real)); // by the clock: as quick on a slow phone
       last = now;
       let moving = false;
       for (let k = 0; k < 4; k++) moving = step(dt / 4) || moving; // small steps: the waves stay steady
@@ -202,7 +211,12 @@ export default function BeerBackdrop() {
     };
     wake.current = (knock) => {
       if (pint.level === null) return; // tonight's drinks aren't in yet
-      if (height < 0) height = goal();
+      if (height < 0) {
+        height = goal();
+        // Poured once a page load: it rocks a little as it comes up, then settles.
+        if (!poured && !calm) { height = 0; pour = 0; sway += 0.35; }
+        poured = true;
+      }
       if (calm) { height = goal(); pint.head = FLAT; draw(0); return; }
       // A drink gone: the rest rocks.
       if (knock) sway += 0.5;

@@ -88,8 +88,8 @@ export function sendOff(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near =
   }
 }
 
-/** The next one slides in as from a barman's hand: fast, slower and slower, then it stops and tips a little the way it was going. */
-export function slideIn(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near = false) {
+/** The next one slides in as from a barman's hand: fast, slower and slower, then it stops and tips a little the way it was going. `delay`: in ms, for what comes before it. */
+export function slideIn(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near = false, delay = 0) {
   if (reducedMotion()) return;
   const duration = 440, all = [glasses].flat();
   for (const glass of all) {
@@ -101,11 +101,11 @@ export function slideIn(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near =
       { opacity: 1, offset: near ? 0.5 : 0.3 },
       { translate: `${to * 5}px`, opacity: 1, offset: 0.86, easing: "ease-out" },
       { translate: "0", opacity: 1 },
-    ], { duration, id: "slide" });
+    ], { duration, delay, fill: "backwards", id: "slide" });
   }
   // Its slide is felt, lighter and lighter; then it lands.
-  knocks([0, 45, 95, 155, 230].map((at, i) => ({ at, ms: 5 - Math.min(i, 3) })));
-  landing = window.setTimeout(() => { if (all[0]?.isConnected) settle(all, [7, -4, 2, -0.8].map((d) => d * to), 600); }, duration * 0.8);
+  knocks([0, 45, 95, 155, 230].map((at, i) => ({ at: at + delay, ms: 5 - Math.min(i, 3) })));
+  landing = window.setTimeout(() => { if (all[0]?.isConnected) settle(all, [7, -4, 2, -0.8].map((d) => d * to), 600); }, delay + duration * 0.8);
 }
 
 /** How long it takes to leave for a check-in's steps, in ms: it draws back and tips a little first, then goes, flat on the bar again. Its circle stays. */
