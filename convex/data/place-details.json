@@ -9,6 +9,31 @@
    "website": "https://asile404.org/"
   }
  ],
+ "addresses": [
+  {"osmId": "node/2010715825", "name": "Brasserie d'Ambrine", "address": "69 Place Jean Jaurès", "postcode": "13006"},
+  {"osmId": "node/6529828436", "name": "Droit au fût", "address": "40 Boulevard Jacques Saadé", "postcode": "13002"},
+  {"osmId": "way/561898147", "name": "Foyer des marins", "address": "Môle Léon Gourret, poste 162", "postcode": "13015"},
+  {"osmId": "node/12122540508", "name": "Julis", "address": "2 Rue Vauvenargues", "postcode": "13007"},
+  {"osmId": "node/9905792826", "name": "La cabane des amis", "address": "1 Avenue Pierre Mendès France", "postcode": "13008"},
+  {"osmId": "node/5150050206", "name": "La Fée Verte", "address": "23 Place Thiars", "postcode": "13001"},
+  {"osmId": "node/12879296908", "name": "La Guinguette du Fort", "address": "2 Boulevard Charles Livon", "postcode": "13007"},
+  {"osmId": "node/2027947248", "name": "La place des canailles", "address": "10 Place de la Joliette", "postcode": "13002"},
+  {"osmId": "node/13106564390", "name": "Le Bon Air", "address": "Rue Fort du Sanctuaire", "postcode": "13006"},
+  {"osmId": "node/7059664885", "name": "Le Colombia Brasserie Cinq-Avenues", "address": "2 Place Maréchal Foch", "postcode": "13004"},
+  {"osmId": "node/3571160493", "name": "Le Safari", "address": "Centre commercial Le Merlan, Avenue Prosper Mérimée", "postcode": "13014"},
+  {"osmId": "node/14509352992", "name": "My Beers", "address": "4 Place Henri Verneuil", "postcode": "13002"},
+  {"osmId": "node/13105826234", "name": "Reverso", "address": "9 Quai du Lazaret", "postcode": "13002"},
+  {"osmId": "node/6653382186", "name": "Rowing Club", "address": "34 Boulevard Charles Livon", "postcode": "13007"},
+  {"osmId": "node/5519253226", "name": "Barta", "address": "83 Avenue de la Pointe Rouge", "postcode": "13008"},
+  {"osmId": "node/7128007865", "name": "Brasserie des Calanques", "address": "Centre commercial Leclerc, Chemin de Sormiou", "postcode": "13009"},
+  {"osmId": "node/2135488763", "name": "Cabaret Aléatoire", "address": "41 Rue Jobin", "postcode": "13003"},
+  {"osmId": "node/4244949660", "name": "cave de Redon", "address": "11 Boulevard du Redon", "postcode": "13009"},
+  {"osmId": "node/5130614310", "name": "Compagnie des Vins et des Spiritueux", "address": "1 Rue Augustin Fresnel", "postcode": "13013"},
+  {"osmId": "way/157618363", "name": "L'Affranchi", "address": "212 Boulevard de Saint-Marcel", "postcode": "13011"},
+  {"osmId": "node/3761373554", "name": "La Salle des Machines", "address": "41 Rue Jobin", "postcode": "13003"},
+  {"osmId": "way/153536194", "name": "Le Millenium", "address": "141 Route Léon Lachamp", "postcode": "13009"},
+  {"osmId": "node/5809589153", "name": "Les Caves de Vaufrèges", "address": "141 Route Léon Lachamp", "postcode": "13009"}
+ ],
  "places": [
   {
    "osmId": "node/1749560847",

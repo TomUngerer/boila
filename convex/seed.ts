@@ -436,7 +436,7 @@ export const fillPlaces = internalMutation({
 });
 
 /**
- * Fills what's still empty in the places of convex/data/place-details.json: phone, website, Instagram, hours, happy hours, and
+ * Fills what's still empty in the places of convex/data/place-details.json: address, phone, website, Instagram, hours, happy hours, and
  * their amenities. Safe on the live database: nothing already there changes, a place that has another name now is left alone,
  * and one that members have corrected gets no amenities. `check: true` only says what it would do. Can be run again.
  *
@@ -454,6 +454,13 @@ export const fillDetails = internalMutation({
       if (!l || l.website !== d.website) continue;
       if (!check) await ctx.db.patch("locations", l._id, { website: undefined });
       said.push(`${d.name}: its website is gone, removed`);
+    }
+    for (const d of details.addresses) {
+      const l = await place(d.osmId);
+      if (l?.name !== d.name) { said.push(`${d.name}: left alone (${l ? `now ${l.name}` : "not here"})`); continue; }
+      if (l.address || (l.postcode && l.postcode !== d.postcode)) continue;
+      if (!check) await ctx.db.patch("locations", l._id, { address: d.address, postcode: d.postcode });
+      said.push(`${d.name}: ${d.address}, ${d.postcode}`);
     }
     type Hour = { days: number[]; open: string; close: string };
     const places: { osmId: string; name: string; phone?: string; website?: string; instagram?: string; hours?: Hour[]; happy?: Hour[]; attrs?: string[] }[] = details.places;
