@@ -1,5 +1,5 @@
 import { thisDay } from "@/helpers/night";
-import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes } from "react";
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type HTMLAttributes, type Ref } from "react";
 import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
@@ -14,10 +14,10 @@ import useStrings from "@/constants/strings";
 import { Link, router, Screen } from "../../../router";
 import PlaceLink from "../../../ui/PlaceLink";
 import { notAPlace, placeName } from "../../../ui/placePage";
-import { rocking, sendOff, slideIn } from "../../../ui/clink";
+import { LANDED, nextGlass, rocking, sendOff, slideIn } from "../../../ui/clink";
 import BigButton from "../../../ui/BigButton";
 import { AnyGlass } from "../../../ui/drink/BeerAmount";
-import { KINDS, savedGlass, saveGlass } from "../../../ui/drink/glasses";
+import { KINDS, savedGlass, saveGlass, type Kind } from "../../../ui/drink/glasses";
 import { rollAway, useCircle } from "../../../ui/circle";
 import { CountUp } from "../../../ui/motion";
 import { usePendingDrinks } from "../../../ui/pendingDrinks";
@@ -43,6 +43,7 @@ import { Loading, ErrorNotice } from "../../../ui/State";
 import { toast } from "../../../ui/toast";
 import { haptic } from "../../../ui/haptics";
 import { nf, currentLang, t, ml as fmtMl, unitWord } from "../../../ui/i18n";
+import { fmtSize } from "../../../ui/drinkSizes";
 import { useLogDrink } from "../../../ui/useLogDrink";
 
 /** Its numbers stand out. */
@@ -74,6 +75,7 @@ export default function Today() {
   const tilts = useTilt();
   const waiting = usePendingDrinks();
   const plain = useLogDrink();
+  const pour = useRef<(next: Kind) => void>(null);
   const { had } = useNight(); // tonight's units, the ones waiting for signal included
   // The seventh quick tap turns the beer on or off; the others only make the glass wobble.
   const glass = rocking(() => {
@@ -169,7 +171,7 @@ export default function Today() {
           {visit && !here ? <p className="today-none">{t(all ? "nothing here yet" : "nothing yet")}</p> : null}
         </div>
         {me?.ninja ? <Link href="/settings" className="today-private"><Icon name="ninja" size={16} /> {t("Ninja mode")}</Link> : visit?.is_private ? <p className="today-private"><Icon name="ninja" size={16} /> {t("Private visit")}</p> : null}
-        <TodayGlass units={visit?.totalUnits ?? 0} drunk={ml > 0} touch={glass} />
+        <TodayGlass units={visit?.totalUnits ?? 0} drunk={ml > 0} touch={glass} pour={pour} />
         {here ? (
           <p className="today-amount">
             {t("You've had")}{" "}
@@ -194,7 +196,7 @@ export default function Today() {
               <BigButton tone={drunk ? "ink" : "tint"} className="today-log" onClick={logDrink} sub={say("drinks.subtitle")}>{say(drunk ? "drinks.title" : "no_drinks.title")}</BigButton>
               {drunk ? <SameAgain visit={visit} last={lastDrink} /> : null}
             </div>
-            <PlainDrinks sizes disabled={plain.isPending} onPick={(d) => plain.log(visit, d, d.ml)} />
+            <PlainDrinks title sizes disabled={plain.isPending} onPick={(d) => { pour.current?.(d.plain); plain.log(visit, d, d.ml, { label: `${t("Logged")} · ${fmtSize(d.ml)}` }); }} />
             {/* The less usual two share a row. Black while it's the next thing to do: just arrived, nobody added yet. */}
             <div className="today-pair">
               <BigButton tone={attendees.length || drinks.length ? "grey" : "ink"} onClick={addPeople}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
@@ -220,8 +222,8 @@ export default function Today() {
   );
 }
 
-/** Your glass, on a circle that gives way to the check-in steps'. The arrows slide another kind along the bar. */
-function TodayGlass({ units, drunk, touch }: { units: number; drunk: boolean; touch: HTMLAttributes<HTMLSpanElement> }) {
+/** Your glass, on a circle that gives way to the check-in steps'. The arrows slide another kind along the bar. `pour`: another drink of that kind; its glass comes first if another is there. */
+function TodayGlass({ units, drunk, touch, pour }: { units: number; drunk: boolean; touch: HTMLAttributes<HTMLSpanElement>; pour: Ref<(next: Kind) => void> }) {
   const circle = useCircle<HTMLSpanElement>("today");
   const [kind, setKind] = useState(savedGlass);
   const slid = useRef<1 | -1 | null>(null);
@@ -229,14 +231,26 @@ function TodayGlass({ units, drunk, touch }: { units: number; drunk: boolean; to
     if (slid.current && circle.current) slideIn(circle.current, slid.current);
     slid.current = null;
   }, [kind, circle]);
-  /** The next one comes from the side of the arrow. */
-  const change = (by: 1 | -1) => {
-    const next = KINDS[(KINDS.indexOf(kind) + by + KINDS.length) % KINDS.length], to = by === 1 ? -1 : 1;
+  const show = (next: Kind, by: 1 | -1) => {
+    const to = by === 1 ? -1 : 1;
     if (circle.current) sendOff(circle.current, to);
     slid.current = to;
     saveGlass(next);
     setKind(next);
   };
+  /** The next one comes from the side of the arrow. */
+  const change = (by: 1 | -1) => show(KINDS[(KINDS.indexOf(kind) + by + KINDS.length) % KINDS.length], by);
+  const wait = useRef(0);
+  useEffect(() => () => clearTimeout(wait.current), []);
+  useImperativeHandle(pour, () => (next) => {
+    clearTimeout(wait.current);
+    if (next === kind) return nextGlass();
+    // From the side where it's closer, as the arrows would.
+    const on = (KINDS.indexOf(next) - KINDS.indexOf(kind) + KINDS.length) % KINDS.length;
+    show(next, on <= KINDS.length / 2 ? 1 : -1);
+    // The first drink here isn't followed by another: it just fills its glass.
+    if (units) wait.current = window.setTimeout(nextGlass, LANDED);
+  });
   const arrow = (by: 1 | -1) => (
     <button type="button" className="glass-arrow" aria-label={t(by === 1 ? "Next glass" : "Previous glass")} onClick={() => change(by)}>
       <svg viewBox="0 0 14 18" width="14" height="18" aria-hidden="true" style={by === 1 ? undefined : { transform: "scaleX(-1)" }}><path d="M3 3 11 9 3 15Z" fill="currentColor" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" /></svg>
@@ -277,17 +291,15 @@ function MorningAfter({ yesterday, morning, visits, mood }: ReturnType<typeof us
 function SameAgain({ visit, last }: { visit: any; last: any }) {
   const { getString } = useStrings();
   const { log, isPending } = useLogDrink();
-  // The icon turns once per tap.
-  const [turns, setTurns] = useState(0);
   const again = () => {
     if (!last || isPending) return;
-    setTurns((n) => n + 1);
+    nextGlass();
     log(visit, { id: last.drink_id, name: drinkName(last) }, last.ml, { label: t("Another one logged") });
   };
   const what = last ? `${drinkName(last)} · ${fmtMl(last.ml)}` : "";
   return (
-    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={drinkName(last) || t("again")}>
-      <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 180}deg)` }} />
+    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={drinkName(last) || undefined}>
+      {getString("home.latest_visit.same_again")}
     </BigButton>
   );
 }

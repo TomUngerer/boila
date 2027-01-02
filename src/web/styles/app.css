@@ -3614,7 +3614,6 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 @media (prefers-reduced-motion: reduce) { .picker .item, .picker .tile { transition: none; } }
 
 /* ------------------------------------------------ Explore, in the pickers' look */
-.same-again-icon { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 .slab .segmented { gap: 10px; padding: 0 0 4px; border-radius: 0; background: none; }
 .slab .segmented-thumb { display: none; }
 .slab .segmented button, .explore .map-chip, .slab .btn, .slab .section-link, .explore .map-card-text { font: 400 16px/1.15 var(--font); letter-spacing: 0; }
@@ -3645,7 +3644,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 	.slab .segmented button[aria-pressed="true"] { --face: #ececee; color: #222222; }
 	.slab .btn { --face: #4a4d55; --edge-c: #2a2c31; color: #ececee; }
 }
-@media (prefers-reduced-motion: reduce) { .same-again-icon, .slab .segmented button, .explore .map-chip, .explore .map-card, .slab .btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .slab .segmented button, .explore .map-chip, .explore .map-card, .slab .btn { transition: none; } }
 
 /* The search box: square, a wide grey edge, a blinking cursor and a dark button that sinks.
    On phones it's at the bottom, above the tab bar (or the keyboard: useAboveKeyboard). */
@@ -4841,9 +4840,9 @@ a.today-place { position: relative; }
 .today:has(> .morning-card) .today-glass { gap: 6px; }
 
 /* "Again" names the drink. */
-.same-again.same-again { flex: 0 0 104px; padding-inline: 8px; gap: 5px; }
-.same-again > span { display: inline-flex; }
-.same-again small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 16px; line-height: 1.05; text-wrap: balance; }
+.same-again.same-again { flex: 0 0 118px; padding-inline: 8px; gap: 4px; }
+.same-again > span { font-size: 20px; line-height: 1; text-wrap: balance; }
+.same-again.same-again small { color: #a35800; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 16px; line-height: 1.05; text-wrap: balance; }
 
 /* As big as a thumb, without looking any bigger. */
 .search-go, .menu-add, .steps-item { position: relative; }
@@ -4869,15 +4868,23 @@ a.today-place { position: relative; }
 .btn.btn[data-in]:active { filter: brightness(0.94); }
 
 /* A lager, wine, a cocktail or a shot, when you don't know which. */
-.plains { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
-.plains.plains.plains .big { --lip: 5px; width: auto; align-self: stretch; min-height: 64px; padding: 8px 2px; gap: 4px; font-size: 15px; }
-.plains .big small { font-size: 13px; }
+.plains { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+.plains > p { grid-column: 1 / -1; margin: 2px 0 6px; text-align: center; font-size: 15px; line-height: 1.1; color: var(--muted); }
+/* Under "Another one?", not under the whole row (.same-again is 118px, 10px away). */
+.today-row:has(.same-again) + .plains > p { padding-right: 128px; text-wrap: balance; }
+.plain-drink { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 4px 0; border: 0; background: none; color: var(--ink); font: 400 15px/1.1 var(--font); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Pressed, only the circle goes down: its name stays still. */
+.plain-glass { --lip: 4px; --face: #ffffff; --edge-c: #cdd4d6; display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: var(--lip); border-radius: 50%; background: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.plain-drink:is(:active, [data-down]) .plain-glass { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
+.plain-drink:disabled { opacity: 0.5; cursor: default; }
+@media (prefers-color-scheme: dark) { .plain-glass { --face: #34363b; --edge-c: #1f2023; } }
+@media (prefers-reduced-motion: reduce) { .plain-glass { transition: none; } }
 
 /* The morning after: what was logged, and what was forgotten. */
 .night-check { display: grid; gap: 12px; text-align: center; }
 .night-check > p { margin: 0; }
 .night-check .big { width: 100%; }
-.night-check .plains .big { --face: var(--bg); }
+.night-check .plain-glass { --face: var(--bg); }
 .night-bar { text-align: left; }
 .night-bar h3 { margin: 0 0 2px; font: 400 16px/1.2 var(--font); }
 .night-bar p { margin: 0; }

@@ -108,25 +108,71 @@ export function slideIn(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near =
   landing = window.setTimeout(() => { if (all[0]?.isConnected) settle(all, [7, -4, 2, -0.8].map((d) => d * to), 600); }, delay + duration * 0.8);
 }
 
+/** How long the foam takes to go, and how soon after it leaves the drinking starts; how long a glass takes to be drunk up, then stands there empty, in ms. */
+const BLOWN = 520, SIP = 380, DRUNK = 650, EMPTY = 160;
+/** What's left in a glass goes down; its foam is blown off first, in one puff to the left. Answers how long that takes, 0 when there's nothing to drink. Cancelling the moves fills it again, with what's in it by then. */
+function drinkUp(it: HTMLElement): { ms: number; moves: Animation[] } {
+  const inside = it.querySelector<HTMLElement>("[data-dry]");
+  // A bottle or a can doesn't show what's in it: it's just swapped.
+  if (!inside) return { ms: it.querySelector(".glass-liquid, .glass-drink") ? 0 : 120, moves: [] };
+  const foam = it.querySelector<HTMLElement>(".glass-foam"), wait = foam?.hasAttribute("data-on") ? SIP : 0;
+  const now = getComputedStyle(inside), down = { duration: DRUNK, delay: wait, easing: "cubic-bezier(0.45, 0, 0.4, 1)", fill: "forwards" } as const, dry = inside.dataset.dry;
+  const moves = [
+    // The mug's goes down by its height (and the line of foam on it, last), the others' by sliding.
+    dry ? inside.animate([{ translate: now.translate }, { translate: dry }], down) : inside.animate([{ height: now.height, opacity: 1 }, { opacity: 1, offset: 0.9 }, { height: "0px", opacity: 0 }], down),
+    // Held out of sight until the next glass, even if this drink is the one that fills it.
+    foam?.animate(wait ? [
+      { opacity: 1, transform: "none", filter: "blur(0)" },
+      { opacity: 1, transform: "translate(-62%, -7%) scale(1.14, 0.88) rotate(-5deg)", filter: "blur(0.3px)", offset: 0.4 },
+      { opacity: 0, transform: "translate(-98%, -16%) scale(1.2, 1) rotate(-9deg)", filter: "blur(2.5px)" },
+    ] : { opacity: [0, 0] }, { duration: BLOWN, easing: "cubic-bezier(0.15, 0.6, 0.4, 1)", fill: "forwards" }),
+  ];
+  return { ms: wait + DRUNK + EMPTY, moves: moves.filter((m) => !!m) };
+}
+
+/** When a glass that just slid in stands on its place, in ms. */
+export const LANDED = 620;
+let changing = false;
+/** Another one, without leaving Today: drunk up, the glass goes off to the left and the next one comes from the right. */
+export function nextGlass() {
+  const glass = [...document.querySelectorAll<HTMLElement>(".today-glass .glass--disc")].find((e) => e.offsetWidth), it = glass?.querySelector<HTMLElement>(HERE);
+  if (!glass || !it || changing || reducedMotion()) return;
+  const { ms, moves } = drinkUp(it);
+  if (!ms) return; // empty: it fills up by itself
+  changing = true;
+  const done = () => { changing = false; moves.forEach((m) => m.cancel()); };
+  setTimeout(() => {
+    if (!it.isConnected) return done(); // another kind was picked, or another screen
+    moves.push(...slideAway(glass, -1, FINISHED));
+    setTimeout(() => {
+      done();
+      if (it.isConnected) slideIn(glass, -1, false, 90);
+    }, FINISHED);
+  }, ms);
+}
+
 /** How long it takes to leave for a check-in's steps, in ms: it draws back and tips a little first, then goes, flat on the bar again. Its circle stays. */
 export const AWAY = 400;
-export function slideAway(glass: HTMLElement, to: 1 | -1): Animation[] {
+/** Once it's been drunk up, it takes its time: a longer run-up, leaning further back. */
+const FINISHED = 820;
+export function slideAway(glass: HTMLElement, to: 1 | -1, duration = AWAY): Animation[] {
   clearTimeout(landing);
   stop();
-  const it = glass.querySelector<HTMLElement>(HERE), going = "cubic-bezier(0.5, 0, 0.9, 0.6)", ready = 0.42;
+  const it = glass.querySelector<HTMLElement>(HERE), going = "cubic-bezier(0.5, 0, 0.9, 0.6)";
+  const long = duration > AWAY, ready = long ? 0.66 : 0.42, after = (part: number) => ready + (1 - ready) * part;
   const moves = [
     it?.animate([
       { translate: "0", opacity: 1, easing: "cubic-bezier(0.3, 0, 0.3, 1)" },
-      { translate: `${-to * 14}px`, opacity: 1, offset: ready, easing: going },
-      { opacity: 1, offset: 0.65 },
+      { translate: `${-to * (long ? 22 : 14)}px`, opacity: 1, offset: ready, easing: going },
+      { opacity: 1, offset: after(0.4) },
       { translate: `${to * SLIDE}px`, opacity: 0 },
-    ], { duration: AWAY, fill: "forwards" }),
+    ], { duration, fill: "forwards" }),
     rock(glass)?.animate([
       { transformOrigin: corner(glass, -to), rotate: "0deg", easing: "cubic-bezier(0.3, 0, 0.3, 1)" },
-      { transformOrigin: corner(glass, -to), rotate: `${-to * 7}deg`, offset: ready, easing: "ease-in" },
-      { transformOrigin: corner(glass, -to), rotate: "0deg", offset: 0.7 },
+      { transformOrigin: corner(glass, -to), rotate: `${-to * (long ? 13 : 7)}deg`, offset: ready, easing: "ease-in" },
+      { transformOrigin: corner(glass, -to), rotate: "0deg", offset: after(0.5) },
       { transformOrigin: corner(glass, -to), rotate: "0deg" },
-    ], { duration: AWAY, fill: "forwards" }),
+    ], { duration, fill: "forwards" }),
   ];
   return moves.filter((m) => !!m);
 }

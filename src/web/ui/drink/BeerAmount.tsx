@@ -56,7 +56,7 @@ function Mug({ fill, size, on }: { fill: number; size: number; on: boolean }) {
       <span className="glass glass-rock" style={box}>
         <span className="glass-inside" style={{ width: size * 0.46, height: size * 0.95 }}>
           {/* Until it's full, its surface stays level while the glass tips (clink.ts). A full one has its foam on top. */}
-          <span className="glass-liquid" data-level={(fill > 0 && fill < 1) || undefined} style={{ height: `${(on ? fill : 0) * 100}%` }} />
+          <span className="glass-liquid" data-dry={fill > 0 ? "" : undefined} data-level={(fill > 0 && fill < 1) || undefined} style={{ height: `${(on ? fill : 0) * 100}%` }} />
         </span>
         <svg viewBox="0 0 129.29 180.67" height={size} style={{ marginLeft: size * 0.14 }}><path className="glass-shade" d={MUG.shade} fill="#222222" opacity="0.2" /><path d={MUG.body} fill="#222222" /><path d={MUG.handle} fill="#222222" /></svg>
         <img className="glass-foam" data-still={still || undefined} data-on={(on && fill >= 1) || undefined} src="/assets/images/mug-foam.svg" alt="" style={{ height: size * 0.6, bottom: size * 0.605 }} />
@@ -94,7 +94,7 @@ function Level({ drink, id, x, far, px, fill }: { drink: NonNullable<Glass["drin
     <>
       <clipPath id={id}><path d={drink.inside} /></clipPath>
       <g clipPath={`url(#${id})`}>
-        <g className="glass-drink" data-level style={{ translate: `0 ${none + (drink.full - none) * fill}px` }}>
+        <g className="glass-drink" data-level data-dry={fill > 0 ? `0 ${none}px` : undefined} style={{ translate: `0 ${none + (drink.full - none) * fill}px` }}>
           <rect x={x - far} width={far * 2} height={far} fill={drink.colour} />
           {drink.light ? <rect x={x - far} width={far * 2} height={2.5 / px} fill={drink.light} /> : null}
         </g>
