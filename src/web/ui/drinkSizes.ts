@@ -15,20 +15,21 @@ export const SIZES: Record<"beer" | "wine" | "spirit" | "cocktail", Size[]> = {
     { ml: 500, label: "Pint", icon: "/assets/images/quickadd-mug.svg" },
   ],
   wine: [
-    { ml: 120, label: "Glass", icon: "/assets/images/quickadd-wine-glass.svg" },
-    { ml: 250, label: "Small jug", icon: "/assets/images/wine-bottle.svg", scale: 0.7 },
-    { ml: 500, label: "Jug", icon: "/assets/images/wine-bottle.svg", scale: 0.85 },
-    { ml: 750, label: "Bottle", icon: "/assets/images/wine-bottle.svg" },
+    // Glasses only: a jug or a bottle is usually shared, and "Other size" takes one that wasn't.
+    { ml: 120, label: "Small glass", icon: "/assets/images/quickadd-wine-glass.svg", scale: 0.7 },
+    { ml: 180, label: "Medium glass", icon: "/assets/images/quickadd-wine-glass.svg", scale: 0.85 },
+    { ml: 250, label: "Large glass", icon: "/assets/images/quickadd-wine-glass.svg" },
   ],
   spirit: [
-    { ml: 20, label: "Single", icon: "/assets/images/quickadd-schooner.svg", scale: 0.55 },
-    { ml: 40, label: "Double", icon: "/assets/images/quickadd-schooner.svg", scale: 0.75 },
-    { ml: 60, label: "Triple", icon: "/assets/images/quickadd-schooner.svg", scale: 0.9 },
+    { ml: 20, label: "Single", icon: "/assets/images/quickadd-shot.svg", scale: 0.55 },
+    { ml: 40, label: "Double", icon: "/assets/images/quickadd-shot.svg", scale: 0.75 },
+    { ml: 60, label: "Triple", icon: "/assets/images/quickadd-shot.svg", scale: 0.9 },
   ],
   cocktail: [
-    { ml: 120, label: "Small glass", icon: "/assets/images/quickadd-schooner.svg", scale: 0.65 },
-    { ml: 200, label: "Glass", icon: "/assets/images/quickadd-schooner.svg", scale: 0.85 },
-    { ml: 300, label: "Large glass", icon: "/assets/images/quickadd-schooner.svg" },
+    // Low, tall, and the round one of a spritz or a gin and tonic.
+    { ml: 120, label: "Short drink", icon: "/assets/images/quickadd-short.svg" },
+    { ml: 200, label: "Long drink", icon: "/assets/images/quickadd-long.svg" },
+    { ml: 300, label: "Balloon glass", icon: "/assets/images/quickadd-balloon.svg" },
   ],
 };
 export const kindOf = (drink: any): Kind => {

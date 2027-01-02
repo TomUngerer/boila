@@ -4879,3 +4879,7 @@ a.today-place { position: relative; }
 .night-where > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .night-chip { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 5px; background: var(--bg); color: var(--ink); font: 400 15px/1.2 var(--font); }
 .night-chip[aria-pressed="true"] { background: var(--tint); color: #222222; }
+
+/* Units with a guess in them: the sign is a quiet aside to the number (Roughly.tsx). */
+.roughly { position: relative; }
+.roughly-sign { position: absolute; right: 100%; top: 50%; margin-right: 2px; transform: translateY(-14%); font-size: 0.68em; line-height: 1; color: var(--muted); }

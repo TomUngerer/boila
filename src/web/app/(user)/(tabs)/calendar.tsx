@@ -1,4 +1,5 @@
-import { drinkName } from "../../../ui/plain";
+import { drinkName, roughUnits } from "../../../ui/plain";
+import Roughly from "../../../ui/Roughly";
 import { dayOf, thisDay } from "@/helpers/night";
 import { useEffect, useState, useMemo, type PointerEvent } from "react";
 import { addDays, addWeeks, format, isSameDay, isThisYear, startOfDay, startOfWeek, subDays, subWeeks, setHours, setMinutes } from "date-fns";
@@ -276,7 +277,7 @@ function Totals({ userId, date, type }: { userId: string; date: Date; type: "day
     <section className={`total total--${type}`}>
       <h2>{title}</h2>
       <dl>
-        <div><dt>{getString("history.units").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? <SkNumber /> : `${data?.rough ? "~" : ""}${nf(data?.totalUnits ?? 0)}`}</dd></div>
+        <div><dt>{getString("history.units").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? <SkNumber /> : <Roughly on={data?.rough}>{nf(roughUnits(data?.totalUnits ?? 0, data?.rough))}</Roughly>}</dd></div>
         <div><dt>{getString("history.amount").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? <SkNumber /> : `${nf(litres, 2)}\u00a0L`}</dd></div>
       </dl>
     </section>

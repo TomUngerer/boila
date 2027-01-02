@@ -2,6 +2,8 @@
 import { thisDay } from "@/helpers/night";
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CountUp } from "./motion";
+import { roughUnits } from "./plain";
+import Roughly from "./Roughly";
 import { useSwipe } from "./swipe";
 import { sendOff, slideIn, there } from "./clink";
 import { addDays, addMonths, addWeeks, differenceInHours, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, subDays } from "date-fns";
@@ -206,7 +208,7 @@ export function PeriodStats({ userId }: { userId: string }) {
       )}
       <Stats tight items={[
         { icon: <Icon name="location-dot" />, label: getString(venues === 1 ? "me.stat_place" : "me.stat_places"), value: <CountUp value={venues} />, press: press("places", "Where you went", venues) },
-        { icon: <Glass units={drawn.units} />, label: getString(unitTotal === 1 ? "me.stat_unit" : "me.stat_units"), value: <>{s?.rough ? "~" : ""}<CountUp value={unitTotal} /></>, press: press("drinks", "What you drank", ml) },
+        { icon: <Glass units={drawn.units} />, label: getString(unitTotal === 1 ? "me.stat_unit" : "me.stat_units"), value: <Roughly on={s?.rough}><CountUp value={roughUnits(unitTotal, s?.rough)} /></Roughly>, press: press("drinks", "What you drank", ml) },
         { icon: <Dancers n={drawn.met} />, label: getString(met === 1 ? "me.stat_mate" : "me.stat_mates"), value: <CountUp value={met} />, press: press("mates", "Who you were with", met) },
       ]} />
       </div>

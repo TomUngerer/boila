@@ -16,3 +16,6 @@ export const drinkName = (d: { name?: string; plain?: Plain } | null | undefined
   const plain = PLAIN.find((p) => p.key === d?.plain);
   return plain ? t(plain.label) : d?.name ?? "";
 };
+
+/** A total that's partly a guess: no decimals from 10 up, "41.6" would claim too much. */
+export const roughUnits = (n: number, rough?: boolean) => (rough && n >= 10 ? Math.round(n) : n);

@@ -35,7 +35,7 @@ import { useTilt } from "../../../ui/useTilt";
 import Mood from "../../../ui/Mood";
 import NightCheck from "../../../ui/NightCheck";
 import { wasChecked } from "../../../ui/nightChecked";
-import { drinkName } from "../../../ui/plain";
+import { drinkName, roughUnits } from "../../../ui/plain";
 import PlainDrinks from "../../../ui/PlainDrinks";
 import { useUnreadCount } from "@/api/notifications";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
@@ -106,7 +106,7 @@ export default function Today() {
   const places = bars > 1 ? <small>{t("in %{n} places", { n: bars })}</small> : null;
   // On a line of its own: it's what the life bar counts.
   const rough = !!today?.rough || drinks.some((d) => d.plain);
-  const unitsLine = <span className="today-units">{t("Total units:")} {rough ? `${t("about")} ` : ""}<b><CountUp value={Math.max(had ?? 0, visit?.totalUnits ?? 0)} pop /></b></span>;
+  const unitsLine = <span className="today-units">{t("Total units:")} {rough ? `${t("about")} ` : ""}<b><CountUp value={roughUnits(Math.max(had ?? 0, visit?.totalUnits ?? 0), rough)} pop /></b></span>;
 
   const select = (key: string, value: unknown) => queryClient.setQueryData(["selected", key], value);
   const logDrink = () => {
