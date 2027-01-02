@@ -787,6 +787,8 @@ const FR: Record<string, string> = {
   "drink": "boisson",
   "%{m} m from you.": "à %{m} m de toi.",
   "Mates drinking near me": "Potes qui boivent près de moi",
+  "Remind me to log": "Me rappeler de noter",
+  "On a night out, if you've logged nothing for an hour and a half. Twice a night at most, on your phone only.": "En soirée, si tu n'as rien noté depuis une heure et demie. Deux fois par soir maximum, sur ton téléphone seulement.",
   "Get a notification when a mate logs a drink within 1.5 km. Your location is used while the app is open.": "Reçois une notification quand un pote boit un verre à moins de 1,5 km. Ta position est utilisée uniquement quand l'app est ouverte.",
   "No notifications yet.": "Pas encore de notifications.",
   "checked in with you %{at}.": "s'est enregistré avec toi %{at}.",

@@ -42,7 +42,7 @@ export const useMe = () => {
 	})
 }
 
-const PROFILE_KEYS = ["username", "f_name", "l_name", "dob", "gender", "height", "weight", "language", "city", "image", "email", "nearby_alerts", "ninja", "welcome"]
+const PROFILE_KEYS = ["username", "f_name", "l_name", "dob", "gender", "height", "weight", "language", "city", "image", "email", "nearby_alerts", "night_nudge", "ninja", "welcome"]
 
 export const useUpdateMe = () => {
 	const queryClient = useQueryClient()

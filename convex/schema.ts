@@ -61,6 +61,9 @@ export default defineSchema({
     editor: v.optional(v.union(v.literal("asked"), v.literal("yes"), v.literal("no"))),
     // "A buddy is drinking near you" alerts. Off: false (unset is on).
     nearbyAlerts: v.optional(v.boolean()),
+    // "All logged?" when a night out goes quiet (nudge.ts). Off: false (unset is on). `nudged`: how many that night, and the last.
+    nightNudge: v.optional(v.boolean()),
+    nudged: v.optional(v.object({ until: v.number(), at: v.number(), n: v.number() })),
     // Whose invite link they joined with: that person has bottle caps for it (caps.ts).
     invitedBy: v.optional(v.id("users")),
     // A new account that hasn't seen the welcome screens yet.

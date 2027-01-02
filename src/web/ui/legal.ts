@@ -6,7 +6,7 @@
 export type Section = { title: string; body: (string | string[])[] };
 type Both = { en: Section[]; fr: Section[] };
 
-export const UPDATED = { en: "31 December 2026", fr: "31 décembre 2026" };
+export const UPDATED = { en: "2 January 2027", fr: "2 janvier 2027" };
 export const CONTACT = "hello@boila.app";
 
 export const PRIVACY: Both = {
@@ -24,7 +24,7 @@ export const PRIVACY: Both = {
         "The places and drinks you like, don't like or have tried.",
         "Your mates, mate groups, invitations, whose invite link you joined with, notifications, and when you last sent a mate a cheers.",
         "Places and drinks you add, the changes you suggest or make, the bottle caps and points you earn for them, and whether you have the Boilà cap.",
-        "If you allow notifications: the address your browser gives us to reach your phone.",
+        "If you allow notifications: the address your browser gives us to reach your phone, and when we last reminded you to log a drink.",
       ],
     ] },
     { title: "Your location", body: [
@@ -95,7 +95,7 @@ export const PRIVACY: Both = {
         "Les lieux et les boissons que tu aimes, que tu n'aimes pas ou que tu as essayés.",
         "Tes potes, groupes, invitations, la personne dont le lien t'a fait venir, notifications, et la dernière fois que tu as dit santé à un pote.",
         "Les lieux et boissons que tu ajoutes, les modifications que tu proposes ou que tu fais, les capsules et les points que tu gagnes pour ça, et si tu as la capsule Boilà.",
-        "Si tu acceptes les notifications : l'adresse que ton navigateur nous donne pour joindre ton téléphone.",
+        "Si tu acceptes les notifications : l'adresse que ton navigateur nous donne pour joindre ton téléphone, et la date du dernier rappel pour noter un verre.",
       ],
     ] },
     { title: "Ta position", body: [

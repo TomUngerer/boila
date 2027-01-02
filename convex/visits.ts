@@ -14,17 +14,13 @@ import { areBuddies, viewer } from "./lib/buddies";
 import { notify } from "./lib/notify";
 import { byNum, iso, mustNum, parseTime } from "./lib/ids";
 import { serve, unserve } from "./lib/menu";
+import { parisHour } from "./lib/paris";
+import { armNudge } from "./nudge";
 import { calculateUnits, round } from "./lib/units";
 
 /** The next 8 AM after `t` (calculateExpireTime), in Paris. */
 export function expiresAfter(t: number) {
-  const d = new Date(t);
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Paris",
-    hour: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(d);
-  const hour = Number(parts.find((p) => p.type === "hour")!.value);
+  const hour = parisHour(t);
   const hoursTo8 = hour < 8 ? 8 - hour : 32 - hour;
   const next = new Date(t + hoursTo8 * 3600_000);
   next.setUTCMinutes(0, 0, 0);
@@ -384,7 +380,9 @@ export const insertVisitDrink = mutation({
       timestamp: Math.min(parseTime(args.timestamp), Date.now() + 60_000),
     });
     await serve(ctx, (await ctx.db.get("visitDrinks", id))!);
-    await notifyNearbyBuddies(ctx, visitRow, me, drink.name, Math.min(parseTime(args.timestamp), Date.now() + 60_000));
+    const at = Math.min(parseTime(args.timestamp), Date.now() + 60_000);
+    await notifyNearbyBuddies(ctx, visitRow, me, drink.name, at);
+    await armNudge(ctx, me, at);
     return { id };
   },
 });
@@ -433,6 +431,7 @@ export const saveVisitDrinks = mutation({
         const id = await ctx.db.insert("visitDrinks", { visitId: visitRow._id, userId: me._id, locationId: visitRow.locationId, ...row });
         await serve(ctx, (await ctx.db.get("visitDrinks", id))!);
         await notifyNearbyBuddies(ctx, visitRow, me, drink.name, row.timestamp);
+        await armNudge(ctx, me, row.timestamp);
       }
     }
     for (const r of existing) if (!keep.has(String(r._id))) await dropDrink(ctx, r);

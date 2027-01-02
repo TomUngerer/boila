@@ -57,6 +57,7 @@ if (inbox !== "1") fail("DEV_EMAIL_INBOX isn't 1 on this backend, so sign-up can
 const screen = (path, name, ...expects) => [`goto ${path}`, "check", ...expects.map((x) => `expect ${x}`), `ss ${name}`];
 /** Fails the run (driver prints ERROR) when the JS throws. */
 const assert = (js, message) => `eval (() => { if (!(${js})) throw new Error(${JSON.stringify(message)}); return "ok"; })()`;
+const LOG_SWITCH = "[...document.querySelectorAll('.menu-row')].find((r) => r.textContent.includes('Remind me to log')).querySelector('.switch')";
 
 /** Change what BAR serves, as the app does. Before "add", the hidden visit must have left no trace of its 1664. */
 const menu = (call, args) => `eval (async () => {
@@ -190,7 +191,11 @@ const steps = [
   ...screen("/stats", "stats"),
   ...screen("/stats/drinks", "stats-drinks", "1664"),
   ...screen("/stats/places", "stats-places", BAR),
-  ...screen("/settings/notifications", "settings-notifications", "Mates drinking near me"),
+  ...screen("/settings/notifications", "settings-notifications", "Mates drinking near me", "Remind me to log"),
+  // Each switch saves on its own, and is still so when the screen is opened again.
+  `eval ${LOG_SWITCH}.click()`, "sleep 1500", "goto /settings/notifications", "check", "expect Remind me to log", "sleep 800",
+  assert(`!${LOG_SWITCH}.checked`, "the log reminder didn't stay off"),
+  assert("document.querySelectorAll('.menu .switch:checked').length === 1", "turning off the log reminder changed another switch"),
   ...screen("/stats/favourite-drinks", "stats-fav-drinks"),
   ...screen("/stats/favourite-places", "stats-fav-places"),
   ...screen("/stats/disliked-drinks", "stats-disliked-drinks"),

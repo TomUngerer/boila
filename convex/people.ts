@@ -47,6 +47,7 @@ export const me = query({
       isAdmin: !!u.isAdmin,
       canEdit: !u.noEdits || !!u.isAdmin,
       nearbyAlerts: u.nearbyAlerts !== false,
+      nightNudge: u.nightNudge !== false,
       ninja: !!u.ninja,
       welcome: !!u.welcome,
       googleOnly: !!u.googleOnly,
@@ -68,6 +69,7 @@ const profileInput = {
   language: v.optional(language),
   city: v.optional(v.string()),
   nearby_alerts: v.optional(v.boolean()),
+  night_nudge: v.optional(v.boolean()),
   ninja: v.optional(v.boolean()),
   welcome: v.optional(v.boolean()),
   image: v.optional(v.union(v.id("_storage"), v.null())),
@@ -107,6 +109,7 @@ export const updateMe = mutation({
       patch.nearbyAlerts = a.nearby_alerts;
       if (!a.nearby_alerts) patch.lastPos = undefined; // off: forget where they were
     }
+    if (a.night_nudge !== undefined) patch.nightNudge = a.night_nudge;
     if (a.ninja !== undefined) patch.ninja = a.ninja;
     if (a.welcome !== undefined) patch.welcome = a.welcome || undefined;
     if (a.email !== undefined && u.email === undefined && !u.googleOnly) patch.email = a.email.trim().toLowerCase();
